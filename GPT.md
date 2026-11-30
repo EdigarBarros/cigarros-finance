@@ -2571,3 +2571,9 @@ animações reduzidas). Sem falha: `testar-movel`, `testar-consultor-que-aprende
 `testar-troca-de-tela`; `scripts/painel/testar.mjs` 62/62. Fotos quadro a quadro no claro e no escuro, no computador e no
 celular. Não coberto por teste automático: a obra disparada por mudança com a aba aberta (no demo não há como lançar de
 dentro do Consultor); a mudança que chega durante o Atualizar é absorvida pela obra em andamento, essa sim testada.
+
+**App Android 2.9.8 (código 36).** `.aab` gerado (`npm run app`, `./gradlew bundleRelease`, Android SDK 36 baixado no
+scratchpad), assinado com a chave de upload (chave e senha vieram do Drive do dono só para esta assinatura e foram apagadas
+em seguida) e entregue ao Edigar; falta enviar no Play Console. Conferido: `jarsigner -verify` ("jar verified"), impressão
+SHA-256 igual à da chave de upload (A7:07:94:…:5D:9D), `versionName` 2.9.8, a obra do Kairo no código e o Supabase de produção.
+Substitui o 2.9.7 (código 35) se ele ainda não foi enviado. `versionCode` 35 → 36.
