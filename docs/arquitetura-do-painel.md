@@ -451,8 +451,9 @@ dia, cotação nova e dados chegando do banco não contam como mudança: só ren
 `pages/Analise.tsx`; computador e celular; refeito em 30/11/2026, cinco jeitos em 01/12/2026). O Kairo sai do lugar dele
 no topo (no celular, da faixa), com dois bracinhos, acena ("Deixa comigo!"), lê o que mudou (ou busca de novo, no
 Atualizar), refaz as contas batucando e tem uma ideia (a lâmpada acende). Os blocos à vista viram uma planta tracejada e ele
-refaz um por um, de cima para baixo, de um dos **cinco jeitos**, sorteado sem repetir o da vez anterior
-(`opuscash:obra:ultimo` no navegador; `opuscash:obra:estilo` fixa um jeito, para testes):
+refaz um por um, de cima para baixo, de um dos **cinco jeitos**, em rodízio (código, lápis, tijolos, rolo, mágica; a
+posição fica em `opuscash:obra:vez` no navegador; `opuscash:obra:estilo` fixa um jeito, para testes). Era sorteio, mas
+recarregando a aba duas ou três vezes o dono via sempre os mesmos dois:
 - **lápis**: o bloco aparece de cima para baixo enquanto ele desce pintando na diagonal;
 - **código**: com um notebook (as mãozinhas digitando, a luz da tela no rosto), o "código" do bloco aparece letra por letra
   num editor no lugar dele (`codigoDe`: o nome do bloco vira o componente; título, um número, gráfico e botão viram
