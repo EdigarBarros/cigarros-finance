@@ -2610,3 +2610,24 @@ lápis, tijolos, rolo, mágica; posição em `opuscash:obra:vez`, chave nova par
 `testar-obra-do-kairo.cjs` 46/46, com o caso novo "em cinco vezes seguidas aparecem os cinco jeitos". App Android 3.0.0
 (código 38): `.aab` assinado com a chave de upload (trazida do Drive só para assinar e apagada) e entregue ao Edigar;
 substitui o 2.9.8 e o 2.9.9 se ainda não foram enviados.
+
+### 01/12/2026 — Claude — Obra do Kairo aprimorada (detalhes, expressões, interações) e app 3.0.1 (código 39)
+
+**Pedido do dono.** Mais detalhes, movimentos, expressões e interações nas cinco animações; no do código, o Kairo com o
+computador estava "meio bugado".
+
+**O bug do código.** Digitando, apareciam quatro mãos (as dos braços de trás, abertas para os lados, mais as duas no
+teclado), o notebook tampava o queixo e ele sumia no editor escuro. Agora os braços de trás somem ao digitar
+(`.digitando`), o notebook foi redesenhado (tampa em trapézio, teclado), ele usa óculos e fica no canto, um pouco fora do editor.
+
+**O que entrou** (`components/ObraDoKairo.tsx`, `obra-do-kairo.css`): no código, barra de janela, números de linha, status
+(Digitando… / 1 problema / Corrigido / Compilando…), símbolos voando do teclado e um bug por obra que ele acha e corrige;
+no lápis, o contorno da borda e raspas; nos tijolos, fileiras de tijolo que caem e "TOC!/TUM!"; no rolo, balde, gotas e
+respingo nele; na mágica, "Abracadabra!", "PLIM!", fumaça e chuva de estrelas. Em todos: lupa ao ler/buscar, inclinação e
+nuvenzinha no voo, sombra, bochechas coradas, olhos seguindo o mouse, tapinha no bloco pronto, reverência no fim.
+Interações: clicar no Kairo faz cócegas; botão "Pular" e Esc terminam na hora (esperando a busca do Atualizar, para a
+mudança que ela trouxer não disparar outra obra em seguida).
+
+**Validação.** tsc, lint (sem erro), build. `testar-obra-do-kairo.cjs` 49/49 (casos novos: cócegas, Pular e Esc). Fotos de
+cada jeito no computador e no celular (390 px) e close do código em alta resolução. App Android 3.0.1 (código 39): `.aab`
+assinado com a chave de upload (trazida do Drive só para assinar e apagada) e entregue; substitui o 3.0.0 se ainda não foi enviado.

@@ -3,7 +3,7 @@
 // janela (no computador e no celular, sem rolagem de lado); a obra espera a abertura do app; sem mudança, nada anima; o
 // botão Atualizar busca de novo (pega um lançamento feito "em outro aparelho") e diz "Tudo em dia!" quando nada mudou;
 // no fim nenhum bloco fica escondido; os cinco jeitos (lápis, código, tijolos, mágica, rolo) ficam dentro da janela e o jeito
-// vem em rodízio (em cinco vezes, os cinco); com "Animações reduzidas" não há obra, mas o Atualizar funciona. Nada dá erro na página.
+// vem em rodízio (em cinco vezes, os cinco); clicar no Kairo faz cócegas e "Pular"/Esc terminam na hora; com "Animações reduzidas" não há obra, mas o Atualizar funciona. Nada dá erro na página.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-obra-do-kairo.cjs
 // Com FOTOS=pasta, salva capturas.
 const path = require('path')
@@ -135,6 +135,24 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
         vistos.push(await p.evaluate(() => localStorage.getItem('opuscash:obra:vez')))
         await acompanhar(p)
       }
+      // as interações: clicar no Kairo faz cócegas (ele fala e volta ao trabalho); "Pular" e Esc terminam na hora
+      await p.locator('.an-atualizar').click()
+      await esperar(p, 1600)
+      await p.locator('.obra-inclina').click({ force: true })
+      await esperar(p, 250)
+      const riu = await p.locator('.obra-fala').textContent().catch(() => '')
+      ok(/cócegas|trabalhando|pronto/i.test(riu ?? ''), `computador: clicar no Kairo faz cócegas ("${riu}")`)
+      await p.locator('.obra-pular').click()
+      await esperar(p, 1600)
+      const pulado = await tudoDePe(p, '.an-cabecalho .kairo')
+      ok(pulado.obra === 0 && pulado.apagados === 0 && pulado.casa === '1' && await p.locator('.obra-pular').count() === 0,
+        `computador: "Pular" termina na hora, sem nada apagado e com o Kairo no lugar (${JSON.stringify(pulado)})`)
+      await p.locator('.an-atualizar').click()
+      await esperar(p, 2200)
+      await p.keyboard.press('Escape')
+      await esperar(p, 1600)
+      const esc = await tudoDePe(p, '.an-cabecalho .kairo')
+      ok(esc.obra === 0 && esc.apagados === 0, 'computador: Esc também pula')
       ok(new Set(vistos).size === 5, `computador: em cinco vezes seguidas aparecem os cinco jeitos (${vistos.join(' → ')})`)
       ok(!erros.length, `computador: sem erro na página ${erros.join(' | ')}`)
     } finally { await t.fechar() }
