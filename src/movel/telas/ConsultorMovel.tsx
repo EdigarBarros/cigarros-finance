@@ -5,14 +5,14 @@
  * vem a tela que ele montou, com as mesmas peças e na mesma ordem da tela do computador (manchete, o que mudou, agora,
  * próximo passo, objetivo e as faixas, com favoritar, esconder e "outro jeito").
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { faturaDoDestino } from '../../lib/faturasAPagar'
 import { PerguntaDoMes } from '../../components/PerguntaDoMes'
 import { CartaoDoPlanejamento, Planejamento } from '../../components/Planejamento'
 import { Interruptor } from '../../components/ui'
 import { semMovimento, useMovimento } from '../../lib/tema'
 import { tx } from '../../lib/textos'
-import { InterruptorDoKairo, OQueMudou, PlanoDeAcao, useDesdeAUltimaVisita, useHumorDoKairo, useMontagem, usePlanejarAoAbrir } from '../../pages/Analise'
+import { BLOCOS_DO_CONSULTOR_MOVEL, BotaoAtualizar, InterruptorDoKairo, OQueMudou, PlanoDeAcao, useDesdeAUltimaVisita, useHumorDoKairo, usePlanejarAoAbrir, useRedesenho } from '../../pages/Analise'
 import { Kairo, KairoMarca } from '../../components/Kairo'
 import { KairoApresentacao } from '../../components/KairoApresentacao'
 import { Agora, JeitoDeFalar, Objetivo, ProximoPasso, SeuPerfil } from '../../pages/AnaliseTopo'
@@ -32,10 +32,11 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   const desdeAVisita = useDesdeAUltimaVisita(c.idUsuario, a)
   // a tela que o Consultor monta (a mesma da aba do computador): o gosto é lido na abertura e gravado ao sair
   const tela = useTelaViva(c, a)
-  // depois de uma mudança, a tela se monta ao vivo (pages/Analise.tsx, useMontagem)
-  const montando = useMontagem(c.reanalise, desdeAVisita) && !c.contaNova
   const ir = (x: { destino?: Parameters<Ctx['irPara']>[0] }) => x.destino && c.irPara(x.destino)
   const [planejando, setPlanejando] = useState(false)
+  // o Kairo redesenha a tela (pages/Analise.tsx, useRedesenho): ele sai da faixa dele e, ao abrir a aba, a tela rola até a obra
+  const raiz = useRef<HTMLDivElement>(null)
+  const obra = useRedesenho(c, desdeAVisita, tela, { raiz, blocos: BLOCOS_DO_CONSULTOR_MOVEL, casa: '.an-kairo-faixa .kairo', ancora: '.an-kairo-faixa', pausada: planejando }) // sem-tx
   // os passos do plano que falam do Planejamento (destino 'analise') abrem a mesa em vez de navegar
   const irPara: Ctx['irPara'] = (p) => (p === 'analise' ? setPlanejando(true) : c.irPara(p))
   usePlanejarAoAbrir(c, setPlanejando)
@@ -71,15 +72,17 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   ]
 
   return (
-    <div className={`pagina analise an-${nivel} consultor-movel ${movimento === 'reduzido' ? 'parado' : ''}`}>
+    <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} consultor-movel ${movimento === 'reduzido' ? 'parado' : ''}`}>
+      {obra.camada}
       <HeroDeslizante paginas={paginas} aoMudar={(p) => aoMudarTom(p.tom)} />
       <BotoesDeAcao acoes={acoes} />
       {!c.contaNova && <div className="an-kairo-faixa">
-        <Kairo humor={montando ? 'pensando' : humor} tamanho={46} vivo flutua />
+        <Kairo humor={obra.fase !== 'parada' ? 'pensando' : humor} tamanho={46} vivo flutua />
         <span>
           <KairoMarca sub={false} />
           <small>{c.contaNova ? tx('Ele começa a pensar no primeiro lançamento.') : a.resumo[0] ?? tx('Estou de olho nos seus números.')}</small>
         </span>
+        <BotaoAtualizar obra={obra} compacto />
       </div>}
 
       {c.contaNova ? (
@@ -89,15 +92,14 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
           <p>{tx('Lance o que entra e o que sai. A cada lançamento, os gráficos se refazem sozinhos.')}</p>
         </section>
       ) : (
-        <div className={`consultor-movel-tela ${montando ? 'montando' : ''}`}>
-          {montando && <span className="an-varredura" aria-hidden="true" />}
+        <div className="consultor-movel-tela">
           {/* daqui para baixo, a tela que o Consultor montou: mesmas peças e mesma ordem do computador */}
-          {montando && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} aoVivo />}
+          {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
           <CartaoDoPlanejamento a={a} planejamento={c.planejamento} aoAbrir={() => setPlanejando(true)} />
           <PerguntaDoMes meses={a.cairo?.qualidade.meses} aoResponder={c.responderMes} />
           <Manchete t={tela} aoIr={ir} />
           <SeuPerfil a={a} nivel={nivel} />
-          {!montando && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />}
+          {!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />}
           <Agora a={a} nivel={nivel} />
           {nivel === 'detalhado' ? <PlanoDeAcao a={a} aoIr={irPara} /> : <ProximoPasso a={a} aoIr={irPara} />}
           <Objetivo a={a} memoria={c.memoria} nivel={nivel} aoEscolher={c.escolherObjetivo} />

@@ -658,6 +658,10 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     setAvisoReanalise(true)
   }, [analise, chaveDaBase, d.carregando, noPainel])
   const fecharAvisoReanalise = useCallback(() => setAvisoReanalise(false), [])
+  // o Atualizar do Consultor: lê de novo o que pode ter mudado fora desta aba (outro aparelho, outra aba aberta)
+  const atualizarDados = async () => {
+    await Promise.all([d.recarregar(), comFaturas ? cartoes.recarregar() : null, comContasFixas ? contasDoBanco.recarregar() : null])
+  }
 
   // Memória do consultor (lib/memoria.ts): a cada análise, confere os passos cujo mês fechou e começa a acompanhar os novos.
   // Só com tudo carregado (cartões e contas também): um número tirado de dados pela metade daria um "não deu certo" falso.
@@ -889,7 +893,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     conselhosSemDados: faltamDadosParaConselhos({ lancs: lancsDosConselhos, dividas: d.dividas, hoje, categorias: d.categorias, categoriaDe: idCategoria, contas: comContasFixas ? contas.contas : [], marcas: perfil.dispensadas }),
     conselhosDispensados: avisosDispensadosNoMes(perfil.dispensadas, hoje),
     invest, ajustarSaldosDaOperacao, ajustarCaixinha,
-    analise, reanalise, idUsuario: userId, avisosDaAnalise, mudarAvisosDaAnalise, kairoVisivel, mudarKairo, memoria: d.memoria, escolherObjetivo, escolherFirmeza, responderMes,
+    analise, reanalise, atualizarDados, idUsuario: userId, avisosDaAnalise, mudarAvisosDaAnalise, kairoVisivel, mudarKairo, memoria: d.memoria, escolherObjetivo, escolherFirmeza, responderMes,
     abrirPlanejamento, planejarAoAbrir, planejamentoAberto: () => setPlanejarAoAbrir(false), gosto: d.gosto, salvarGosto: d.salvarGosto, planejamento: d.planejamento, salvarPlanejamento: d.salvarPlanejamento,
     ligarModulo,
     personalizar: () => setAjustes('painel'),

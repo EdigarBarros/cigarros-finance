@@ -2541,3 +2541,33 @@ passeio.
 
 **Pendências.** Pedidos 2, 3, 4 e 5 e o resto do 1 dependem de migração (47–49 reservadas). O planejador da agenda ainda não
 recebe as compras futuras do cartão (com o Claude 2).
+
+### 30/11/2026 — Claude — Consultor: o Kairo redesenhando a tela (obra com bracinhos) e o botão Atualizar
+
+**Pedido do dono.** A animação de quando o Kairo refaz a tela do Consultor saía do escopo da tela (no computador e no
+celular); a ideia é a pessoa ver o Kairo redesenhando e construindo a tela, com ele flutuando e com bracinhos; rever quando a
+animação acontece; e um botão de atualizar para quando houver informação nova e a tela não tiver atualizado.
+
+**Problema achado (app de demonstração, 1440 e 390 px).** A montagem antiga (`useMontagem` + `.an-varredura` +
+`.montando > *`) animava a página inteira: a luz descia 3 mil px e os cartões se montavam onde ninguém via. No celular, ela
+toda ficava embaixo do topo colorido (fora da tela). Na primeira visita da sessão, rodava atrás da abertura do app.
+
+**O que mudou.**
+- `components/ObraDoKairo.tsx` + `obra-do-kairo.css` (novos): o Kairo sai do lugar dele (topo no computador, faixa no
+  celular) com bracinhos e lápis (`KairoConstrutor`), lê/busca, refaz as contas, os blocos à vista viram planta tracejada e ele
+  desenha um por um, depois comemora e volta. Só o que está na tela entra; camada recortada na página; Kairo e fala presos
+  dentro da borda; espera `depoisDaAbertura`; mexe nos blocos só pela Web Animations API (cancelável, não reinicia as
+  animações de CSS deles). No celular, ao abrir, rola até a obra.
+- `pages/Analise.tsx`: `useRedesenho` (substitui `useMontagem`) decide quando roda: ao abrir com mudança não vista (e não
+  vindo do "Planejar o mês"), quando a análise muda com a aba aberta (só o visível) e no `BotaoAtualizar`. Mesa aberta ou aba
+  escondida: o botão ganha um ponto de novidade. `OQueMudou` recebe `fase` (sem a trilha dos três passos).
+- `Ctx.atualizarDados` (Painel: lançamentos, cartões e contas do mês lidos de novo); `useTelaVivaDe().refazer`.
+- `movel/telas/ConsultorMovel.tsx`: o mesmo, com o botão redondo (44 px) na faixa do Kairo. Ícone `atualizar`.
+- `docs/arquitetura-do-painel.md` atualizado; teste novo `scripts/app-de-demonstracao/testar-obra-do-kairo.cjs`.
+
+**Validação.** tsc, lint (sem erro, só avisos já existentes), build. `testar-obra-do-kairo.cjs` 26/26 (dentro da janela
+o tempo todo em 1440 e 390 px, sem rolagem de lado, espera a abertura, Atualizar com e sem novidade, nada apagado no fim,
+animações reduzidas). Sem falha: `testar-movel`, `testar-consultor-que-aprende`, `testar-planejamento`,
+`testar-troca-de-tela`; `scripts/painel/testar.mjs` 62/62. Fotos quadro a quadro no claro e no escuro, no computador e no
+celular. Não coberto por teste automático: a obra disparada por mudança com a aba aberta (no demo não há como lançar de
+dentro do Consultor); a mudança que chega durante o Atualizar é absorvida pela obra em andamento, essa sim testada.

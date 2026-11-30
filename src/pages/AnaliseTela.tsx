@@ -133,7 +133,18 @@ export function useTelaVivaDe(o: { lista: Achado[]; gosto: Gosto; salvar: (g: Go
     setBase(vivo.current)
     setEscolhas({ fav: x.fav, oculto: x.oculto, formas: {} })
   }
-  return { tela, anotar, mostrar, preferido, temas, restaurar }
+  /**
+   * O Atualizar do Consultor: a tela passa a usar já o que o Kairo aprendeu nesta visita, como se fosse uma visita nova (o
+   * que está na tela agora é o ponto de partida; um cartão só sobe se o gosto pedir com folga).
+   */
+  const refazer = () => {
+    const nova = comOrdem(vivo.current, telaAgora.current.ordem, telaAgora.current.desenhos)
+    if (nova !== vivo.current) sujo.current = true
+    vivo.current = nova
+    setBase(nova)
+    setEscolhas((e) => ({ ...e, fav: nova.fav, oculto: nova.oculto }))
+  }
+  return { tela, anotar, mostrar, preferido, temas, restaurar, refazer }
 }
 
 export type Tela = ReturnType<typeof useTelaVivaDe>

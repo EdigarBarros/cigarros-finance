@@ -126,6 +126,8 @@ export interface Ctx {
   planejamentoAberto: () => void
   /** O que a última mudança nos dados fez com a análise (null até a primeira mudança desta visita). */
   reanalise: Reanalise | null
+  /** Lê tudo do banco de novo (o que foi lançado em outro aparelho, por exemplo): o botão Atualizar do Consultor. */
+  atualizarDados: () => Promise<void>
   /** Para guardar no navegador o retrato da última visita à aba Consultor. */
   idUsuario: string
   /** O aviso "Analisei a mudança" está ligado. */

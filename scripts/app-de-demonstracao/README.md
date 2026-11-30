@@ -57,6 +57,14 @@ demonstração vira uma barra, paga conta, a escolha fica salva, desligar tira),
 `node scripts/app-de-demonstracao/testar-plano-travado.cjs`: depois de salvar o plano, a entrada lançada fica como "já caiu"
 e a conta paga fica como "paga", travada (computador e celular).
 
+## O Kairo redesenhando o Consultor
+
+`node scripts/app-de-demonstracao/testar-obra-do-kairo.cjs`: com algo mudado desde a última visita, o Kairo redesenha a
+tela depois da abertura do app, sempre dentro da janela (1440 px e 390 px, sem rolagem de lado; no celular a tela rola até a
+obra); sem mudança, nada anima; o Atualizar diz "Tudo em dia!" e, com um lançamento posto direto no banco falso ("outro
+aparelho"), "Pronto! Achei novidades."; no fim nada fica apagado e o Kairo volta ao topo; com animações reduzidas não há obra.
+Com `FOTOS=pasta`, salva capturas.
+
 ## Cairo
 
 `node scripts/app-de-demonstracao/testar-cairo.cjs`: o núcleo novo (`src/cairo`) roda dentro da análise sem erro, em quanto

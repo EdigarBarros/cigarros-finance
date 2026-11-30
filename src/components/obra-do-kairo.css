@@ -1,0 +1,120 @@
+/* =========================================================================
+   A obra do Kairo (components/ObraDoKairo.tsx): o Kairo com bracinhos redesenhando a tela.
+   A camada cobre a página e é recortada nela (overflow: hidden): nada da obra sai para o lado nem passa da borda.
+   ========================================================================= */
+.obra-raiz { position: relative; }
+.obra { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; }
+
+/* ---------- a planta: onde cada bloco vai ficar, tracejada, num papel quadriculado ---------- */
+.obra-plantas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.obra-plantas pattern path { stroke: color-mix(in srgb, var(--destaque) 16%, transparent); stroke-width: 1; }
+.obra-planta { animation: obra-planta-entra .35s ease calc(var(--i) * 50ms) backwards; transition: opacity .5s ease; }
+.obra-planta-fundo { fill: color-mix(in srgb, var(--destaque) 6%, transparent); }
+.obra-planta-fundo, .obra-planta-grade { transition: opacity .35s ease; }
+.obra-planta.agora :is(.obra-planta-fundo, .obra-planta-grade) { opacity: 0; }
+.obra-planta-grade { fill: url(#obra-grade); }
+.obra-planta-borda {
+  fill: none; stroke: color-mix(in srgb, var(--destaque) 55%, transparent); stroke-width: 1.5; stroke-dasharray: 7 6;
+  animation: obra-formiga 1.1s linear infinite;
+}
+.obra-planta.agora .obra-planta-borda { stroke: var(--destaque); stroke-width: 2; }
+.obra-planta.feita { opacity: 0; }
+@keyframes obra-planta-entra { from { opacity: 0; } }
+@keyframes obra-formiga { to { stroke-dashoffset: -26; } }
+
+/* ---------- o Kairo voando de um bloco para o outro ---------- */
+.obra-kairo {
+  --kt: 52px;
+  position: absolute; left: 0; top: 0; width: var(--kt); height: var(--kt);
+  opacity: 0; transition-property: transform; transition-timing-function: cubic-bezier(.45, 0, .3, 1); will-change: transform;
+}
+.obra-kairo.visivel { opacity: 1; }
+.obra-kairo.modo-voa { transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
+.obra-kairo.modo-volta { transition-timing-function: cubic-bezier(.6, 0, .3, 1); }
+.obra-kairo.modo-chega .kairo-construtor { animation: kc-chega .55s var(--mola-salto) both; }
+.obra-kairo.modo-volta .kairo-construtor { animation: kc-volta .85s ease forwards; }
+@keyframes kc-chega { from { transform: scale(.55); opacity: 0; } }
+@keyframes kc-volta { 70% { transform: scale(.9); opacity: 1; } to { transform: scale(.7); opacity: 0; } }
+
+/* a fala dele: anda junto (mesmo tempo e mesma curva), mas o centro fica preso do lado de dentro da página */
+.obra-fala-trilho {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1;
+  transition-property: transform; transition-timing-function: cubic-bezier(.45, 0, .3, 1); will-change: transform;
+}
+.obra-fala-trilho.modo-voa { transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
+.obra-fala-trilho.modo-volta { transition-timing-function: cubic-bezier(.6, 0, .3, 1); }
+.obra-fala {
+  position: absolute; left: 0; bottom: 0; translate: -50% 0; width: max-content; max-width: 210px;
+  padding: 7px 12px; border-radius: 14px; font-size: 13px; font-weight: 650; line-height: 1.3; text-align: center;
+  color: var(--texto); background: var(--superficie-forte); box-shadow: var(--sombra-alta), inset 0 0 0 1px var(--borda-forte);
+  animation: obra-fala .35s var(--mola-salto) both;
+}
+.obra-fala.embaixo { bottom: auto; top: 0; }
+@keyframes obra-fala { from { opacity: 0; transform: translateY(6px) scale(.85); } }
+
+/* as faíscas de quando um bloco fica pronto */
+.obra-faisca { position: absolute; width: 0; height: 0; }
+.obra-faisca i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; rotate: var(--a);
+  background: var(--destaque); box-shadow: 0 0 8px var(--destaque); animation: obra-faisca .7s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.obra-faisca i:nth-child(even) { background: #8ea2ff; box-shadow: 0 0 8px #8ea2ff; }
+@keyframes obra-faisca { from { transform: translateX(4px) scale(1); opacity: 1; } to { transform: translateX(34px) scale(.2); opacity: 0; } }
+
+/* ---------- o Kairo de obra: a bolinha, os bracinhos e o lápis ---------- */
+.kairo-construtor {
+  --kt: 52px;
+  position: relative; display: block; width: var(--kt); height: var(--kt);
+  animation: kc-boia 1.7s ease-in-out infinite;
+}
+.kairo-construtor > .kairo { position: relative; z-index: 1; }
+.kc-bracos {
+  position: absolute; z-index: 0; left: calc(var(--kt) * -.4); top: calc(var(--kt) * -.4); width: calc(var(--kt) * 1.8); height: calc(var(--kt) * 1.8);
+  overflow: visible; filter: drop-shadow(0 1px 2px rgba(35, 66, 220, .35));
+}
+.kc-braco path { fill: none; stroke: #7d93ff; stroke-width: 10; stroke-linecap: round; }
+.kc-braco circle { fill: #fff; stroke: #9fb0ff; stroke-width: 3; }
+.kc-braco { transform-box: view-box; transition: transform .3s var(--mola-salto); }
+.kc-esq { transform-origin: 52px 104px; }
+.kc-dir { transform-origin: 128px 104px; }
+.kc-lapis rect { fill: #ffd166; stroke: #c9962c; stroke-width: 1.2; }
+.kc-lapis path { fill: #4a3b2a; }
+.kc-lapis { opacity: 0; transition: opacity .2s; }
+.modo-pinta .kc-lapis, .modo-voa .kc-lapis { opacity: 1; }
+
+/* voando: os braços balançam */
+.modo-voa .kc-esq, .modo-chega .kc-esq { animation: kc-esq-voa .45s ease-in-out infinite alternate; }
+.modo-voa .kc-dir, .modo-chega .kc-dir { animation: kc-dir-voa .45s ease-in-out infinite alternate; }
+@keyframes kc-esq-voa { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@keyframes kc-dir-voa { from { transform: rotate(12deg); } to { transform: rotate(-14deg); } }
+/* fazendo as contas: batuca com as duas mãos */
+.modo-contas .kc-esq { animation: kc-esq-conta .24s ease-in-out infinite alternate; }
+.modo-contas .kc-dir { animation: kc-dir-conta .24s ease-in-out .12s infinite alternate; }
+@keyframes kc-esq-conta { from { transform: rotate(-30deg); } to { transform: rotate(-8deg); } }
+@keyframes kc-dir-conta { from { transform: rotate(30deg); } to { transform: rotate(8deg); } }
+/* pintando: o braço do lápis vai e vem, o outro segura firme */
+.modo-pinta .kc-dir { animation: kc-pinta .3s ease-in-out infinite alternate; }
+.modo-pinta .kc-esq { transform: rotate(22deg); }
+@keyframes kc-pinta { from { transform: rotate(-46deg); } to { transform: rotate(18deg); } }
+/* pronto: os dois braços para cima */
+.modo-festa .kc-esq { animation: kc-esq-festa .3s ease-in-out infinite alternate; }
+.modo-festa .kc-dir { animation: kc-dir-festa .3s ease-in-out infinite alternate; }
+@keyframes kc-esq-festa { from { transform: rotate(42deg); } to { transform: rotate(72deg); } }
+@keyframes kc-dir-festa { from { transform: rotate(-42deg); } to { transform: rotate(-72deg); } }
+.modo-volta .kc-braco { transform: scale(.5); }
+@keyframes kc-boia { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+
+/* os sinais de conta que saem das mãos */
+.kc-contas { position: absolute; z-index: 2; left: 50%; top: 8%; width: 0; height: 0; }
+.kc-contas i {
+  position: absolute; left: -.3em; font-style: normal; font-weight: 800; font-size: calc(var(--kt) * .27); line-height: 1;
+  color: var(--destaque); opacity: 0; animation: kc-conta 1s ease-out calc(var(--i) * 190ms) infinite;
+}
+.kc-contas i:nth-child(even) { color: #8ea2ff; }
+@keyframes kc-conta {
+  0% { opacity: 0; transform: translate(calc((var(--i) - 2) * 5px), 0) scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc((var(--i) - 2) * 15px), calc(var(--kt) * -.95)) scale(1.1); }
+}
+
+html[data-movimento='reduzido'] .obra { display: none; }
