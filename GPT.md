@@ -2577,3 +2577,22 @@ scratchpad), assinado com a chave de upload (chave e senha vieram do Drive do do
 em seguida) e entregue ao Edigar; falta enviar no Play Console. Conferido: `jarsigner -verify` ("jar verified"), impressão
 SHA-256 igual à da chave de upload (A7:07:94:…:5D:9D), `versionName` 2.9.8, a obra do Kairo no código e o Supabase de produção.
 Substitui o 2.9.7 (código 35) se ele ainda não foi enviado. `versionCode` 35 → 36.
+
+### 01/12/2026 — Claude — A obra do Kairo em cinco jeitos (e mais expressiva)
+
+**Pedido do dono.** Manter a animação do Kairo redesenhando o Consultor, com mais dinamismo (mais expressões e movimentos),
+e fazer outras: uma com ele digitando num computador, o código virando texto e elementos; cinco no total.
+
+**O que mudou** (`components/ObraDoKairo.tsx`, `obra-do-kairo.css`):
+- Cinco jeitos, sorteados sem repetir o da vez anterior: lápis (o de antes), código (notebook, editor digitado letra por
+  letra que "compila" no bloco), tijolos (capacete e martelo, sobe por fileiras com poeira), mágica (chapéu e varinha, abre
+  em círculo com estrelas) e rolo (chapéu de jornal, pinta da esquerda para a direita). `localStorage
+  opuscash:obra:estilo` fixa um (testes); `opuscash:obra:ultimo` guarda o último.
+- Em todos: aceno e "Deixa comigo!" ao sair do lugar, lâmpada da ideia depois das contas, pirueta nos voos longos, reação
+  a cada bloco (pulinho, piscadela, susto, suor no bloco grande, frases curtas) e confete no fim.
+- A camada ganhou a classe `jeito-<estilo>` (a primeira versão usava `obra-<estilo>` e, no jeito código, a classe batia com
+  a do editor e escurecia a página inteira; achado nas fotos e corrigido).
+
+**Validação.** tsc, lint (sem erro), build. `testar-obra-do-kairo.cjs` 46/46, duas vezes seguidas: os cinco jeitos no
+computador e no celular, dentro da janela, sem rolagem de lado, nada apagado nem sobrando no fim, e o sorteio não repete.
+Fotos quadro a quadro de cada jeito e close do Kairo em cada modo (aceno, contas, trabalho, festa).

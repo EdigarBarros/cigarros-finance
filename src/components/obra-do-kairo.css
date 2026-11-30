@@ -1,26 +1,109 @@
 /* =========================================================================
-   A obra do Kairo (components/ObraDoKairo.tsx): o Kairo com bracinhos redesenhando a tela.
-   A camada cobre a página e é recortada nela (overflow: hidden): nada da obra sai para o lado nem passa da borda.
+   A obra do Kairo (components/ObraDoKairo.tsx): o Kairo com bracinhos reconstruindo a tela, de cinco jeitos (lápis,
+   código, tijolos, mágica e rolo). A camada cobre a página e é recortada nela (overflow: hidden): nada da obra sai para
+   o lado nem passa da borda.
    ========================================================================= */
 .obra-raiz { position: relative; }
 .obra { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; }
 
-/* ---------- a planta: onde cada bloco vai ficar, tracejada, num papel quadriculado ---------- */
+/* ---------- a planta: onde cada bloco vai ficar, tracejada, num papel quadriculado (ou de tijolinhos) ---------- */
 .obra-plantas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .obra-plantas pattern path { stroke: color-mix(in srgb, var(--destaque) 16%, transparent); stroke-width: 1; }
+.jeito-tijolos .obra-plantas pattern path { stroke: color-mix(in srgb, #e0894a 30%, transparent); }
 .obra-planta { animation: obra-planta-entra .35s ease calc(var(--i) * 50ms) backwards; transition: opacity .5s ease; }
 .obra-planta-fundo { fill: color-mix(in srgb, var(--destaque) 6%, transparent); }
 .obra-planta-fundo, .obra-planta-grade { transition: opacity .35s ease; }
 .obra-planta.agora :is(.obra-planta-fundo, .obra-planta-grade) { opacity: 0; }
-.obra-planta-grade { fill: url(#obra-grade); }
 .obra-planta-borda {
   fill: none; stroke: color-mix(in srgb, var(--destaque) 55%, transparent); stroke-width: 1.5; stroke-dasharray: 7 6;
   animation: obra-formiga 1.1s linear infinite;
 }
+.jeito-magia .obra-planta-borda { stroke: color-mix(in srgb, #9b7bff 65%, transparent); stroke-dasharray: 2 7; stroke-linecap: round; stroke-width: 2; }
 .obra-planta.agora .obra-planta-borda { stroke: var(--destaque); stroke-width: 2; }
+.jeito-magia .obra-planta.agora .obra-planta-borda { stroke: #9b7bff; }
 .obra-planta.feita { opacity: 0; }
 @keyframes obra-planta-entra { from { opacity: 0; } }
 @keyframes obra-formiga { to { stroke-dashoffset: -26; } }
+
+/* ---------- o código (jeito do notebook): um editor no lugar do bloco, digitado letra por letra ---------- */
+.obra-codigo {
+  position: absolute; overflow: hidden; display: grid; align-content: start; gap: 0; padding: 11px 14px;
+  font: 600 12.5px/19px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c7d2fe;
+  background: color-mix(in srgb, #0d1330 94%, transparent); box-shadow: inset 0 0 0 1px rgba(142, 162, 255, .3), 0 10px 30px -14px rgba(13, 19, 48, .7);
+  animation: obra-codigo-abre .25s ease both;
+}
+.obra-cod-linha {
+  position: relative; display: block; width: 0; max-width: 100%; overflow: hidden; white-space: pre;
+  animation: obra-digita var(--t) steps(var(--n), end) var(--d) forwards;
+}
+.obra-cod-linha::after {
+  content: ''; position: absolute; right: 0; top: 3px; width: 2px; height: 14px; background: #2ce39c;
+  opacity: 0; animation: obra-cursor var(--t) linear var(--d);
+}
+.cod-tag { color: #2ce39c; }
+.cod-attr { color: #8ea2ff; }
+.cod-str { color: #ffd166; }
+.cod-num { color: #ff9f7a; }
+.cod-pont { color: #7c86a8; }
+.obra-codigo.compilando { animation: obra-compila .45s ease forwards; }
+.obra-codigo.compilando::after {
+  /* o brilho que passa quando compila */
+  content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(44, 227, 156, .45) 50%, transparent 70%);
+  animation: obra-brilho .45s ease forwards;
+}
+@keyframes obra-codigo-abre { from { opacity: 0; transform: scale(.98); } }
+@keyframes obra-digita { to { width: calc(var(--n) * 1ch); } }
+@keyframes obra-cursor { 0%, 100% { opacity: 1; } }
+@keyframes obra-compila { to { opacity: 0; transform: scale(1.02); filter: blur(3px); } }
+@keyframes obra-brilho { from { translate: -100% 0; } to { translate: 100% 0; } }
+
+/* ---------- o rolo: a beirada da tinta molhada, que anda junto com ele ---------- */
+.obra-tinta {
+  position: absolute; width: 14px; margin-left: -7px; border-radius: 7px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--destaque) 70%, transparent) 60%, var(--destaque));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--destaque) 60%, transparent);
+  animation-name: obra-tinta-anda; animation-fill-mode: both; animation-timing-function: cubic-bezier(.45, 0, .55, 1);
+}
+@keyframes obra-tinta-anda { from { transform: translateX(var(--x0)); opacity: 1; } 92% { opacity: 1; } to { transform: translateX(var(--x1)); opacity: 0; } }
+
+/* ---------- a mágica: o anel que sai da ponta da varinha ---------- */
+.obra-onda { position: absolute; width: 0; height: 0; }
+.obra-onda::before, .obra-onda::after {
+  content: ''; position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%;
+  border: 2px solid rgba(155, 123, 255, .75); animation: obra-onda .8s ease-out forwards;
+}
+.obra-onda::after { border-color: rgba(255, 209, 102, .7); animation-delay: .15s; opacity: 0; }
+@keyframes obra-onda { from { transform: scale(.1); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+
+/* ---------- partículas: faíscas, poeira, estrelas e confete ---------- */
+.obra-particula { position: absolute; width: 0; height: 0; }
+.obra-particula i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; rotate: var(--a);
+  background: var(--destaque); box-shadow: 0 0 8px var(--destaque); animation: obra-faisca .7s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.obra-particula.faisca i:nth-child(even) { background: #8ea2ff; box-shadow: 0 0 8px #8ea2ff; }
+@keyframes obra-faisca { from { transform: translateX(4px) scale(1); opacity: 1; } to { transform: translateX(34px) scale(.2); opacity: 0; } }
+.obra-particula.poeira i {
+  left: -7px; top: -7px; width: 14px; height: 14px; box-shadow: none; background: color-mix(in srgb, #b9a58c 70%, transparent);
+  animation: obra-poeira .8s ease-out forwards;
+}
+@keyframes obra-poeira { from { transform: translateX(2px) scale(.4); opacity: .9; } to { transform: translateX(28px) scale(1.5); opacity: 0; } }
+.obra-particula.estrela i {
+  left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 0; background: #ffd166; box-shadow: none;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: obra-estrela .9s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.obra-particula.estrela i:nth-child(odd) { background: #c9b6ff; }
+@keyframes obra-estrela { from { transform: translateX(0) scale(.3) rotate(0); opacity: 1; } to { transform: translateX(46px) scale(1) rotate(180deg); opacity: 0; } }
+.obra-particula.confete i {
+  left: -3px; top: -5px; width: 6px; height: 10px; border-radius: 2px; box-shadow: none;
+  background: hsl(calc(var(--j) * 47) 85% 60%); animation: obra-confete 1.3s cubic-bezier(.15, .6, .35, 1) forwards;
+}
+@keyframes obra-confete {
+  from { transform: translateX(0) rotate(0); opacity: 1; }
+  60% { opacity: 1; }
+  to { transform: translateX(70px) translateY(30px) rotate(540deg); opacity: 0; }
+}
 
 /* ---------- o Kairo voando de um bloco para o outro ---------- */
 .obra-kairo {
@@ -29,19 +112,19 @@
   opacity: 0; transition-property: transform; transition-timing-function: cubic-bezier(.45, 0, .3, 1); will-change: transform;
 }
 .obra-kairo.visivel { opacity: 1; }
-.obra-kairo.modo-voa { transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
+.obra-kairo.modo-voa, .obra-kairo.modo-aceno { transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
 .obra-kairo.modo-volta { transition-timing-function: cubic-bezier(.6, 0, .3, 1); }
 .obra-kairo.modo-chega .kairo-construtor { animation: kc-chega .55s var(--mola-salto) both; }
 .obra-kairo.modo-volta .kairo-construtor { animation: kc-volta .85s ease forwards; }
-@keyframes kc-chega { from { transform: scale(.55); opacity: 0; } }
-@keyframes kc-volta { 70% { transform: scale(.9); opacity: 1; } to { transform: scale(.7); opacity: 0; } }
+@keyframes kc-chega { from { scale: .55; opacity: 0; } }
+@keyframes kc-volta { 70% { scale: .9; opacity: 1; } to { scale: .7; opacity: 0; } }
 
 /* a fala dele: anda junto (mesmo tempo e mesma curva), mas o centro fica preso do lado de dentro da página */
 .obra-fala-trilho {
   position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1;
   transition-property: transform; transition-timing-function: cubic-bezier(.45, 0, .3, 1); will-change: transform;
 }
-.obra-fala-trilho.modo-voa { transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
+.obra-fala-trilho.modo-voa, .obra-fala-trilho.modo-aceno { transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
 .obra-fala-trilho.modo-volta { transition-timing-function: cubic-bezier(.6, 0, .3, 1); }
 .obra-fala {
   position: absolute; left: 0; bottom: 0; translate: -50% 0; width: max-content; max-width: 210px;
@@ -52,50 +135,94 @@
 .obra-fala.embaixo { bottom: auto; top: 0; }
 @keyframes obra-fala { from { opacity: 0; transform: translateY(6px) scale(.85); } }
 
-/* as faíscas de quando um bloco fica pronto */
-.obra-faisca { position: absolute; width: 0; height: 0; }
-.obra-faisca i {
-  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; rotate: var(--a);
-  background: var(--destaque); box-shadow: 0 0 8px var(--destaque); animation: obra-faisca .7s cubic-bezier(.2, .7, .3, 1) forwards;
-}
-.obra-faisca i:nth-child(even) { background: #8ea2ff; box-shadow: 0 0 8px #8ea2ff; }
-@keyframes obra-faisca { from { transform: translateX(4px) scale(1); opacity: 1; } to { transform: translateX(34px) scale(.2); opacity: 0; } }
-
-/* ---------- o Kairo de obra: a bolinha, os bracinhos e o lápis ---------- */
+/* ---------- o Kairo de obra: a bolinha, os bracinhos e o que cada jeito pede ---------- */
 .kairo-construtor {
   --kt: 52px;
   position: relative; display: block; width: var(--kt); height: var(--kt);
   animation: kc-boia 1.7s ease-in-out infinite;
 }
-.kairo-construtor > .kairo { position: relative; z-index: 1; }
-.kc-bracos {
-  position: absolute; z-index: 0; left: calc(var(--kt) * -.4); top: calc(var(--kt) * -.4); width: calc(var(--kt) * 1.8); height: calc(var(--kt) * 1.8);
-  overflow: visible; filter: drop-shadow(0 1px 2px rgba(35, 66, 220, .35));
+.kc-efeito { position: relative; display: block; width: 100%; height: 100%; }
+.kc-efeito > .kairo { position: relative; z-index: 1; }
+.kc-bracos, .kc-frente {
+  position: absolute; left: calc(var(--kt) * -.4); top: calc(var(--kt) * -.4); width: calc(var(--kt) * 1.8); height: calc(var(--kt) * 1.8);
+  overflow: visible; pointer-events: none;
 }
+.kc-bracos { z-index: 0; filter: drop-shadow(0 1px 2px rgba(35, 66, 220, .35)); }
+.kc-frente { z-index: 2; filter: drop-shadow(0 1px 1.5px rgba(20, 30, 80, .3)); }
 .kc-braco path { fill: none; stroke: #7d93ff; stroke-width: 10; stroke-linecap: round; }
-.kc-braco circle { fill: #fff; stroke: #9fb0ff; stroke-width: 3; }
+.kc-braco > circle { fill: #fff; stroke: #9fb0ff; stroke-width: 3; }
 .kc-braco { transform-box: view-box; transition: transform .3s var(--mola-salto); }
 .kc-esq { transform-origin: 52px 104px; }
 .kc-dir { transform-origin: 128px 104px; }
+.kc-ferramenta { transition: opacity .2s; }
+.modo-chega .kc-ferramenta, .modo-volta .kc-ferramenta, .modo-contas .kc-ferramenta { opacity: 0; }
 .kc-lapis rect { fill: #ffd166; stroke: #c9962c; stroke-width: 1.2; }
 .kc-lapis path { fill: #4a3b2a; }
-.kc-lapis { opacity: 0; transition: opacity .2s; }
-.modo-pinta .kc-lapis, .modo-voa .kc-lapis { opacity: 1; }
+.kc-martelo .cabo { fill: #b07a43; stroke: #7d5427; stroke-width: 1.2; }
+.kc-martelo .cabeca { fill: #9aa3b5; stroke: #5d6578; stroke-width: 1.5; }
+.kc-varinha path:first-child { fill: none; stroke: #2b2b3a; stroke-width: 5; stroke-linecap: round; }
+.kc-varinha .ponta { fill: #ffd166; stroke: #e0a92a; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: kc-brilha 1s ease-in-out infinite; }
+.kc-rolo .cabo { fill: none; stroke: #6b7385; stroke-width: 4; stroke-linejoin: round; }
+.kc-rolo .rolo { fill: var(--destaque); stroke: color-mix(in srgb, var(--destaque) 60%, #000); stroke-width: 2; }
+@keyframes kc-brilha { 0%, 100% { scale: 1; rotate: 0deg; } 50% { scale: 1.3; rotate: 25deg; } }
+
+/* os chapéus e o notebook */
+.kc-capacete .casco { fill: #ffc93c; stroke: #d99a00; stroke-width: 2; }
+.kc-capacete .friso { fill: #ffe08a; }
+.kc-capacete .aba { fill: #ffb800; stroke: #d99a00; stroke-width: 1.5; }
+.kc-chapeu-mago .cone { fill: #6c3cf3; stroke: #4b22c4; stroke-width: 2; stroke-linejoin: round; }
+.kc-chapeu-mago .aba { fill: #5a2fd6; stroke: #4b22c4; stroke-width: 1.5; }
+.kc-chapeu-mago .estrela { fill: #ffd166; }
+.kc-chapeu-jornal .papel { fill: #f6f2e8; stroke: #c9c2b3; stroke-width: 2; stroke-linejoin: round; }
+.kc-chapeu-jornal .letras { fill: none; stroke: #b8b0a0; stroke-width: 2.5; stroke-linecap: round; }
+.kc-chapeu-jornal .faixa { fill: #e8dfcc; stroke: #c9c2b3; stroke-width: 1.5; }
+.kc-notebook .tampa { fill: #2b3350; stroke: #4a5680; stroke-width: 2; }
+.kc-notebook .logo { fill: #8ea2ff; font: 800 15px ui-monospace, monospace; }
+.kc-notebook .base { fill: #c9d1e8; stroke: #9aa6c8; stroke-width: 1.5; }
+.kc-notebook .mao { fill: #fff; stroke: #9fb0ff; stroke-width: 3; opacity: 0; transition: opacity .15s; }
+.estilo-codigo:is(.modo-trabalha, .modo-contas) .kc-notebook .mao { opacity: 1; }
+.estilo-codigo:is(.modo-trabalha, .modo-contas) .mao-esq { animation: kc-tecla .16s ease-in-out infinite alternate; }
+.estilo-codigo:is(.modo-trabalha, .modo-contas) .mao-dir { animation: kc-tecla .16s ease-in-out .08s infinite alternate; }
+@keyframes kc-tecla { from { translate: 0 0; } to { translate: 0 -6px; } }
+/* a luz da tela no rosto dele, enquanto programa */
+.estilo-codigo.modo-trabalha .kc-efeito::after {
+  content: ''; position: absolute; z-index: 1; left: 15%; right: 15%; bottom: 8%; height: 40%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(142, 220, 255, .55), transparent); animation: kc-luz-tela .5s ease-in-out infinite alternate;
+}
+@keyframes kc-luz-tela { from { opacity: .6; } to { opacity: 1; } }
 
 /* voando: os braços balançam */
 .modo-voa .kc-esq, .modo-chega .kc-esq { animation: kc-esq-voa .45s ease-in-out infinite alternate; }
 .modo-voa .kc-dir, .modo-chega .kc-dir { animation: kc-dir-voa .45s ease-in-out infinite alternate; }
 @keyframes kc-esq-voa { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
 @keyframes kc-dir-voa { from { transform: rotate(12deg); } to { transform: rotate(-14deg); } }
+/* acenando: tchauzinho com a mão direita */
+.modo-aceno .kc-dir { animation: kc-aceno .22s ease-in-out infinite alternate; }
+.modo-aceno .kc-esq { transform: rotate(-10deg); }
+@keyframes kc-aceno { from { transform: rotate(-95deg); } to { transform: rotate(-60deg); } }
 /* fazendo as contas: batuca com as duas mãos */
 .modo-contas .kc-esq { animation: kc-esq-conta .24s ease-in-out infinite alternate; }
 .modo-contas .kc-dir { animation: kc-dir-conta .24s ease-in-out .12s infinite alternate; }
 @keyframes kc-esq-conta { from { transform: rotate(-30deg); } to { transform: rotate(-8deg); } }
 @keyframes kc-dir-conta { from { transform: rotate(30deg); } to { transform: rotate(8deg); } }
-/* pintando: o braço do lápis vai e vem, o outro segura firme */
-.modo-pinta .kc-dir { animation: kc-pinta .3s ease-in-out infinite alternate; }
-.modo-pinta .kc-esq { transform: rotate(22deg); }
+/* trabalhando, cada ferramenta do seu jeito */
+.estilo-lapis.modo-trabalha .kc-dir { animation: kc-pinta .3s ease-in-out infinite alternate; }
+.estilo-lapis.modo-trabalha .kc-esq { transform: rotate(22deg); }
 @keyframes kc-pinta { from { transform: rotate(-46deg); } to { transform: rotate(18deg); } }
+.estilo-tijolos.modo-trabalha .kc-dir { animation: kc-martela .23s cubic-bezier(.6, 0, .9, .6) infinite alternate; }
+.estilo-tijolos.modo-trabalha .kc-esq { transform: rotate(-20deg); }
+@keyframes kc-martela { from { transform: rotate(-80deg); } to { transform: rotate(22deg); } }
+.estilo-magia.modo-trabalha .kc-dir { animation: kc-varinha .6s ease-in-out infinite; }
+.estilo-magia.modo-trabalha .kc-esq { animation: kc-esq-voa .6s ease-in-out infinite alternate; }
+@keyframes kc-varinha {
+  0% { transform: rotate(-60deg); } 25% { transform: rotate(-20deg) translate(4px, -4px); }
+  50% { transform: rotate(-60deg) translate(8px, 0); } 75% { transform: rotate(-95deg) translate(4px, 4px); } 100% { transform: rotate(-60deg); }
+}
+.estilo-rolo.modo-trabalha .kc-dir { animation: kc-rola .28s ease-in-out infinite alternate; }
+.estilo-rolo.modo-trabalha .kc-esq { transform: rotate(-30deg); }
+@keyframes kc-rola { from { transform: rotate(-22deg) translateY(-6px); } to { transform: rotate(-8deg) translateY(6px); } }
+.estilo-codigo.modo-trabalha .kc-esq { transform: rotate(-60deg); }
+.estilo-codigo.modo-trabalha .kc-dir { transform: rotate(60deg); }
 /* pronto: os dois braços para cima */
 .modo-festa .kc-esq { animation: kc-esq-festa .3s ease-in-out infinite alternate; }
 .modo-festa .kc-dir { animation: kc-dir-festa .3s ease-in-out infinite alternate; }
@@ -103,8 +230,33 @@
 @keyframes kc-dir-festa { from { transform: rotate(-42deg); } to { transform: rotate(-72deg); } }
 .modo-volta .kc-braco { transform: scale(.5); }
 @keyframes kc-boia { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.modo-trabalha.kairo-construtor { animation-duration: .5s; }
 
-/* os sinais de conta que saem das mãos */
+/* ---------- os efeitos de uma vez só ---------- */
+.kc-efeito.ef-pulo { animation: kc-pulo .5s cubic-bezier(.3, 0, .4, 1); }
+@keyframes kc-pulo {
+  0% { transform: scale(1.12, .88); } 30% { transform: translateY(-30%) scale(.94, 1.06); }
+  65% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; }
+}
+.kc-efeito.ef-giro { animation: kc-giro .55s cubic-bezier(.4, 0, .3, 1); }
+@keyframes kc-giro { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.kc-efeito.ef-susto { animation: kc-susto .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes kc-susto { 0% { transform: scale(1); } 30% { transform: scale(1.18) translateY(-8%); } 100% { transform: none; } }
+.kc-suor {
+  position: absolute; z-index: 3; right: 4%; top: 8%; width: calc(var(--kt) * .16); height: calc(var(--kt) * .22);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: linear-gradient(#cdeeff, #6cc6ff); box-shadow: 0 0 0 1.5px #fff;
+  animation: kc-suor .9s ease-in forwards;
+}
+@keyframes kc-suor { from { opacity: 0; transform: translateY(-4px) scale(.4); } 25% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(calc(var(--kt) * .45)); } }
+.kc-ideia {
+  position: absolute; z-index: 3; left: 50%; top: calc(var(--kt) * -.62); width: calc(var(--kt) * .46); height: calc(var(--kt) * .46);
+  translate: -50% 0; display: grid; place-items: center; border-radius: 50%; background: #ffd166;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, .35), 0 0 18px rgba(255, 209, 102, .9); animation: kc-ideia .9s var(--mola-salto) forwards;
+}
+.kc-ideia svg { width: 70%; height: 70%; fill: #fff6d6; stroke: #a87400; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes kc-ideia { 0% { transform: scale(0); opacity: 0; } 25% { transform: scale(1.15); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-6px) scale(.9); opacity: 0; } }
+
+/* os sinais de conta (ou de código) que saem das mãos */
 .kc-contas { position: absolute; z-index: 2; left: 50%; top: 8%; width: 0; height: 0; }
 .kc-contas i {
   position: absolute; left: -.3em; font-style: normal; font-weight: 800; font-size: calc(var(--kt) * .27); line-height: 1;
