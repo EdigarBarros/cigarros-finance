@@ -448,16 +448,25 @@ dia, cotação nova e dados chegando do banco não contam como mudança: só ren
 "O que mudou" compara com o retrato da última visita (guardado no navegador, só números).
 
 **O Kairo redesenhando a tela** (`components/ObraDoKairo.tsx` e `obra-do-kairo.css`; quando roda: `useRedesenho` em
-`pages/Analise.tsx`; computador e celular; refeito em 30/11/2026). O Kairo sai do lugar dele no topo (no celular, da faixa),
-com dois bracinhos e um lápis, e redesenha a tela na frente da pessoa: lê o que mudou (ou busca de novo, no Atualizar) e
-refaz as contas (os braços batucam e saem sinais de conta das mãos); os blocos à vista viram uma planta tracejada em papel
-quadriculado e ele voa de um para o outro, de cima para baixo, desenhando cada um (o bloco aparece de cima para baixo
-enquanto ele desce pintando, com faíscas no fim); a fala dele conta o passo ("Desenhando 2 de 3…"); no fim comemora e volta
-para o lugar. Só entra na obra o que está na tela (os blocos de baixo ficam prontos), a camada é recortada na página e o
-Kairo e a fala nunca passam da borda: a montagem antiga (uma luz que descia a página inteira e cartões montando fora da
-vista, no celular toda embaixo do topo colorido) acontecia quase toda fora da tela. A obra espera a abertura do app sair, e
-mexe nos blocos só pela Web Animations API (opacidade, `transform` e `clip-path`), sem trocar classe nem a animação de CSS
-deles; cancelada (a pessoa saiu da aba), a tela volta ao que era.
+`pages/Analise.tsx`; computador e celular; refeito em 30/11/2026, cinco jeitos em 01/12/2026). O Kairo sai do lugar dele
+no topo (no celular, da faixa), com dois bracinhos, acena ("Deixa comigo!"), lê o que mudou (ou busca de novo, no
+Atualizar), refaz as contas batucando e tem uma ideia (a lâmpada acende). Os blocos à vista viram uma planta tracejada e ele
+refaz um por um, de cima para baixo, de um dos **cinco jeitos**, sorteado sem repetir o da vez anterior
+(`opuscash:obra:ultimo` no navegador; `opuscash:obra:estilo` fixa um jeito, para testes):
+- **lápis**: o bloco aparece de cima para baixo enquanto ele desce pintando na diagonal;
+- **código**: com um notebook (as mãozinhas digitando, a luz da tela no rosto), o "código" do bloco aparece letra por letra
+  num editor no lugar dele (`codigoDe`: o nome do bloco vira o componente; título, um número, gráfico e botão viram
+  propriedades) e "compila" num brilho verde no bloco de verdade;
+- **tijolos**: de capacete, martela de baixo para cima e o bloco sobe fileira por fileira, soltando poeira (planta de tijolinhos);
+- **mágica**: de chapéu de mago, gira a varinha e o bloco se abre num círculo a partir da ponta dela, com anel e estrelas;
+- **rolo**: de chapéu de jornal, passa o rolo da esquerda para a direita, com a beirada da tinta molhada.
+Entre os blocos ele dá pirueta nos voos longos e reage (pulinho, piscadela, susto; suor e "Esse deu trabalho!" no bloco
+grande; "Ficou bom!", "Mais um!"…); a fala conta o passo ("Programando 2 de 3…"). No fim comemora com confete e volta para
+o lugar. Só entra na obra o que está na tela (os blocos de baixo ficam prontos), a camada é recortada na página e o Kairo e
+a fala nunca passam da borda: a montagem antiga (uma luz que descia a página inteira e cartões montando fora da vista, no
+celular toda embaixo do topo colorido) acontecia quase toda fora da tela. A obra espera a abertura do app sair, e mexe nos
+blocos só pela Web Animations API (opacidade, `transform` e `clip-path`), sem trocar classe nem a animação de CSS deles;
+cancelada (a pessoa saiu da aba), a tela volta ao que era.
 
 Quando ela roda:
 - ao abrir a aba depois de uma mudança feita em outra tela (uma vez por mudança) ou, na primeira visita da sessão, com algo
@@ -729,7 +738,7 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   "Esconder o Kairo" (grava `kairo-flutuante` em `perfil.dispensadas`; o interruptor "Mostrar o Kairo nas outras telas", no
   pé do Consultor, traz de volta). Fica escondido enquanto o aviso "Analisei a mudança" está na tela, porque ali quem fala já é ele.
 - **Onde mais ele aparece**: o topo do Consultor (ele grande, com o nome; pensando enquanto a tela se refaz; no celular, uma
-  faixa com ele e a primeira frase do resumo), o Kairo de obra (com bracinhos e lápis, redesenhando a tela; veja "O Kairo redesenhando a tela"), "Kairo diz" no Planejar o mês
+  faixa com ele e a primeira frase do resumo), o Kairo de obra (com bracinhos, de lápis, notebook, capacete, chapéu de mago ou rolo, redesenhando a tela; veja "O Kairo redesenhando a tela"), "Kairo diz" no Planejar o mês
   (comemora com o mês fechado, preocupado com conta atrasando), o aviso na hora da decisão ("Kairo:"), o "Analisei a
   mudança" (pensa e depois mostra a cara da nota), a orientação da Início, o selo da nota em "Saúde do seu dinheiro", os
   conselhos no cartão do menu lateral e o ícone da aba Consultor (o `kairo` do `Icone.tsx`). A aba continua chamada "Consultor".

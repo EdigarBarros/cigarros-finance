@@ -19626,5 +19626,65 @@
   "Há novidades": {
     "en": "There is something new",
     "es": "Hay novedades"
+  },
+  "Deixa comigo!": {
+    "en": "Leave it to me!",
+    "es": "¡Déjamelo a mí!"
+  },
+  "Escrevendo o código…": {
+    "en": "Writing the code…",
+    "es": "Escribiendo el código…"
+  },
+  "Programando a tela…": {
+    "en": "Coding the screen…",
+    "es": "Programando la pantalla…"
+  },
+  "Programando {0} de {1}…": {
+    "en": "Coding {0} of {1}…",
+    "es": "Programando {0} de {1}…"
+  },
+  "Construindo a tela…": {
+    "en": "Building the screen…",
+    "es": "Construyendo la pantalla…"
+  },
+  "Construindo {0} de {1}…": {
+    "en": "Building {0} of {1}…",
+    "es": "Construyendo {0} de {1}…"
+  },
+  "Fazendo mágica…": {
+    "en": "Doing some magic…",
+    "es": "Haciendo magia…"
+  },
+  "Mágica {0} de {1}…": {
+    "en": "Magic {0} of {1}…",
+    "es": "Magia {0} de {1}…"
+  },
+  "Pintando a tela…": {
+    "en": "Painting the screen…",
+    "es": "Pintando la pantalla…"
+  },
+  "Pintando {0} de {1}…": {
+    "en": "Painting {0} of {1}…",
+    "es": "Pintando {0} de {1}…"
+  },
+  "Ficou bom!": {
+    "en": "Looks good!",
+    "es": "¡Quedó bien!"
+  },
+  "Mais um!": {
+    "en": "One more!",
+    "es": "¡Uno más!"
+  },
+  "Olha que bonito!": {
+    "en": "Look how nice!",
+    "es": "¡Mira qué bonito!"
+  },
+  "Caprichei.": {
+    "en": "Nailed it.",
+    "es": "Me esmeré."
+  },
+  "Esse deu trabalho!": {
+    "en": "That one was work!",
+    "es": "¡Ese costó trabajo!"
   }
 }

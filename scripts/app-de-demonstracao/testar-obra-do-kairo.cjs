@@ -2,7 +2,8 @@
 // mudado desde a última visita ele sai do topo, redesenha só o que está na tela e volta; o tempo todo ele fica dentro da
 // janela (no computador e no celular, sem rolagem de lado); a obra espera a abertura do app; sem mudança, nada anima; o
 // botão Atualizar busca de novo (pega um lançamento feito "em outro aparelho") e diz "Tudo em dia!" quando nada mudou;
-// no fim nenhum bloco fica escondido; com "Animações reduzidas" não há obra, mas o Atualizar funciona. Nada dá erro na página.
+// no fim nenhum bloco fica escondido; os cinco jeitos (lápis, código, tijolos, mágica, rolo) ficam dentro da janela e o jeito
+// não repete o da vez anterior; com "Animações reduzidas" não há obra, mas o Atualizar funciona. Nada dá erro na página.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-obra-do-kairo.cjs
 // Com FOTOS=pasta, salva capturas.
 const path = require('path')
@@ -12,6 +13,8 @@ const demo = require(R + '/scripts/app-de-demonstracao/dados-de-demonstracao.cjs
 const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) process.exitCode = 1 }
 const esperar = (p, ms = 700) => p.waitForTimeout(ms)
 const FOTOS = process.env.FOTOS
+/** O que ele diz enquanto faz um bloco, em qualquer um dos cinco jeitos. */
+const FAZENDO = /Desenhando|Programando|Construindo|Mágica|Pintando/
 const foto = async (p, nome) => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, nome + '.png') }) }
 
 /** Faz o navegador lembrar de uma visita anterior com outra nota e outras dívidas (a próxima abertura tem "o que mudou"). */
@@ -28,7 +31,7 @@ const visitaAntiga = (p) => p.evaluate(() => {
 async function acompanhar(p, { pe = 0 } = {}) {
   const r = { viu: false, falas: new Set(), fora: [], ladoMax: 0, tempo: 0 }
   const t0 = Date.now()
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 160; i++) {
     await esperar(p, 150)
     const m = await p.evaluate(() => {
       const k = document.querySelector('.obra-kairo.visivel .kairo-construtor')?.getBoundingClientRect()
@@ -48,6 +51,7 @@ async function acompanhar(p, { pe = 0 } = {}) {
     if (r.viu && !m.obra) break
   }
   r.tempo = Date.now() - t0
+  r.acabou = !(await p.locator('.obra').count())
   return r
 }
 
@@ -79,7 +83,7 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
       ok(!kairoAtrasDaAbertura, 'computador: a obra espera a abertura do app sair')
       const r = await acompanhar(p)
       ok(r.viu, `computador: com mudança desde a última visita, o Kairo redesenha a tela (${r.tempo} ms)`)
-      ok([...r.falas].some((f) => /Desenhando/.test(f)) && r.falas.has('Pronto, tela nova!'), `computador: ele conta o que faz (${[...r.falas].join(' · ')})`)
+      ok([...r.falas].some((f) => FAZENDO.test(f)) && r.falas.has('Pronto, tela nova!'), `computador: ele conta o que faz (${[...r.falas].join(' · ')})`)
       ok(!r.fora.length, `computador: o Kairo e a fala ficam dentro da janela ${r.fora.slice(0, 3).join(' | ')}`)
       ok(r.ladoMax <= 0, `computador: sem rolagem de lado durante a obra (${r.ladoMax})`)
       await esperar(p, 300)
@@ -111,6 +115,26 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
       ok(/previsão do mês/i.test(mudou), 'computador: "o que mudou" mostra a mudança que veio do banco')
       const pe2 = await tudoDePe(p, '.an-cabecalho .kairo')
       ok(pe2.apagados === 0, 'computador: depois do Atualizar, nada ficou apagado')
+      // os cinco jeitos, um de cada vez (fixados no navegador), pelo Atualizar
+      for (const [jeito, fala] of [['lapis', /Desenhando/], ['codigo', /Programando/], ['tijolos', /Construindo/], ['magia', /Mágica/], ['rolo', /Pintando/]]) {
+        await p.evaluate((j) => localStorage.setItem('opuscash:obra:estilo', j), jeito)
+        await p.locator('.an-atualizar').click()
+        const j = await acompanhar(p)
+        ok([...j.falas].some((f) => fala.test(f)) && j.falas.has('Tudo em dia!'), `computador, jeito ${jeito}: faz os blocos e termina (${[...j.falas].join(' · ')})`)
+        ok(!j.fora.length && j.ladoMax <= 0, `computador, jeito ${jeito}: tudo dentro da janela ${j.fora.slice(0, 3).join(' | ')}`)
+        const pe3 = await tudoDePe(p, '.an-cabecalho .kairo')
+        ok(pe3.apagados === 0 && pe3.obra === 0 && await p.locator('.obra-codigo').count() === 0, `computador, jeito ${jeito}: no fim nada apagado nem sobrando`)
+      }
+      await p.evaluate(() => localStorage.removeItem('opuscash:obra:estilo'))
+      // sem fixar, o jeito muda de uma vez para a outra
+      const sorteados = []
+      for (let i = 0; i < 3; i++) {
+        await p.locator('.an-atualizar').click()
+        await esperar(p, 400)
+        sorteados.push(await p.evaluate(() => localStorage.getItem('opuscash:obra:ultimo')))
+        await acompanhar(p)
+      }
+      ok(sorteados[0] !== sorteados[1] && sorteados[1] !== sorteados[2], `computador: o jeito nunca repete o da vez anterior (${sorteados.join(' → ')})`)
       ok(!erros.length, `computador: sem erro na página ${erros.join(' | ')}`)
     } finally { await t.fechar() }
   }
@@ -138,10 +162,13 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
       const pe = await tudoDePe(p, '.an-kairo-faixa .kairo')
       ok(pe.apagados === 0 && pe.casa === '1', 'celular: no fim, nada apagado e o Kairo de volta na faixa dele')
       await foto(p, 'celular-depois')
-      // Atualizar pelo botão redondo
-      await p.locator('.an-kairo-faixa .an-atualizar').click()
-      const a = await acompanhar(p)
-      ok(a.falas.has('Tudo em dia!') && !a.fora.length, `celular: Atualizar redesenha dentro da tela (${[...a.falas].join(' · ')})`)
+      // Atualizar pelo botão redondo, em cada um dos cinco jeitos
+      for (const jeito of ['lapis', 'codigo', 'tijolos', 'magia', 'rolo']) {
+        await p.evaluate((j) => localStorage.setItem('opuscash:obra:estilo', j), jeito)
+        await p.locator('.an-kairo-faixa .an-atualizar').click()
+        const a = await acompanhar(p)
+        ok(a.falas.has('Tudo em dia!') && !a.fora.length && a.ladoMax <= 0, `celular, jeito ${jeito}: Atualizar redesenha dentro da tela ${a.fora.slice(0, 3).join(' | ')}`)
+      }
       ok(!erros.length, `celular: sem erro na página ${erros.join(' | ')}`)
     } finally { await t.fechar() }
   }
