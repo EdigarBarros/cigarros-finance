@@ -451,23 +451,32 @@ dia, cotação nova e dados chegando do banco não contam como mudança: só ren
 `pages/Analise.tsx`; computador e celular; refeito em 30/11/2026, cinco jeitos em 01/12/2026). O Kairo sai do lugar dele
 no topo (no celular, da faixa), com dois bracinhos, acena ("Deixa comigo!"), lê o que mudou (ou busca de novo, no
 Atualizar), refaz as contas batucando e tem uma ideia (a lâmpada acende). Os blocos à vista viram uma planta tracejada e ele
-refaz um por um, de cima para baixo, de um dos **cinco jeitos**, em rodízio (código, lápis, tijolos, rolo, mágica; a
+refaz um por um, de cima para baixo, de um dos **cinco jeitos**, em rodízio (código, lápis, tijolos, rolo e mágica; a
 posição fica em `opuscash:obra:vez` no navegador; `opuscash:obra:estilo` fixa um jeito, para testes). Era sorteio, mas
 recarregando a aba duas ou três vezes o dono via sempre os mesmos dois:
-- **lápis**: o bloco aparece de cima para baixo enquanto ele desce pintando na diagonal;
-- **código**: com um notebook (as mãozinhas digitando, a luz da tela no rosto), o "código" do bloco aparece letra por letra
-  num editor no lugar dele (`codigoDe`: o nome do bloco vira o componente; título, um número, gráfico e botão viram
-  propriedades) e "compila" num brilho verde no bloco de verdade;
-- **tijolos**: de capacete, martela de baixo para cima e o bloco sobe fileira por fileira, soltando poeira (planta de tijolinhos);
-- **mágica**: de chapéu de mago, gira a varinha e o bloco se abre num círculo a partir da ponta dela, com anel e estrelas;
-- **rolo**: de chapéu de jornal, passa o rolo da esquerda para a direita, com a beirada da tinta molhada.
-Entre os blocos ele dá pirueta nos voos longos e reage (pulinho, piscadela, susto; suor e "Esse deu trabalho!" no bloco
-grande; "Ficou bom!", "Mais um!"…); a fala conta o passo ("Programando 2 de 3…"). No fim comemora com confete e volta para
-o lugar. Só entra na obra o que está na tela (os blocos de baixo ficam prontos), a camada é recortada na página e o Kairo e
-a fala nunca passam da borda: a montagem antiga (uma luz que descia a página inteira e cartões montando fora da vista, no
-celular toda embaixo do topo colorido) acontecia quase toda fora da tela. A obra espera a abertura do app sair, e mexe nos
-blocos só pela Web Animations API (opacidade, `transform` e `clip-path`), sem trocar classe nem a animação de CSS deles;
-cancelada (a pessoa saiu da aba), a tela volta ao que era.
+- **código**: de óculos, com um notebook (as duas mãos no teclado, a luz da tela no rosto), o "código" do bloco aparece
+  letra por letra num editor no lugar dele, com barra de janela (`Nome.tsx`), números de linha e status (`codigoDe`: o nome
+  do bloco vira o componente; título, um número, gráfico e botão viram propriedades); símbolos pulam do teclado para o
+  editor; uma vez por obra ele acha um bug ("Ops, um bug!", sublinhado vermelho), corrige ("Corrigido!", ✓) e "compila"
+  num brilho verde no bloco de verdade;
+- **lápis**: contorna a borda do bloco e depois o desenha de cima para baixo, na diagonal, soltando raspas de grafite;
+- **tijolos**: de capacete, martela de baixo para cima; a cada martelada ("TOC!", "TUM!") cai uma fileira de tijolos que
+  vira o bloco, com poeira (planta de tijolinhos);
+- **rolo**: de chapéu de jornal, molha o rolo num balde, pinta da esquerda para a direita (a beirada molhada anda junto, a
+  tinta pinga) e fica com um respingo na bochecha;
+- **mágica**: de chapéu de mago (que balança), "Abracadabra!", "PLIM!": a varinha abre o bloco num círculo, com anel,
+  fumaça e uma chuva de estrelas.
+Em todos: acena ao sair ("Deixa comigo!"), lê o "o que mudou" passando por cima dele com uma lupa (e busca com a lupa no
+Atualizar), batuca as contas e acende a lâmpada da ideia, inclina na direção do voo e solta uma nuvenzinha ao decolar, dá
+pirueta nos voos longos, dá um tapinha em cada bloco pronto e reage (pulinho, piscadela, susto; suor e "Esse deu
+trabalho!" no bloco grande; "Ficou bom!", "Mais um!"…), fica corado quando está feliz e os olhos seguem o mouse. No fim
+comemora com confete, faz uma reverência e volta para o lugar. **Interações**: clicar no Kairo faz cócegas (ele reage e
+volta ao trabalho); "Pular" (no canto da tela; no celular, acima das abas) ou Esc termina na hora, esperando a busca do
+Atualizar, se ela estiver no meio. Só entra na obra o que está na tela (os blocos de baixo ficam prontos), a camada é
+recortada na página e o Kairo e a fala nunca passam da borda: a montagem antiga (uma luz que descia a página inteira e
+cartões montando fora da vista, no celular toda embaixo do topo colorido) acontecia quase toda fora da tela. A obra espera
+a abertura do app sair, e mexe nos blocos só pela Web Animations API (opacidade, `transform` e `clip-path`), sem trocar
+classe nem a animação de CSS deles; cancelada (a pessoa saiu da aba ou pulou), a tela volta ao que era.
 
 Quando ela roda:
 - ao abrir a aba depois de uma mudança feita em outra tela (uma vez por mudança) ou, na primeira visita da sessão, com algo

@@ -19686,5 +19686,61 @@
   "Esse deu trabalho!": {
     "en": "That one was work!",
     "es": "¡Ese costó trabajo!"
+  },
+  "Hihi! Faz cócegas!": {
+    "en": "Hehe! That tickles!",
+    "es": "¡Jiji! ¡Me hace cosquillas!"
+  },
+  "Ei, tô trabalhando!": {
+    "en": "Hey, I'm working!",
+    "es": "¡Oye, estoy trabajando!"
+  },
+  "Já já fica pronto!": {
+    "en": "Almost done!",
+    "es": "¡Ya casi está!"
+  },
+  "Ops, um bug!": {
+    "en": "Oops, a bug!",
+    "es": "¡Uy, un bug!"
+  },
+  "Corrigido!": {
+    "en": "Fixed!",
+    "es": "¡Corregido!"
+  },
+  "Corrigido": {
+    "en": "Fixed",
+    "es": "Corregido"
+  },
+  "1 problema": {
+    "en": "1 problem",
+    "es": "1 problema"
+  },
+  "Compilando…": {
+    "en": "Compiling…",
+    "es": "Compilando…"
+  },
+  "Digitando…": {
+    "en": "Typing…",
+    "es": "Escribiendo…"
+  },
+  "TOC!": {
+    "en": "BAM!",
+    "es": "¡TOC!"
+  },
+  "TUM!": {
+    "en": "THUD!",
+    "es": "¡PUM!"
+  },
+  "PLIM!": {
+    "en": "POOF!",
+    "es": "¡PLIN!"
+  },
+  "Abracadabra!": {
+    "en": "Abracadabra!",
+    "es": "¡Abracadabra!"
+  },
+  "Pular a animação (Esc)": {
+    "en": "Skip the animation (Esc)",
+    "es": "Saltar la animación (Esc)"
   }
 }
