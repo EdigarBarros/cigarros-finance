@@ -3,7 +3,7 @@
 // janela (no computador e no celular, sem rolagem de lado); a obra espera a abertura do app; sem mudança, nada anima; o
 // botão Atualizar busca de novo (pega um lançamento feito "em outro aparelho") e diz "Tudo em dia!" quando nada mudou;
 // no fim nenhum bloco fica escondido; os cinco jeitos (lápis, código, tijolos, mágica, rolo) ficam dentro da janela e o jeito
-// não repete o da vez anterior; com "Animações reduzidas" não há obra, mas o Atualizar funciona. Nada dá erro na página.
+// vem em rodízio (em cinco vezes, os cinco); com "Animações reduzidas" não há obra, mas o Atualizar funciona. Nada dá erro na página.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-obra-do-kairo.cjs
 // Com FOTOS=pasta, salva capturas.
 const path = require('path')
@@ -126,15 +126,16 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
         ok(pe3.apagados === 0 && pe3.obra === 0 && await p.locator('.obra-codigo').count() === 0, `computador, jeito ${jeito}: no fim nada apagado nem sobrando`)
       }
       await p.evaluate(() => localStorage.removeItem('opuscash:obra:estilo'))
-      // sem fixar, o jeito muda de uma vez para a outra
-      const sorteados = []
-      for (let i = 0; i < 3; i++) {
+      // sem fixar, os jeitos vêm em rodízio: em cinco vezes seguidas, os cinco
+      await p.evaluate(() => localStorage.removeItem('opuscash:obra:estilo'))
+      const vistos = []
+      for (let i = 0; i < 5; i++) {
         await p.locator('.an-atualizar').click()
         await esperar(p, 400)
-        sorteados.push(await p.evaluate(() => localStorage.getItem('opuscash:obra:ultimo')))
+        vistos.push(await p.evaluate(() => localStorage.getItem('opuscash:obra:vez')))
         await acompanhar(p)
       }
-      ok(sorteados[0] !== sorteados[1] && sorteados[1] !== sorteados[2], `computador: o jeito nunca repete o da vez anterior (${sorteados.join(' → ')})`)
+      ok(new Set(vistos).size === 5, `computador: em cinco vezes seguidas aparecem os cinco jeitos (${vistos.join(' → ')})`)
       ok(!erros.length, `computador: sem erro na página ${erros.join(' | ')}`)
     } finally { await t.fechar() }
   }

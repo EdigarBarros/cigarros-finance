@@ -7,7 +7,7 @@ import './obra-do-kairo.css'
 
 /*
  * A obra do Kairo: o Kairo sai do lugar dele no topo da tela, com dois bracinhos, e reconstrói a tela na frente da pessoa.
- * Cada vez ele usa um jeito (sorteado, sem repetir o da vez anterior):
+ * Cada vez ele usa um jeito, em rodízio (código, lápis, tijolos, rolo, mágica, e de novo):
  *   - lápis: desenha cada bloco de cima para baixo, descendo na diagonal;
  *   - código: digita num notebook; o código do bloco aparece letra por letra e "compila" no bloco de verdade;
  *   - tijolos: de capacete, martela de baixo para cima e o bloco sobe fileira por fileira, soltando poeira;
@@ -52,7 +52,11 @@ interface Opcoes {
   ancora?: string
 }
 
-/** Um jeito diferente da vez anterior (ou o fixado para testes). */
+/**
+ * O próximo jeito da fila (ou o fixado para testes). Em rodízio, não sorteado: no sorteio, quem recarregava a aba duas ou três
+ * vezes podia cair sempre nos mesmos dois. Assim, em cinco vezes seguidas a pessoa vê os cinco, começando pelo do código.
+ */
+const RODIZIO: EstiloDaObra[] = ['codigo', 'lapis', 'tijolos', 'rolo', 'magia']
 function escolherEstilo(): EstiloDaObra {
   const valido = (x: string | null): x is EstiloDaObra => ESTILOS_DA_OBRA.includes(x as EstiloDaObra)
   try {
@@ -60,12 +64,15 @@ function escolherEstilo(): EstiloDaObra {
     if (valido(fixo)) return fixo
   } catch { /* sem armazenamento */ }
   let ultimo: string | null = null
-  try { ultimo = localStorage.getItem('opuscash:obra:ultimo') } catch { /* sem armazenamento */ }
-  const opcoes = ESTILOS_DA_OBRA.filter((e) => e !== ultimo)
-  const e = opcoes[Math.floor(Math.random() * opcoes.length)]
-  try { localStorage.setItem('opuscash:obra:ultimo', e) } catch { /* sem armazenamento */ }
+  try { ultimo = localStorage.getItem('opuscash:obra:vez') } catch { /* sem armazenamento */ }
+  // sem armazenamento, cada pedido começa da fila de novo; por isso a posição também fica na memória da aba
+  const antes = valido(ultimo) ? ultimo : naMemoria
+  const e = antes ? RODIZIO[(RODIZIO.indexOf(antes) + 1) % RODIZIO.length] : RODIZIO[0]
+  naMemoria = e
+  try { localStorage.setItem('opuscash:obra:vez', e) } catch { /* sem armazenamento */ }
   return e
 }
+let naMemoria: EstiloDaObra | null = null
 
 export function useObraDoKairo(o: Opcoes) {
   const [pedido, setPedido] = useState<(PedidoDeObra & { n: number; trazer: boolean; estilo: EstiloDaObra }) | null>(null)

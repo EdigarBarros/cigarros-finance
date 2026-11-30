@@ -2601,3 +2601,12 @@ Fotos quadro a quadro de cada jeito e close do Kairo em cada modo (aceno, contas
 Drive só para assinar e apagada em seguida) e entregue ao Edigar; falta enviar no Play Console. Substitui o 2.9.8 (código
 36) se ele ainda não foi enviado. Conferido: "jar verified", SHA-256 da chave de upload, `versionName` 2.9.9, o código novo
 (`jeito-`) e o Supabase de produção.
+
+### 01/12/2026 — Claude — Obra do Kairo: rodízio em vez de sorteio, e app 3.0.0 (código 38)
+
+O dono só viu dois jeitos (mágica e construção) recarregando a aba: o sorteio escolhia qualquer um dos outros quatro, e em
+poucas recarregadas é fácil cair sempre nos mesmos. Agora é rodízio (`RODIZIO` em `components/ObraDoKairo.tsx`: código,
+lápis, tijolos, rolo, mágica; posição em `opuscash:obra:vez`, chave nova para todos começarem pelo código). Validação:
+`testar-obra-do-kairo.cjs` 46/46, com o caso novo "em cinco vezes seguidas aparecem os cinco jeitos". App Android 3.0.0
+(código 38): `.aab` assinado com a chave de upload (trazida do Drive só para assinar e apagada) e entregue ao Edigar;
+substitui o 2.9.8 e o 2.9.9 se ainda não foram enviados.
