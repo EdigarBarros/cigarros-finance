@@ -2564,3 +2564,10 @@ toda ficava embaixo do topo colorido (fora da tela). Na primeira visita da sess�
 - `Ctx.atualizarDados` (Painel: lançamentos, cartões e contas do mês lidos de novo); `useTelaVivaDe().refazer`.
 - `movel/telas/ConsultorMovel.tsx`: o mesmo, com o botão redondo (44 px) na faixa do Kairo. Ícone `atualizar`.
 - `docs/arquitetura-do-painel.md` atualizado; teste novo `scripts/app-de-demonstracao/testar-obra-do-kairo.cjs`.
+
+**Validação.** tsc, lint (sem erro, só avisos já existentes), build. `testar-obra-do-kairo.cjs` 26/26 (dentro da janela
+o tempo todo em 1440 e 390 px, sem rolagem de lado, espera a abertura, Atualizar com e sem novidade, nada apagado no fim,
+animações reduzidas). Sem falha: `testar-movel`, `testar-consultor-que-aprende`, `testar-planejamento`,
+`testar-troca-de-tela`; `scripts/painel/testar.mjs` 62/62. Fotos quadro a quadro no claro e no escuro, no computador e no
+celular. Não coberto por teste automático: a obra disparada por mudança com a aba aberta (no demo não há como lançar de
+dentro do Consultor); a mudança que chega durante o Atualizar é absorvida pela obra em andamento, essa sim testada.
