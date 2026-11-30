@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { faturaDoDestino } from '../lib/faturasAPagar'
 import { compararRetratos, retratoDe, type Acao, type Analise as DadosAnalise, type EtapaDoPlano, type Mudanca, type Retrato } from '../lib/analise'
 import { fmtDataCurta } from '../lib/format'
@@ -10,7 +10,8 @@ import { falasDoKairo, humorDe } from '../lib/kairo'
 import { Interruptor } from '../components/ui'
 import { useEmVista } from './analiseApoio'
 import { Agora, JeitoDeFalar, Objetivo, ProximoPasso, SeuPerfil } from './AnaliseTopo'
-import { Faixas, Manchete, useTelaViva } from './AnaliseTela'
+import { Faixas, Manchete, useTelaViva, type Tela } from './AnaliseTela'
+import { useObraDoKairo, type FaseDaObra } from '../components/ObraDoKairo'
 import { PerguntaDoMes } from '../components/PerguntaDoMes'
 import { CartaoDoPlanejamento, Planejamento } from '../components/Planejamento'
 import { DecisaoExplicada } from '../components/DecisaoExplicada'
@@ -36,7 +37,9 @@ export function Analise(c: Ctx) {
   const [planejando, setPlanejando] = useState(false)
   // os passos do plano que falam do Planejamento (destino 'analise') abrem a mesa em vez de navegar
   const irPara: Ctx['irPara'] = (p) => (p === 'analise' ? setPlanejando(true) : c.irPara(p))
-  const montando = useMontagem(c.reanalise, desdeAVisita) && !c.contaNova
+  // o Kairo redesenha a tela (ao abrir depois de uma mudança, quando algo muda com a aba aberta e no botão Atualizar)
+  const raiz = useRef<HTMLDivElement>(null)
+  const obra = useRedesenho(c, desdeAVisita, tela, { raiz, blocos: BLOCOS_DO_CONSULTOR, casa: '.an-cabecalho .kairo', pausada: planejando }) // sem-tx
   // o atalho "Planejar o mês" de outra tela (a Início) abre a mesa assim que o Consultor monta
   usePlanejarAoAbrir(c, setPlanejando)
   const humor = useHumorDoKairo(c)
@@ -59,19 +62,20 @@ export function Analise(c: Ctx) {
   }
 
   return (
-    <div className={`pagina analise an-${nivel} ${movimento === 'reduzido' ? 'parado' : ''} ${montando ? 'montando' : ''}`}>
-      {montando && <span className="an-varredura" aria-hidden="true" />}
+    <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} ${movimento === 'reduzido' ? 'parado' : ''}`}>
+      {obra.camada}
       <header className="pagina-topo an-cabecalho">
-        <CabecalhoDoKairo humor={montando ? 'pensando' : humor}
+        <CabecalhoDoKairo humor={obra.fase !== 'parada' ? 'pensando' : humor}
           sub={nivel === 'simples' ? tx('O que importa hoje, num olhar.') : tx('Uma tela montada para você, refeita a cada lançamento.')} />
+        <BotaoAtualizar obra={obra} />
       </header>
-      {montando && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} aoVivo />}
+      {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
       {/* o plano de pagamentos que a pessoa monta vem primeiro: o Consultor segue as decisões dela */}
       <CartaoDoPlanejamento a={a} planejamento={c.planejamento} aoAbrir={() => setPlanejando(true)} />
       <PerguntaDoMes meses={a.cairo?.qualidade.meses} aoResponder={c.responderMes} />
       <Manchete t={tela} aoIr={(x) => x.destino && c.irPara(x.destino)} />
       <SeuPerfil a={a} nivel={nivel} />
-      {!montando && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />}
+      {!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />}
       <Agora a={a} nivel={nivel} />
       {nivel === 'detalhado' ? <PlanoDeAcao a={a} aoIr={irPara} /> : <ProximoPasso a={a} aoIr={irPara} />}
       <Objetivo a={a} memoria={c.memoria} nivel={nivel} aoEscolher={c.escolherObjetivo} />
@@ -215,31 +219,93 @@ export function useDesdeAUltimaVisita(id: string, a: DadosAnalise) {
   return useMemo(() => (antes ? { em: antes.em, mudancas: compararRetratos(antes, retratoDe(a)) } : null), [antes, a])
 }
 
+/** O que o Kairo redesenha no Consultor, de cima para baixo: cada bloco da página e cada cartão da tela viva. */
+const blocosDe = (dentro: string) => [
+  `${dentro} > :not(.obra, .an-cabecalho, .an-kairo-faixa, .an-mudou.ao-vivo, .an-feed-area, .an-rodape)`, // sem-tx
+  `${dentro} > .an-feed-area > .an-feed-cab`, `${dentro} > .an-feed-area > .an-tela > *`, // sem-tx
+].join(', ')
+export const BLOCOS_DO_CONSULTOR = blocosDe(':scope')
+/** No celular, só a tela que o Consultor montou (o topo colorido e as ações não mudam). */
+export const BLOCOS_DO_CONSULTOR_MOVEL = blocosDe(':scope > .consultor-movel-tela') // sem-tx
+
 /**
- * A montagem ao vivo: ao abrir o Consultor depois de uma mudança que mexeu na análise (um lançamento, uma dívida, uma conta
- * paga) ou, na primeira visita da sessão, quando algo mudou desde a anterior, a pessoa vê a tela sendo refeita: o cartão
- * "o que mudou" vem para o topo contando o que o consultor fez (lendo, refazendo as contas, montando) e a lista de mudanças,
- * enquanto uma luz desce pela tela e os cartões se montam um a um, de cima para baixo. Cada mudança anima uma vez só.
+ * Quando o Kairo redesenha o Consultor (components/ObraDoKairo.tsx):
+ * - ao abrir a aba depois de uma mudança feita em outra tela (um lançamento, uma dívida, uma conta paga), uma vez por
+ *   mudança; ou, na primeira visita da sessão, quando algo mudou desde a anterior. O cartão "o que mudou" vem para o topo e
+ *   conta, junto com o Kairo, o que ele está fazendo. Quem chegou pelo "Planejar o mês" vai direto para a mesa, sem obra;
+ * - quando uma mudança acontece com a aba aberta (respondeu a pergunta do mês, lançou pelo atalho): ele redesenha só o que
+ *   está na tela, sem mudar nada de lugar. Com a mesa do planejamento aberta ou a aba escondida, não: o botão Atualizar
+ *   ganha um ponto de "novidade" e a pessoa redesenha quando quiser;
+ * - no botão Atualizar: ele lê tudo do banco de novo (o que foi lançado em outro aparelho entra), passa a usar o que
+ *   aprendeu do jeito da pessoa nesta visita e redesenha. No fim diz se achou novidade ou se estava tudo em dia.
+ * A abertura do app passa primeiro (antes, a montagem rodava escondida atrás dela).
  */
-let reanaliseMontada = 0
+let reanaliseVista = 0
 let visitaMontada = false
-export function useMontagem(reanalise: Ctx['reanalise'], desdeAVisita: { mudancas: Mudanca[] } | null) {
-  const [montar] = useState(() => (reanalise?.mudancas.length ? reanalise.em.getTime() > reanaliseMontada : !visitaMontada && !!desdeAVisita?.mudancas.length))
+export function useRedesenho(c: Pick<Ctx, 'reanalise' | 'contaNova' | 'planejarAoAbrir' | 'atualizarDados'>, desdeAVisita: { mudancas: Mudanca[] } | null, tela: Tela,
+  o: { raiz: RefObject<HTMLElement | null>; blocos: string; casa: string; ancora?: string; pausada: boolean }) {
+  const [noTopo] = useState(() => !c.contaNova && !c.planejarAoAbrir && (c.reanalise?.mudancas.length
+    ? c.reanalise.em.getTime() > reanaliseVista
+    : !visitaMontada && !!desdeAVisita?.mudancas.length))
+  const obra = useObraDoKairo({ raiz: o.raiz, blocos: o.blocos, casa: o.casa, ancora: o.ancora })
+  const [pendente, setPendente] = useState(false)
+  const ultima = useRef(c.reanalise)
+  useEffect(() => { ultima.current = c.reanalise }, [c.reanalise])
+
+  // ao abrir
   useEffect(() => {
-    if (!montar) return
-    if (reanalise) reanaliseMontada = Math.max(reanaliseMontada, reanalise.em.getTime())
+    if (c.reanalise) reanaliseVista = Math.max(reanaliseVista, c.reanalise.em.getTime())
     visitaMontada = true
-  }, [montar]) // eslint-disable-line react-hooks/exhaustive-deps
-  // a visita já conta mesmo sem montagem: voltar à aba não repete o "desde a última visita"
-  useEffect(() => { visitaMontada = true }, [])
-  return montar
+    if (noTopo) obra.comecar({ lendo: true, fim: () => tx('Pronto, tela nova!') })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // uma mudança com a aba aberta
+  useEffect(() => {
+    const em = c.reanalise?.mudancas.length ? c.reanalise.em.getTime() : 0
+    if (em <= reanaliseVista) return
+    reanaliseVista = em
+    // a obra em andamento já mostra a mudança (ex.: ela veio do próprio Atualizar)
+    if (obra.ocupada) return
+    if (o.pausada || document.hidden) { setPendente(true); return }
+    obra.comecar({ fim: () => tx('Pronto, redesenhei com a mudança!') })
+  }, [c.reanalise]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const atualizar = () => {
+    const antes = ultima.current?.em.getTime() ?? 0
+    const comecou = obra.comecar({
+      buscar: async () => {
+        await c.atualizarDados()
+        tela.refazer()
+      },
+      fim: () => ((ultima.current?.em.getTime() ?? 0) > antes ? tx('Pronto! Achei novidades.') : tx('Tudo em dia!')),
+    })
+    if (comecou) setPendente(false)
+  }
+  return { ...obra, noTopo, pendente, atualizar }
+}
+
+/** O botão Atualizar: busca de novo e o Kairo redesenha. Ganha um ponto quando há mudança que a tela ainda não mostrou. */
+export function BotaoAtualizar({ obra, compacto }: { obra: { ocupada: boolean; pendente: boolean; atualizar: () => void }; compacto?: boolean }) {
+  const rotulo = obra.ocupada ? tx('Atualizando…') : tx('Atualizar')
+  return (
+    <button className={`btn an-atualizar ${compacto ? 'compacto' : ''} ${obra.ocupada ? 'girando' : ''}`} onClick={obra.atualizar} disabled={obra.ocupada}
+      aria-label={compacto ? rotulo : undefined} title={tx('Buscar os dados de novo e redesenhar a tela')}>
+      <Icone nome="atualizar" tamanho={16} />
+      {!compacto && <span>{rotulo}</span>}
+      {obra.pendente && !obra.ocupada && <i className="an-atualizar-ponto" aria-label={tx('Há novidades')} />}
+    </button>
+  )
 }
 
 /**
- * Só aparece quando algo mudou de fato. Cabeçalho (a bússola, o título, quando e a nota de → para), a trilha dos três passos
- * enquanto a tela é refeita (`aoVivo`, a montagem acima) e as mudanças em blocos, com a seta subindo ou descendo.
+ * Só aparece quando algo mudou de fato. Cabeçalho (o selo, o título, quando e a nota de → para) e as mudanças em blocos,
+ * com a seta subindo ou descendo. Com `fase` (a obra do Kairo ao abrir a aba, useRedesenho acima), fica no topo: o título diz
+ * "Refazendo sua tela…" enquanto ele redesenha e, pronto, "Refiz sua tela" e a lista aparece.
  */
-export function OQueMudou({ reanalise, desdeAVisita, max, aoVivo }: { reanalise: Ctx['reanalise']; desdeAVisita: { em: string; mudancas: Mudanca[] } | null; max: number; aoVivo?: boolean }) {
+export function OQueMudou({ reanalise, desdeAVisita, max, fase }: { reanalise: Ctx['reanalise']; desdeAVisita: { em: string; mudancas: Mudanca[] } | null; max: number; fase?: FaseDaObra }) {
+  const aoVivo = fase !== undefined
+  // enquanto o Kairo redesenha, o título diz o que ele está fazendo; pronto, aparece a lista do que mudou
+  const refazendo = aoVivo && fase !== 'parada' && fase !== 'pronta'
   const lista = reanalise?.mudancas.length ? reanalise.mudancas : desdeAVisita?.mudancas ?? []
   if (!lista.length) return null
   const quando = reanalise?.mudancas.length ? tx('Agora há pouco') : tx('Desde {0}', fmtDataCurta(desdeAVisita!.em.slice(0, 10)))
@@ -248,16 +314,11 @@ export function OQueMudou({ reanalise, desdeAVisita, max, aoVivo }: { reanalise:
   const mostradas = lista.slice(0, max)
   const resto = lista.length - mostradas.length
   return (
-    <section className={`cartao an-mudou ${aoVivo ? 'ao-vivo' : ''}`} aria-label={aoVivo ? tx('Refiz sua tela') : tx('O que mudou')}>
+    <section className={`cartao an-mudou ${aoVivo ? 'ao-vivo' : ''} ${refazendo ? 'refazendo' : ''}`} aria-label={aoVivo ? tx('Refiz sua tela') : tx('O que mudou')}>
       <header className="an-mudou-cab">
-        <span className="an-mudou-selo" aria-hidden="true">{aoVivo ? <Kairo humor="pensando" tamanho={30} /> : <Icone nome="historico" tamanho={18} />}</span>
+        <span className="an-mudou-selo" aria-hidden="true">{aoVivo ? <Kairo humor={refazendo ? 'pensando' : 'feliz'} tamanho={30} /> : <Icone nome="historico" tamanho={18} />}</span>
         <span className="an-mudou-textos">
-          {aoVivo ? (
-            <span className="an-mudou-troca">
-              <b className="antes" aria-hidden="true">{tx('Refazendo sua tela…')}</b>
-              <b className="depois">{tx('Refiz sua tela')}</b>
-            </span>
-          ) : <b>{tx('O que mudou')}</b>}
+          {aoVivo ? <b key={refazendo ? 'a' : 'b'} className="an-mudou-titulo">{refazendo ? tx('Refazendo sua tela…') : tx('Refiz sua tela')}</b> : <b>{tx('O que mudou')}</b>}
           <small>{quando}{lista.length > 1 && ` · ${lista.length === 1 ? tx('1 mudança') : tx('{0} mudanças', lista.length)}`}</small>
         </span>
         {nota && (
@@ -266,14 +327,6 @@ export function OQueMudou({ reanalise, desdeAVisita, max, aoVivo }: { reanalise:
           </span>
         )}
       </header>
-      {aoVivo && (
-        <ol className="an-mudou-passos" aria-hidden="true">
-          <i className="an-mudou-linha" />
-          {[tx('Li o que mudou'), tx('Refiz as contas'), tx('Montei a tela de novo')].map((p, i) => (
-            <li key={i} style={{ '--i': i } as CSSProperties}><span className="an-mudou-ok"><Icone nome="check" tamanho={11} /></span><span>{p}</span></li>
-          ))}
-        </ol>
-      )}
       <ul className="an-mudou-lista">
         {mostradas.map((m, i) => (
           <li key={i} className={m.tom} style={{ '--i': i } as CSSProperties}>

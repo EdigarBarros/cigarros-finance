@@ -447,12 +447,30 @@ mês, dívidas, data sem dívidas, reserva, passos que entraram ou saíram do pl
 dia, cotação nova e dados chegando do banco não contam como mudança: só renovam a base de comparação. Sem mudança nesta visita,
 "O que mudou" compara com o retrato da última visita (guardado no navegador, só números).
 
-**Montagem ao vivo** (`useMontagem` em `pages/Analise.tsx`, CSS no fim de `analise.css`; computador e celular). Ao abrir a aba
-depois de uma mudança que ainda não foi montada (ou, na primeira visita da sessão, com algo diferente da visita anterior), a
-tela se refaz na frente da pessoa: "O que mudou" sobe para o topo e conta o que o consultor fez ("Refazendo sua tela…", três
-passos que se marcam, a nota de antes → depois), uma luz desce pela tela e os cartões se montam um a um, de cima para baixo,
-acendendo a borda ao chegar. Cada mudança anima uma vez; voltar à aba sem mudança nova abre a tela pronta. Com "Animações
-reduzidas" tudo aparece pronto.
+**O Kairo redesenhando a tela** (`components/ObraDoKairo.tsx` e `obra-do-kairo.css`; quando roda: `useRedesenho` em
+`pages/Analise.tsx`; computador e celular; refeito em 30/11/2026). O Kairo sai do lugar dele no topo (no celular, da faixa),
+com dois bracinhos e um lápis, e redesenha a tela na frente da pessoa: lê o que mudou (ou busca de novo, no Atualizar) e
+refaz as contas (os braços batucam e saem sinais de conta das mãos); os blocos à vista viram uma planta tracejada em papel
+quadriculado e ele voa de um para o outro, de cima para baixo, desenhando cada um (o bloco aparece de cima para baixo
+enquanto ele desce pintando, com faíscas no fim); a fala dele conta o passo ("Desenhando 2 de 3…"); no fim comemora e volta
+para o lugar. Só entra na obra o que está na tela (os blocos de baixo ficam prontos), a camada é recortada na página e o
+Kairo e a fala nunca passam da borda: a montagem antiga (uma luz que descia a página inteira e cartões montando fora da
+vista, no celular toda embaixo do topo colorido) acontecia quase toda fora da tela. A obra espera a abertura do app sair, e
+mexe nos blocos só pela Web Animations API (opacidade, `transform` e `clip-path`), sem trocar classe nem a animação de CSS
+deles; cancelada (a pessoa saiu da aba), a tela volta ao que era.
+
+Quando ela roda:
+- ao abrir a aba depois de uma mudança feita em outra tela (uma vez por mudança) ou, na primeira visita da sessão, com algo
+  diferente da visita anterior. "O que mudou" vem para o topo ("Refazendo sua tela…" → "Refiz sua tela", e a nota de antes →
+  depois aparece no fim). No celular, a tela rola até a obra. Quem chegou pelo atalho "Planejar o mês" vai direto para a mesa;
+- quando a análise muda com a aba aberta: ele redesenha só o que está na tela, sem mudar nada de lugar. Com a mesa do
+  planejamento aberta ou a aba escondida, não anima: o botão Atualizar ganha um ponto de novidade;
+- no botão **Atualizar** (no topo; no celular, o botão redondo da faixa do Kairo): lê tudo do banco de novo (`atualizarDados`
+  do contexto: lançamentos, cartões e contas do mês; o que foi lançado em outro aparelho entra), passa a usar o que a tela viva
+  aprendeu nesta visita (`refazer` em `useTelaVivaDe`, como se fosse uma visita nova) e redesenha. No fim diz "Pronto! Achei
+  novidades." ou "Tudo em dia!".
+Voltar à aba sem mudança nova abre a tela pronta. Com "Animações reduzidas" nada se mexe (o Atualizar só busca). Teste:
+`scripts/app-de-demonstracao/testar-obra-do-kairo.cjs`.
 
 **Agenda do dinheiro.** O motor também monta, dia a dia, de hoje até o fim do mês que vem, o que tem data certa: contas do mês,
 parcelas das dívidas (pelo calendário de cada uma), faturas de cada cartão, lançamentos marcados para depois e o que se repete
@@ -711,7 +729,7 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   "Esconder o Kairo" (grava `kairo-flutuante` em `perfil.dispensadas`; o interruptor "Mostrar o Kairo nas outras telas", no
   pé do Consultor, traz de volta). Fica escondido enquanto o aviso "Analisei a mudança" está na tela, porque ali quem fala já é ele.
 - **Onde mais ele aparece**: o topo do Consultor (ele grande, com o nome; pensando enquanto a tela se refaz; no celular, uma
-  faixa com ele e a primeira frase do resumo), "Refiz sua tela" (chega rolando, pensando), "Kairo diz" no Planejar o mês
+  faixa com ele e a primeira frase do resumo), o Kairo de obra (com bracinhos e lápis, redesenhando a tela; veja "O Kairo redesenhando a tela"), "Kairo diz" no Planejar o mês
   (comemora com o mês fechado, preocupado com conta atrasando), o aviso na hora da decisão ("Kairo:"), o "Analisei a
   mudança" (pensa e depois mostra a cara da nota), a orientação da Início, o selo da nota em "Saúde do seu dinheiro", os
   conselhos no cartão do menu lateral e o ícone da aba Consultor (o `kairo` do `Icone.tsx`). A aba continua chamada "Consultor".

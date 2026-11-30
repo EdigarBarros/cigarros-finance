@@ -16847,18 +16847,6 @@
     "en": "Score {0} → {1}",
     "es": "Nota {0} → {1}"
   },
-  "Li o que mudou": {
-    "en": "Read what changed",
-    "es": "Leí lo que cambió"
-  },
-  "Refiz as contas": {
-    "en": "Redid the math",
-    "es": "Rehíce las cuentas"
-  },
-  "Montei a tela de novo": {
-    "en": "Built the screen again",
-    "es": "Armé la pantalla de nuevo"
-  },
   "{0} parcelas atrasadas, desde {1}": {
     "en": "{0} overdue installments, since {1}",
     "es": "{0} cuotas atrasadas, desde el {1}"
@@ -19590,5 +19578,53 @@
   "Faltou lançar": {
     "en": "Some entries are missing",
     "es": "Faltó registrar"
+  },
+  "Lendo o que mudou…": {
+    "en": "Reading what changed…",
+    "es": "Leyendo lo que cambió…"
+  },
+  "Buscando novidades…": {
+    "en": "Looking for news…",
+    "es": "Buscando novedades…"
+  },
+  "Refazendo as contas…": {
+    "en": "Redoing the math…",
+    "es": "Rehaciendo las cuentas…"
+  },
+  "Desenhando {0} de {1}…": {
+    "en": "Drawing {0} of {1}…",
+    "es": "Dibujando {0} de {1}…"
+  },
+  "Desenhando a tela…": {
+    "en": "Drawing the screen…",
+    "es": "Dibujando la pantalla…"
+  },
+  "Pronto, tela nova!": {
+    "en": "Done, a fresh screen!",
+    "es": "¡Listo, pantalla nueva!"
+  },
+  "Pronto, redesenhei com a mudança!": {
+    "en": "Done, I redrew it with the change!",
+    "es": "¡Listo, la redibujé con el cambio!"
+  },
+  "Pronto! Achei novidades.": {
+    "en": "Done! I found something new.",
+    "es": "¡Listo! Encontré novedades."
+  },
+  "Tudo em dia!": {
+    "en": "All up to date!",
+    "es": "¡Todo al día!"
+  },
+  "Atualizando…": {
+    "en": "Updating…",
+    "es": "Actualizando…"
+  },
+  "Buscar os dados de novo e redesenhar a tela": {
+    "en": "Fetch your data again and redraw the screen",
+    "es": "Buscar los datos de nuevo y redibujar la pantalla"
+  },
+  "Há novidades": {
+    "en": "There is something new",
+    "es": "Hay novedades"
   }
 }

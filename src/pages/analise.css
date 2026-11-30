@@ -612,47 +612,22 @@ li.caiu .halteres-agora { background: var(--an-bom); }
 .peca-falhou svg { flex: none; color: var(--texto-3); }
 
 /* =========================================================================
-   Montagem ao vivo (pages/Analise.tsx, useMontagem): ao abrir o Consultor depois de uma mudança, a tela se refaz na frente
-   da pessoa. Linha do tempo: o cartão "o que mudou" chega no topo (0 s) e conta o que o consultor faz (três passos que se
-   marcam até ~1,6 s) → uma luz desce pela tela (0,35 s a 2,2 s) → os cartões se montam um a um, de cima para baixo, saindo
-   do desfoque e se abrindo de cima para baixo, e acendem a borda ao chegar → os cartões da tela viva vêm por último →
-   a lista do que mudou aparece linha por linha (1,9 s). Com "Animações reduzidas" (.parado), tudo aparece pronto.
+   O Kairo redesenhando a tela: a obra em si está em components/obra-do-kairo.css. Aqui, o botão Atualizar e o cartão
+   "o que mudou" no topo enquanto ele trabalha (pages/Analise.tsx, useRedesenho).
    ========================================================================= */
-.analise.montando, .consultor-movel-tela.montando { position: relative; }
-.montando > :nth-child(3) { --k: 0; } .montando > :nth-child(4) { --k: 1; } .montando > :nth-child(5) { --k: 2; }
-.montando > :nth-child(6) { --k: 3; } .montando > :nth-child(7) { --k: 4; } .montando > :nth-child(8) { --k: 5; }
-.montando > :nth-child(9) { --k: 6; } .montando > :nth-child(n+10) { --k: 7; }
-.montando > :not(.an-varredura, .an-cabecalho, .an-mudou) {
-  animation: an-monta .9s var(--deslize) calc(.5s + var(--k, 0) * 120ms) backwards,
-    an-acende 1.3s ease calc(1.05s + var(--k, 0) * 120ms) backwards;
+.an-cabecalho { align-items: center; }
+.an-atualizar { position: relative; flex: none; gap: 7px; }
+.an-atualizar svg { transition: transform .4s var(--mola); }
+.an-atualizar:hover:not(:disabled) svg { transform: rotate(-60deg); }
+.an-atualizar.girando svg { animation: an-gira 1s linear infinite; }
+.an-atualizar:disabled { opacity: 1; cursor: progress; }
+@keyframes an-gira { to { transform: rotate(360deg); } }
+.an-atualizar.compacto { width: 44px; height: 44px; padding: 0; border-radius: 50%; justify-content: center; margin-left: auto; }
+.an-atualizar-ponto {
+  position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--destaque); box-shadow: 0 0 0 2px var(--superficie); animation: vis-pulsa 1.6s ease-in-out infinite; --m: var(--destaque);
 }
-.montando .an-tela > * { animation: an-monta .8s var(--deslize) calc(1.3s + var(--j, 6) * 90ms) backwards, an-acende 1.2s ease calc(1.75s + var(--j, 6) * 90ms) backwards; }
-.montando .an-tela > :nth-child(1) { --j: 0; } .montando .an-tela > :nth-child(2) { --j: 1; } .montando .an-tela > :nth-child(3) { --j: 2; }
-.montando .an-tela > :nth-child(4) { --j: 3; } .montando .an-tela > :nth-child(5) { --j: 4; } .montando .an-tela > :nth-child(6) { --j: 5; }
-@keyframes an-monta {
-  from { opacity: 0; transform: translateY(26px) scale(.975); filter: blur(6px); clip-path: inset(0 0 100% 0 round 22px); }
-  55% { opacity: 1; filter: blur(0); }
-  to { opacity: 1; transform: none; filter: none; clip-path: inset(0 0 0 0 round 22px); }
-}
-@keyframes an-acende {
-  from { box-shadow: 0 0 0 1px color-mix(in srgb, var(--destaque) 60%, transparent), 0 0 36px -8px color-mix(in srgb, var(--destaque) 65%, transparent); }
-}
-
-/* a luz que desce pela tela, como se a desenhasse */
-.an-varredura {
-  position: absolute; z-index: 6; left: -16px; right: -16px; top: 0; height: 160px; pointer-events: none;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--destaque) 7%, transparent) 70%, color-mix(in srgb, var(--destaque) 22%, transparent) 97%, transparent);
-  border-bottom: 1.5px solid color-mix(in srgb, var(--destaque) 70%, transparent);
-  box-shadow: 0 8px 26px -6px color-mix(in srgb, var(--destaque) 55%, transparent);
-  border-radius: 0 0 50% 50% / 0 0 8px 8px;
-  animation: an-varre 1.9s cubic-bezier(.45, 0, .25, 1) .35s both;
-}
-@keyframes an-varre {
-  from { top: -160px; opacity: 0; }
-  12% { opacity: 1; }
-  80% { opacity: 1; }
-  to { top: min(100%, 100vh); opacity: 0; }
-}
+html[data-movimento='reduzido'] .an-atualizar svg, html[data-movimento='reduzido'] .an-atualizar-ponto { animation: none; }
 
 /* ---------- o que mudou / "Refiz sua tela" (OQueMudou) ---------- */
 .an-mudou {
@@ -671,8 +646,6 @@ li.caiu .halteres-agora { background: var(--an-bom); }
 .an-mudou-textos { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .an-mudou-textos b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--texto); }
 .an-mudou-textos small { font-size: 12.5px; color: var(--texto-3); }
-.an-mudou-troca { display: inline-grid; }
-.an-mudou-troca > b { grid-area: 1 / 1; }
 .an-mudou-nota {
   display: inline-flex; align-items: center; gap: 5px; flex: none; height: 30px; padding: 0 12px; border-radius: 999px;
   font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--texto-2); background: var(--preench-3);
@@ -700,44 +673,22 @@ li.caiu .halteres-agora { background: var(--an-bom); }
   .an-mudou-lista { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* montagem ao vivo: a bússola gira, a trilha dos três passos se enche e some, o título troca */
+/* no topo, enquanto o Kairo redesenha: o cartão chega, o título troca no fim e a lista aparece linha por linha */
 .an-mudou.ao-vivo {
   border-color: color-mix(in srgb, var(--destaque) 45%, var(--borda));
-  animation: an-mudou-chega .7s var(--mola) .05s backwards;
+  animation: an-mudou-chega .6s var(--mola) backwards;
 }
-@keyframes an-mudou-chega { from { opacity: 0; transform: translateY(-12px) scale(.97); filter: blur(4px); } }
-/* o Kairo chega rolando para refazer a tela */
-.an-mudou.ao-vivo .an-mudou-selo .kairo { animation: an-kairo-rola 1.1s var(--mola) .1s backwards; }
-@keyframes an-kairo-rola { from { transform: translateX(-60px) rotate(-300deg); opacity: 0; } }
-.an-mudou-troca .antes { animation: an-some .3s ease 1.7s forwards; }
-.an-mudou-troca .depois { animation: an-surge-texto .45s var(--mola) 1.8s backwards; }
-@keyframes an-some { to { opacity: 0; } }
+@keyframes an-mudou-chega { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+.an-mudou-titulo { animation: an-surge-texto .4s var(--mola) backwards; }
 @keyframes an-surge-texto { from { opacity: 0; transform: translateY(6px); } }
-.an-mudou.ao-vivo .an-mudou-nota { animation: an-pula .6s var(--mola-salto) 1.9s backwards; }
+.an-mudou.ao-vivo.refazendo .an-mudou-titulo::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--destaque); vertical-align: middle; animation: vis-pulsa 1.2s ease-in-out infinite; --m: var(--destaque); }
+.an-mudou.ao-vivo.refazendo .an-mudou-nota { visibility: hidden; }
+.an-mudou.ao-vivo:not(.refazendo) .an-mudou-nota { animation: an-pula .6s var(--mola-salto) backwards; }
 @keyframes an-pula { from { opacity: 0; transform: scale(.5); } }
-.an-mudou-passos {
-  position: relative; list-style: none; margin: 0; padding: 0 2px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  font-size: 12.5px; color: var(--texto-2); overflow: hidden;
-  animation: an-trilha-some .45s ease 2.3s forwards;
-}
-@keyframes an-trilha-some { to { opacity: 0; max-height: 0; margin-top: -14px; } }
-.an-mudou-passos { max-height: 52px; }
-.an-mudou-linha {
-  position: absolute; left: 11px; right: calc(33.3% - 9px); top: 8px; height: 2px; border-radius: 2px; transform-origin: left;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--destaque) 35%, transparent), var(--destaque));
-  animation: an-progresso 1.4s cubic-bezier(.65, 0, .35, 1) .3s both;
-}
-@keyframes an-progresso { from { transform: scaleX(0); } }
-.an-mudou-passos li { position: relative; display: grid; justify-items: start; gap: 6px; white-space: nowrap; min-width: 0; animation: an-passo .4s ease calc(.35s + var(--i) * .45s) backwards; }
-.an-mudou-passos li > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-@keyframes an-passo { from { opacity: .3; } }
-.an-mudou-ok {
-  position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%;
-  color: var(--fundo); background: var(--destaque); box-shadow: 0 0 0 3px var(--superficie);
-  animation: an-pula .45s var(--mola-salto) calc(.45s + var(--i) * .45s) backwards;
-}
-.an-mudou.ao-vivo .an-mudou-lista li { animation: an-linha .55s var(--mola) calc(1.95s + var(--i) * 140ms) backwards; }
+/* a lista é o que ele lê primeiro: entra linha por linha logo que o cartão chega */
+.an-mudou.ao-vivo .an-mudou-lista li { animation: an-linha .5s var(--mola) calc(.35s + var(--i) * 140ms) backwards; }
 @keyframes an-linha { from { opacity: 0; transform: translateY(8px); } }
+.an-mudou.ao-vivo .an-mudou-selo { background: none; box-shadow: none; }
 
 /* o Kairo no topo da aba (pages/Analise.tsx, CabecalhoDoKairo) e na faixa do celular */
 .an-kairo-cab { display: flex; align-items: center; gap: 16px; }
@@ -745,7 +696,6 @@ li.caiu .halteres-agora { background: var(--an-bom); }
 .an-kairo-cab h1 .kairo-marca small { margin-top: 4px; font-size: 11px; }
 .an-kairo-cab .sub { margin-top: 6px; }
 .an-vazio-kairo { display: grid; place-items: center; height: 84px; }
-.an-mudou.ao-vivo .an-mudou-selo { background: none; box-shadow: none; }
 .an-kairo-faixa { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 12px 14px; border-radius: var(--raio-m, 16px);
   background: var(--superficie); border: 1px solid color-mix(in srgb, #2342dc 22%, var(--borda)); }
 .an-kairo-faixa > span { display: grid; gap: 4px; min-width: 0; }
