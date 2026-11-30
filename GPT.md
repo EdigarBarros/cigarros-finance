@@ -2596,3 +2596,8 @@ e fazer outras: uma com ele digitando num computador, o código virando texto e 
 **Validação.** tsc, lint (sem erro), build. `testar-obra-do-kairo.cjs` 46/46, duas vezes seguidas: os cinco jeitos no
 computador e no celular, dentro da janela, sem rolagem de lado, nada apagado nem sobrando no fim, e o sorteio não repete.
 Fotos quadro a quadro de cada jeito e close do Kairo em cada modo (aceno, contas, trabalho, festa).
+
+**App Android 2.9.9 (código 37).** Leva os cinco jeitos da obra. `.aab` gerado, assinado com a chave de upload (trazida do
+Drive só para assinar e apagada em seguida) e entregue ao Edigar; falta enviar no Play Console. Substitui o 2.9.8 (código
+36) se ele ainda não foi enviado. Conferido: "jar verified", SHA-256 da chave de upload, `versionName` 2.9.9, o código novo
+(`jeito-`) e o Supabase de produção.
