@@ -227,6 +227,29 @@ export const CASOS: Caso[] = [
   },
 
   {
+    nome: 'dívida cadastrada inteira (48 × 643,95, "começou" em 27/11): a 1ª paga no dia 23 desconta e fica verde',
+    rodar() {
+      // o caso do cliente da moto: cadastrou o contrato todo com o começo no dia da 1ª parcela e pagou adiantado, dia 23
+      const d: Divida = { id: 'm1', descricao: 'Moto', valor_parcela: 643.95, inicio: '2026-11-27', total_parcelas: 48 }
+      const saldos: SaldoDivida[] = [{ id: 's1', divida_id: 'm1', data: '2026-11-27', saldo: 30909.6 }]
+      const pag = [{ id: 'p1', divida_id: 'm1', data: '2026-11-23', valor: 643.95, tipo: 'saida' as const }]
+      const sit = situacaoDividas([d], saldos, pag, 2026, 11, {}, '2026-11-30')[0]
+      perto('falta pagar', sit.restante, 30265.65)
+      const cal = calendarioDe(sit, '2026-11-30')!
+      igual('1ª paga', cal.parcelas[0].estado, 'paga')
+      igual('nada atrasado', cal.atrasadas.length, 0)
+      // sem o pagamento, a 1ª (vencida em 27/11) fica atrasada
+      const sem = situacaoDividas([d], saldos, [], 2026, 11, {}, '2026-11-30')[0]
+      igual('sem pagar, atrasada', calendarioDe(sem, '2026-11-30')!.parcelas[0].estado, 'atrasada')
+      // dívida cadastrada no meio (o saldo é só o que faltava): o pagamento de antes do começo já está descontado nele
+      const meio: Divida = { ...d, id: 'm2' }
+      const s2 = situacaoDividas([meio], [{ id: 's2', divida_id: 'm2', data: '2026-11-27', saldo: 30265.65 }],
+        [{ ...pag[0], divida_id: 'm2' }], 2026, 11, {}, '2026-11-30')[0]
+      perto('no meio, não desconta de novo', s2.restante, 30265.65)
+    },
+  },
+
+  {
     nome: 'empréstimo com juros já combinados: pegou 250 e devolve 270; em parcelas, a taxa da tabela Price',
     rodar() {
       const a = jurosEmbutidos(250, { total: 270, dias: 30 })

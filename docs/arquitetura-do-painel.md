@@ -1150,6 +1150,14 @@ no avatar do topo e das Configurações. Fica guardada neste aparelho e, com a m
   parcela fica **pela metade**; pulou uma, ela fica **atrasada** quando vence; pagou a mais, adianta as próximas. Sem
   parcela fixa, `inicio` é a data combinada. O formulário pergunta "a próxima vence em" e calcula `inicio`
   (`inicioPelaProxima`). Dívida antiga sem data mostra "Quando vence a próxima?" na ficha.
+- **Pagamento de antes do começo** (`saldoEm`, `nasceuInteira` em `lib/dividas.ts`): o saldo desconta os pagamentos feitos
+  a partir do saldo informado mais recente; os de antes já estão nele. A exceção é a **dívida cadastrada inteira** (o primeiro
+  saldo é parcela × total de parcelas: nada tinha sido pago): nela todo pagamento abate, até o feito antes do "Quando
+  começou?" (a 1ª parcela paga adiantada). Antes disso, um cliente cadastrou um financiamento de 48 parcelas com o começo no
+  dia da 1ª (27/11), pagou no dia 23 e o pagamento não contava: o saldo não caía e a 1ª aparecia atrasada. O aviso "esta
+  dívida começou depois deste lançamento" só aparece quando o pagamento de fato fica de fora. Editar a dívida só grava um
+  saldo novo se "Quantas faltam" mudou o que falta (redigitar o mesmo número gravava um saldo de hoje que engolia os
+  pagamentos e virava "ajuste de saldo"). Teste: `scripts/app-de-demonstracao/testar-divida-paga-antes.cjs`.
 - **Um botão por dívida:** "Pagar R$ X" / "Receber R$ X" já sugere o atrasado (ou a próxima parcela); o valor pode ser
   trocado. Sem parcela nem data, o valor fica em branco ("Lançar pagamento").
 - **Visual:** cartão por dívida com o selo de quem (banco conhecido vira `BancoIcone`; pessoa vira as iniciais num

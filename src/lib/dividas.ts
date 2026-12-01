@@ -83,6 +83,17 @@ export function saldoMaisRecenteDaDivida(saldos: SaldoDivida[], dividaId: string
 /** Saldos da mesma dívida em ordem: pela data e, no mesmo dia, pelo que foi informado por último (o que vale). */
 const ordemDosSaldos = (a: SaldoDivida, b: SaldoDivida) => a.data.localeCompare(b.data) || (a.created_at ?? '').localeCompare(b.created_at ?? '') || a.id.localeCompare(b.id)
 
+/**
+ * A dívida foi cadastrada inteira? O primeiro saldo é o contrato todo (parcela × total de parcelas): nada dela tinha sido pago
+ * quando ela entrou no app. Então todo pagamento ligado a ela abate, com qualquer data, até antes do "começou em" (a 1ª
+ * parcela paga adiantada, antes do vencimento ou do dia em que a pessoa disse que a dívida começou). Numa dívida cadastrada
+ * no meio (o primeiro saldo é só o que faltava), os pagamentos de antes do começo já estão descontados nesse saldo.
+ */
+export function nasceuInteira(divida: Pick<Divida, 'valor_parcela' | 'total_parcelas'>, saldoDeOrigem: number): boolean {
+  const vp = divida.valor_parcela, n = divida.total_parcelas
+  return Boolean(vp && vp > 0 && n && n > 0 && saldoDeOrigem >= vp * n - 0.01)
+}
+
 /** Saldo devedor numa data: último saldo informado até ela, menos os pagamentos (e mais os aumentos, que valem negativo) feitos depois dele. */
 export function saldoEm(divida: Divida, saldos: SaldoDivida[], pagamentos: Pagamento[], ate: string): number | null {
   const marcos = saldos.filter((s) => s.divida_id === divida.id && s.data <= ate).sort(ordemDosSaldos)
@@ -93,11 +104,26 @@ export function saldoEm(divida: Divida, saldos: SaldoDivida[], pagamentos: Pagam
   // abate (quem confere o saldo de manhã e paga à tarde). Sem a hora de um dos dois, vale o ajuste.
   const primeiraData = saldos.reduce((m, s) => (s.divida_id === divida.id && (m === null || s.data < m) ? s.data : m), null as string | null)
   const origem = marco.data === primeiraData
+  // dívida cadastrada inteira: no saldo de origem, conta também o que foi pago antes da data dele (veja `nasceuInteira`)
+  const qualquerData = origem && nasceuInteira(divida, marco.saldo)
   const depoisDoAjuste = (p: Pagamento) => Boolean(p.created_at && marco.created_at && p.created_at > marco.created_at)
   const pagoDepois = pagamentos
-    .filter((p) => p.divida_id === divida.id && p.data && (origem || p.data > marco.data || (p.data === marco.data && depoisDoAjuste(p))) && p.data >= marco.data && p.data <= ate)
+    .filter((p) => p.divida_id === divida.id && p.data && p.data <= ate
+      && (qualquerData || ((origem || p.data > marco.data || (p.data === marco.data && depoisDoAjuste(p))) && p.data >= marco.data)))
     .reduce((a, p) => a + p.valor, 0)
   return Math.max(0, Math.round((marco.saldo - pagoDepois) * 100) / 100)
+}
+
+/**
+ * Pagamentos com esta data deixam de contar por serem de antes do começo da dívida? Não numa dívida cadastrada inteira
+ * (`nasceuInteira`). É o que decide o aviso "esta dívida começou depois deste lançamento" no formulário.
+ */
+export function pagamentoAntesDoInicioFicaDeFora(divida: Divida | undefined, saldos: SaldoDivida[], data: string): boolean {
+  if (!divida) return false
+  const marcos = saldos.filter((s) => s.divida_id === divida.id).sort(ordemDosSaldos)
+  const origem = marcos[0]
+  if (!origem || data >= origem.data) return false
+  return !nasceuInteira(divida, origem.saldo)
 }
 
 const centavosDe = (n: number) => Math.round(n * 100) / 100

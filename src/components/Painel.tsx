@@ -19,7 +19,7 @@ import { atualizarMemoria, type Objetivo } from '../lib/memoria'
 import type { Firmeza } from '../lib/sinais'
 import { avisosDispensadosNoMes, conselhos as conselhosDe, dispensarPorUmMes, faltamDadosParaConselhos } from '../lib/conselheiro'
 import { jurosDoAtraso } from '../lib/jurosAtraso'
-import { atrasadoHoje, aumentaDivida, calendarioDe, parcelasPorDia, pedirLadoDividas, sugeridoParaPagar, fimDoMes, inicioDaDivida, meDevem, saldoMaisRecenteDaDivida, nativoDiv, situacaoDividas, type SituacaoDivida } from '../lib/dividas'
+import { atrasadoHoje, aumentaDivida, calendarioDe, parcelasPorDia, pedirLadoDividas, sugeridoParaPagar, fimDoMes, inicioDaDivida, meDevem, pagamentoAntesDoInicioFicaDeFora, saldoMaisRecenteDaDivida, nativoDiv, situacaoDividas, type SituacaoDivida } from '../lib/dividas'
 import { definirMoedaPrincipal, definirValoresOcultos, fmtDataCurta, fmtValor, MESES_CURTO, MESES_NOME, useValoresOcultos } from '../lib/format'
 import { useCambio } from '../lib/moedas'
 import { inferirPerfil, PERFIL_PADRAO, visao } from '../lib/perfil'
@@ -1136,7 +1136,12 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
         aoNovaDivida={criarEmprestimo}
         faturasAPagar={faturasParaPagar}
         aoPagarFatura={(chave, inicial) => setPagandoFatura({ chave, inicial })}
-        inicioDivida={(id) => inicioDaDivida(d.saldos, id)}
+        // o aviso "começou depois deste lançamento" some na dívida cadastrada inteira: lá todo pagamento conta (lib/dividas.ts)
+        inicioDivida={(id) => {
+          const inicio = inicioDaDivida(d.saldos, id)
+          const divida = d.dividas.find((x) => x.id === id)
+          return inicio && pagamentoAntesDoInicioFicaDeFora(divida, d.saldos, '0000-01-01') ? inicio : null
+        }}
         saldoDaDivida={(id) => saldoMaisRecenteDaDivida(d.saldos, id)}
         aoMoverInicioDivida={d.moverInicioDivida}
         perfil={perfil}
