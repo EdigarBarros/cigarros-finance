@@ -2631,3 +2631,30 @@ mudança que ela trouxer não disparar outra obra em seguida).
 **Validação.** tsc, lint (sem erro), build. `testar-obra-do-kairo.cjs` 49/49 (casos novos: cócegas, Pular e Esc). Fotos de
 cada jeito no computador e no celular (390 px) e close do código em alta resolução. App Android 3.0.1 (código 39): `.aab`
 assinado com a chave de upload (trazida do Drive só para assinar e apagada) e entregue; substitui o 3.0.0 se ainda não foi enviado.
+
+### 01/12/2026 — Claude — Dívida da moto de um cliente: pagamento adiantado não descontava; app 3.0.2 (código 40)
+
+**Relato.** Financiamento de moto (48 × R$ 643,95 = R$ 30.909,60). Pagou a 1ª parcela (vencimento 27/11) no dia 23. O app não
+descontava ("só desconta depois que eu adiciono umas três ou quatro vezes") e a 1ª ficava vermelha, atrasada. Na tela dele
+apareciam "ajustes de saldo" de −R$ 643,95 e +R$ 1.287,90 e dois pagamentos.
+
+**Causa (dois furos).** 1) `saldoEm` só desconta pagamentos a partir do saldo informado mais recente; o primeiro saldo tem a
+data do "Quando começou?". Com o começo em 27/11 (ou no dia do cadastro), o pagamento do dia 23 ficava "antes do começo" e
+não contava; sem desconto, a 1ª parcela (vencida em 27/11) aparecia atrasada. 2) Editar a dívida e redigitar "Quantas
+faltam" gravava um saldo novo com a data de hoje, mesmo sem mudar nada; esse saldo engolia pagamentos já lançados (virava
+"ajuste de saldo"), e só o pagamento lançado depois dele descontava.
+
+**Correção.** `nasceuInteira` em `lib/dividas.ts`: quando o primeiro saldo é o contrato todo (parcela × total de parcelas),
+todo pagamento ligado à dívida abate, com qualquer data. Numa dívida cadastrada no meio, nada muda (os pagamentos de antes do
+começo já estão no saldo informado). O aviso "começou depois deste lançamento" só aparece quando o pagamento de fato fica de
+fora (`pagamentoAntesDoInicioFicaDeFora`). Em `FormDivida`, editar só grava saldo novo se o que falta mudou.
+
+**Validação.** tsc, lint, build. `scripts/painel/testar.mjs` 63/63 (caso novo, que no código antigo dava R$ 30.909,60), decisões
+23/23, Cairo 152, integração 9/9. `testar-divida-paga-antes.cjs` (novo, o fluxo do cliente pela tela, relógio em 30/11) 8/8.
+Sem falha: `testar-dividas-em-espera`, `testar-pular-e-pagar-parte`, `testar-fatura-como-divida`, `testar-decisoes`,
+`testar-estorno`. `testar-cairo` falha em 7 itens da "pergunta do mês", **igual no código de produção sem esta mudança**: o
+teste espera "outubro" e, desde hoje (dezembro), a pergunta fala de novembro. Pendência: o teste depende da data de hoje.
+
+**Os dados do cliente não foram mexidos.** Os saldos extras dele (28/11 e 30/11) e o pagamento repetido continuam no banco;
+com a correção, apagar e cadastrar a dívida de novo (como ele já tinha feito) funciona na primeira vez.
+App Android 3.0.2 (código 40), `.aab` assinado e entregue; substitui o 3.0.1 se ainda não foi enviado.
