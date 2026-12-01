@@ -1194,7 +1194,10 @@ export function FormDivida({ ano, mes, situacao, sentidoInicial, semExtras, perf
       } else {
         aoEditar(d.id, campos)
         if (marcoInicial && marcoInicial.saldo > nativoDiv(situacao!, situacao!.saldoInicial)) aoNovoSaldo(d.id, marcoInicial.data, marcoInicial.saldo)
-        if (nFaltam) aoNovoSaldo(d.id, data, Math.round(vp * nFaltam * 100) / 100)
+        // só grava um saldo novo se o que falta mudou de verdade: digitar o mesmo número de parcelas que já faltam gravava um saldo
+        // com a data de hoje, e ele "engolia" os pagamentos já lançados (que pareciam não descontar e viravam ajustes de saldo)
+        const novoSaldo = nFaltam ? Math.round(vp * nFaltam * 100) / 100 : null
+        if (novoSaldo !== null && (saldoAtual === null || Math.abs(novoSaldo - saldoAtual) >= 0.005)) aoNovoSaldo(d.id, data, novoSaldo)
       }
     } else {
       const v = saldo.trim() ? parseNumero(saldo) : null

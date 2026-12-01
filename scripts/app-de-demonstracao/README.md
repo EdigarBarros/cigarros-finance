@@ -65,6 +65,12 @@ obra); sem mudança, nada anima; o Atualizar diz "Tudo em dia!" e, com um lança
 aparelho"), "Pronto! Achei novidades."; no fim nada fica apagado e o Kairo volta ao topo; com animações reduzidas não há obra.
 Com `FOTOS=pasta`, salva capturas.
 
+## Dívida paga antes do começo
+
+`node scripts/app-de-demonstracao/testar-divida-paga-antes.cjs`: o caso do cliente da moto (48 × R$ 643,95, começo e 1ª
+parcela em 27/11, pagou a 1ª no dia 23): o pagamento desconta, a dívida fica em dia e editar sem mudar o que falta não cria
+ajuste de saldo.
+
 ## Cairo
 
 `node scripts/app-de-demonstracao/testar-cairo.cjs`: o núcleo novo (`src/cairo`) roda dentro da análise sem erro, em quanto
