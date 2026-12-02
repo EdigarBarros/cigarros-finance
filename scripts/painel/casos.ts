@@ -26,7 +26,7 @@ import { analisarPeriodo } from '../../src/lib/periodo'
 import { pagoDaFatura } from '../../src/lib/cartoes'
 import { previsaoDoAno } from '../../src/lib/previsao'
 import { chaveDoMes, sobrasPorMes } from '../../src/lib/saldoCorrido'
-import { atrasoDa, comExtras, comFeitos, irmaPaga, comGuardado, fotosDe, travada, conselhosDoPlanejamento, custoDa, dicasDe, falta, montarPraMim, mudarParte, normPlanejamentos, placarDe, por, quadroDoMes, sobra, valerPartes } from '../../src/lib/planejamento'
+import { acompanharContas, partesDoPlano, quadroDoPlano, atrasoDa, comExtras, comFeitos, irmaPaga, comGuardado, fotosDe, travada, conselhosDoPlanejamento, custoDa, dicasDe, falta, montarPraMim, mudarParte, normPlanejamentos, placarDe, por, quadroDoMes, sobra, valerPartes } from '../../src/lib/planejamento'
 import { planejar, type PagamentoPlanejado, type Plano } from '../../src/lib/planejador'
 import type { CartaoCredito, ContaFixa, Divida, FaturaParcial, Lancamento, Mes, Perfil, SaldoDivida } from '../../src/lib/types'
 import { aprenderJuros, descontoParaQuitar, pistaDaConferencia, regimeDaConferencia } from '../../src/lib/jurosAprendido'
@@ -1001,6 +1001,50 @@ export const CASOS: Caso[] = [
       const l = lerPlano(q, salvo)!
       igual('o próximo passo do Consultor é o freela (a pensão já caiu)', l.proximo!.fonte.nome, 'Freela')
       igual('consultor: nada a reclamar', conselhosDoPlanejamento(quadroDoMes(depois, hoje, 'este', { metas: [{ id: 'm1', nome: 'Viagem' }] }), salvo, fmt, data), [])
+    },
+  },
+  {
+    nome: 'planejamento do mês: a fatura cresce depois de salvo o plano e o plano acompanha',
+    rodar: () => {
+      const hoje = '2026-12-02'
+      const pg = (descricao: string, valor: number, vence: string, origem = 'cartao'): PagamentoPlanejado => ({
+        descricao, valor, vence, origem, pagarEm: null, atraso: 0, custo: 0, taxaMes: 1, multa: 0.02, estimada: true, fonte: null, fonteData: null,
+      } as PagamentoPlanejado)
+      const fontes = [{ data: '2026-12-05', valor: 1000, descricao: 'Salário' }, { data: '2026-12-20', valor: 300, descricao: 'Freela' }]
+      const plano = (fatura: number, luz = 200) => ({ comSaldo: false, fontes, pagamentos: [pg('Fatura do PicPay', fatura, '2026-12-22'), pg('Luz', luz, '2026-12-10', 'conta')], semDinheiro: [] } as unknown as Plano)
+      const q0 = quadroDoMes(plano(500), hoje, 'este')
+      const fat = q0.destinos.find((d) => d.nome === 'Fatura do PicPay')!.id
+      const luz = q0.destinos.find((d) => d.nome === 'Luz')!.id
+      const [sal, free] = q0.fontes.map((f) => f.id)
+      // salvo: a fatura (500) inteira com o salário; a luz só em parte (100 de 200), de propósito
+      const partes = [{ entrada: sal, conta: fat, valor: 500 }, { entrada: sal, conta: luz, valor: 100 }]
+      const salvo = { partes, em: 'x', fotos: fotosDe(q0, partes) }
+
+      // compras novas: a fatura vai a 620 e a luz a 260
+      const q = quadroDoPlano(quadroDoMes(plano(620, 260), hoje, 'este'), salvo)
+      const r = acompanharContas(q, salvo, valerPartes(q, salvo.partes))
+      const de = (entrada: string, conta: string) => r.partes.find((p) => p.entrada === entrada && p.conta === conta)?.valor ?? 0
+      perto('a fatura passa a 620 no salário', de(sal, fat), 620)
+      perto('a luz, que estava em parte, não muda', de(sal, luz), 100)
+      igual('avisa só da fatura', r.subiram.map((x) => [x.nome, x.antes, x.agora, x.faltou]), [['Fatura do PicPay', 500, 620, 0]])
+      igual('o Consultor lê o mesmo', partesDoPlano(q, salvo), r.partes)
+
+      // cresce além do que sobra no salário (1000 − 100 da luz = 900 cabem): 950 → faltam 50, sem inventar dinheiro
+      const q2 = quadroDoPlano(quadroDoMes(plano(950), hoje, 'este'), salvo)
+      const r2 = acompanharContas(q2, salvo, valerPartes(q2, salvo.partes))
+      perto('vai até o que sobra no salário', r2.partes.find((p) => p.entrada === sal && p.conta === fat)!.valor, 900)
+      perto('e avisa o que faltou', r2.subiram[0].faltou, 50)
+      igual('o freela, que a pessoa não escolheu, fica de fora', r2.partes.some((p) => p.entrada === free), false)
+
+      // estorno: a fatura cai para 450, o plano corta (como antes) e não avisa de subida
+      const q3 = quadroDoPlano(quadroDoMes(plano(450), hoje, 'este'), salvo)
+      const r3 = acompanharContas(q3, salvo, valerPartes(q3, salvo.partes))
+      perto('a fatura menor', r3.partes.find((p) => p.conta === fat)!.valor, 450)
+      igual('sem aviso', r3.subiram.length, 0)
+
+      // salvou de novo com 620: a foto passa a ser 620 e não há mais o que acompanhar
+      const salvo2 = { partes: r.partes, em: 'y', fotos: fotosDe(q, r.partes) }
+      igual('depois de salvar, nada para acompanhar', acompanharContas(q, salvo2, valerPartes(q, salvo2.partes)).subiram.length, 0)
     },
   },
   {

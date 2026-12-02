@@ -358,6 +358,53 @@ export function valerPartes(q: Quadro, partes: Parte[]): Parte[] {
   return certas
 }
 
+/** Uma conta que cresceu desde que o plano foi salvo (a fatura do cartão com compras novas) e o plano acompanhou. */
+export interface ContaQueSubiu {
+  id: string
+  nome: string
+  /** O valor quando o plano foi salvo. */
+  antes: number
+  agora: number
+  /** O que não coube nas entradas que já pagavam a conta (fica "sem dinheiro" no plano). */
+  faltou: number
+}
+
+/**
+ * A conta que o plano salvo pagava inteira continua inteira: quando ela cresce (a fatura do cartão ganha compras novas
+ * depois de salvo o plano), a diferença vai para as mesmas entradas que já pagavam ela, do dinheiro que cai antes para o
+ * que cai depois, até o que sobra em cada uma. O que não couber fica faltando (e a tela avisa); entrada nova a pessoa
+ * escolhe. A conta que a pessoa deixou paga só em parte não muda. Diminuir já é com `valerPartes`.
+ */
+export function acompanharContas(q: Quadro, guardado: PlanoGuardado | undefined, partes: Parte[]): { partes: Parte[]; subiram: ContaQueSubiu[] } {
+  const fotos = guardado?.fotos?.destinos
+  if (!fotos || !partes.length) return { partes, subiram: [] }
+  let certas = partes.map((p) => ({ ...p }))
+  const subiram: ContaQueSubiu[] = []
+  const data = (id: string) => fonteDe(q, id)?.data ?? '9'
+  for (const d of q.destinos) {
+    const foto = fotos[d.id]
+    if (d.tipo !== 'conta' || d.feito || d.valor === null || !foto || foto.valor === null || d.valor - foto.valor < 0.01) continue
+    const planejado = centavos(guardado!.partes.filter((p) => p.conta === d.id || p.conta === irmaPaga(d.id)).reduce((s, p) => s + p.valor, 0))
+    if (planejado < foto.valor - 0.01) continue
+    let resto = falta(certas, d)
+    const entradas = [...new Set(certas.filter((p) => p.conta === d.id).map((p) => p.entrada))].sort((a, b) => data(a).localeCompare(data(b)))
+    for (const e of entradas) {
+      const f = fonteDe(q, e)
+      if (!f || f.feito || !podeIr(f, d) || resto < 0.01) continue
+      const vai = centavos(Math.min(sobra(certas, f), resto))
+      if (vai < 0.01) continue
+      certas = certas.map((p) => (p.entrada === e && p.conta === d.id ? { ...p, valor: centavos(p.valor + vai) } : p))
+      resto = centavos(resto - vai)
+    }
+    subiram.push({ id: d.id, nome: d.nome, antes: foto.valor, agora: d.valor, faltou: Math.max(0, resto) })
+  }
+  return { partes: certas, subiram }
+}
+
+/** As fatias do plano salvo como valem hoje: cortadas no que cabe e crescendo com a conta que ele pagava inteira. */
+export const partesDoPlano = (q: Quadro, guardado: PlanoGuardado | undefined): Parte[] =>
+  guardado ? acompanharContas(q, guardado, valerPartes(q, guardado.partes)).partes : []
+
 /** Põe o que cabe de uma conta numa entrada (soma à parte que já existe). Devolve as partes novas e quanto entrou. */
 export function por(q: Quadro, partes: Parte[], conta: string, entrada: string, quanto?: number): { partes: Parte[]; valor: number } {
   const f = fonteDe(q, entrada), d = destinoDe(q, conta)
@@ -610,7 +657,7 @@ export function conselhosDoPlanejamento(q: Quadro, guardado: PlanoGuardado | und
   q = quadroDoPlano(q, guardado)
   const contas = q.destinos.filter((d) => d.tipo === 'conta')
   if (!q.fontes.length || !contas.length) return []
-  const partes = guardado ? valerPartes(q, guardado.partes) : []
+  const partes = partesDoPlano(q, guardado)
   if (!partes.length) {
     if (q.fontes.length >= 2 && contas.length >= 3) {
       return [{
@@ -662,7 +709,7 @@ export interface LeituraDoPlano {
 export function lerPlano(q: Quadro, guardado: PlanoGuardado | undefined): LeituraDoPlano | null {
   if (!guardado?.partes.length) return null
   const qq = quadroDoPlano(q, guardado)
-  const partes = valerPartes(qq, guardado.partes)
+  const partes = partesDoPlano(qq, guardado)
   if (!partes.length) return null
   const placar = placarDe(qq, partes)
   const fontes = [...qq.fontes].filter((f) => !f.feito && (f.data >= qq.hoje || f.saldo)).sort((a, b) => a.data.localeCompare(b.data) || Number(Boolean(b.saldo)) - Number(Boolean(a.saldo)))

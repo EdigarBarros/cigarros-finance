@@ -13,7 +13,7 @@ import type { Analise } from '../lib/analise'
 import { fmtDataCurta, fmtValor } from '../lib/format'
 import {
   atrasoDa, comExtras, comFeitos, custoDa, fotosDe, travada, destinoDe, dicasDe, falta, fonteDe, maximoDa, montarPraMim, mudarParte, pago, placarDe, por, quadroDoPlano,
-  sobra, valerPartes,
+  sobra, partesDoPlano, acompanharContas, valerPartes,
   type Destino, type Fonte, type Parte, type Planejamentos, type QualMes, type Quadro,
 } from '../lib/planejamento'
 import { semMovimento } from '../lib/tema'
@@ -111,7 +111,9 @@ function Mesa({ q: base, qual, setQual, planejamento, salvar, aoFechar, aoLancar
   // o que já aconteceu desde o plano salvo (a entrada que caiu, a conta paga) continua na mesa, travado
   const doMes = planejamento[base.mes]
   const q = useMemo(() => comFeitos(comExtras(base, { guardado: usarGuardado, aReceber: usarAReceber }), doMes), [base, usarGuardado, usarAReceber, doMes])
-  const [partes, setPartes] = useState<Parte[]>(() => (planejamento[base.mes] ? valerPartes(quadroDoPlano(base, planejamento[base.mes]), planejamento[base.mes].partes) : []))
+  const [partes, setPartes] = useState<Parte[]>(() => partesDoPlano(quadroDoPlano(base, planejamento[base.mes]), planejamento[base.mes]))
+  // as contas que cresceram desde o plano salvo (a fatura com compras novas) e o plano acompanhou: vira dica no topo
+  const [subiram] = useState(() => (doMes ? acompanharContas(quadroDoPlano(base, doMes), doMes, valerPartes(quadroDoPlano(base, doMes), doMes.partes)).subiram : []))
   // O que mexer na mesa é rascunho: só vale (e só o Consultor lê) depois de "Salvar plano". "Descartar" volta ao salvo.
   const [salvo, setSalvo] = useState(() => ({ partes, usarGuardado, usarAReceber }))
   const mudou = usarGuardado !== salvo.usarGuardado || usarAReceber !== salvo.usarAReceber || JSON.stringify(partes) !== JSON.stringify(salvo.partes)
@@ -188,7 +190,15 @@ function Mesa({ q: base, qual, setQual, planejamento, salvar, aoFechar, aoLancar
   }
 
   const placar = useMemo(() => placarDe(q, partes), [q, partes])
-  const dicas = useMemo(() => dicasDe(q, partes, fmtValor, fmtDataCurta), [q, partes])
+  const dicas = useMemo(() => [
+    ...subiram.map((x) => ({
+      id: `subiu:${x.id}`, icone: 'sobe', tom: x.faltou > 0.009 ? 'atencao' as const : 'neutro' as const,
+      texto: x.faltou > 0.009
+        ? tx('{0} subiu de {1} para {2} desde que você salvou o plano. Acompanhei com o que sobrava, mas faltam {3}: coloque em outra entrada.', x.nome, fmtValor(x.antes), fmtValor(x.agora), fmtValor(x.faltou))
+        : tx('{0} subiu de {1} para {2} desde que você salvou o plano. O plano acompanhou: a diferença sai do mesmo dinheiro.', x.nome, fmtValor(x.antes), fmtValor(x.agora)),
+    })),
+    ...dicasDe(q, partes, fmtValor, fmtDataCurta),
+  ], [q, partes, subiram])
 
   // o mês fechou agora: festa (uma vez por fechamento)
   const fechado = placar.fechado
@@ -741,7 +751,7 @@ function Ajuste({ q, partes, entrada, conta, aoMudar, aoFechar, aoPagarFatura }:
 export function CartaoDoPlanejamento({ a, planejamento, aoAbrir }: { a: Analise; planejamento: Planejamentos; aoAbrir: () => void }) {
   const bruto = a.quadros?.este
   const q = useMemo(() => (bruto ? quadroDoPlano(bruto, planejamento[bruto.mes]) : null), [bruto, planejamento])
-  const partes = useMemo(() => (q && planejamento[q.mes] ? valerPartes(q, planejamento[q.mes].partes) : []), [q, planejamento])
+  const partes = useMemo(() => (q ? partesDoPlano(q, planejamento[q.mes]) : []), [q, planejamento])
   if (!q || (!q.fontes.length && !q.destinos.some((d) => d.tipo === 'conta'))) return null
   const pl = placarDe(q, partes)
   const comecou = partes.length > 0
