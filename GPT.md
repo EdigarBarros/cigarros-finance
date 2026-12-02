@@ -2739,3 +2739,22 @@ a transição CSS do voo (tempo real) ainda leva o Kairo de x≈229 até x=160; 
 passou na rodada de comparação: é sensível ao tempo de montar a tela, não ao calendário. Pendência à parte: o teste deveria
 esperar o `transitionend` do `.kairo-voador` (ou desligar as animações) antes de medir.
 
+### 02/12/2026 — Claude — Planejamento: a fatura que cresce depois de salvo o plano é acompanhada
+
+**Pedido do dono.** O plano salvo guardava a fatura do PicPay com o valor do dia; a fatura continua crescendo em Cartões e o
+plano tem de acompanhar.
+
+**Causa.** O valor da conta na mesa já vinha ao vivo (agenda de `analise.ts`), mas as fatias salvas ficavam com o valor antigo:
+`valerPartes` só corta quando a conta diminui. A fatura crescia e a diferença ia para "Sem dinheiro ainda".
+
+**Mudança.** `lib/planejamento.ts`: `acompanharContas` (conta que estava inteira na foto e cresceu: a diferença vai para as
+entradas que já pagavam ela, até o que sobra; devolve `subiram` com antes, agora e o que faltou) e `partesDoPlano` (valerPartes +
+acompanhar), usado na mesa, no cartão do Consultor, em `conselhosDoPlanejamento` e em `lerPlano`. `Planejamento.tsx`: dica no topo
+"X subiu de A para B desde que você salvou o plano…". 2 textos novos com `en`/`es`. Doc: "A conta que cresce acompanha".
+
+**Validação.** tsc, lint (73, os de antes), build. Painel 69/69 (caso novo: fatura 500 → 620 acompanha; luz em parte não muda;
+950 vai até a sobra e avisa 50; estorno corta sem aviso; depois de salvar, nada a acompanhar). Cairo 152, decisões 23/23.
+`testar-fatura-acompanha.cjs` (novo) 12/12, computador e celular (R$ 990 → R$ 1.113,45 com uma compra nova de R$ 123,45,
+"Plano salvo" continua). `testar-planejamento.cjs` 55 OK e 1 falha ("Esc fecha a mesa") e `testar-plano-travado.cjs` 6 falhas
+(conta paga em parte): **as mesmas no código de produção sem esta mudança** (pendência à parte, ligada à data de hoje).
+

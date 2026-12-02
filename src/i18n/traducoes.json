@@ -20074,5 +20074,13 @@
   "Analisar período": {
     "en": "Analyze period",
     "es": "Analizar período"
+  },
+  "{0} subiu de {1} para {2} desde que você salvou o plano. Acompanhei com o que sobrava, mas faltam {3}: coloque em outra entrada.": {
+    "en": "{0} went up from {1} to {2} since you saved the plan. I followed it with what was left, but {3} is missing: put it in another income.",
+    "es": "{0} subió de {1} a {2} desde que guardaste el plan. Lo acompañé con lo que sobraba, pero faltan {3}: ponlo en otra entrada."
+  },
+  "{0} subiu de {1} para {2} desde que você salvou o plano. O plano acompanhou: a diferença sai do mesmo dinheiro.": {
+    "en": "{0} went up from {1} to {2} since you saved the plan. The plan followed: the difference comes from the same money.",
+    "es": "{0} subió de {1} a {2} desde que guardaste el plan. El plan acompañó: la diferencia sale del mismo dinero."
   }
 }

@@ -817,6 +817,13 @@ tudo, em tela cheia, com **Este mês** e **Mês que vem**.
   vira a ficha irmã `<id>~pago` (`irmaPaga()`), travada, e `valerPartes()` passa para ela as primeiras fatias da conta
   (do dinheiro que cai antes); o resto continua solto. "Montar pra mim" e "Recomeçar" mantêm essas fatias; o Consultor pula o que já
   caiu no próximo passo. Vale para o que te devem também (o pagamento lançado na dívida). O guardado não entra nisso.
+- **A conta que cresce acompanha** (`acompanharContas()`, `partesDoPlano()`, desde 02/12/2026). A fatura do cartão
+  continua ganhando compras depois de salvo o plano. Se o plano salvo pagava a conta **inteira** (as fatias somavam o valor
+  da foto), a diferença vai para as mesmas entradas que já pagavam ela, do dinheiro que cai antes, até o que sobra em cada
+  uma; o que não couber fica "sem dinheiro" e a dica do Kairo diz quanto faltou. Conta que a pessoa deixou paga só em parte
+  não muda; entrada nova é escolha dela. Abrir a mesa não deixa mudança pendente (o plano acompanha sem precisar salvar), e
+  a tela, o cartão do Consultor, `conselhosDoPlanejamento` e `lerPlano` leem as fatias por `partesDoPlano()`. Limite: numa
+  fatura paga em parte que também ganhou compras, a foto não separa o pagamento das compras novas (a ficha irmã sai menor).
 - **Jogar.** No computador, arraste a conta da bandeja **Sem dinheiro ainda** para dentro de uma barra; em qualquer
   aparelho, toque na conta e depois na barra (no celular a bandeja fica presa embaixo). Entra o que cabe (`por()`): o
   menor entre o que sobra na entrada e o que falta na conta. O resto continua na bandeja ("faltam R$ 250 de R$ 500"),
