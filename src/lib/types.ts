@@ -322,6 +322,14 @@ export interface CartaoCredito {
   limite_garantido?: number
   /** O limite garantido é o valor da caixinha do banco do cartão (tela Patrimônio), não um valor fixo. */
   garantia_caixinha?: boolean
+  /**
+   * Quanto de limite cada R$ 1 da caixinha vira (migração 50): 1 = um para um; 1,1 = o banco dá 10% a mais (o PicPay dá).
+   * Aprendido em "Conferi com o banco"; só vale com `garantia_caixinha`.
+   */
+  garantia_fator?: number
+  /** Quando o limite foi conferido com o banco pela última vez, e o limite máximo que o banco mostrava (migração 50). */
+  limite_conferido_em?: string | null
+  limite_conferido_valor?: number | null
   created_at?: string
 }
 

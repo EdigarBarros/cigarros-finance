@@ -291,9 +291,74 @@ export function taxaParaPular(c: CartaoCredito, de: MesFatura, valor: number, ho
   }
 }
 
-/** Limite garantido do cartão: o valor fixo ou, com `garantia_caixinha`, o que veio de `caixinha` (a caixinha do banco). */
+/**
+ * Limite garantido do cartão: o valor fixo ou, com `garantia_caixinha`, o que veio de `caixinha` (a caixinha do banco) vezes
+ * o que cada real dela vale de limite (`garantia_fator`: no PicPay, R$ 50 no cofrinho viram R$ 55 de limite).
+ */
 export const garantidoDo = (c: CartaoCredito, caixinha?: number) =>
-  centavos(Math.max(0, c.garantia_caixinha ? caixinha ?? 0 : c.limite_garantido ?? 0))
+  centavos(Math.max(0, c.garantia_caixinha ? (caixinha ?? 0) * fatorDa(c) : c.limite_garantido ?? 0))
+
+/** Quanto de limite cada R$ 1 da caixinha vira (1 quando o cartão não aprendeu outra coisa). */
+export const fatorDa = (c: Pick<CartaoCredito, 'garantia_fator'>) => (c.garantia_fator && c.garantia_fator > 0 ? c.garantia_fator : 1)
+
+/** "R$ 1,10": quanto cada R$ 1 da caixinha vira de limite, para mostrar. */
+export const textoDoFator = (fator: number) => fmtValor(centavos(fator))
+
+// ---------- conferir o limite com o banco: o app aprende quanto a caixinha vale de limite ----------
+
+/** As regras que os bancos costumam usar: um para um ou um bônus redondo. Um destes explica o número do banco antes da conta crua. */
+const FATORES_COMUNS = [1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.5, 2]
+/** Fora disso o número do banco não é explicado pela caixinha (outro limite aprovado, ou digitado errado). */
+const FATOR_MIN = 0.5
+const FATOR_MAX = 3
+
+export type Conferencia =
+  | { ok: true; fator: number; /** O banco mostrou o que o app já esperava. */ bateu: boolean; /** Limite que o app passa a mostrar. */ limite: number }
+  | { ok: false; motivo: 'sem-caixinha' | 'nao-fecha' }
+
+/**
+ * O que o banco mostrou como limite máximo ensina quanto a caixinha vale de limite: (máximo − aprovado) ÷ caixinha.
+ * Os bancos arredondam o limite na tela (o PicPay mostra R$ 377 para R$ 377,53), então vale a regra comum que chega a
+ * menos de R$ 1 do número do banco (a que o cartão já usa primeiro; depois a mais perto). Sem nenhuma, a conta crua em
+ * centésimos. `fatorAtual` é o que o cartão usa hoje: se ainda explica o número, "bateu".
+ */
+export function aprenderFator(limiteDoBanco: number, aprovado: number, caixinha: number, fatorAtual = 1): Conferencia {
+  if (!(caixinha > 0)) return { ok: false, motivo: 'sem-caixinha' }
+  const erro = (f: number) => Math.abs(aprovado + caixinha * f - limiteDoBanco)
+  const cabe = (f: number) => erro(f) < 1
+  let fator: number | undefined = cabe(fatorAtual) ? fatorAtual : undefined
+  if (fator == null) {
+    const comuns = FATORES_COMUNS.filter(cabe).sort((a, b) => erro(a) - erro(b))
+    fator = comuns[0]
+  }
+  if (fator == null) {
+    const cru = Math.round(((limiteDoBanco - aprovado) / caixinha) * 100) / 100
+    if (cru >= FATOR_MIN && cru <= FATOR_MAX) fator = cru
+  }
+  if (fator == null) return { ok: false, motivo: 'nao-fecha' }
+  return { ok: true, fator, bateu: Math.abs(fator - fatorAtual) < 0.0001, limite: centavos(aprovado + caixinha * fator) }
+}
+
+/** Depósitos na caixinha para lembrar de conferir: dois desde a última conferência (ou um, se nunca conferiu). */
+export const DEPOSITOS_PARA_LEMBRAR = 2
+const DIAS_SEM_CONFERIR = 30
+
+/**
+ * Lembrete de conferir o limite com o banco: o cartão que acompanha a caixinha recebeu depósitos nela desde a última
+ * conferência (sem conferência nenhuma, nos últimos 30 dias). Um depósito é a saída marcada "guardei na caixinha do banco
+ * do cartão". Devolve quantos foram e desde quando, ou null quando não há o que lembrar.
+ */
+export function lembreteDoLimite(c: CartaoCredito, lancs: Pick<Lancamento, 'tipo' | 'data' | 'guardado_banco_id' | 'guardado_tipo'>[], hoje = hojeLocal()) {
+  if (!c.ativo || !c.garantia_caixinha || !c.banco_id) return null
+  const conferido = c.limite_conferido_em ? hojeLocal(new Date(c.limite_conferido_em)) : null
+  const desde = conferido ?? isoDe(new Date(Date.UTC(...partesUTC(hoje)) - DIAS_SEM_CONFERIR * 86400000))
+  const depositos = lancs.filter((l) => l.tipo === 'saida' && l.guardado_banco_id === c.banco_id && (l.guardado_tipo ?? 'caixinha') === 'caixinha'
+    && Boolean(l.data) && l.data! > desde && l.data! <= hoje).length
+  const precisa = conferido ? DEPOSITOS_PARA_LEMBRAR : 1
+  return depositos >= precisa ? { depositos, desde: conferido } : null
+}
+const partesUTC = (data: string) => { const [a, m, d] = partes(data); return [a, m - 1, d] as const }
+const isoDe = (d: Date) => iso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate())
 
 /**
  * Limite usado e disponível: o que ainda falta pagar, das faturas do mês atual em diante e das anteriores ainda não pagas,

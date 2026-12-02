@@ -7,6 +7,8 @@ import { tx } from './textos'
 const num = (v: unknown) => Number(v ?? 0)
 const normCartao = (r: CartaoCredito): CartaoCredito => ({
   ...r, limite: r.limite == null ? null : num(r.limite), limite_garantido: num(r.limite_garantido), garantia_caixinha: Boolean(r.garantia_caixinha),
+  garantia_fator: r.garantia_fator == null ? 1 : num(r.garantia_fator),
+  limite_conferido_valor: r.limite_conferido_valor == null ? null : num(r.limite_conferido_valor),
 })
 const normFatura = (r: FaturaPaga): FaturaPaga => ({
   ...r, valor: num(r.valor), juros: num(r.juros), tipo: r.tipo ?? 'paga', da_caixinha: Boolean(r.da_caixinha), saldo_mexido: Boolean(r.saldo_mexido),
@@ -33,6 +35,8 @@ const buscar = () =>
     supabase.from('lancamentos').select('pulada_de').limit(1),
     // migração 39 (compra que outra pessoa paga)
     supabase.from('lancamentos').select('pago_por').limit(1),
+    // migração 50 (conferir o limite com o banco: quanto a caixinha vale de limite)
+    supabase.from('cartoes').select('garantia_fator, limite_conferido_em, limite_conferido_valor').limit(1),
   ])
 
 /** Campos que só existem com a migração 9: sem ela, ficam de fora do que é gravado. */
@@ -78,10 +82,13 @@ export function useCartoes(opcoes: {
   const [sem38, setSem38] = useState(false)
   /** Migração 39 pendente: "Quem paga esta compra?" fica desligado. */
   const [semPagoPor, setSemPagoPor] = useState(false)
+  /** Migração 50 pendente: "Conferi com o banco" no limite fica desligado (a caixinha vale um para um). */
+  const [sem50, setSem50] = useState(false)
   const [carregado, setCarregado] = useState(false)
 
-  const aplicar = useCallback(([c, f, l, xf, xc, p, xp, x39]: Awaited<ReturnType<typeof buscar>>) => {
+  const aplicar = useCallback(([c, f, l, xf, xc, p, xp, x39, x50]: Awaited<ReturnType<typeof buscar>>) => {
     setSemPagoPor(Boolean(x39.error && faltaTabela(x39.error)))
+    setSem50(Boolean(x50.error && faltaTabela(x50.error)))
     const e = c.error ?? f.error ?? l.error
     const ex = xf.error ?? xc.error
     setSemExtras(Boolean(ex && faltaTabela(ex)))
@@ -136,6 +143,12 @@ export function useCartoes(opcoes: {
     if (error) falhou(/duplicate|unique/i.test(error.message) ? tx('Já existe um cartão chamado "{0}".', patch.nome) : error.message)
     return !error
   }
+  /**
+   * "Conferi com o banco": grava o limite aprovado, quanto a caixinha vale de limite e quando foi conferido (migração 50).
+   * Devolve false quando não gravou.
+   */
+  const conferirLimite = async (id: string, c: { limite: number; garantia_fator: number; limite_conferido_valor: number }) =>
+    updCartao(id, { ...c, limite_conferido_em: new Date().toISOString() })
   /** O cartão tem fatura renegociada (virou uma dívida em parcelas)? */
   const temRenegociada = (cartaoId: string) => faturasPagas.some((x) => x.cartao_id === cartaoId && renegociada(x))
   /**
@@ -272,8 +285,8 @@ export function useCartoes(opcoes: {
   }
 
   return {
-    cartoes, faturasPagas, parciais, compras, semTabela, semExtras, sem38, semPagoPor, carregado, recarregar, atualizarCompra,
-    addCartao, updCartao, delCartao, temRenegociada, addCompra, delCompra, pagarFatura, editarPagamento, desfazerPagamento,
+    cartoes, faturasPagas, parciais, compras, semTabela, semExtras, sem38, semPagoPor, sem50, carregado, recarregar, atualizarCompra,
+    addCartao, updCartao, conferirLimite, delCartao, temRenegociada, addCompra, delCompra, pagarFatura, editarPagamento, desfazerPagamento,
     pagarParte, editarParte, apagarParte, moverParcelas,
   }
 }

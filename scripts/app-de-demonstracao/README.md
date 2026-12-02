@@ -56,6 +56,9 @@ demonstração vira uma barra, paga conta, a escolha fica salva, desligar tira),
 `node scripts/app-de-demonstracao/testar-fatura-em-parte.cjs`: a fatura paga em parte entra na mesa só com o que falta.
 `node scripts/app-de-demonstracao/testar-cofrinho-no-limite.cjs`: pagar a fatura com o cofrinho num cartão que ainda não está ligado à
 caixinha pergunta se o cofrinho vira limite ("Sim" liga o cartão com o limite aprovado; "Não" não pergunta mais).
+`node scripts/app-de-demonstracao/testar-limite-conferido.cjs`: conferir o limite com o banco (o PicPay mostra R$ 377 com
+300 aprovados e R$ 70,48 no cofrinho: o app aprende 110%), o lembrete depois de guardar no cofrinho, "Agora não", guardar
+R$ 10 sobe o limite R$ 11, sem a migração 50 tudo como antes, e o lembrete no celular.
 `node scripts/app-de-demonstracao/testar-plano-travado.cjs`: depois de salvar o plano, a entrada lançada fica como "já caiu"
 e a conta paga fica como "paga", travada (computador e celular).
 

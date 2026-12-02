@@ -2680,3 +2680,34 @@ App Android 3.0.3 (código 41): `npm run app`, `./gradlew bundleRelease` (Androi
 chave de upload (chave e senha do Drive do dono só para assinar, apagadas em seguida). `jarsigner -verify` ("jar verified"),
 impressão A7:07:94:…:5D:9D, texto novo dentro do pacote. Publicação do site: PR #334 (squash `ad53ae3`), Vercel `READY`,
 `versao.json` = `ad53ae30750a`.
+
+### 02/12/2026 — Claude — Cartão: conferir o limite com o banco (o cofrinho pode valer mais que um para um) e lembrete
+
+**Relato.** No PicPay do dono, o dinheiro no cofrinho vira mais limite do que o valor guardado: R$ 50 viraram R$ 55. Os prints
+confirmaram que o bônus vale sobre o cofrinho inteiro (o depósito seguinte também ganhou 10%). No app, a caixinha somava um
+para um, e o limite ficava diferente do banco. Nem todo banco faz isso, e o bônus pode acabar: o dono pediu algo automático.
+
+**Mudança.** Migração 50 (`supabase/migracao-50-limite-conferido.sql`; 47–49 seguem reservadas ao Cairo): `cartoes.garantia_fator`
+(padrão 1), `limite_conferido_em`, `limite_conferido_valor`. `garantidoDo` = caixinha × fator (valor fixo não usa o fator), então
+o limite, a Início, o consultor (`analise.ts`) e a prévia do "guardei no cofrinho" (`Formularios.tsx`) passam a usar o fator
+sem mudança própria. `aprenderFator` (puro, `lib/cartoes.ts`): (máximo − aprovado) ÷ caixinha, aceitando primeiro o fator que o
+cartão já usa, depois um redondo (100%…200%) a menos de R$ 1 do número do banco (bancos arredondam na tela), senão a conta crua
+entre 50% e 300%; cofrinho vazio ou número que não fecha não grava. `lembreteDoLimite`: 2 depósitos na caixinha do banco do
+cartão desde a última conferência (1 nos últimos 30 dias se nunca conferiu). Tela (`pages/Cartoes.tsx`, `ConferirLimite` e
+`FormConferirLimite`, no limite do computador e do celular): lembrete com "Conferir com o banco" e "Agora não" (esconde até o
+próximo depósito, `localStorage` `opuscash:limite-lembrete:<cartão>`); fora do lembrete, "Conferido com o banco em …" e "Cada
+R$ 1 no cofrinho vira R$ 1,10 de limite". `useCartoes`: `sem50` (sem a migração, nada disso aparece) e `conferirLimite`.
+Textos em `en`/`es`.
+
+**Validação.** tsc, lint (73 avisos, os mesmos de antes), build. `scripts/painel/testar.mjs` 65/65 (dois casos novos: o caso do
+dono, 300 + 70,48 com o banco mostrando 377 → 110%; bônus que acaba volta a 100%; regra não redonda; cofrinho vazio; número
+que não fecha; lembrete por data, tipo, banco e cartão). Cairo 152, decisões 23/23. `testar-limite-conferido.cjs` (novo) 5/5:
+conferir, limite R$ 377,53, lembrete some, guardar R$ 10 mostra o limite subindo R$ 11; "Agora não"; conferido há pouco;
+sem a migração 50; celular sem rolagem de lado. Sem falha: `testar-cofrinho-no-limite`, `testar-pular-e-pagar-parte`,
+`testar-carteira-pc`. `testar-fatura-em-parte` falha 1 item (o aviso do cartão em Lançamentos), **igual no código de produção sem
+esta mudança**: pendência à parte.
+
+**Dados do cliente.** Antes desta mudança, a pedido do dono, as compras do PicPay que faltavam (25/11 a 01/12), um depósito no
+cofrinho e o fechamento do cartão (dia 17) foram lançados no banco do jeito que as telas gravam (mesmos campos e efeitos no
+saldo do mês). A migração 50 precisa ser rodada no Supabase; depois, o dono faz a conferência no app para o cartão aprender o
+bônus.

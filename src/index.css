@@ -1155,6 +1155,27 @@ button.cc-plastico:not(.ativo):hover { filter: none; }
 .ccd-garantia > svg:first-child { flex: none; color: var(--divida); }
 .ccd-garantia span { flex: 1; }
 .ccd-garantia:hover { background: color-mix(in srgb, var(--divida) 14%, transparent); transform: translateY(-1px); }
+/* conferir o limite com o banco (quanto a caixinha vale de limite) e o lembrete depois de guardar no cofrinho */
+.cc-conferir { display: grid; gap: 10px; width: 100%; margin-top: 8px; }
+.cc-conferir.lembrete { padding: 12px 13px; border-radius: var(--raio-p); border: 1px solid color-mix(in srgb, var(--divida) 40%, var(--borda)); background: color-mix(in srgb, var(--divida) 10%, var(--superficie)); }
+.cc-conferir-texto { display: flex; gap: 10px; margin: 0; font-size: 13px; }
+.cc-conferir-texto > svg { flex: none; margin-top: 1px; color: var(--divida); }
+.cc-conferir-texto span { display: grid; gap: 3px; }
+.cc-conferir-texto small { color: var(--texto-2); font-size: 12.5px; line-height: 1.4; }
+.cc-conferir-acoes { display: grid; gap: 4px; justify-items: center; }
+.cc-conferir-acoes .btn { width: 100%; }
+.cc-conferir-acoes .link { padding: 6px 10px; font-size: 13px; color: var(--texto-2); }
+.cc-conferir-link { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 4px; text-align: left; font-size: 12.5px; color: var(--texto-2); border-radius: var(--raio-p); }
+.cc-conferir-link > svg:first-child { flex: none; color: var(--entrada); }
+.cc-conferir-link span { flex: 1; display: grid; gap: 1px; }
+.cc-conferir-link small { color: var(--texto-3); font-size: 12px; }
+.cc-conferir-link:hover, .cc-conferir-link:focus-visible { color: var(--texto); background: var(--superficie-2); }
+.cc-conferir-caixinha { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--texto-2); }
+.cc-conferir-caixinha svg { flex: none; color: var(--divida); }
+.cc-conferir-resultado { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--raio-p); font-size: 13px; line-height: 1.45; }
+.cc-conferir-resultado.ok { background: color-mix(in srgb, var(--entrada) 10%, var(--superficie-2)); border: 1px solid color-mix(in srgb, var(--entrada) 32%, var(--borda)); }
+.cc-conferir-resultado.erro { background: color-mix(in srgb, var(--saida) 9%, var(--superficie-2)); border: 1px solid color-mix(in srgb, var(--saida) 30%, var(--borda)); }
+.cc-conferir-resultado small { color: var(--texto-3); font-size: 12px; }
 .ccd-limite.sem { place-content: center; justify-items: center; text-align: center; gap: 12px; }
 .ccd-limite.sem p { margin: 0; color: var(--texto-2); max-width: 260px; }
 .ccd-limite-icone { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
