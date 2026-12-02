@@ -1324,6 +1324,16 @@ export function FormPagarFatura({ c, alvo, aoFechar, inicial }: {
   // o que este pagamento já tinha tirado da caixinha volta para ela antes de tirar o novo valor
   const caixinhaLivre = centavos(caixinhaNoMes + (antigo?.da_caixinha && efeitoNaCaixinha(antigo).length && antigo.banco_id === bancoId ? antigo.valor : 0))
   const ligadoAoLimite = cartao.garantia_caixinha && cartao.banco_id === bancoId
+  // Cada banco faz de um jeito: no PicPay o cofrinho vira limite do cartão e, pagando a fatura com ele, o limite volta ao que
+  // o banco aprovou. O cartão que ainda não sabe disso pergunta aqui, na hora de pagar com o cofrinho do próprio banco.
+  const chaveSemLimite = `opuscash:cofrinho-sem-limite:${cartao.id}`
+  const [jaRespondeuNao] = useState(() => { try { return localStorage.getItem(chaveSemLimite) === '1' } catch { return false } })
+  const [cofrinhoNoLimite, setCofrinhoNoLimite] = useState<boolean | null>(null)
+  const [limiteBase, setLimiteBase] = useState(cartao.limite ? paraCampo(cartao.limite) : '')
+  const perguntaLimite = usaCaixinha && Boolean(bancoId) && !semExtras && !cartao.garantia_caixinha && !jaRespondeuNao && !antigo
+    && (!cartao.banco_id || cartao.banco_id === bancoId)
+  const base = parseNumero(limiteBase)
+  const caixinhaDepois = centavos(Math.max(0, caixinhaLivre - (mesJaChegou(Number(pagoEm.slice(0, 4)), Number(pagoEm.slice(5, 7))) ? v : 0)))
   // o campo de juros só aparece com atraso (ou se já havia juros), e não num pagamento de parte; escondido, o que foi digitado antes não vale
   const mostraJuros = !semExtras && !emParte && !parcial && (atraso > 0 || (pagamento?.juros ?? 0) > 0)
 
@@ -1345,7 +1355,18 @@ export function FormPagarFatura({ c, alvo, aoFechar, inicial }: {
     if (parseNumero(valor) == null || (v <= 0 && !zeroQueFecha)) return setErro(tx('Valor inválido.'))
     if (j == null || j < 0) return setErro(tx('Juros inválidos.'))
     if (usaCaixinha && !bancoId) return setErro(tx('Escolha o banco do cofrinho.'))
+    if (perguntaLimite && cofrinhoNoLimite && (base == null || base < 0)) return setErro(tx('Limite inválido.'))
     if (salvando) return
+    // o banco usa o cofrinho como limite: o cartão passa a acompanhar a caixinha (o limite fixo vira o que o banco aprovou)
+    if (perguntaLimite && cofrinhoNoLimite) {
+      setSalvando(true)
+      const ligou = await c.cartoes.updCartao(cartao.id, {
+        banco_id: bancoId, garantia_caixinha: true, limite_garantido: 0, limite: base && base > 0 ? base : null,
+      })
+      setSalvando(false)
+      if (!ligou) return setErro(tx('Não consegui ligar o limite do cartão ao cofrinho. Nada foi gravado: tente de novo.'))
+    }
+    if (perguntaLimite && cofrinhoNoLimite === false) { try { localStorage.setItem(chaveSemLimite, '1') } catch { /* sem armazenamento */ } }
     const dados = { valor: v, pago_em: pagoEm, banco_id: bancoId || null, da_caixinha: usaCaixinha && Boolean(bancoId) }
     setSalvando(true)
 
@@ -1491,6 +1512,34 @@ export function FormPagarFatura({ c, alvo, aoFechar, inicial }: {
               {ligadoAoLimite && (' ' + tx('O limite garantido do cartão diminui junto, como no banco.'))}
               {v > caixinhaLivre && <b> {tx('É mais do que tem na caixinha.')}</b>}
             </span>
+          </div>
+        )}
+        {perguntaLimite && (
+          <div className="cc-garantia-form">
+            <span className="campo-rotulo">{tx('No {0}, o dinheiro do cofrinho vira limite do cartão?', bancos.find((b) => b.id === bancoId)?.nome ?? tx('banco'))}</span>
+            <div className="chips" role="radiogroup" aria-label={tx('O cofrinho vira limite do cartão?')}>
+              <button type="button" role="radio" aria-checked={cofrinhoNoLimite === true} className={`chip ${cofrinhoNoLimite === true ? 'ativo' : ''}`} onClick={() => { setCofrinhoNoLimite(true); setErro(null) }}>
+                {tx('Sim, o limite cai junto')}
+              </button>
+              <button type="button" role="radio" aria-checked={cofrinhoNoLimite === false} className={`chip ${cofrinhoNoLimite === false ? 'ativo' : ''}`} onClick={() => { setCofrinhoNoLimite(false); setErro(null) }}>
+                {tx('Não, o limite não muda')}
+              </button>
+            </div>
+            {cofrinhoNoLimite === true && (
+              <>
+                <label className="campo">
+                  <span className="campo-rotulo">{tx('Limite que o banco aprovou, sem o cofrinho')}</span>
+                  <span className="campo-caixa">
+                    <span className="prefixo">{simbolo()}</span>
+                    <input inputMode="decimal" value={limiteBase} onChange={(e) => { setLimiteBase(mascarar(e.target.value, casasDaMoeda(moedaAtual()))); setErro(null) }} placeholder="0,00" />
+                  </span>
+                </label>
+                <span className="campo-ajuda">
+                  {tx('Daqui em diante o limite do {0} é esse valor mais o que estiver no cofrinho: depois deste pagamento, {1}.', cartao.nome, fmtValor(centavos((base ?? 0) + caixinhaDepois)))}
+                </span>
+              </>
+            )}
+            {cofrinhoNoLimite === false && <span className="campo-ajuda">{tx('Certo, o limite do cartão fica como está e não pergunto mais.')}</span>}
           </div>
         )}
         {emParte && !parcial && <AvisoDoConsultor fala={naHoraDePagarParte(c.analise, centavos(faltaAntes - v))} />}

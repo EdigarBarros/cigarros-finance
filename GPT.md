@@ -2658,3 +2658,21 @@ teste espera "outubro" e, desde hoje (dezembro), a pergunta fala de novembro. Pe
 **Os dados do cliente não foram mexidos.** Os saldos extras dele (28/11 e 30/11) e o pagamento repetido continuam no banco;
 com a correção, apagar e cadastrar a dívida de novo (como ele já tinha feito) funciona na primeira vez.
 App Android 3.0.2 (código 40), `.aab` assinado e entregue; substitui o 3.0.1 se ainda não foi enviado.
+
+### 02/12/2026 — Claude — Fatura paga com o cofrinho: o cartão aprende se o cofrinho vira limite
+
+**Relato.** O dono pagou a fatura do PicPay com o cofrinho e, no banco, o limite voltou aos R$ 300 aprovados (o cofrinho do
+PicPay vira limite garantido). No app o limite não mudou. Nem todo banco funciona assim.
+
+**Causa.** O app já sabia baixar o limite (`garantia_caixinha`: limite = o aprovado + o que está na caixinha), mas só se o
+cartão tivesse sido configurado em "Limite garantido → Usar a caixinha do banco". Cartão cadastrado com o limite total (o do
+banco somado ao cofrinho) não acompanhava nada.
+
+**Mudança.** `FormPagar` (`pages/Cartoes.tsx`): ao pagar com o cofrinho do próprio banco do cartão (ou de cartão sem banco),
+se o cartão ainda não está ligado à caixinha, pergunta "No {banco}, o dinheiro do cofrinho vira limite do cartão?". "Sim"
+pede o limite aprovado sem o cofrinho (começa com o limite atual), mostra o limite depois do pagamento e, ao salvar, grava
+no cartão `garantia_caixinha = true`, `limite_garantido = 0`, o limite aprovado e o banco. "Não" deixa o cartão como está e
+guarda no aparelho (`localStorage`, `opuscash:cofrinho-sem-limite:<cartão>`) para não perguntar de novo. Sem migração.
+
+**Validação.** tsc, lint, build. `testar-cofrinho-no-limite.cjs` (novo): "Sim" liga o cartão, limite 300 + 100 do cofrinho =
+R$ 400 livres; "Não" não muda o cartão e a pergunta não volta. `testar-pular-e-pagar-parte.cjs` sem falha.
