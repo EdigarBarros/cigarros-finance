@@ -1048,14 +1048,58 @@ export const CASOS: Caso[] = [
     },
   },
   {
+    nome: 'planejamento do mês: fatura paga em parte que também ganhou compras',
+    rodar: () => {
+      const hoje = '2026-12-02'
+      const pg = (valor: number, jaPago: number): PagamentoPlanejado => ({
+        descricao: 'Fatura do PicPay', valor, vence: '2026-12-22', origem: 'cartao', pagarEm: null, atraso: 0, custo: 0, taxaMes: 1, multa: 0.02,
+        estimada: true, fonte: null, fonteData: null, ...(jaPago ? { jaPago } : {}),
+      } as PagamentoPlanejado)
+      const fontes = [{ data: '2026-12-05', valor: 1000, descricao: 'Salário' }, { data: '2026-12-20', valor: 600, descricao: 'Freela' }]
+      const plano = (valor: number, jaPago: number) => ({ comSaldo: false, fontes, pagamentos: [pg(valor, jaPago)], semDinheiro: [] } as unknown as Plano)
+      // salvo: fatura de 655,28 inteira, 400 do salário e 255,28 do freela
+      const q0 = quadroDoMes(plano(655.28, 0), hoje, 'este')
+      const fat = q0.destinos[0].id
+      const [sal, free] = q0.fontes.map((f) => f.id)
+      const partes = [{ entrada: sal, conta: fat, valor: 400 }, { entrada: free, conta: fat, valor: 255.28 }]
+      const salvo = { partes, em: 'x', fotos: fotosDe(q0, partes) }
+      igual('a foto guarda o já pago', salvo.fotos.destinos[fat].jaPago, 0)
+
+      // pagou 468,20 em parte e entraram 300 de compras: falta 655,28 − 468,20 + 300 = 487,08
+      const q = quadroDoPlano(quadroDoMes(plano(487.08, 468.2), hoje, 'este'), salvo)
+      const irma = q.destinos.find((d) => d.id === irmaPaga(fat))!
+      perto('a parte paga é o que foi pago (antes dava 168,20)', irma.valor!, 468.2)
+      const certas = partesDoPlano(q, salvo)
+      const de = (entrada: string, conta: string) => certas.find((p) => p.entrada === entrada && p.conta === conta)?.valor ?? 0
+      perto('o salário (que cai antes) vai para a parte paga', de(sal, irma.id), 400)
+      perto('o freela completa a parte paga', de(free, irma.id), 68.2)
+      perto('e cobre a fatura que sobrou, crescida: 187,08 + 300', de(free, fat), 487.08)
+      igual('a dica fala da fatura inteira', acompanharContas(q, salvo, valerPartes(q, salvo.partes)).subiram.map((x) => [x.antes, x.agora, x.faltou]), [[655.28, 955.28, 0]])
+      igual('placar: tudo coberto', placarDe(q, certas).pct, 100)
+
+      // só pagou em parte (sem compra nova): não é "subiu"
+      const q2 = quadroDoPlano(quadroDoMes(plano(187.08, 468.2), hoje, 'este'), salvo)
+      igual('pagar em parte não é subir', acompanharContas(q2, salvo, valerPartes(q2, salvo.partes)).subiram.length, 0)
+      perto('e a parte paga é a mesma', q2.destinos.find((d) => d.id === irmaPaga(fat))!.valor!, 468.2)
+
+      // plano salvo antes desta mudança (foto sem o já pago): o plano deduz como antes, pela diferença
+      const antigo = { ...salvo, fotos: { ...salvo.fotos, destinos: { [fat]: { ...salvo.fotos.destinos[fat], jaPago: undefined } } } }
+      perto('plano antigo: a parte paga pela diferença', quadroDoPlano(quadroDoMes(plano(187.08, 468.2), hoje, 'este'), antigo).destinos.find((d) => d.id === irmaPaga(fat))!.valor!, 468.2)
+      const n = normPlanejamentos({ '2026-12': salvo }, hoje)['2026-12']
+      igual('o já pago volta do banco', n.fotos!.destinos[fat].jaPago, 0)
+    },
+  },
+  {
     nome: 'planejamento do mês: conta paga em parte fica travada na parte paga',
     rodar: () => {
       const hoje = '2026-11-20'
-      const pg = (descricao: string, valor: number, vence: string, origem = 'cartao'): PagamentoPlanejado => ({
+      const pg = (descricao: string, valor: number, vence: string, origem = 'cartao', jaPago = 0): PagamentoPlanejado => ({
         descricao, valor, vence, origem, pagarEm: null, atraso: 0, custo: 0, taxaMes: 1, multa: 0.02, estimada: true, fonte: null, fonteData: null,
+        ...(jaPago ? { jaPago } : {}),
       } as PagamentoPlanejado)
       const fontes = [{ data: hoje, valor: 500, descricao: 'Pix' }, { data: '2026-11-25', valor: 800, descricao: 'Pensão' }]
-      const plano = (fatura: number) => ({ comSaldo: false, fontes, pagamentos: [pg('Fatura do PicPay', fatura, '2026-11-25')], semDinheiro: [] } as unknown as Plano)
+      // a fatura de 655,28: `jaPago` é o que já foi pago em parte (Cartões), e o valor é só o que falta
+      const plano = (fatura: number, jaPago = 655.28 - fatura) => ({ comSaldo: false, fontes, pagamentos: [pg('Fatura do PicPay', fatura, '2026-11-25', 'cartao', Math.round(jaPago * 100) / 100)], semDinheiro: [] } as unknown as Plano)
       // o plano: a fatura de 655,28 sai 400 do Pix (dia 20) e 255,28 da pensão (dia 25)
       const q0 = quadroDoMes(plano(655.28), hoje, 'este')
       const fat = q0.destinos.find((d) => d.nome === 'Fatura do PicPay')!.id

@@ -822,8 +822,13 @@ tudo, em tela cheia, com **Este mês** e **Mês que vem**.
   da foto), a diferença vai para as mesmas entradas que já pagavam ela, do dinheiro que cai antes, até o que sobra em cada
   uma; o que não couber fica "sem dinheiro" e a dica do Kairo diz quanto faltou. Conta que a pessoa deixou paga só em parte
   não muda; entrada nova é escolha dela. Abrir a mesa não deixa mudança pendente (o plano acompanha sem precisar salvar), e
-  a tela, o cartão do Consultor, `conselhosDoPlanejamento` e `lerPlano` leem as fatias por `partesDoPlano()`. Limite: numa
-  fatura paga em parte que também ganhou compras, a foto não separa o pagamento das compras novas (a ficha irmã sai menor).
+  a tela, o cartão do Consultor, `conselhosDoPlanejamento` e `lerPlano` leem as fatias por `partesDoPlano()`.
+- **Fatura paga em parte, sabendo quanto** (`jaPago`). A agenda (`analise.ts`) já descontava da fatura o que foi pago em parte
+  em Cartões (`faturas_parciais`); agora leva esse número junto (`Evento`, `Compromisso`, `PagamentoPlanejado` e `Destino`,
+  só na fatura do cartão) e a foto do plano o guarda. Com isso a ficha paga (`irmaPaga()`) é o que foi pago desde a foto, e
+  "cresceu" é a fatura inteira (o que falta + o já pago) maior que na foto: pagar em parte não é crescer, e a fatura paga em
+  parte que também ganhou compras não engana mais (antes a parte paga saía menor). Plano salvo antes (foto sem `jaPago`) e
+  as outras contas seguem deduzindo pela diferença do que falta.
 - **Jogar.** No computador, arraste a conta da bandeja **Sem dinheiro ainda** para dentro de uma barra; em qualquer
   aparelho, toque na conta e depois na barra (no celular a bandeja fica presa embaixo). Entra o que cabe (`por()`): o
   menor entre o que sobra na entrada e o que falta na conta. O resto continua na bandeja ("faltam R$ 250 de R$ 500"),

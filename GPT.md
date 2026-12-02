@@ -2758,3 +2758,23 @@ acompanhar), usado na mesa, no cartão do Consultor, em `conselhosDoPlanejamento
 "Plano salvo" continua). `testar-planejamento.cjs` 55 OK e 1 falha ("Esc fecha a mesa") e `testar-plano-travado.cjs` 6 falhas
 (conta paga em parte): **as mesmas no código de produção sem esta mudança** (pendência à parte, ligada à data de hoje).
 
+### 02/12/2026 — Claude — Planejamento: fatura paga em parte, sabendo quanto foi pago
+
+**Pedido do dono.** Resolver o limite que ficou na entrega anterior: fatura paga em parte que também ganha compras novas.
+
+**Causa.** O plano deduzia o pago pela diferença do que falta (foto − agora). Com pagamento de 468,20 e 300 de compras, a parte
+paga saía 168,20 e o resto não acompanhava.
+
+**Mudança.** `analise.ts` (agenda): a fatura leva `jaPago` (o pago em parte que já era descontado). `planejador.ts`: `jaPago` em
+`Compromisso` e `PagamentoPlanejado`. `planejamento.ts`: `Destino.jaPago` (só fatura), foto com `jaPago` (e `normFotos` lê),
+`pagoDesdeAFoto` e `contaInteira`: a ficha paga é o pago desde a foto; "subiu" compara a fatura inteira. Foto antiga sem
+`jaPago` e contas que não são fatura: como antes.
+
+**Validação.** tsc, lint (73, os de antes), build. Painel 70/70 (caso novo: pagou 468,20 + 300 de compras → parte paga 468,20,
+resto 487,08 coberto, dica 655,28 → 955,28; pagar em parte não é "subiu"; plano antigo deduz igual; `jaPago` volta do banco;
+o caso antigo de conta paga em parte agora manda o `jaPago`, como o app). Cairo 152, decisões 23/23, integração 9/9.
+`testar-fatura-acompanha.cjs` 20/20 (passo novo: R$ 400 pagos em parte + compra nova de R$ 123,45 → parte paga R$ 400, resto
+R$ 713,45). **Resolvido:** `testar-plano-travado.cjs` falhava 6 itens porque clicava na primeira fatura da bandeja (com a data de
+hoje, a do Nubank) e pagava em parte a do Itaú Click; agora escolhe a do Itaú Click: 30/30. `testar-fatura-em-parte.cjs` segue
+com a falha antiga (1 item).
+
