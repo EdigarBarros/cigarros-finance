@@ -22,6 +22,7 @@ import { fmtValor } from '../../src/lib/format'
 import { falasDaTela, falasDoKairo, humorDe } from '../../src/lib/kairo'
 import type { Conselho } from '../../src/lib/conselheiro'
 import { previstosDoMes } from '../../src/lib/previstos'
+import { analisarPeriodo } from '../../src/lib/periodo'
 import { pagoDaFatura } from '../../src/lib/cartoes'
 import { previsaoDoAno } from '../../src/lib/previsao'
 import { chaveDoMes, sobrasPorMes } from '../../src/lib/saldoCorrido'
@@ -1475,6 +1476,83 @@ export const CASOS: Caso[] = [
       igual('o passo aberto nos dois fica uma vez, o mais antigo', j.acompanhados.find((x) => x.id === 'reserva')?.desde, '2026-11-02')
       igual('o objetivo escolhido por último vale', j.objetivo, 'guardar')
       igual('sem nada no banco, fica o do aparelho', juntarMemorias(pc, null), pc)
+    },
+  },
+  // ==================== análise de um período (lib/periodo.ts) ====================
+  {
+    nome: 'período: renda, gasto na conta e no cartão, dívida paga, empréstimo e caixinha fora das somas',
+    rodar() {
+      const L = (id: string, tipo: 'entrada' | 'saida', valor: number, data: string, extra: Partial<Lancamento> = {}): Lancamento =>
+        ({ id, ano: 2026, mes: Number(data.slice(5, 7)), tipo, descricao: id, valor, data, ...extra })
+      const dividas = [
+        { id: 'banco', descricao: 'Empréstimo banco', valor_parcela: 300, sentido: 'devo' as const },
+        { id: 'joao', descricao: 'João', valor_parcela: null, sentido: 'me_devem' as const },
+      ]
+      const lancs = [
+        L('salario', 'entrada', 3000, '2026-11-05', { categoria_id: 'renda' }),
+        L('mercado', 'saida', 400, '2026-11-06', { categoria_id: 'mercado' }),
+        L('aluguel', 'saida', 1200, '2026-11-10', { categoria_id: 'casa' }),
+        L('parcela', 'saida', 300, '2026-11-12', { divida_id: 'banco' }),
+        L('emprestimo', 'entrada', 2000, '2026-11-08', { divida_id: 'banco' }), // dinheiro do banco: não é renda
+        L('emprestei', 'saida', 150, '2026-11-09', { divida_id: 'joao' }), // emprestei: não é gasto
+        L('devolveu', 'entrada', 50, '2026-11-11', { divida_id: 'joao' }), // voltou: não é renda
+        L('caixinha', 'saida', 500, '2026-11-07', { guardado_banco_id: 'nu' }), // guardado: não é gasto
+        L('fora', 'saida', 999, '2026-11-20', { categoria_id: 'mercado' }), // depois do período
+        L('agendado', 'saida', 80, '2026-11-16', { categoria_id: 'casa' }), // dentro do período, mas depois de hoje
+      ]
+      // compra de 600 em 3x no dia 7 (parcelas vencem em dez, jan e fev): conta inteira no dia da compra
+      const compras = [1, 2, 3].map((n) => L(`tv${n}`, 'saida', 200, n === 1 ? '2026-12-10' : n === 2 ? '2027-01-10' : '2027-02-10', { cartao_id: 'c1', compra_id: 'tv', parcela: n, parcelas: 3, data_compra: '2026-11-07', categoria_id: 'casa' }))
+      const cats: Record<string, { id: string; nome: string; cor: string }> = { mercado: { id: 'mercado', nome: 'Mercado', cor: '#0a0' }, casa: { id: 'casa', nome: 'Casa', cor: '#00a' }, renda: { id: 'renda', nome: 'Salário', cor: '#0f0' } }
+      const a = analisarPeriodo({
+        de: '2026-11-16', ate: '2026-11-05', hoje: '2026-11-14', lancs, compras, dividas: dividas as Divida[],
+        saldos: [{ id: 's1', divida_id: 'banco', data: '2026-11-08', saldo: 2400 }],
+        categoriaDe: (l) => (l.categoria_id ? cats[l.categoria_id] : undefined),
+      })
+      igual('em ordem', [a.de, a.ate], ['2026-11-05', '2026-11-16'])
+      igual('conta até hoje', [a.ateContado, a.dias, a.diasContados], ['2026-11-14', 12, 10])
+      perto('entrou: só o salário', a.entrou, 3000)
+      perto('gasto na conta: 400 + 1200 + 300', a.gastouNaConta, 1900)
+      perto('no cartão: a compra inteira', a.gastouNoCartao, 600)
+      perto('gastou', a.gastou, 2500)
+      perto('sobrou', a.resultado, 500)
+      perto('pegou emprestado', a.dividas.pegouEmprestado, 2000)
+      perto('pagou de dívida', a.dividas.pagou, 300)
+      igual('dívida nova', a.dividas.novas.map((d) => [d.nome, d.valor]), [['Empréstimo banco', 2400]])
+      perto('emprestou', a.emprestou, 150)
+      perto('recebeu de volta', a.recebeuDeVolta, 50)
+      perto('guardou', a.guardou, 500)
+      igual('agendado', a.agendado, { entra: 0, sai: 80, n: 1 })
+      igual('compras', a.compras, { quantas: 1, parceladas: 1, aindaVaiCair: 600 })
+      igual('categorias', a.categorias.map((k) => [k.id, k.total]), [['casa', 1800], ['mercado', 400], ['sem', 300]])
+      igual('maior gasto', [a.maiorGasto?.descricao, a.maiorGasto?.valor], ['aluguel', 1200])
+      igual('dia mais caro: aluguel', a.diaMaisCaro, { data: '2026-11-10', valor: 1200 })
+      perto('média por dia (2500 / 10)', a.mediaPorDia, 250)
+      igual('dias sem gasto: 10 dias, gasto em 6, 7, 10 e 12', a.diasSemGasto, 6)
+      igual('sem comparação: o período não passou inteiro', a.anterior, null)
+    },
+  },
+  {
+    nome: 'período: compara com os mesmos dias logo antes, se estiverem carregados',
+    rodar() {
+      const L = (id: string, tipo: 'entrada' | 'saida', valor: number, data: string): Lancamento => ({ id, ano: 2026, mes: Number(data.slice(5, 7)), tipo, descricao: id, valor, data })
+      const lancs = [L('a', 'saida', 100, '2026-11-01'), L('b', 'saida', 300, '2026-11-08'), L('c', 'entrada', 1000, '2026-11-09'), L('d', 'saida', 50, '2026-10-31')]
+      const base = { lancs, compras: [], dividas: [], saldos: [], hoje: '2026-11-14', categoriaDe: () => undefined }
+      const a = analisarPeriodo({ ...base, de: '2026-11-08', ate: '2026-11-14' })
+      igual('7 dias antes', [a.anterior?.de, a.anterior?.ate], ['2026-11-01', '2026-11-07'])
+      perto('gastou antes', a.anterior?.gastou, 100)
+      perto('guardou da renda (700 de 1000)', a.guardouDaRenda, 0.7)
+      igual('fora do carregado: sem comparação', analisarPeriodo({ ...base, de: '2026-11-08', ate: '2026-11-14', cobertoDesde: '2026-11-05' }).anterior, null)
+      const futuro = analisarPeriodo({ ...base, de: '2026-11-20', ate: '2026-11-25' })
+      igual('período todo no futuro: nada contado', [futuro.ateContado, futuro.gastou, futuro.diasContados], [null, 0, 0])
+    },
+  },
+  {
+    nome: 'período: compra que outra pessoa paga não é gasto seu',
+    rodar() {
+      const c = (id: string, pago_por?: string): Lancamento => ({ id, ano: 2026, mes: 12, tipo: 'saida', descricao: id, valor: 90, data: '2026-12-10', cartao_id: 'c', data_compra: '2026-11-03', pago_por })
+      const a = analisarPeriodo({ de: '2026-11-01', ate: '2026-11-10', hoje: '2026-11-14', lancs: [], compras: [c('minha'), c('da-mae', 'Mãe')], dividas: [], saldos: [], categoriaDe: () => undefined })
+      perto('só a minha', a.gastouNoCartao, 90)
+      igual('uma compra', a.compras.quantas, 1)
     },
   },
 ]

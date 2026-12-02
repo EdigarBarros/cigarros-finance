@@ -17,6 +17,7 @@ import { estornoTotal, foiEstornado } from '../../lib/estorno'
 import { tx } from '../../lib/textos'
 import type { Lancamento } from '../../lib/types'
 import { CalorDoMes, NoDia } from '../../pages/Lancamentos'
+import { AnaliseDoPeriodo } from '../../pages/lancamentos/AnaliseDoPeriodo'
 import { somaDias, useLancamentosFiltrados, type Filtro } from '../../pages/lancamentos/useLancamentos'
 import type { Ctx } from '../../pages/contexto'
 import { ListaDaFolha } from '../Casca'
@@ -121,10 +122,15 @@ export function LancamentosMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: To
 
       {f.comCalendario && (
         <div className="calendario-movel">
-          <CalorDoMes ano={c.ano} mes={c.mes} lancs={f.semDia} previstos={f.previstos} dia={f.dia} hoje={f.hoje} aoEscolher={(d) => f.setDia(d === f.dia ? null : d)} />
+          <CalorDoMes ano={c.ano} mes={c.mes} lancs={f.semDia} previstos={f.previstos} dia={f.dia} hoje={f.hoje} periodo={f.periodo} aoAnalisar={f.abrirPeriodo}
+            aoEscolher={(d) => (f.periodo ? f.tocarNoPeriodo(d) : f.setDia(d === f.dia ? null : d))} />
         </div>
       )}
-      {f.dia && f.comCalendario && (
+      {f.analisePeriodo && f.periodo && f.comCalendario && (
+        <AnaliseDoPeriodo a={f.analisePeriodo} escolhendoFim={!f.periodo.ate} ano={c.ano} hoje={f.hoje} limites={f.limitesDoPeriodo} cairo={c.analise.cairo}
+          aoMudar={f.setPeriodo} aoFechar={() => f.setPeriodo(null)} />
+      )}
+      {f.dia && f.comCalendario && !f.periodo && (
         <NoDia dia={f.dia} hoje={f.hoje} lancs={f.semDia.filter((l) => l.data === f.dia)} previstos={f.previstos.get(f.dia) ?? []} aoFechar={() => f.setDia(null)}
           aoAbrir={(p) => c.irPara(p.origem === 'conta' ? 'contas' : p.origem === 'cartao' ? 'cartoes' : 'dividas')} />
       )}

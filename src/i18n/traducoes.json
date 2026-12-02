@@ -19878,5 +19878,201 @@
   "Você guardou dinheiro no cofrinho {0} vezes nas últimas semanas. Veja se o limite subiu como o app calcula.": {
     "en": "You saved money in the piggy bank {0} times in the last few weeks. See if your limit went up the way the app calculates.",
     "es": "Guardaste dinero en la alcancía {0} veces en las últimas semanas. Mira si el límite subió como calcula la app."
+  },
+  "Últimos 7 dias": {
+    "en": "Last 7 days",
+    "es": "Últimos 7 días"
+  },
+  "Mês passado": {
+    "en": "Last month",
+    "es": "Mes pasado"
+  },
+  "Este ano": {
+    "en": "This year",
+    "es": "Este año"
+  },
+  "Análise do período": {
+    "en": "Period analysis",
+    "es": "Análisis del período"
+  },
+  "contado até hoje": {
+    "en": "counted up to today",
+    "es": "contado hasta hoy"
+  },
+  "Fechar a análise": {
+    "en": "Close the analysis",
+    "es": "Cerrar el análisis"
+  },
+  "De": {
+    "en": "From",
+    "es": "Desde"
+  },
+  "Até": {
+    "en": "To",
+    "es": "Hasta"
+  },
+  "Agora toque no último dia do período no calendário.": {
+    "en": "Now tap the last day of the period on the calendar.",
+    "es": "Ahora toca el último día del período en el calendario."
+  },
+  "Esse período ainda não chegou. Já está marcado: entra {0} e sai {1}.": {
+    "en": "This period hasn't arrived yet. Already scheduled: {0} in and {1} out.",
+    "es": "Este período aún no llegó. Ya está programado: entra {0} y sale {1}."
+  },
+  "Esse período ainda não chegou e não há nada marcado para ele.": {
+    "en": "This period hasn't arrived yet and nothing is scheduled for it.",
+    "es": "Este período aún no llegó y no hay nada programado para él."
+  },
+  "Nada lançado nesse período.": {
+    "en": "Nothing recorded in this period.",
+    "es": "Nada registrado en este período."
+  },
+  "Gastou": {
+    "en": "Spent",
+    "es": "Gastó"
+  },
+  "{0} na conta · {1} no cartão": {
+    "en": "{0} from the account · {1} on the card",
+    "es": "{0} en la cuenta · {1} en la tarjeta"
+  },
+  "{0} do que entrou": {
+    "en": "{0} of what came in",
+    "es": "{0} de lo que entró"
+  },
+  "Entrou {0} e gastou {1}": {
+    "en": "{0} came in and {1} was spent",
+    "es": "Entró {0} y gastó {1}"
+  },
+  "O que o Kairo viu": {
+    "en": "What Kairo noticed",
+    "es": "Lo que vio Kairo"
+  },
+  "Você gastou {0} a mais do que entrou.": {
+    "en": "You spent {0} more than came in.",
+    "es": "Gastaste {0} más de lo que entró."
+  },
+  "Sobraram {0} de cada 100 que entraram. Bom período.": {
+    "en": "{0} of every 100 that came in was left over. Good period.",
+    "es": "Sobraron {0} de cada 100 que entraron. Buen período."
+  },
+  "Não entrou nada nesse período: tudo o que foi gasto saiu do que você já tinha.": {
+    "en": "Nothing came in this period: everything spent came from what you already had.",
+    "es": "No entró nada en este período: todo lo gastado salió de lo que ya tenías."
+  },
+  "Gastou {0} a mais que nos {1} dias antes ({2}).": {
+    "en": "Spent {0} more than in the {1} days before ({2}).",
+    "es": "Gastó {0} más que en los {1} días anteriores ({2})."
+  },
+  "Gastou {0} a menos que nos {1} dias antes ({2}).": {
+    "en": "Spent {0} less than in the {1} days before ({2}).",
+    "es": "Gastó {0} menos que en los {1} días anteriores ({2})."
+  },
+  "Gastou quase o mesmo que nos {0} dias antes ({1}).": {
+    "en": "Spent about the same as in the {0} days before ({1}).",
+    "es": "Gastó casi lo mismo que en los {0} días anteriores ({1})."
+  },
+  "A maior parte foi para {0}: {1}, {2} do que você gastou.": {
+    "en": "Most of it went to {0}: {1}, {2} of what you spent.",
+    "es": "La mayor parte fue a {0}: {1}, {2} de lo que gastaste."
+  },
+  "O maior gasto foi {0}, {1}, no cartão em {2}.": {
+    "en": "The biggest expense was {0}, {1}, on the card on {2}.",
+    "es": "El mayor gasto fue {0}, {1}, con tarjeta el {2}."
+  },
+  "uma compra": {
+    "en": "a purchase",
+    "es": "una compra"
+  },
+  "O maior gasto foi {0}, {1}, em {2}.": {
+    "en": "The biggest expense was {0}, {1}, on {2}.",
+    "es": "El mayor gasto fue {0}, {1}, el {2}."
+  },
+  "uma saída": {
+    "en": "an expense",
+    "es": "un gasto"
+  },
+  "Média de {0} por dia. Em {1} dos {2} dias você não gastou nada.": {
+    "en": "Average of {0} a day. On {1} of the {2} days you spent nothing.",
+    "es": "Promedio de {0} por día. En {1} de los {2} días no gastaste nada."
+  },
+  "Média de {0} por dia, com gasto em todos os dias.": {
+    "en": "Average of {0} a day, with spending every day.",
+    "es": "Promedio de {0} por día, con gastos todos los días."
+  },
+  "O dia mais caro foi {0}: {1}.": {
+    "en": "The most expensive day was {0}: {1}.",
+    "es": "El día más caro fue el {0}: {1}."
+  },
+  "1 compra no cartão ({0})": {
+    "en": "1 card purchase ({0})",
+    "es": "1 compra con tarjeta ({0})"
+  },
+  "{0} compras no cartão ({1})": {
+    "en": "{0} card purchases ({1})",
+    "es": "{0} compras con tarjeta ({1})"
+  },
+  "{0}. Ainda vão cair {1} nas próximas faturas.": {
+    "en": "{0}. {1} will still show up on the next bills.",
+    "es": "{0}. Aún caerán {1} en los próximos resúmenes."
+  },
+  "Começou uma dívida nova: {0}, de {1}.": {
+    "en": "A new debt started: {0}, of {1}.",
+    "es": "Empezó una deuda nueva: {0}, de {1}."
+  },
+  "Começaram {0} dívidas novas, somando {1} (a maior: {2}).": {
+    "en": "{0} new debts started, totaling {1} (the biggest: {2}).",
+    "es": "Empezaron {0} deudas nuevas, que suman {1} (la mayor: {2})."
+  },
+  "Entraram {0} de empréstimo. Não contei como renda: é dinheiro que volta a sair.": {
+    "en": "{0} came in as a loan. I didn't count it as income: it's money that will go out again.",
+    "es": "Entraron {0} de préstamo. No lo conté como ingreso: es dinero que vuelve a salir."
+  },
+  "Pagou {0} de dívida.": {
+    "en": "Paid {0} of debt.",
+    "es": "Pagó {0} de deuda."
+  },
+  "Pagou {0} de dívidas, em {1} pagamentos.": {
+    "en": "Paid {0} of debts, in {1} payments.",
+    "es": "Pagó {0} de deudas, en {1} pagos."
+  },
+  "Emprestou {0} a alguém. Não contei como gasto.": {
+    "en": "Lent {0} to someone. I didn't count it as spending.",
+    "es": "Prestó {0} a alguien. No lo conté como gasto."
+  },
+  "Recebeu de volta {0} do que tinha emprestado. Não contei como renda.": {
+    "en": "Got back {0} of what you had lent. I didn't count it as income.",
+    "es": "Recibió de vuelta {0} de lo que había prestado. No lo conté como ingreso."
+  },
+  "Guardou {0} na caixinha ou na reserva.": {
+    "en": "Saved {0} in savings or the reserve.",
+    "es": "Guardó {0} en la cajita o en la reserva."
+  },
+  "Até o fim do período ainda está marcado: entra {0} e sai {1}.": {
+    "en": "Still scheduled until the end of the period: {0} in and {1} out.",
+    "es": "Hasta el fin del período aún está programado: entra {0} y sale {1}."
+  },
+  "{0} tem bem menos saídas lançadas do que o seu normal. Se faltou lançar algo, os números ficam baixos.": {
+    "en": "{0} has far fewer expenses recorded than usual. If something is missing, the numbers come out low.",
+    "es": "{0} tiene muchos menos gastos registrados que lo normal. Si faltó registrar algo, los números quedan bajos."
+  },
+  "{0} têm bem menos saídas lançadas do que o seu normal. Se faltou lançar algo, os números ficam baixos.": {
+    "en": "{0} have far fewer expenses recorded than usual. If something is missing, the numbers come out low.",
+    "es": "{0} tienen muchos menos gastos registrados que lo normal. Si faltó registrar algo, los números quedan bajos."
+  },
+  "Parece que a fatura paga em {0} também foi lançada como saída: esse dinheiro pode estar contado duas vezes.": {
+    "en": "It looks like the bill paid on {0} was also recorded as an expense: that money may be counted twice.",
+    "es": "Parece que el resumen pagado el {0} también se registró como gasto: ese dinero puede estar contado dos veces."
+  },
+  "Toque num dia para começar outro período": {
+    "en": "Tap a day to start another period",
+    "es": "Toca un día para empezar otro período"
+  },
+  "Toque no último dia": {
+    "en": "Tap the last day",
+    "es": "Toca el último día"
+  },
+  "Analisar período": {
+    "en": "Analyze period",
+    "es": "Analizar período"
   }
 }

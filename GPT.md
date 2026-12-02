@@ -2711,3 +2711,31 @@ esta mudança**: pendência à parte.
 cofrinho e o fechamento do cartão (dia 17) foram lançados no banco do jeito que as telas gravam (mesmos campos e efeitos no
 saldo do mês). A migração 50 precisa ser rodada no Supabase; depois, o dono faz a conferência no app para o cartão aprender o
 bônus.
+
+### 02/12/2026 — Claude — Lançamentos: análise de um período no calendário (com a regra do Cairo)
+
+**Pedido do dono.** No calendário da aba Lançamentos, escolher uma data de início e uma de fim e receber na hora uma visão
+geral do período: quanto gastou, quanto entrou, dívidas feitas, etc. No computador e, se der, no celular.
+
+**Mudança.** `lib/periodo.ts` (novo, puro): `analisarPeriodo` classifica cada lançamento com `classeDoLancamento` do Cairo
+(nada em `src/cairo/` mudou) e devolve renda, gasto na conta e no cartão (compra inteira no dia da compra), resultado, dívidas
+novas (saldo mais antigo no período, na moeda principal), empréstimo recebido, dívida paga, emprestou, recebeu de volta,
+guardou, categorias, maior gasto, dia mais caro, média, dias sem gasto, o que está marcado para depois de hoje e a comparação
+com os mesmos dias logo antes. `useLancamentos.ts`: estado do período, limites do que está carregado (ano aberto + 12 meses
+de `lancsRecentes` no ano de hoje) e a análise. `CalorDoMes` ganhou o botão "Analisar período" e os dias marcados (computador
+e celular usam o mesmo calendário). `AnaliseDoPeriodo.tsx` + `periodo.css` (prefixo `apd-`: `.ap` já existe em
+`apresentacao.css` e esticava o cartão). Também usa `analise.cairo` (mês com saídas de menos; fatura lançada também como
+saída). 49 textos novos com `en`/`es`. Detalhe em `docs/arquitetura-do-painel.md` ("Análise de um período").
+
+**Validação.** tsc, lint (só os avisos de antes), build. `scripts/painel/testar.mjs` 68/68 (3 casos novos "período", com os
+números feitos à mão), Cairo 152. `testar-periodo.cjs` (novo) 29/29: computador (1440) e celular (390, sem rolagem de lado),
+abrir, escolher no calendário, campos de data cruzando meses, entrou − gastou = resultado, achados, atalho, fechar, sem erro no
+console. Sem migração. O app Android não recebe isso sozinho (precisa de versão nova).
+
+Regressões: `testar-cairo.cjs` falha 7 itens (a pergunta do mês fala de novembro, não de outubro), **iguais no código de
+produção sem esta mudança** (o teste conta com "hoje" em novembro de 2026). `testar-movel.cjs` 378 OK e 1 falha ("lancamentos
+escuro 320px", o balão `kairo-voador-fala` fora da tela): o teste instala relógio falso, então a fase já é `pousado` enquanto
+a transição CSS do voo (tempo real) ainda leva o Kairo de x≈229 até x=160; parado, o balão cabe (16 a 304 px). Na produção
+passou na rodada de comparação: é sensível ao tempo de montar a tela, não ao calendário. Pendência à parte: o teste deveria
+esperar o `transitionend` do `.kairo-voador` (ou desligar as animações) antes de medir.
+
