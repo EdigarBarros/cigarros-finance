@@ -5,7 +5,7 @@ import { criarBusca } from '../lib/busca'
 import { CATALOGO_BANCOS } from '../lib/bancos'
 import { mesEfetivo } from '../lib/calc'
 import {
-  casaCompraNoCartao, chaveDaCompra, datasDaFatura, efeitoNaCaixinha, ehCompraNoCartao, faturaDoMes, hojeLocal, nomeDaFatura, pagaComAtraso, pularParcela,
+  aprenderFator, casaCompraNoCartao, chaveDaCompra, fatorDa, lembreteDoLimite, textoDoFator, datasDaFatura, efeitoNaCaixinha, ehCompraNoCartao, faturaDoMes, hojeLocal, nomeDaFatura, pagaComAtraso, pularParcela,
   quandoVence, renegociada, somaMeses, taxaParaPular, textoStatus, totalFaturasAPagar, totalFaturasDoMes, voltarParcela,
   type CompraParcelada, type Fatura, type SituacaoCartao,
 } from '../lib/cartoes'
@@ -389,6 +389,7 @@ function LimitePC({ s, c, aoEditar }: { s: SituacaoCartao; c: Ctx; aoEditar: () 
             <span className="lpc-caixinha-acao">{s.garantido > 0 ? tx('Mudar') : tx('Somar')}</span>
           </button>
         )}
+        <ConferirLimite s={s} c={c} />
       </div>
     </section>
   )
@@ -1053,7 +1054,151 @@ export function Limite({ s, c, aoEditar }: { s: SituacaoCartao; c: Ctx; aoEditar
           <Icone nome="dir" tamanho={16} />
         </button>
       )}
+      <ConferirLimite s={s} c={c} />
     </section>
+  )
+}
+
+const chaveDoAdiado = (id: string) => `opuscash:limite-lembrete:${id}`
+const lerAdiado = (id: string) => { try { return Number(localStorage.getItem(chaveDoAdiado(id)) ?? 0) || 0 } catch { return 0 } }
+const gravarAdiado = (id: string, n: number | null) => {
+  try { if (n == null) localStorage.removeItem(chaveDoAdiado(id)); else localStorage.setItem(chaveDoAdiado(id), String(n)) } catch { /* sem armazenamento: só não lembra */ }
+}
+/** A caixinha que vale no limite é a de hoje (como no Painel), não a do mês aberto na tela. */
+const caixinhaDeHoje = (c: Ctx, bancoId: string) => {
+  const hoje = hojeLocal()
+  return mesEfetivo(c.d.meses, Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7))).caixa[bancoId]?.caixinha ?? 0
+}
+
+/**
+ * "Conferi com o banco" no limite do cartão que acompanha a caixinha: a pessoa digita o limite máximo que o banco mostra e o
+ * app aprende quanto a caixinha vale de limite (no PicPay, cada R$ 1 no cofrinho vira R$ 1,10). Depois de depósitos na
+ * caixinha, lembra de conferir de novo; "Agora não" esconde o lembrete até o próximo depósito (neste aparelho).
+ */
+function ConferirLimite({ s, c }: { s: SituacaoCartao; c: Ctx }) {
+  const k = s.cartao
+  const [aberto, setAberto] = useState(false)
+  const [adiado, setAdiado] = useState(() => lerAdiado(k.id))
+  if (c.cartoes.sem50 || c.cartoes.semExtras || !k.garantia_caixinha || !k.banco_id) return null
+  const banco = c.d.bancos.find((b) => b.id === k.banco_id)?.nome ?? k.nome
+  const lembrete = lembreteDoLimite(k, c.lancsAnoComGuardados)
+  const lembrar = lembrete && lembrete.depositos > adiado
+  const fator = fatorDa(k)
+  const fechar = (conferiu: boolean) => {
+    setAberto(false)
+    if (conferiu) { gravarAdiado(k.id, null); setAdiado(0) }
+  }
+  return (
+    <div className={`cc-conferir ${lembrar ? 'lembrete' : ''}`}>
+      {lembrar ? (
+        <>
+          <p className="cc-conferir-texto">
+            <Icone nome="sino" tamanho={17} />
+            <span>
+              <b>{tx('Confira o limite no {0}', banco)}</b>
+              <small>{lembrete.depositos === 1
+                ? tx('Você guardou dinheiro no cofrinho. Veja se o limite subiu como o app calcula.')
+                : lembrete.desde
+                  ? tx('Você guardou dinheiro no cofrinho {0} vezes desde a última conferência. Veja se o limite subiu como o app calcula.', lembrete.depositos)
+                  : tx('Você guardou dinheiro no cofrinho {0} vezes nas últimas semanas. Veja se o limite subiu como o app calcula.', lembrete.depositos)}</small>
+            </span>
+          </p>
+          <div className="cc-conferir-acoes">
+            <button type="button" className="btn primario" onClick={() => setAberto(true)}>{tx('Conferir com o banco')}</button>
+            <button type="button" className="link" onClick={() => { gravarAdiado(k.id, lembrete.depositos); setAdiado(lembrete.depositos) }}>{tx('Agora não')}</button>
+          </div>
+        </>
+      ) : (
+        <button type="button" className="cc-conferir-link" onClick={() => setAberto(true)}>
+          <Icone nome="check" tamanho={16} />
+          <span>
+            {k.limite_conferido_em
+              ? tx('Conferido com o banco em {0}', fmtDataCurta(hojeLocal(new Date(k.limite_conferido_em))))
+              : tx('Conferir o limite com o banco')}
+            {fator !== 1 && <small>{tx('Cada {0} no cofrinho vira {1} de limite', fmtValor(1), textoDoFator(fator))}</small>}
+          </span>
+          <Icone nome="dir" tamanho={15} />
+        </button>
+      )}
+      {aberto && <FormConferirLimite c={c} cartao={k} banco={banco} aoFechar={fechar} />}
+    </div>
+  )
+}
+
+/**
+ * A pessoa digita o limite máximo que o banco mostra (e confirma o aprovado, sem o cofrinho); o app explica de onde vem a
+ * diferença e grava quanto cada real da caixinha vale de limite (`aprenderFator`).
+ */
+function FormConferirLimite({ c, cartao, banco, aoFechar }: { c: Ctx; cartao: CartaoCredito; banco: string; aoFechar: (conferiu: boolean) => void }) {
+  const [maximo, setMaximo] = useState('')
+  const [aprovado, setAprovado] = useState(cartao.limite ? paraCampo(cartao.limite) : '')
+  const [erro, setErro] = useState<string | null>(null)
+  const [salvando, setSalvando] = useState(false)
+  const caixinha = caixinhaDeHoje(c, cartao.banco_id!)
+  const max = parseNumero(maximo)
+  const apr = parseNumero(aprovado)
+  const r = max && max > 0 && apr && apr > 0 ? aprenderFator(max, apr, caixinha, fatorDa(cartao)) : null
+
+  const salvar = async () => {
+    if (!max || max <= 0) return setErro(tx('Digite o limite máximo que aparece no app do banco.'))
+    if (!apr || apr <= 0) return setErro(tx('Digite o limite que o banco aprovou, sem o cofrinho.'))
+    if (!r?.ok) return setErro(tx('Com esses números não dá para saber quanto o cofrinho vale de limite. Confira os valores.'))
+    setSalvando(true)
+    const gravou = await c.cartoes.conferirLimite(cartao.id, { limite: apr, garantia_fator: r.fator, limite_conferido_valor: max })
+    setSalvando(false)
+    if (gravou) aoFechar(true)
+    else setErro(tx('Não deu para salvar. Tente de novo.'))
+  }
+
+  return (
+    <Modal titulo={tx('Conferir o limite com o banco')} aoFechar={() => aoFechar(false)} cor={cartao.cor}>
+      <form className="form" onSubmit={(e) => { e.preventDefault(); void salvar() }}>
+        <p className="campo-ajuda">{tx('Abra o app do {0} e veja o limite máximo do cartão, já com o cofrinho. O app descobre quanto o cofrinho vale de limite.', banco)}</p>
+        <label className="campo">
+          <span className="campo-rotulo">{tx('Limite máximo no {0}', banco)}</span>
+          <span className="campo-caixa">
+            <span className="prefixo">{simbolo()}</span>
+            <input autoFocus inputMode="decimal" aria-label={tx('Limite máximo no banco')} value={maximo}
+              onChange={(e) => { setMaximo(mascarar(e.target.value, casasDaMoeda(moedaAtual()))); setErro(null) }} placeholder="0,00" />
+          </span>
+        </label>
+        <label className="campo">
+          <span className="campo-rotulo">{tx('Limite aprovado, sem o cofrinho')}</span>
+          <span className="campo-caixa">
+            <span className="prefixo">{simbolo()}</span>
+            <input inputMode="decimal" aria-label={tx('Limite aprovado, sem o cofrinho')} value={aprovado}
+              onChange={(e) => { setAprovado(mascarar(e.target.value, casasDaMoeda(moedaAtual()))); setErro(null) }} placeholder="0,00" />
+          </span>
+        </label>
+        <p className="cc-conferir-caixinha"><Icone nome="cofre" tamanho={16} /> {tx('No app, o cofrinho do {0} está com {1}.', banco, fmtValor(caixinha))}</p>
+        {r && (
+          <div className={`cc-conferir-resultado ${r.ok ? 'ok' : 'erro'}`} role="status">
+            {r.ok ? (
+              <>
+                <b>{r.bateu
+                  ? tx('Bateu com o que o app calculava.')
+                  : r.fator === 1
+                    ? tx('No {0}, cada real do cofrinho vira um real de limite.', banco)
+                    : tx('No {0}, cada {1} no cofrinho vira {2} de limite.', banco, fmtValor(1), textoDoFator(r.fator))}</b>
+                <span>{tx('{0} no cofrinho viram {1} de limite. Com os {2} aprovados, o limite fica {3}.',
+                  fmtValor(caixinha), fmtValor(Math.round(caixinha * r.fator * 100) / 100), fmtValor(apr!), fmtValor(r.limite))}</span>
+                {!r.bateu && <small>{tx('Daqui para a frente, cada depósito no cofrinho sobe o limite nessa proporção.')}</small>}
+              </>
+            ) : r.motivo === 'sem-caixinha' ? (
+              <span>{tx('O cofrinho está vazio no app, então ainda não dá para saber quanto ele vale de limite. Confira depois de guardar algum dinheiro nele.')}</span>
+            ) : (
+              <span>{tx('Esse limite não fecha com {0} aprovados e {1} no cofrinho. Confira o limite aprovado e o valor do cofrinho em Dinheiro guardado.', fmtValor(apr!), fmtValor(caixinha))}</span>
+            )}
+          </div>
+        )}
+        {erro && <p className="form-erro">{erro}</p>}
+        <div className="form-acoes">
+          <span className="espaco" />
+          <button type="button" className="btn" onClick={() => aoFechar(false)}>{tx('Cancelar')}</button>
+          <button type="submit" className="btn primario" disabled={salvando || !r?.ok}>{tx('Salvar conferência')}</button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 
@@ -1243,6 +1388,7 @@ export function FormCartao({ c, cartao, aoFechar }: { c: Ctx; cartao?: CartaoCre
                 <span className="campo-ajuda">
                   {daCaixinha && podeCaixinha
                     ? tx('O limite acompanha a caixinha que você informa em Dinheiro guardado: guardou mais, o limite cresce sozinho.')
+                      + (cartao && fatorDa(cartao) !== 1 ? ' ' + tx('Cada {0} na caixinha vira {1} de limite (aprendido ao conferir com o banco).', fmtValor(1), textoDoFator(fatorDa(cartao))) : '')
                     : bancos.length > 0 && c.v.bancos ? tx('Escolhendo o banco do cartão, dá para ligar o limite à caixinha dele.') : tx('Some este valor ao limite do cartão.')}
                 </span>
               </>

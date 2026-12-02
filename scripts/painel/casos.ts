@@ -14,7 +14,7 @@ import { adicionarCartao, cartoesDaInicio, linhasDaGrade, maisRecente, MODELOS, 
 import { comParcelasDoMes } from '../../src/lib/useMesDaInicio'
 import { montarCartao, ORCAMENTO, type TracosDaDivida } from '../../src/lib/cartaoDaDivida'
 import {
-  contaNasSaidas, efeitoNaCaixinha, faturaDoMes, garantidoDo, limiteDoCartao, pularParcela, situacaoCartao, taxaParaPular, textoStatus, totalFaturasAPagar, voltarParcela,
+  aprenderFator, contaNasSaidas, efeitoNaCaixinha, faturaDoMes, garantidoDo, lembreteDoLimite, limiteDoCartao, pularParcela, situacaoCartao, taxaParaPular, textoStatus, totalFaturasAPagar, voltarParcela,
   type SituacaoCartao,
 } from '../../src/lib/cartoes'
 import { ajustarMesesComEfeitos } from '../../src/lib/guardado'
@@ -430,6 +430,56 @@ export const CASOS: Caso[] = [
       const nov = r.meses.find((m) => m.ano === 2026 && m.mes === 11)!
       igual('caixinha 300 → 200, conta igual', nov.caixa.b1, { cc: 50, caixinha: 200 })
       perto('limite garantido acompanha a caixinha', garantidoDo(PICPAY, nov.caixa.b1?.caixinha), 200)
+    },
+  },
+  {
+    nome: 'cartão: conferir o limite com o banco ensina quanto o cofrinho vale de limite (PicPay: R$ 50 viram R$ 55)',
+    rodar() {
+      // o caso do dono: 300 aprovados, 70,48 no cofrinho, o PicPay mostra "Máximo R$ 377" (arredonda 377,53 para baixo)
+      const r = aprenderFator(377, 300, 70.48)
+      certo('aprendeu', r.ok)
+      if (!r.ok) return
+      perto('110%', r.fator, 1.1)
+      igual('não bateu com o um para um', r.bateu, false)
+      perto('limite 300 + 77,53', r.limite, 377.53)
+      const pp = { ...PICPAY, limite: 300, garantia_fator: 1.1 }
+      perto('R$ 50 no cofrinho viram R$ 55', garantidoDo(pp, 50), 55)
+      perto('e R$ 70,48 viram R$ 77,53', garantidoDo(pp, 70.48), 77.53)
+      perto('valor fixo não usa o fator', garantidoDo({ ...pp, garantia_caixinha: false, limite_garantido: 40 }, 999), 40)
+      perto('sem fator, um para um', garantidoDo(PICPAY, 70.48), 70.48)
+      // conferir de novo com o mesmo número: bateu
+      const de_novo = aprenderFator(377, 300, 70.48, 1.1)
+      igual('bateu', de_novo.ok && de_novo.bateu, true)
+      // o banco parou de dar o bônus: volta para um para um
+      const sem_bonus = aprenderFator(370, 300, 70.48, 1.1)
+      igual('voltou a 1', sem_bonus.ok && sem_bonus.fator, 1)
+      // regra que não é redonda: a conta crua
+      const cru = aprenderFator(1260, 1000, 200)
+      igual('130%', cru.ok && cru.fator, 1.3)
+      const estranho = aprenderFator(1237, 1000, 200)
+      igual('118,5% vira 1,19', estranho.ok && estranho.fator, 1.19)
+      igual('cofrinho vazio: não dá para saber', aprenderFator(377, 300, 0), { ok: false, motivo: 'sem-caixinha' })
+      igual('número que não fecha', aprenderFator(5000, 300, 70.48), { ok: false, motivo: 'nao-fecha' })
+      igual('menor que o aprovado', aprenderFator(200, 300, 70.48), { ok: false, motivo: 'nao-fecha' })
+    },
+  },
+  {
+    nome: 'cartão: lembrete de conferir o limite depois de guardar no cofrinho',
+    rodar() {
+      const guardar = (data: string, mais: Partial<Lancamento> = {}) => lanc(data, 'saida', 20, { banco_id: 'b9', guardado_banco_id: 'b1', guardado_tipo: 'caixinha', ...mais })
+      const nunca = { ...PICPAY }
+      igual('nunca conferiu e nada guardado: sem lembrete', lembreteDoLimite(nunca, [], '2026-12-02'), null)
+      igual('nunca conferiu, guardou um: lembra', lembreteDoLimite(nunca, [guardar('2026-12-01')], '2026-12-02'), { depositos: 1, desde: null })
+      igual('guardou faz mais de 30 dias: não', lembreteDoLimite(nunca, [guardar('2026-10-01')], '2026-12-02'), null)
+      const conferido = { ...PICPAY, limite_conferido_em: '2026-11-20T15:00:00' }
+      igual('conferiu, guardou um: ainda não', lembreteDoLimite(conferido, [guardar('2026-11-25')], '2026-12-02'), null)
+      igual('conferiu, guardou dois: lembra', lembreteDoLimite(conferido, [guardar('2026-11-25'), guardar('2026-12-01')], '2026-12-02'), { depositos: 2, desde: '2026-11-20' })
+      igual('antes da conferência não conta', lembreteDoLimite(conferido, [guardar('2026-11-10'), guardar('2026-12-01')], '2026-12-02'), null)
+      igual('na reserva ou em outro banco não conta',
+        lembreteDoLimite(conferido, [guardar('2026-11-25', { guardado_tipo: 'reserva' }), guardar('2026-12-01', { guardado_banco_id: 'b2' }), guardar('2026-12-01')], '2026-12-02'), null)
+      igual('entrada não conta', lembreteDoLimite(nunca, [guardar('2026-12-01', { tipo: 'entrada' })], '2026-12-02'), null)
+      igual('cartão sem caixinha ligada: nunca lembra', lembreteDoLimite({ ...nunca, garantia_caixinha: false }, [guardar('2026-12-01')], '2026-12-02'), null)
+      igual('cartão arquivado: nunca lembra', lembreteDoLimite({ ...nunca, ativo: false }, [guardar('2026-12-01')], '2026-12-02'), null)
     },
   },
   {

@@ -1109,6 +1109,15 @@ ano aberto vêm de `lancsRecentes` em `useDados`.
   pagar". Desfazer devolve as compras e apaga a dívida se nenhuma parcela foi paga.
 - **Limite garantido:** dinheiro numa caixinha que vira limite. Valor fixo, ou ligado à caixinha do banco do cartão
   (tela Dinheiro guardado, valor de hoje). Limite total = limite do banco + garantido.
+- **Conferir o limite com o banco** (migração 50): no cartão ligado à caixinha do banco, "Conferir o limite com o banco"
+  pede o limite máximo que o banco mostra (e confirma o aprovado, sem o cofrinho). `aprenderFator` (`lib/cartoes.ts`)
+  descobre quanto cada real da caixinha vale de limite (`garantia_fator`; no PicPay, R$ 50 viram R$ 55): primeiro a regra
+  que o cartão já usa, depois uma redonda (100%, 105%, 110%…) que chega a menos de R$ 1 do número do banco (eles
+  arredondam na tela), senão a conta crua; número que não fecha não é gravado. Garantido = caixinha × fator. Se o banco
+  parar de dar o bônus, a próxima conferência volta a 100%. **Lembrete** (`lembreteDoLimite`): depois de 2 depósitos na
+  caixinha desde a última conferência (1, se nunca conferiu, nos últimos 30 dias), o limite mostra "Confira o limite no
+  {banco}"; "Agora não" esconde até o próximo depósito (no aparelho). Sem a migração, a caixinha vale um para um e o
+  botão não aparece.
 - **Sem a migração 9** (`supabase/migracao-09-cartoes-extras.sql`), a página funciona como antes e mostra um aviso;
   renegociar, juros e limite garantido ficam desligados e os campos novos não são gravados.
 - **Alerta:** fatura vencida sem pagar entra nas dicas do menu lateral ("Resolver").

@@ -19774,5 +19774,109 @@
   "Não consegui ligar o limite do cartão ao cofrinho. Nada foi gravado: tente de novo.": {
     "en": "I couldn't link the card limit to the piggy bank. Nothing was saved: try again.",
     "es": "No pude vincular el límite de la tarjeta a la alcancía. No se guardó nada: inténtalo de nuevo."
+  },
+  "Confira o limite no {0}": {
+    "en": "Check your limit at {0}",
+    "es": "Revisa el límite en {0}"
+  },
+  "Você guardou dinheiro no cofrinho. Veja se o limite subiu como o app calcula.": {
+    "en": "You saved money in the piggy bank. See if your limit went up the way the app calculates.",
+    "es": "Guardaste dinero en la alcancía. Mira si el límite subió como calcula la app."
+  },
+  "Você guardou dinheiro no cofrinho {0} vezes desde a última conferência. Veja se o limite subiu como o app calcula.": {
+    "en": "You saved money in the piggy bank {0} times since your last check. See if your limit went up the way the app calculates.",
+    "es": "Guardaste dinero en la alcancía {0} veces desde la última revisión. Mira si el límite subió como calcula la app."
+  },
+  "Conferir com o banco": {
+    "en": "Check with the bank",
+    "es": "Revisar con el banco"
+  },
+  "Conferido com o banco em {0}": {
+    "en": "Checked with the bank on {0}",
+    "es": "Revisado con el banco el {0}"
+  },
+  "Conferir o limite com o banco": {
+    "en": "Check the limit with the bank",
+    "es": "Revisar el límite con el banco"
+  },
+  "Cada {0} no cofrinho vira {1} de limite": {
+    "en": "Each {0} in the piggy bank becomes {1} of limit",
+    "es": "Cada {0} en la alcancía se convierte en {1} de límite"
+  },
+  "Digite o limite máximo que aparece no app do banco.": {
+    "en": "Enter the maximum limit shown in the bank's app.",
+    "es": "Escribe el límite máximo que aparece en la app del banco."
+  },
+  "Digite o limite que o banco aprovou, sem o cofrinho.": {
+    "en": "Enter the limit the bank approved, without the piggy bank.",
+    "es": "Escribe el límite que aprobó el banco, sin la alcancía."
+  },
+  "Com esses números não dá para saber quanto o cofrinho vale de limite. Confira os valores.": {
+    "en": "With these numbers there's no way to know how much limit the piggy bank is worth. Check the amounts.",
+    "es": "Con estos números no se puede saber cuánto límite vale la alcancía. Revisa los valores."
+  },
+  "Não deu para salvar. Tente de novo.": {
+    "en": "Couldn't save. Try again.",
+    "es": "No se pudo guardar. Inténtalo de nuevo."
+  },
+  "Abra o app do {0} e veja o limite máximo do cartão, já com o cofrinho. O app descobre quanto o cofrinho vale de limite.": {
+    "en": "Open the {0} app and look at the card's maximum limit, piggy bank included. The app works out how much limit the piggy bank is worth.",
+    "es": "Abre la app de {0} y mira el límite máximo de la tarjeta, ya con la alcancía. La app descubre cuánto límite vale la alcancía."
+  },
+  "Limite máximo no {0}": {
+    "en": "Maximum limit at {0}",
+    "es": "Límite máximo en {0}"
+  },
+  "Limite máximo no banco": {
+    "en": "Maximum limit at the bank",
+    "es": "Límite máximo en el banco"
+  },
+  "Limite aprovado, sem o cofrinho": {
+    "en": "Approved limit, without the piggy bank",
+    "es": "Límite aprobado, sin la alcancía"
+  },
+  "No app, o cofrinho do {0} está com {1}.": {
+    "en": "In the app, the {0} piggy bank has {1}.",
+    "es": "En la app, la alcancía de {0} tiene {1}."
+  },
+  "Bateu com o que o app calculava.": {
+    "en": "It matches what the app calculated.",
+    "es": "Coincide con lo que calculaba la app."
+  },
+  "No {0}, cada real do cofrinho vira um real de limite.": {
+    "en": "At {0}, each unit in the piggy bank becomes one unit of limit.",
+    "es": "En {0}, cada unidad de la alcancía se convierte en una unidad de límite."
+  },
+  "No {0}, cada {1} no cofrinho vira {2} de limite.": {
+    "en": "At {0}, each {1} in the piggy bank becomes {2} of limit.",
+    "es": "En {0}, cada {1} en la alcancía se convierte en {2} de límite."
+  },
+  "{0} no cofrinho viram {1} de limite. Com os {2} aprovados, o limite fica {3}.": {
+    "en": "{0} in the piggy bank becomes {1} of limit. With the {2} approved, the limit is {3}.",
+    "es": "{0} en la alcancía se convierten en {1} de límite. Con los {2} aprobados, el límite queda en {3}."
+  },
+  "Daqui para a frente, cada depósito no cofrinho sobe o limite nessa proporção.": {
+    "en": "From now on, each deposit in the piggy bank raises the limit in this proportion.",
+    "es": "De ahora en adelante, cada depósito en la alcancía sube el límite en esta proporción."
+  },
+  "O cofrinho está vazio no app, então ainda não dá para saber quanto ele vale de limite. Confira depois de guardar algum dinheiro nele.": {
+    "en": "The piggy bank is empty in the app, so there's no way to know yet how much limit it's worth. Check again after saving some money in it.",
+    "es": "La alcancía está vacía en la app, así que todavía no se puede saber cuánto límite vale. Revisa después de guardar algo de dinero en ella."
+  },
+  "Esse limite não fecha com {0} aprovados e {1} no cofrinho. Confira o limite aprovado e o valor do cofrinho em Dinheiro guardado.": {
+    "en": "This limit doesn't add up with {0} approved and {1} in the piggy bank. Check the approved limit and the piggy bank amount in Saved money.",
+    "es": "Ese límite no cuadra con {0} aprobados y {1} en la alcancía. Revisa el límite aprobado y el valor de la alcancía en Dinero guardado."
+  },
+  "Salvar conferência": {
+    "en": "Save check",
+    "es": "Guardar revisión"
+  },
+  "Cada {0} na caixinha vira {1} de limite (aprendido ao conferir com o banco).": {
+    "en": "Each {0} in the savings box becomes {1} of limit (learned when checking with the bank).",
+    "es": "Cada {0} en la cajita se convierte en {1} de límite (aprendido al revisar con el banco)."
+  },
+  "Você guardou dinheiro no cofrinho {0} vezes nas últimas semanas. Veja se o limite subiu como o app calcula.": {
+    "en": "You saved money in the piggy bank {0} times in the last few weeks. See if your limit went up the way the app calculates.",
+    "es": "Guardaste dinero en la alcancía {0} veces en las últimas semanas. Mira si el límite subió como calcula la app."
   }
 }
