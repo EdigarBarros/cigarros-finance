@@ -67,7 +67,7 @@ const anel = (p) => p.locator('.pj-anel').getAttribute('aria-label')
     const c = await abrir(demo.dados, tela)
     let plano2
     try {
-      await c.p.locator('.pj-ficha', { hasText: 'Fatura do' }).first().click(); await esperar(c.p, 300)
+      await c.p.locator('.pj-ficha', { hasText: 'Fatura do Itaú Click' }).first().click(); await esperar(c.p, 300)
       await c.p.locator('.pj-entrada', { hasText: 'O que está na conta' }).first().click(); await esperar(c.p, 600)
       await c.p.locator('button', { hasText: 'Salvar plano' }).first().click(); await esperar(c.p, 600)
       plano2 = await c.p.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('opuscash-planejamento-')))

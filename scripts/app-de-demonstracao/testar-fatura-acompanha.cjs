@@ -52,5 +52,19 @@ const fatiaDaFatura = (p) => p.locator('.pj-entrada', { hasText: 'O que está na
       if (FOTOS) await b.p.screenshot({ path: path.join(FOTOS, `acompanha-${nome}.png`) })
       ok(!b.erros.length, `${nome}: sem erro na página ${b.erros.join(' | ')}`)
     } finally { await b.t.fechar() }
+
+    // pagou R$ 400 da fatura em parte (Cartões) e ainda entrou a compra nova: a parte paga é R$ 400, não "990 − o que falta"
+    const parcial = { id: 'fp-1', user_id: cartao.user_id, cartao_id: cartao.id, ano: compra.ano, mes: compra.mes, valor: 400, pago_em: hoje, banco_id: null, da_caixinha: false, saldo_mexido: false, created_at: hoje + 'T00:00:00Z' }
+    const c = await abrir({ ...demo.dados, lancamentos: [...demo.dados.lancamentos, nova], faturas_parciais: [parcial] }, tela, guardado)
+    try {
+      const conta = c.p.locator('.pj-entrada', { hasText: 'O que está na conta' })
+      const paga = num(await conta.locator('.pj-fatia.paga', { hasText: 'Itaú Click' }).locator('small').first().textContent().catch(() => ''))
+      const solta = num(await conta.locator('.pj-fatia:not(.paga)', { hasText: 'Itaú Click' }).locator('small').first().textContent().catch(() => ''))
+      ok(Math.abs(paga - 400) < 0.011, `${nome}: a parte paga fica com os R$ 400 pagos (R$ ${paga})`)
+      ok(Math.abs(solta - (antes - 400 + 123.45)) < 0.011, `${nome}: o resto acompanha a compra nova (R$ ${solta})`)
+      ok(await c.p.locator('.pj-ficha', { hasText: 'Itaú Click' }).count() === 0, `${nome}: a fatura não volta para a bandeja (pago em parte + compra nova)`)
+      if (FOTOS) await c.p.screenshot({ path: path.join(FOTOS, `parcial-${nome}.png`) })
+      ok(!c.erros.length, `${nome}: sem erro na página (pago em parte) ${c.erros.join(' | ')}`)
+    } finally { await c.t.fechar() }
   }
 })().catch((e) => { console.error(e); process.exit(1) })

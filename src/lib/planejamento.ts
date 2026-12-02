@@ -63,6 +63,11 @@ export interface Destino {
   juntas?: { parcelas: number; venceMedio: string }
   /** Já paga: a conta estava no plano salvo e foi paga (lançada). A fatia fica travada, como foi planejada. */
   feito?: boolean
+  /**
+   * Quanto da conta já foi pago em parte (a fatura do cartão paga em parte, em Cartões); `valor` é só o que falta. Com ele, o
+   * plano separa o que foi pago do que a conta cresceu (compras novas na fatura).
+   */
+  jaPago?: number
 }
 
 /** Uma fatia: quanto desta entrada vai para este destino. */
@@ -110,7 +115,8 @@ export interface PlanoGuardado {
 
 export interface Fotos {
   fontes: Record<string, { nome: string; valor: number; data: string; aReceber?: boolean; quem?: string }>
-  destinos: Record<string, { nome: string; valor: number | null; vence: string | null; tipo: TipoDestino }>
+  /** `jaPago`: o pago em parte quando o plano foi salvo (sem o campo, plano salvo antes de 02/12/2026: não se sabe). */
+  destinos: Record<string, { nome: string; valor: number | null; vence: string | null; tipo: TipoDestino; jaPago?: number }>
 }
 
 /** O plano de cada mês, pela chave 'AAAA-MM'. */
@@ -196,6 +202,8 @@ export function quadroDoMes(plano: Plano | null, hoje: string, qual: QualMes, ex
     destinos.push({
       id: idDe(`c:${p.vence}:${chave(p.descricao)}`), nome: p.descricao, tipo: 'conta', valor: centavos(p.valor), vence: p.vence,
       atrasada: p.vence < hoje, juros: p.taxaMes, multa: p.multa, estimada: p.estimada, origem: p.origem, indice: destinos.length,
+      // só a fatura do cartão tem o pago em parte registrado (em Cartões); nas outras contas o plano deduz como antes
+      ...(p.origem === 'cartao' ? { jaPago: centavos(p.jaPago ?? 0) } : {}),
     })
   }
   for (const d of (extras.abertas ?? []).filter((x) => x.saldo > 0 && x.juros > 0).sort((a, b) => b.juros - a.juros).slice(0, 3)) {
@@ -269,16 +277,32 @@ export function comFeitos(q: Quadro, guardado: PlanoGuardado | undefined): Quadr
   // travada como as pagas, e `valerPartes` passa para ela as primeiras fatias da conta (do dinheiro que cai antes).
   for (const id of pagas) {
     const d = fotos.destinos[id], x = destinos.find((y) => y.id === id)
-    if (!d || d.valor === null || !x || x.feito || x.valor === null || d.valor - x.valor < 0.01) continue
+    if (!d || d.valor === null || !x || x.feito || x.valor === null) continue
+    // quanto foi pago desde o plano salvo: pelo pago em parte, quando a foto sabe (a fatura que também ganhou compras não
+    // engana); no plano antigo, sem isso, pela diferença do que falta
+    const pagoDesde = pagoDesdeAFoto(d, x)
+    if (pagoDesde < 0.01) continue
     const planejado = centavos(guardado.partes.filter((p) => p.conta === id || p.conta === irmaPaga(id)).reduce((s, p) => s + p.valor, 0))
     const ja = destinos.find((y) => y.id === irmaPaga(id))
-    const valor = centavos(Math.min(planejado, (ja?.valor ?? 0) + d.valor - x.valor))
+    const valor = centavos(Math.min(planejado, (ja?.valor ?? 0) + pagoDesde))
     if (valor < 0.01) continue
     if (ja) ja.valor = valor
     else destinos.push({ ...x, id: irmaPaga(id), valor, atrasada: false, juros: null, multa: 0, estimada: false, juntas: undefined, feito: true })
   }
   return { ...q, fontes, destinos }
 }
+
+type FotoDoDestino = Fotos['destinos'][string]
+const sabePago = (foto: FotoDoDestino, d: Destino) => foto.jaPago !== undefined && d.jaPago !== undefined
+/** Quanto da conta foi pago desde a foto. */
+function pagoDesdeAFoto(foto: FotoDoDestino, d: Destino): number {
+  if (sabePago(foto, d)) return centavos(Math.max(0, d.jaPago! - foto.jaPago!))
+  return centavos(Math.max(0, (foto.valor ?? 0) - (d.valor ?? 0)))
+}
+/** A conta inteira (o que falta mais o já pago), na foto e agora; sem saber o pago, só o que falta. */
+const contaInteira = (foto: FotoDoDestino, d: Destino) => (sabePago(foto, d)
+  ? { antes: centavos((foto.valor ?? 0) + foto.jaPago!), agora: centavos((d.valor ?? 0) + d.jaPago!) }
+  : { antes: foto.valor ?? 0, agora: d.valor ?? 0 })
 
 /** A parte já paga de uma conta paga em parte (ficha irmã, travada). */
 export const irmaPaga = (id: string) => `${id}~pago`
@@ -293,7 +317,7 @@ export function fotosDe(q: Quadro, partes: Parte[]): Fotos {
   for (const p of partes) {
     const f = fonteDe(q, p.entrada), d = destinoDe(q, p.conta)
     if (f && !f.saldo && !f.guardado) fotos.fontes[f.id] = { nome: f.nome, valor: f.valor, data: f.data, ...(f.aReceber ? { aReceber: true, quem: f.quem } : {}) }
-    if (d && d.tipo === 'conta') fotos.destinos[d.id] = { nome: d.nome, valor: d.valor, vence: d.vence, tipo: d.tipo }
+    if (d && d.tipo === 'conta') fotos.destinos[d.id] = { nome: d.nome, valor: d.valor, vence: d.vence, tipo: d.tipo, ...(!d.feito && d.jaPago !== undefined ? { jaPago: d.jaPago } : {}) }
   }
   return fotos
 }
@@ -383,7 +407,10 @@ export function acompanharContas(q: Quadro, guardado: PlanoGuardado | undefined,
   const data = (id: string) => fonteDe(q, id)?.data ?? '9'
   for (const d of q.destinos) {
     const foto = fotos[d.id]
-    if (d.tipo !== 'conta' || d.feito || d.valor === null || !foto || foto.valor === null || d.valor - foto.valor < 0.01) continue
+    if (d.tipo !== 'conta' || d.feito || d.valor === null || !foto || foto.valor === null) continue
+    // cresceu: a conta inteira (o que falta mais o já pago) maior que na foto; pagar em parte não é crescer
+    const { antes, agora } = contaInteira(foto, d)
+    if (agora - antes < 0.01) continue
     const planejado = centavos(guardado!.partes.filter((p) => p.conta === d.id || p.conta === irmaPaga(d.id)).reduce((s, p) => s + p.valor, 0))
     if (planejado < foto.valor - 0.01) continue
     let resto = falta(certas, d)
@@ -396,7 +423,7 @@ export function acompanharContas(q: Quadro, guardado: PlanoGuardado | undefined,
       certas = certas.map((p) => (p.entrada === e && p.conta === d.id ? { ...p, valor: centavos(p.valor + vai) } : p))
       resto = centavos(resto - vai)
     }
-    subiram.push({ id: d.id, nome: d.nome, antes: foto.valor, agora: d.valor, faltou: Math.max(0, resto) })
+    subiram.push({ id: d.id, nome: d.nome, antes, agora, faltou: Math.max(0, resto) })
   }
   return { partes: certas, subiram }
 }
@@ -761,7 +788,7 @@ function normFotos(x: unknown): { fotos: Fotos } | null {
   }
   for (const [id, d] of Object.entries(destinos && typeof destinos === 'object' ? destinos : {})) {
     if (d && typeof d.nome === 'string' && (d.valor === null || Number.isFinite(d.valor)) && d.tipo === 'conta') {
-      fotos.destinos[id] = { nome: d.nome, valor: d.valor === null ? null : centavos(d.valor), vence: typeof d.vence === 'string' ? d.vence : null, tipo: 'conta' }
+      fotos.destinos[id] = { nome: d.nome, valor: d.valor === null ? null : centavos(d.valor), vence: typeof d.vence === 'string' ? d.vence : null, tipo: 'conta', ...(Number.isFinite(d.jaPago) ? { jaPago: centavos(d.jaPago!) } : {}) }
     }
   }
   return Object.keys(fotos.fontes).length || Object.keys(fotos.destinos).length ? { fotos } : null

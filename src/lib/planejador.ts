@@ -29,6 +29,8 @@ export interface Compromisso {
   grupo?: string
   /** Quantas parcelas de verdade vencem nesse dia (dívida feita de várias compras). */
   pecas?: number
+  /** Fatura do cartão: quanto dela já foi pago em parte (`valor` é só o que falta). */
+  jaPago?: number
   /**
    * Conta essencial (moradia, água, luz, gás, saúde, escola): pela política do app, é paga antes das outras quando o
    * dinheiro não dá para tudo, mesmo que outra cobre mais caro pelo atraso.
@@ -155,6 +157,8 @@ export interface PagamentoPlanejado {
   fonteData: string | null
   grupo?: string
   pecas?: number
+  /** Fatura do cartão: quanto dela já foi pago em parte. */
+  jaPago?: number
   /** Conta essencial (a política do app a protege). */
   essencial?: boolean
 }
@@ -297,7 +301,7 @@ export function simularPagamentos(e: EntradaPlanejador, opcoes: { semPolitica?: 
       pagamentos.push({
         descricao: p.descricao, valor: p.valor, vence: p.vence, origem: p.origem, pagarEm: d, atraso, custo, taxaMes: p.taxaMes,
         multa: p.multa, estimada: p.estimada, fonte: fonte?.descricao ?? null, fonteData: fonte?.data ?? null, grupo: p.grupo, pecas: p.pecas,
-        ...(p.essencial ? { essencial: true } : {}),
+        ...(p.essencial ? { essencial: true } : {}), ...(p.jaPago ? { jaPago: p.jaPago } : {}),
       })
     }
     caixaNoDia.push({ data: d, caixa: centavos(caixa) })
@@ -309,7 +313,7 @@ export function simularPagamentos(e: EntradaPlanejador, opcoes: { semPolitica?: 
     return {
       descricao: p.descricao, valor: p.valor, vence: p.vence, origem: p.origem, pagarEm: null, atraso,
       custo: custoDoAtraso(p.valor, atraso, p.taxaMes, p.multa), taxaMes: p.taxaMes, multa: p.multa, estimada: p.estimada, fonte: null, fonteData: null,
-      grupo: p.grupo, pecas: p.pecas, ...(p.essencial ? { essencial: true } : {}),
+      grupo: p.grupo, pecas: p.pecas, ...(p.essencial ? { essencial: true } : {}), ...(p.jaPago ? { jaPago: p.jaPago } : {}),
     }
   })
   const atrasados = pagamentos.filter((p) => p.atraso > 0)

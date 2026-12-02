@@ -366,6 +366,8 @@ export interface Evento {
   grupo?: string
   /** Quantas parcelas de verdade vencem nesse dia (dívida feita de várias compras). */
   pecas?: number
+  /** Fatura do cartão: quanto dela já foi pago em parte (`valor` é só o que falta). */
+  jaPago?: number
   /** Conta essencial pela categoria (moradia, água, luz, mercado, saúde…): o planejador a protege. */
   essencial?: boolean
   /**
@@ -1528,7 +1530,8 @@ export function analisar(e: EntradaAnalise): Analise {
       const abate = Math.min(f.valor, jaPagoEmParte.get(k) ?? 0)
       if (abate > 0) jaPagoEmParte.set(k, centavos((jaPagoEmParte.get(k) ?? 0) - abate))
       const falta = centavos(f.valor - abate)
-      if (falta >= 0.01) eventos.push({ data: f.data, tipo: f.tipo, descricao: f.descricao, valor: falta, origem: f.origem })
+      // o já pago vai junto: o Planejamento separa o que foi pago do que a fatura cresceu com compras novas
+      if (falta >= 0.01) eventos.push({ data: f.data, tipo: f.tipo, descricao: f.descricao, valor: falta, origem: f.origem, ...(abate > 0 ? { jaPago: centavos(abate) } : {}) })
     }
     // contas do mês (este e o próximo) ainda em aberto; as atrasadas entram hoje
     const contasDoMes = (m: { ano: number; mes: number }) => (v.contas ? situacoesDasContas(e.contas, e.lancs, m.ano, m.mes, hojeIso, e.taxas) : [])
@@ -1823,7 +1826,7 @@ export function analisar(e: EntradaAnalise): Analise {
       })),
       compromissos: doCaixa.filter((ev) => ev.tipo === 'saida').map((ev) => ({
         descricao: ev.descricao, valor: ev.valor, vence: ev.vence ?? ev.data, origem: ev.origem, jurosMes: ev.jurosMes ?? null, ...(ev.emprestimo ? { semCusto: true } : {}),
-        grupo: ev.grupo, pecas: ev.pecas, ...(ev.essencial ? { essencial: true, essencialPor: 'categoria' as const } : {}),
+        grupo: ev.grupo, pecas: ev.pecas, ...(ev.essencial ? { essencial: true, essencialPor: 'categoria' as const } : {}), ...(ev.jaPago ? { jaPago: ev.jaPago } : {}),
       })),
       essencialDia, depoisDoFim,
       // as compras que a pessoa ainda vai fazer no cartão não estão no plano nem nos cenários do Cairo
