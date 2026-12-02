@@ -2676,3 +2676,7 @@ guarda no aparelho (`localStorage`, `opuscash:cofrinho-sem-limite:<cartão>`) pa
 
 **Validação.** tsc, lint, build. `testar-cofrinho-no-limite.cjs` (novo): "Sim" liga o cartão, limite 300 + 100 do cofrinho =
 R$ 400 livres; "Não" não muda o cartão e a pergunta não volta. `testar-pular-e-pagar-parte.cjs` sem falha.
+App Android 3.0.3 (código 41): `npm run app`, `./gradlew bundleRelease` (Android SDK 36 baixado no scratchpad), assinado com a
+chave de upload (chave e senha do Drive do dono só para assinar, apagadas em seguida). `jarsigner -verify` ("jar verified"),
+impressão A7:07:94:…:5D:9D, texto novo dentro do pacote. Publicação do site: PR #334 (squash `ad53ae3`), Vercel `READY`,
+`versao.json` = `ad53ae30750a`.
