@@ -19742,5 +19742,37 @@
   "Pular a animação (Esc)": {
     "en": "Skip the animation (Esc)",
     "es": "Saltar la animación (Esc)"
+  },
+  "No {0}, o dinheiro do cofrinho vira limite do cartão?": {
+    "en": "At {0}, does the piggy bank money become card limit?",
+    "es": "En {0}, ¿el dinero de la alcancía se convierte en límite de la tarjeta?"
+  },
+  "O cofrinho vira limite do cartão?": {
+    "en": "Does the piggy bank become card limit?",
+    "es": "¿La alcancía se convierte en límite de la tarjeta?"
+  },
+  "Sim, o limite cai junto": {
+    "en": "Yes, the limit drops too",
+    "es": "Sí, el límite baja también"
+  },
+  "Não, o limite não muda": {
+    "en": "No, the limit stays the same",
+    "es": "No, el límite no cambia"
+  },
+  "Limite que o banco aprovou, sem o cofrinho": {
+    "en": "Limit the bank approved, without the piggy bank",
+    "es": "Límite que aprobó el banco, sin la alcancía"
+  },
+  "Daqui em diante o limite do {0} é esse valor mais o que estiver no cofrinho: depois deste pagamento, {1}.": {
+    "en": "From now on the {0} limit is this amount plus what's in the piggy bank: after this payment, {1}.",
+    "es": "De ahora en adelante el límite de {0} es este valor más lo que haya en la alcancía: después de este pago, {1}."
+  },
+  "Certo, o limite do cartão fica como está e não pergunto mais.": {
+    "en": "Okay, the card limit stays as it is and I won't ask again.",
+    "es": "Listo, el límite de la tarjeta queda como está y no pregunto más."
+  },
+  "Não consegui ligar o limite do cartão ao cofrinho. Nada foi gravado: tente de novo.": {
+    "en": "I couldn't link the card limit to the piggy bank. Nothing was saved: try again.",
+    "es": "No pude vincular el límite de la tarjeta a la alcancía. No se guardó nada: inténtalo de nuevo."
   }
 }
