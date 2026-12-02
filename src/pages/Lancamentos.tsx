@@ -15,6 +15,7 @@ import { estornoTotal, foiEstornado, valorAntesDoEstorno } from '../lib/estorno'
 import { tx } from '../lib/textos'
 import { somaPrevistos, type Previsto } from '../lib/previstos'
 import { ResumoDoMes } from './lancamentos/ResumoDoMes'
+import { AnaliseDoPeriodo } from './lancamentos/AnaliseDoPeriodo'
 import { doisDig, somaDias, somaTipo, useLancamentosFiltrados, type Filtro } from './lancamentos/useLancamentos'
 import { pagoDaFatura } from '../lib/cartoes'
 
@@ -29,6 +30,7 @@ const SEMANA_LETRA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 export function Lancamentos(c: Ctx) {
   const {
     tipo, setTipo, banco, setBanco, forma, setForma, categoria, dia, setCategoria, setDia, ordem, setOrdem, todasCategorias, setTodasCategorias, busca, setBusca, hoje, pesquisando, origem, temNoMes, previstos, comCalendario, noCartao, comprasNoCartao, totalNoCartao, semDia, filtrados, grupos, tipoChips, chips, entrou, saiu, filtrando, limpar, formasDoMes, valorDaForma, bancoDe, cartaoDe, totalChips, chipsVisiveis, comBancos, comFormas, nivel,
+    periodo, setPeriodo, tocarNoPeriodo, abrirPeriodo, analisePeriodo, limitesDoPeriodo,
   } = useLancamentosFiltrados(c)
   const cartao = (l: Lancamento, i: number, mostrarData: boolean) => (
     <CartaoLancamento key={l.id} l={l} indice={i} categoria={c.categoriaDe(l)} banco={bancoDe(l)} cartao={cartaoDe(l)} emprestimo={ehEmprestimo(l, c.d.dividas)}
@@ -68,7 +70,8 @@ export function Lancamentos(c: Ctx) {
       <div className={`lc-grade ${comCalendario ? '' : 'sem-lado'}`}>
         {comCalendario && (
           <aside className="lc-lado">
-            <CalorDoMes ano={c.ano} mes={c.mes} lancs={semDia} previstos={previstos} dia={dia} hoje={hoje} aoEscolher={(d) => setDia(d === dia ? null : d)} />
+            <CalorDoMes ano={c.ano} mes={c.mes} lancs={semDia} previstos={previstos} dia={dia} hoje={hoje} periodo={periodo} aoAnalisar={abrirPeriodo}
+              aoEscolher={(d) => (periodo ? tocarNoPeriodo(d) : setDia(d === dia ? null : d))} />
 
             {chips.length > 0 && (
               <section className="cartao lc-cats" aria-label={tx('Categorias')}>
@@ -99,11 +102,15 @@ export function Lancamentos(c: Ctx) {
         )}
 
         <div className="lc-principal">
-          {dia && comCalendario && (
+          {analisePeriodo && periodo && comCalendario && (
+            <AnaliseDoPeriodo a={analisePeriodo} escolhendoFim={!periodo.ate} ano={c.ano} hoje={hoje} limites={limitesDoPeriodo} cairo={c.analise.cairo}
+              aoMudar={setPeriodo} aoFechar={() => setPeriodo(null)} />
+          )}
+          {dia && comCalendario && !periodo && (
             <NoDia dia={dia} hoje={hoje} lancs={semDia.filter((l) => l.data === dia)} previstos={previstos.get(dia) ?? []} aoFechar={() => setDia(null)}
               aoAbrir={(p) => c.irPara(p.origem === 'conta' ? 'contas' : p.origem === 'cartao' ? 'cartoes' : 'dividas')} />
           )}
-          {(entrou > 0 || saiu > 0 || filtrando) && !(dia && comCalendario) && (
+          {(entrou > 0 || saiu > 0 || filtrando) && !(dia && comCalendario) && !(periodo && comCalendario) && (
             <ResumoDoMes lancs={filtrados} entrou={entrou} saiu={saiu} ano={c.ano} mes={c.mes} hoje={hoje}
               quantos={nivel === 'detalhado' && filtrados.length ? filtrados.length : undefined} />
           )}
@@ -247,9 +254,15 @@ function CartaoLancamento({ l, banco, categoria, cartao, emprestimo, guardadoEm,
  * Calendário do mês: cada dia pinta mais forte quanto mais saiu nele, com um pontinho verde quando entrou dinheiro.
  * Tocar num dia mostra só os lançamentos dele (tocar de novo volta a mostrar todos).
  */
-export function CalorDoMes({ ano, mes, lancs, previstos, dia, hoje, aoEscolher }: {
+export function CalorDoMes({ ano, mes, lancs, previstos, dia, hoje, aoEscolher, periodo, aoAnalisar }: {
   ano: number; mes: number; lancs: Lancamento[]; previstos: Map<string, Previsto[]>; dia: string | null; hoje: string; aoEscolher: (d: string) => void
+  /** A análise de período ligada: os dias de `de` a `ate` ficam marcados (sem `ate`, falta escolher o último dia). */
+  periodo?: { de: string; ate: string | null } | null
+  /** Liga a análise de período (o botão "Analisar período" no topo do calendário). */
+  aoAnalisar?: () => void
 }) {
+  const fimDoPeriodo = periodo ? (periodo.ate ?? periodo.de) : null
+  const noPeriodo = (d: string) => Boolean(periodo && fimDoPeriodo && d >= periodo.de && d <= fimDoPeriodo)
   const total = new Date(ano, mes, 0).getDate()
   const offset = new Date(ano, mes - 1, 1).getDay()
   const porDia = Array.from({ length: total }, (_, i) => {
@@ -264,21 +277,28 @@ export function CalorDoMes({ ano, mes, lancs, previstos, dia, hoje, aoEscolher }
     <div className="cartao lc-calor">
       <header className="lc-calor-cab">
         <h3 className="ccd-titulo">{tx('Dia a dia')}</h3>
-        {pico.saiu > 0 && <small>{tx('dia que mais saiu:')} <b>{pico.n}</b> ({fmtValor(pico.saiu)})</small>}
+        {periodo
+          ? <small>{periodo.ate ? tx('Toque num dia para começar outro período') : tx('Toque no último dia')}</small>
+          : pico.saiu > 0 && <small>{tx('dia que mais saiu:')} <b>{pico.n}</b> ({fmtValor(pico.saiu)})</small>}
       </header>
+      {aoAnalisar && !periodo && (
+        <button type="button" className="lc-calor-analisar" onClick={aoAnalisar}>
+          <Icone nome="kairo" tamanho={16} /> {tx('Analisar período')}
+        </button>
+      )}
       <div className="lc-calor-grade" role="grid" aria-label={tx('Gastos por dia de {0}', MESES_NOME[mes - 1])}>
         {SEMANA_LETRA.map((s, i) => <span key={i} className="lc-calor-semana">{s}</span>)}
         {Array.from({ length: offset }, (_, i) => <span key={`v${i}`} />)}
         {porDia.map((x, i) => (
           <button key={x.d} role="gridcell"
-            className={`lc-calor-dia ${x.d === hoje ? 'hoje' : ''} ${x.d === dia ? 'ativo' : ''} ${x.qtd ? '' : 'vazio'} ${x.d > hoje ? 'futuro' : ''} ${x.vaiSair || x.vaiEntrar ? 'previsto' : ''}`}
+            className={`lc-calor-dia ${x.d === hoje ? 'hoje' : ''} ${x.d === dia ? 'ativo' : ''} ${x.qtd ? '' : 'vazio'} ${x.d > hoje ? 'futuro' : ''} ${x.vaiSair || x.vaiEntrar ? 'previsto' : ''} ${noPeriodo(x.d) ? 'no-periodo' : ''} ${periodo && (x.d === periodo.de || x.d === fimDoPeriodo) ? 'ponta' : ''}`}
             style={{ '--i': x.saiu / maior, animationDelay: `${i * 12}ms` } as React.CSSProperties}
             title={[
               x.qtd ? tx('{0}: saiu {1}', x.n, fmtValor(x.saiu)) + (x.entrou ? tx(', entrou {0}', fmtValor(x.entrou)) : '') : tx('{0}: nada lançado', x.n),
               x.vaiSair ? tx('vai sair {0}', fmtValor(x.vaiSair)) : '',
               x.vaiEntrar ? tx('vai entrar {0}', fmtValor(x.vaiEntrar)) : '',
             ].filter(Boolean).join(' · ')}
-            onClick={() => aoEscolher(x.d)} aria-pressed={x.d === dia}>
+            onClick={() => aoEscolher(x.d)} aria-pressed={periodo ? noPeriodo(x.d) : x.d === dia}>
             {x.n}
             {x.entrou > 0 && <i className="lc-calor-entrou" />}
             {(x.vaiSair > 0 || x.vaiEntrar > 0) && (

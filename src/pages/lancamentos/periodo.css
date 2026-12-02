@@ -1,0 +1,79 @@
+/* A análise de um período (pages/lancamentos/AnaliseDoPeriodo.tsx) e o calendário com o período marcado. */
+.apd { display: grid; gap: 14px; align-content: start; align-self: start; container-type: inline-size; animation: lc-nodia-entra .4s var(--mola) backwards; }
+.apd-cab { display: flex; align-items: center; gap: 12px; }
+.apd-icone { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 14px; color: var(--destaque); background: var(--destaque-suave); }
+.apd-titulo { display: grid; flex: 1 1 auto; min-width: 0; }
+.apd-titulo strong { font-size: 17px; }
+.apd-titulo small { font-size: 12.5px; color: var(--texto-2); }
+.apd-titulo small:first-child { font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--destaque); }
+
+.apd-datas { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; }
+.apd-datas label { display: grid; gap: 3px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
+.apd-datas input {
+  height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--borda); background: var(--superficie-2);
+  color: var(--texto); font: inherit; font-size: 13.5px; font-variant-numeric: tabular-nums; color-scheme: light dark;
+}
+.apd-atalhos { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 260px; }
+.apd-atalho {
+  height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borda); background: none; color: var(--texto-2);
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: border-color .2s, color .2s, background .2s;
+}
+.apd-atalho:hover { color: var(--texto); }
+.apd-atalho.ativo { color: var(--texto); border-color: var(--destaque); background: var(--destaque-suave); }
+
+.apd-dica { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: var(--raio-p); font-size: 13.5px; color: var(--texto-2); background: var(--superficie-2); }
+.apd-dica svg { flex: none; color: var(--destaque); }
+
+.apd-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.apd-num { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border-radius: var(--raio-p); background: color-mix(in srgb, var(--c) 10%, var(--superficie-2)); min-width: 0; }
+.apd-num.entra { --c: var(--entrada); }
+.apd-num.sai { --c: var(--saida); }
+.apd-num small { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
+.apd-num small svg { color: var(--c); }
+.apd-num b { font-size: clamp(17px, 4.2cqi, 22px); font-variant-numeric: tabular-nums; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apd-num em { font-style: normal; font-size: 11.5px; color: var(--texto-3); }
+.apd-balanca { display: flex; gap: 3px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--preench-4); }
+.apd-balanca i { flex-basis: 0; min-width: 0; transition: flex-grow .5s var(--mola); }
+.apd-balanca i.entra { background: var(--entrada); }
+.apd-balanca i.sai { background: var(--saida); }
+
+.apd h4 { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--texto-3); }
+.apd-achados ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.apd-achados li {
+  --c: var(--texto-2);
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: start; gap: 10px; padding: 8px 10px;
+  border-radius: var(--raio-p); font-size: 13.5px; line-height: 1.45; background: var(--superficie-2);
+  animation: lc-nodia-entra .35s var(--mola) backwards;
+}
+.apd-achados li.bom { --c: var(--entrada); }
+.apd-achados li.ruim { --c: var(--saida); }
+.apd-achados li.atencao { --c: var(--divida); }
+.apd-achado-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.apd-achados li > span:last-child { padding-top: 4px; }
+
+.apd-cats { display: grid; gap: 8px; }
+.apd-cat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; }
+.apd-cat-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.apd-cat-valor { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.apd-cat-valor small { margin-left: 6px; font-weight: 600; color: var(--texto-3); }
+.apd-cat-barra { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--preench-4); overflow: hidden; }
+.apd-cat-barra i { display: block; width: calc(var(--p) * 100%); height: 100%; border-radius: inherit; background: var(--c); transform-origin: 0 50%; animation: apd-estica .8s var(--deslize) backwards; }
+
+@container (max-width: 520px) {
+  .apd-numeros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .apd-resultado { grid-column: 1 / -1; }
+  .apd-datas label { flex: 1 1 130px; }
+  .apd-datas input { width: 100%; }
+}
+
+/* o calendário: o botão e os dias do período */
+.lc-calor-analisar {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--destaque) 40%, var(--borda)); background: var(--destaque-suave); color: var(--destaque);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, transform .2s var(--mola-salto);
+}
+.lc-calor-analisar:hover { background: color-mix(in srgb, var(--destaque) 22%, var(--superficie)); }
+.lc-calor-analisar:active { transform: scale(.97); }
+.lc-calor-dia.no-periodo { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--destaque) 70%, transparent); opacity: 1; }
+.lc-calor-dia.ponta { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--destaque); z-index: 1; }
+@keyframes apd-estica { from { transform: scaleX(0); } }

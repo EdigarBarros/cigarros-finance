@@ -227,6 +227,20 @@ faltou); e **o mês dia a dia** (o resultado acumulado de cada dia, verde acima 
 Segue os filtros da tela. Responde à largura do próprio cartão (`@container`): três colunas, duas com o dia a dia embaixo,
 ou uma.
 
+**Análise de um período** (`lib/periodo.ts`, puro; `pages/lancamentos/AnaliseDoPeriodo.tsx` + `periodo.css`; computador e
+celular, desde 02/12/2026): "Analisar período" no topo do calendário "Dia a dia" liga o modo; o primeiro toque num dia começa
+o período e o segundo fecha (os dias ficam marcados), e os campos De/Até e os atalhos (7 e 30 dias, este mês, mês passado,
+este ano) passam de um mês para o outro, dentro do que o app tem carregado (o ano aberto e, no ano de hoje, os 12 meses
+antes). Cada lançamento passa pela regra do Cairo (`classeDoLancamento`): empréstimo recebido e devolução não são renda,
+dinheiro emprestado e caixinha não são gasto. Compras no cartão contam inteiras no dia da compra (de `cartoes.compras`, sem
+as de fatura renegociada nem as que outra pessoa paga), com o que ainda vai cair nas próximas faturas. O que tem data depois
+de hoje fica fora das somas ("marcado"). Mostra Entrou, Gastou (na conta · no cartão) e Sobrou/Faltou, "O que o Kairo viu"
+(resultado, comparação com os mesmos dias logo antes quando estão carregados, maior categoria, maior gasto, média por dia e
+dias sem gasto, dia mais caro, cartão, dívidas novas pelo saldo mais antigo, empréstimo recebido, dívida paga, emprestou,
+recebeu de volta, guardou, marcado; da leitura do Cairo, mês com bem menos saídas que o normal e fatura lançada também como
+saída) e "Para onde foi" (5 maiores categorias). Testes: `scripts/painel/casos.ts` ("período") e
+`scripts/app-de-demonstracao/testar-periodo.cjs`.
+
 **Comparado com o mês anterior** (`lib/comparacao.ts`, `components/ComparacaoMes.tsx`, equilibrado e detalhado): no mês
 de hoje, do dia 1 até hoje contra o mesmo intervalo do mês anterior (num mês mais curto, até o último dia dele); num mês que
 acabou, o mês inteiro. Conta as saídas lançadas (com as compras no cartão, sem dinheiro guardado). Sem gasto no anterior

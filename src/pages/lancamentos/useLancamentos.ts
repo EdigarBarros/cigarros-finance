@@ -14,6 +14,8 @@ import type { Lancamento, Tipo } from '../../lib/types'
 import type { Ctx } from '../contexto'
 import { tx } from '../../lib/textos'
 import { previstosDoMes } from '../../lib/previstos'
+import { analisarPeriodo, emOrdem } from '../../lib/periodo'
+import { contaNasSaidas } from '../../lib/cartoes'
 
 export type Filtro<T> = T | 'todos'
 export const doisDig = (n: number) => String(n).padStart(2, '0')
@@ -164,7 +166,55 @@ export function useLancamentosFiltrados(c: Ctx) {
   const comFormas = formasDoMes.size > 1 || forma !== 'todos'
   const parteSaiu = entrou > 0 ? Math.min(1, saiu / entrou) : saiu > 0 ? 1 : 0
   const nivel = c.perfil.detalhe
+
+  // ---------- análise de um período (de um dia a outro, escolhidos no calendário ou nos campos de data) ----------
+  // null: desligada. Com `ate` vazio, a pessoa escolheu o primeiro dia e falta o último (a análise mostra só aquele dia).
+  const [periodo, setPeriodoCru] = useState<{ de: string; ate: string | null } | null>(null)
+  // o que o app tem carregado: o ano aberto e, no ano de hoje, também os 12 meses antes do mês atual (lancsRecentes)
+  const limites = useMemo(() => {
+    const anoHoje = Number(hoje.slice(0, 4))
+    const desde = new Date(Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)) - 13, 1)
+    const recente = `${desde.getFullYear()}-${doisDig(desde.getMonth() + 1)}-01`
+    return { min: c.ano === anoHoje ? recente : `${c.ano}-01-01`, max: `${c.ano}-12-31` }
+  }, [c.ano, hoje])
+  const prender = (d: string) => (d < limites.min ? limites.min : d > limites.max ? limites.max : d)
+  const setPeriodo = (p: { de: string; ate: string | null } | null) => {
+    if (!p) { setPeriodoCru(null); return }
+    if (!p.ate) { setPeriodoCru({ de: prender(p.de), ate: null }); return }
+    const [de, ate] = emOrdem(prender(p.de), prender(p.ate))
+    setPeriodoCru({ de, ate })
+  }
+  /** Um dia tocado no calendário com a análise ligada: o primeiro toque começa o período, o segundo fecha. */
+  const tocarNoPeriodo = (d: string) => {
+    if (!periodo || periodo.ate) setPeriodo({ de: d, ate: null })
+    else setPeriodo({ de: periodo.de, ate: d })
+  }
+  const abrirPeriodo = () => {
+    setDia(null)
+    const ini = `${c.ano}-${doisDig(c.mes)}-01`
+    const fim = `${c.ano}-${doisDig(c.mes)}-${doisDig(new Date(c.ano, c.mes, 0).getDate())}`
+    setPeriodo({ de: ini, ate: fim })
+  }
+  const lancsDoPeriodo = useMemo(() => {
+    const vistos = new Set(c.lancsAnoComGuardados.map((l) => l.id))
+    const todos = [...c.lancsAnoComGuardados, ...c.lancsComparar.filter((l) => !vistos.has(l.id))]
+    // com o módulo de cartões, as compras no cartão vêm todas de `c.cartoes.compras` (de qualquer ano), no dia da compra
+    return separaCartao ? todos.filter((l) => !l.cartao_id) : todos
+  }, [c.lancsAnoComGuardados, c.lancsComparar, separaCartao])
+  const analisePeriodo = useMemo(() => {
+    if (!periodo) return null
+    const taxas = new Map([...c.situacao, ...c.emEspera, ...c.aReceber].map((s) => [s.divida.id, s.semCotacao ? 1 : s.taxa]))
+    return analisarPeriodo({
+      de: periodo.de, ate: periodo.ate ?? periodo.de, hoje, lancs: lancsDoPeriodo,
+      compras: separaCartao ? c.cartoes.compras.filter(contaNasSaidas(c.cartoes.faturasPagas)) : [],
+      dividas: c.v.dividas ? c.d.dividas : [], saldos: c.d.saldos, taxaDaDivida: (id) => taxas.get(id) ?? 1,
+      categoriaDe: (l) => { const k = c.categoriaDe(l); return k && { id: k.id, nome: k.nome, cor: k.cor } },
+      cobertoDesde: limites.min,
+    })
+  }, [periodo, hoje, lancsDoPeriodo, separaCartao, c.cartoes.compras, c.cartoes.faturasPagas, c.v.dividas, c.d.dividas, c.d.saldos, c.situacao, c.emEspera, c.aReceber, c.categorias, limites.min]) // eslint-disable-line react-hooks/exhaustive-deps
+
   return {
+    periodo, setPeriodo, tocarNoPeriodo, abrirPeriodo, analisePeriodo, limitesDoPeriodo: limites,
     tipo, setTipo, banco, setBanco, forma, setForma, categoria, dia, setCategoria, setDia, ordem, setOrdem, todasCategorias, setTodasCategorias, busca, setBusca, hoje, pesquisando, origem, temNoMes, previstos, comCalendario, noCartao, comprasNoCartao, totalNoCartao, base, semDia, filtrados, grupos, tipoChips, chips, entrou, saiu, filtrando, limpar, formasDoMes, valorDaForma, bancoDe, cartaoDe, totalChips, chipsVisiveis, comBancos, comFormas, parteSaiu, nivel,
   }
 }
