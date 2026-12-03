@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as PEvent, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as PEvent, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import type { Humor } from '../lib/kairo'
 import { tx } from '../lib/textos'
 import { Kairo, type Careta } from './Kairo'
+import { formaDoBraco, jeitoDoBraco, OMBRO_ATRAS, type JeitoDoBraco } from './bracosDoKairo'
 import './kairo-arrancavel.css'
 
 /*
@@ -39,10 +40,13 @@ type Fase = 'casa' | 'puxando' | 'preso' | 'caindo' | 'chao' | 'andando' | 'esca
 type Efeito = 'estrelas' | 'vapor' | 'zzz' | 'galo' | 'curativo' | 'poeira' | 'pow' | 'plop'
 type Pose = 'nenhum' | 'aceno' | 'cruzados' | 'livre'
 type Vetor = { x: number; y: number }
-interface Braco { contorno: SVGPathElement | null; braco: SVGPathElement | null; mao: SVGCircleElement | null }
+interface Braco { forma: SVGPathElement | null; brilho: SVGPathElement | null }
 interface CorpoRefs { giro: HTMLElement | null; kairo: HTMLElement | null; esq: Braco; dir: Braco }
 
-const novoCorpo = (): CorpoRefs => ({ giro: null, kairo: null, esq: { contorno: null, braco: null, mao: null }, dir: { contorno: null, braco: null, mao: null } })
+const novoCorpo = (): CorpoRefs => ({ giro: null, kairo: null, esq: { forma: null, brilho: null }, dir: { forma: null, brilho: null } })
+/** O jeito dos braços (lido uma vez da página: `?bracos=` troca enquanto o dono escolhe). */
+let jeitoAtual: JeitoDoBraco | null = null
+const jeito = () => (jeitoAtual ??= jeitoDoBraco())
 const limite = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const sorteia = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 const parado = () => document.documentElement.dataset.movimento === 'reduzido'
@@ -141,14 +145,10 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   }
 
   // ---------- os braços (desenhados à mão a cada quadro) ----------
-  const braco = (b: Braco, s: Vetor, h: Vetor, curva: number) => {
-    const dx = h.x - s.x, dy = h.y - s.y, L = Math.hypot(dx, dy) || 1
-    const cx = (s.x + h.x) / 2 - (dy / L) * curva, cy = (s.y + h.y) / 2 + (dx / L) * curva
-    const d = `M${s.x.toFixed(1)} ${s.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${h.x.toFixed(1)} ${h.y.toFixed(1)}`
-    b.contorno?.setAttribute('d', d)
-    b.braco?.setAttribute('d', d)
-    b.mao?.setAttribute('cx', h.x.toFixed(1))
-    b.mao?.setAttribute('cy', h.y.toFixed(1))
+  const braco = (b: Braco, s: Vetor, h: Vetor, curva: number, raio: number, lado: number) => {
+    const f = formaDoBraco(jeito(), s, h, curva, raio, lado)
+    b.forma?.setAttribute('d', f.d)
+    b.brilho?.setAttribute('d', f.brilho)
   }
   /** Os dois braços: ombros na borda do corpo (girados com ele) e mãos onde ele quer pôr, sem passar do comprimento. */
   const bracos = (c: CorpoRefs, raio: number, rot: number, maoE: Vetor, maoD: Vetor, abre = 50) => {
@@ -158,15 +158,16 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       const alvo = lado < 0 ? maoE : maoD
       const rumo = Math.atan2(alvo.y, alvo.x)
       const a = rumo + lado * ((abre * Math.PI) / 180) * (Math.cos(rumo) < 0 ? -1 : 1) * 0.5 + giro * 0.2
-      return { x: Math.cos(a) * raio * 0.82, y: Math.sin(a) * raio * 0.82 }
+      // o ombro fica por dentro do corpo: o braço sai de trás da silhueta
+      return { x: Math.cos(a) * raio * OMBRO_ATRAS, y: Math.sin(a) * raio * OMBRO_ATRAS }
     }
     const alcance = (s: Vetor, h: Vetor) => {
-      const dx = h.x - s.x, dy = h.y - s.y, L = Math.hypot(dx, dy), max = raio * 1.35
+      const dx = h.x - s.x, dy = h.y - s.y, L = Math.hypot(dx, dy), max = raio * 1.75
       return L > max ? { x: s.x + (dx / L) * max, y: s.y + (dy / L) * max } : h
     }
     const sE = ombro(-1), sD = ombro(1)
-    braco(c.esq, sE, alcance(sE, maoE), raio * 0.22)
-    braco(c.dir, sD, alcance(sD, maoD), -raio * 0.22)
+    braco(c.esq, sE, alcance(sE, maoE), raio * 0.22, raio, -1)
+    braco(c.dir, sD, alcance(sD, maoD), -raio * 0.22, raio, 1)
   }
 
   // ---------- um quadro ----------
@@ -242,7 +243,8 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const seta = { x: ponta.x + s.empurrao.x, y: ponta.y + s.empurrao.y }
 
     // a mola até embaixo da seta (pouco amortecida: ele balança)
-    const alvo = { x: seta.x, y: seta.y + R * 0.95 + s.fuga * 10 }
+    // pendurado um pouco abaixo da seta: os bracinhos esticados para cima, segurando e empurrando
+    const alvo = { x: seta.x, y: seta.y + R * 1.4 + s.fuga * 10 }
     const k = 300, c = 13
     s.v.x += (k * (alvo.x - s.p.x) - c * s.v.x) * dt
     s.v.y += (k * (alvo.y - s.p.y) - c * s.v.y) * dt
@@ -436,7 +438,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const s = m.current
     const alvo = centroDeCasa()
     const falta = s.p.y - alvo.y
-    const vel = Math.max(650, falta / 2.4)
+    const vel = Math.max(600, falta / 4)
     s.fase2 += dt * 12
     // sobe aos puxões: rápido quando a mão puxa, devagar quando troca de mão
     const puxao = 0.45 + 0.55 * Math.abs(Math.sin(s.fase2))
@@ -515,7 +517,8 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       // as mãos na seta, empurrando
       const sx = s.ponteiro.x + scrollX + s.empurrao.x - s.p.x, sy = s.ponteiro.y + scrollY + s.empurrao.y - s.p.y
       if (s.tonto) bracos(c, R, s.rot, { x: -R * 0.9, y: R * 0.95 + Math.sin(agora / 160) * 4 }, { x: R * 0.9, y: R * 0.95 + Math.cos(agora / 160) * 4 })
-      else bracos(c, R, s.rot, { x: sx - 4, y: sy + 9 }, { x: sx + 8, y: sy + 12 }, 70)
+      // uma mão de cada lado da seta (a ponta e o corpo dela), para os dois bracinhos aparecerem empurrando
+      else bracos(c, R, s.rot, { x: sx - R * 0.32, y: sy + R * 0.3 }, { x: sx + R * 0.55, y: sy + R * 0.42 }, 70)
     } else if (s.fase === 'caindo') {
       // abanando os braços para cima, desesperado
       const w = agora / 55
@@ -907,17 +910,17 @@ function Corpo({ refs, raio, humor, careta, pose, anima, efeitos, fala, olhar, s
 }) {
   const r = raio
   const raiz = useRef<HTMLSpanElement>(null)
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const tem = (e: Efeito) => efeitos.includes(e)
+  const j = jeito()
   // as poses paradas (em casa); a "livre" é desenhada pela física a cada quadro
-  const fixo = (s: [number, number], h: [number, number], curva: number) => {
-    const dx = h[0] - s[0], dy = h[1] - s[1], L = Math.hypot(dx, dy) || 1
-    const cx = (s[0] + h[0]) / 2 - (dy / L) * curva, cy = (s[1] + h[1]) / 2 + (dx / L) * curva
-    return { d: `M${s[0]} ${s[1]} Q${cx} ${cy} ${h[0]} ${h[1]}`, h }
-  }
+  const fixo = (s: [number, number], h: [number, number], curva: number, lado: number) =>
+    formaDoBraco(j, { x: s[0], y: s[1] }, { x: h[0], y: h[1] }, curva, r, lado)
   const poses: Record<'aceno' | 'cruzados', { esq: ReturnType<typeof fixo>; dir: ReturnType<typeof fixo> }> = {
-    aceno: { esq: fixo([-r * 0.8, r * 0.3], [-r * 1.15, r * 0.75], r * 0.15), dir: fixo([r * 0.7, -r * 0.45], [r * 1.3, -r * 1.05], -r * 0.2) },
-    // cruzados embaixo da boca, para o bico de emburrado aparecer
-    cruzados: { esq: fixo([-r * 0.84, r * 0.48], [r * 0.4, r * 0.8], -r * 0.26), dir: fixo([r * 0.84, r * 0.42], [-r * 0.36, r * 0.68], r * 0.26) },
+    // acenando: o esquerdo solto do lado, o direito para cima (saindo de trás do corpo)
+    aceno: { esq: fixo([-r * 0.45, r * 0.3], [-r * 1.2, r * 0.85], r * 0.18, -1), dir: fixo([r * 0.4, -r * 0.3], [r * 1.35, -r * 1.05], -r * 0.25, 1) },
+    // cruzados na frente, embaixo da boca (para o bico de emburrado aparecer), saindo dos lados
+    cruzados: { esq: fixo([-r * 0.9, r * 0.42], [r * 0.42, r * 0.8], -r * 0.3, -1), dir: fixo([r * 0.9, r * 0.36], [-r * 0.38, r * 0.68], r * 0.3, 1) },
   }
   const p = pose === 'aceno' || pose === 'cruzados' ? poses[pose] : null
   const umBraco = (lado: 'esq' | 'dir') => {
@@ -925,9 +928,8 @@ function Corpo({ refs, raio, humor, careta, pose, anima, efeitos, fala, olhar, s
     const b = refs[lado]
     return (
       <g className={`ka-braco-${lado}`}>
-        <path ref={(el) => { b.contorno = el }} className="ka-braco-contorno" d={f?.d} />
-        <path ref={(el) => { b.braco = el }} className="ka-braco" d={f?.d} />
-        <circle ref={(el) => { b.mao = el }} className="ka-mao" r={r * 0.17} cx={f?.h[0]} cy={f?.h[1]} />
+        <path ref={(el) => { b.forma = el }} className="ka-braco" d={f?.d} fill={`url(#${id}${j})`} />
+        <path ref={(el) => { b.brilho = el }} className="ka-braco-brilho" d={f?.brilho} />
       </g>
     )
   }
@@ -943,7 +945,22 @@ function Corpo({ refs, raio, humor, careta, pose, anima, efeitos, fala, olhar, s
           {tem('curativo') && <span className="ka-curativo" aria-hidden="true" />}
         </span>
       </span>
-      <svg className="ka-bracos" viewBox={`${-r * 2} ${-r * 2} ${r * 4} ${r * 4}`} aria-hidden="true">
+      <svg className="ka-bracos" data-jeito={j} viewBox={`${-r * 2} ${-r * 2} ${r * 4} ${r * 4}`} aria-hidden="true">
+        <defs>
+          {/* o mesmo degradê do corpo (Kairo.tsx), no mesmo lugar: o braço tem a cor do pedaço de onde sai */}
+          {/* o azul do corpo perto do ombro, clareando para a ponta como a borda de vidro dele */}
+          <radialGradient id={`${id}massinha`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r * 1.8}>
+            <stop offset="0.3" stopColor="#2440dc" /><stop offset="0.7" stopColor="#3f63f2" /><stop offset="1" stopColor="#7ea2ff" />
+          </radialGradient>
+          <radialGradient id={`${id}luvinha`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r * 1.8}>
+            <stop offset="0.3" stopColor="#2a45e3" /><stop offset="0.68" stopColor="#4a70f6" /><stop offset="1" stopColor="#9db8ff" />
+          </radialGradient>
+          {/* a luz da barriga: fraca perto do corpo, forte na ponta */}
+          <radialGradient id={`${id}luz`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r * 1.9}>
+            <stop offset="0.25" stopColor="#3fd6ff" stopOpacity="0.15" /><stop offset="0.5" stopColor="#3fd6ff" stopOpacity="0.7" />
+            <stop offset="0.75" stopColor="#5ff6ff" stopOpacity="0.95" /><stop offset="1" stopColor="#b9ffe0" />
+          </radialGradient>
+        </defs>
         {umBraco('esq')}
         {umBraco('dir')}
       </svg>
