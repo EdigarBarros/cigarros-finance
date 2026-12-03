@@ -1,14 +1,14 @@
 import { noAppAndroid } from '../lib/appAndroid'
 import { excluirConta, type Assinatura } from '../lib/assinatura'
 import { sairDeTodosOsAparelhos } from '../lib/contas'
-import { useRef, useState } from 'react'
+import { startTransition, useRef, useState } from 'react'
 import type { Sugestao } from '../lib/adaptacao'
 import { reduzirFoto } from '../lib/foto'
 import { MOEDAS } from '../lib/moedas'
 import { DETALHES, MODULOS } from '../lib/perfil'
 import { definirMovimento, definirTema, useMovimento, useTema, type Movimento, type PreferenciaTema } from '../lib/tema'
 import type { Categoria, Modulo, Perfil, SaldoInicial } from '../lib/types'
-import { LenteDe } from '../lib/useLente'
+import { LenteComposta } from '../lib/useLente'
 import { Bandeira } from './Bandeira'
 import { PreviaDetalhe, PreviaTema } from './Previas'
 import { Selo } from './Categorias'
@@ -100,9 +100,10 @@ export function Configuracoes({ perfil, email, categorias, foto, aoMudarFoto, ao
             <span><strong>{nome.trim() || tx('Você')}</strong><small>{email}</small></span>
           </div>
           <nav className="config-nav" aria-label={tx('Seções')} ref={nav}>
-            <LenteDe caixa={nav} seletor="button.ativo" chave={secao} className="config-lente" alvos="button" />
+            {/* a seção nova é montada em segundo plano (startTransition): o item acende e a lente sai na hora do clique */}
+            <LenteComposta caixa={nav} seletor="button.ativo" chave={secao} className="config-lente" alvos="button" />
             {secoes.map((x) => (
-              <button key={x.id} type="button" className={secao === x.id ? 'ativo' : ''} onClick={() => { salvarNome(); setSecao(x.id) }}>
+              <button key={x.id} type="button" className={secao === x.id ? 'ativo' : ''} onClick={() => { salvarNome(); startTransition(() => setSecao(x.id)) }}>
                 <Icone nome={x.icone} tamanho={18} /><span>{x.nome}</span>
               </button>
             ))}

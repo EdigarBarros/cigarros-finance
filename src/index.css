@@ -765,6 +765,9 @@ select option { background: var(--superficie-forte); color: var(--texto); }
 .modal-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
 .modal-topo h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .modal-topo .icone-btn { width: 32px; height: 32px; }
+/* Atrás da janela grande (Configurações) quase nada aparece: sem o desfoque, que era refeito a cada quadro enquanto o
+   Kairo se mexia atrás dela (a tela caía de 60 para 18 quadros por segundo e a lente e a troca de seção engasgavam). */
+.modal-fundo:has(> .modal.grande) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(3, 6, 14, .7); }
 /* Configurações: painel grande no computador, tela cheia no celular */
 @keyframes aparece { from { opacity: 0; } }
 @keyframes modal-entra { from { opacity: 0; transform: translateY(18px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
@@ -4142,7 +4145,27 @@ button.ex-tipo:hover { transform: scale(1.1); }
   .app.trilho .lateral .marca-nome, .app.trilho .lateral .rotulo, .app.trilho .lateral-rodape { display: none; }
   .app.trilho .lateral nav button { justify-content: center; padding: 13px 0; }
   .app.trilho .lateral nav .lente::before { top: 12px; bottom: 12px; }
+
+  /* O símbolo não sai do lugar ao abrir e fechar o menu: o centro dele fica sempre a 38px da borda (o meio da faixa de
+     76px) e na altura do meio do botão de recolher. Antes ele pulava 3px para o lado e 11px para cima ou para baixo. */
+  .lateral { --simbolo-lateral: 46px; --alternar-lateral: 36px; }
+  .lateral .lateral-topo .marca-simbolo { width: var(--simbolo-lateral); }
+  .lateral .lateral-topo .marca { min-height: var(--alternar-lateral); padding: 0; margin-left: calc(20px - var(--simbolo-lateral) / 2); }
+  .lateral .lateral-alternar { width: var(--alternar-lateral); height: var(--alternar-lateral); }
+  .app.trilho .lateral { padding-top: 26px; }
+  /* encolhido, as peças ficam presas pela esquerda (não centradas): centrar fazia o símbolo correr junto com a largura */
+  .app.trilho .lateral-topo { align-items: flex-start; }
+  .app.trilho .lateral .lateral-topo .marca { margin-left: calc(26px - var(--simbolo-lateral) / 2); justify-content: flex-start; }
+  .app.trilho .lateral .lateral-alternar { margin-left: calc(26px - var(--alternar-lateral) / 2); }
+  /* o que aparece ao abrir (nome, rótulos) entra com suavidade, e o botão de recolher, que muda de lugar, surge no novo
+     lugar em vez de saltar até ele (trocar o nome da animação faz ela rodar de novo) */
+  .lateral .marca-nome, .lateral nav .rotulo { animation: lateral-surge .4s .1s var(--deslize) backwards; }
+  .app.trilho .lateral .lateral-alternar { animation: lateral-botao-a .45s var(--deslize) backwards; }
+  .app:not(.trilho) .lateral .lateral-alternar { animation: lateral-botao-b .45s .12s var(--deslize) backwards; }
 }
+@keyframes lateral-surge { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes lateral-botao-a { from { opacity: 0; transform: scale(.8); } }
+@keyframes lateral-botao-b { from { opacity: 0; transform: scale(.8); } }
 
 /* tablet em pé: a faixa de ícones fica sempre à vista; o menu completo abre por cima do conteúdo */
 @media (min-width: 601px) and (max-width: 860px) {
@@ -4180,12 +4203,11 @@ button.ex-tipo:hover { transform: scale(1.1); }
 @container (max-width: 300px) { .kpi-faisca { display: none; } }
 
 /* lateral de 236px: o logo encolhe para o botão de recolher caber ao lado; o símbolo fica do mesmo tamanho com o menu
-   encolhido, para não dar um pulo de tamanho ao abrir e fechar o menu */
+   encolhido, para não dar um pulo de tamanho ao abrir e fechar o menu (o tamanho vem das variáveis da faixa de ícones) */
 @media (min-width: 861px) and (max-width: 1280px) {
-  .app:not(.trilho) .lateral .lateral-topo .marca { min-width: 0; padding: 0 0 0 4px; gap: 8px; }
-  .lateral .lateral-topo .marca-simbolo { width: 38px; }
+  .lateral { --simbolo-lateral: 38px; --alternar-lateral: 32px; }
+  .app:not(.trilho) .lateral .lateral-topo .marca { min-width: 0; gap: 8px; }
   .app:not(.trilho) .lateral .lateral-topo .marca-nome { font-size: 17px; }
-  .lateral .lateral-alternar { width: 32px; height: 32px; }
 }
 
 /* ================= aparelhos de toque (tablet e celular): o que mais pesa na placa de vídeo sai ================= =
