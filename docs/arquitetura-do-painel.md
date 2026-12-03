@@ -265,7 +265,9 @@ dias antes" saiu. A análise muda com o tamanho (`tamanhoDoPeriodo`: até 7 dias
   cresceu (primeira metade × segunda).
 - Todos: o que se repetiu (sem as fixas, até 5), gastos pequenos (até R$ 30, `GASTO_PEQUENO`), dias sem gasto.
 Estilingue (03/12/2026): os pratos da balança (`Prato`) podem ser puxados para baixo com o mouse ou o dedo (até 26 unidades,
-endurecendo como elástico; os fios esticam e a pilha se aperta). Ao soltar, o prato volta com mola e as moedas pulam, mais alto
+endurecendo como elástico). O puxão gira o braço no pino (até 18 graus a mais, no máximo 26 no total), então o outro prato
+sobe; os fios esticam um pouco (40% do puxão) e a pilha se aperta. Ao soltar, o braço balança para o outro lado e assenta no
+ângulo do resultado, com os dois pratos acompanhando. Ao soltar, o prato volta com mola e as moedas pulam, mais alto
 quanto mais puxado, e caem de volta empilhadas, a de baixo primeiro (Web Animations, nada muda nos valores). O toque no prato
 não rola a página (`touchstart` não passivo: o `touch-action` não vale dentro do SVG no Chrome). Com animações reduzidas, não
 há o que puxar.

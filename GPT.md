@@ -2856,3 +2856,17 @@ não há área de pegar.
 moedas pulam e voltam exatamente ao lugar). Toque simulado (CDP) no celular 390: a página não rola, moedas voltam ao lugar.
 Animações reduzidas: pratos sem área de pegar. O app Android não recebe isso sozinho.
 
+### 03/12/2026 — Claude — Estilingue da balança: puxar um prato gira o braço
+
+**Pedido do dono.** Puxar um prato tem que mexer a balança: o braço gira no pino e o outro lado sobe (e o contrário puxando
+o outro); no fim, sempre volta ao lugar que o sistema calculou.
+
+**Mudança.** `AnaliseDoPeriodo.tsx`: `Balanca` guarda o giro extra do puxão (`aoPuxar` do `Prato`: até 18 graus, limite de
+26 no total) e redesenha `--ang`/`--dy`; ao soltar (`aoSoltar`), Web Animations no braço e nos dois pratos, do ângulo puxado
+até o do resultado, passando para o outro lado e assentando (1,1 s). O prato puxado estica os fios só 40% do puxão (o resto
+é o braço).
+
+**Validação.** tsc, lint, build. `testar-periodo.cjs` (novo item, computador e celular: o braço gira, o outro prato sobe, e
+braço e pratos voltam ao ângulo do resultado). Medido: esquerda puxada −6,8° → −24,7°, direita −6,8° → 11,2°; ambos voltam a
+−6,8°.
+
