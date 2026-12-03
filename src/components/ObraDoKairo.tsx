@@ -87,7 +87,8 @@ export function useObraDoKairo(o: Opcoes) {
   const comecar = useCallback((p: PedidoDeObra) => {
     if (ocupada.current) return false
     ocupada.current = true
-    setFase(p.lendo ? 'lendo' : p.buscar ? 'buscando' : 'contas')
+    // sem movimento não há obra para ver: sem busca, a tela já nasce pronta (nem um quadro de "Refazendo…")
+    setFase(semMovimento() && !p.buscar ? 'pronta' : p.lendo ? 'lendo' : p.buscar ? 'buscando' : 'contas')
     const estilo = escolherEstilo()
     setPedido((x) => ({ ...p, n: (x?.n ?? 0) + 1, trazer: Boolean(p.lendo), estilo }))
     return true
@@ -262,10 +263,20 @@ function CamadaDaObra({ o, pedido, aoFase, aoFim }: {
     }).slice(0, 8)
 
     // viram planta: somem (na hora, ao abrir a aba; num instante, quando a tela já estava à vista)
+    // apagado, o bloco também sai do alcance do teclado e do leitor de tela (`inert`): o Tab não pode cair num botão que
+    // ninguém vê. Volta como era quando o bloco reaparece, quando a obra é pulada ou quando ela acaba.
     const somem = new Map<HTMLElement, Animation>()
+    const eraInerte = new Map<HTMLElement, boolean>()
+    const devolver = (b: HTMLElement) => {
+      if (!eraInerte.has(b)) return
+      b.inert = eraInerte.get(b)!
+      eraInerte.delete(b)
+    }
     for (const b of blocos) {
       const a = b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: pedido.lendo ? 0 : 260, easing: 'ease', fill: 'forwards' })
       somem.set(b, a)
+      eraInerte.set(b, b.inert)
+      b.inert = true
     }
     const casa = raiz.querySelector<HTMLElement>(o.casa)
     const casaSome = casa?.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 220, easing: 'ease', fill: 'forwards' })
@@ -324,7 +335,7 @@ function CamadaDaObra({ o, pedido, aoFase, aoFim }: {
       setOnomatos((os) => [...os, { id, x, y, texto }])
       depois(650, () => setOnomatos((os) => os.filter((z) => z.id !== id)))
     }
-    const mostrar = (b: HTMLElement) => somem.get(b)?.cancel()
+    const mostrar = (b: HTMLElement) => { somem.get(b)?.cancel(); devolver(b) }
     const animar = (b: HTMLElement, quadros: Keyframe[], opcoes: KeyframeAnimationOptions) => { animacoes.push(b.animate(quadros, opcoes)) }
     /** Um tapinha no bloco pronto: ele balança de leve, como quem confere se ficou firme. */
     const tapinha = (b: HTMLElement) => animar(b, [{ transform: 'none' }, { transform: 'scale(1.012)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' })
@@ -362,6 +373,7 @@ function CamadaDaObra({ o, pedido, aoFase, aoFim }: {
       timers.forEach((t) => window.clearTimeout(t))
       animacoes.forEach((a) => a.cancel())
       somem.forEach((a) => a.cancel())
+      blocos.forEach(devolver)
       setPlantas([]); setCodigos([]); setFileiras([]); setChuvas([]); setBorda(null); setBalde(null); setFala(null)
       setK((x) => ({ ...x, visivel: false }))
       fase('pronta')
@@ -693,6 +705,7 @@ function CamadaDaObra({ o, pedido, aoFase, aoFim }: {
       timers.forEach((t) => window.clearTimeout(t))
       animacoes.forEach((a) => a.cancel())
       somem.forEach((a) => a.cancel())
+      blocos.forEach(devolver)
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
