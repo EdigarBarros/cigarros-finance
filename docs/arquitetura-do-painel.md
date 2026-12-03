@@ -781,22 +781,37 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   boca (sorriso, riso, O, grito, franzida, ondulada, dentes cerrados, bico), bochechas coradas, gota de suor, veia de raiva,
   vermelho de raiva e olhos novos (X, espiral, `> <`, bola com pupila, meio fechado). São irritado, furioso, emburrado,
   esforço, tonto, zonzo, atordoado, assustado, gritando, curioso, desconfiado, cócegas, envergonhado, dormindo, aliviado,
-  sacudindo e oi. As caretas antigas não mudaram.
-- **O Kairo arrancável** (`components/KairoArrancavel.tsx`, `kairo-arrancavel.css`; desde 03/12/2026), no topo do Consultor
-  (computador) e na faixa do Consultor do celular. Em casa: ao entrar na aba ele cumprimenta (aceno, pulo ou se espreguiça,
-  "Oi!"); com o ponteiro em cima, desconfia e, se o ponteiro fica, cora; clique faz cócegas, cliques demais irritam e, mais
-  ainda, ele fica vermelho soltando fumaça; 45 s sem ninguém mexer, cochila (Zzz) e acorda num susto; de volta à aba depois de
-  um tempo fora, dá oi. **Arrancado** (ponteiro ou dedo): puxar estica ele agarrado no lugar (`>_<`); puxando mais, sai com
-  "Plop!" e fica furioso, deixando o lugar vazio tracejado. Preso, balança como pêndulo embaixo da seta e, com bracinhos,
-  empurra a seta para se soltar: a seta é nossa (o ponteiro de verdade some, `html.ka-segurando`) e a argola em volta dela
-  mostra quanto falta para ele fugir. Parado, ele vai se soltando; puxar e mexer segura. Se conseguir, empurra a seta, volta
-  voando bravo e chega emburrado, de braços cruzados e soltando fumaça. Balançar deixa tonto (espiral e estrelas); parou,
-  cambaleia e sacode a cabeça. Batido forte na borda da janela, amassa, vê estrelas, diz "Ai!" e ganha um galo. Solto no ar,
-  cai gritando com a tela acompanhando, quica nas paredes e se esborracha no fim da página (acima da barra de abas do
-  celular); levanta atordoado, fica zonzo, sacode a cabeça, anda até embaixo do lugar e escala a página de volta (a tela
-  sobe junto), chegando com um curativo. Solto perto de casa, volta aliviado ("Ufa!"). Esc solta. A física corre só com ele
-  fora de casa; parado, tudo é CSS. A obra do Consultor (`travado`) manda ele para casa e não deixa arrancar. Com Animações
-  reduzidas ele não sai do lugar.
+  sacudindo, oi, carinho, apaixonado (olhos de coração), dor, chorando (lágrimas), enjoado (verde), cansado, boop e bocejo.
+  As caretas antigas não mudaram.
+- **O Kairo arrancável** (`components/KairoArrancavel.tsx`, `kairo-arrancavel.css`, `bracosDoKairo.ts`; desde 03/12/2026),
+  no topo do Consultor (computador) e na faixa do Consultor do celular. **O corpo**: uma esfera de gelatina que gira em 3D
+  (giro e inclinação com mola; o rosto anda pela esfera, achata no giro e some de costas: `--yx`, `--yy`, `--ys`, `--ps`, `--ro`
+  no `.k-rosto` do `Kairo.tsx`) com bracinhos de luvinha (forma única, sem contorno nem bolinha) presos a pontos da superfície
+  (`ombro3D`): com o ombro na frente da esfera o braço passa por cima do corpo; atrás, sai de trás da silhueta; a base some
+  no ombro (máscara), então o braço nasce do corpo. Ele vira o corpo para usar os braços: acena girando, anda de perfil,
+  escala de costas, cruza os braços virado para o outro lado. **O estado** (vale em qualquer lugar e passa com o tempo):
+  tontura, raiva, afeto e cansaço. Tonto continua tonto em casa até se recuperar (cambaleia e sacode a cabeça em 3D); bravo
+  resiste mais ao puxão, foge mais rápido e fica de cara amarrada; com afeto cora e leva cutucadas na brincadeira; cansado
+  escala devagar, cochila antes e, preso por muito tempo, desiste ("Tá bom, você venceu..."). **A física**: molas em tudo
+  (o corpo balança em volta do lugar quando cutucado, a gelatina amassa e treme), pêndulo preso no ponteiro, giro com inércia
+  quando arremessado (girar muito deixa tonto), quique e atrito nas paredes, rolar no chão até parar e ficar em pé como
+  joão-bobo, esborrachar no fim da página. **Em casa**: cumprimenta ao entrar; vira o corpo para o ponteiro (curioso; se o
+  ponteiro fica, cora); cutucada conforme o lugar (barriga: cócegas; olho: "Ai, meu olho!" com a mão no rosto; cabeça: amassa,
+  "Plim!"; lado: gira e vira para ver quem foi, e três seguidas dão uma volta inteira; no galo: "Ai! Bem no galo!"); muitas
+  cutucadas irritam, depois ele bufa e dá um tapa no ponteiro e, com mais, vira de costas de braços cruzados ("Não falo mais
+  com você."), espiando por cima do ombro; carinho (mouse de um lado para o outro por cima dele, ou o dedo parado) com
+  corações, encostando no ponteiro e ronronando, que desvira o emburrado e, longo, faz ele dormir; bravo demais, ele recusa
+  o carinho com um tapa; ponteiro vindo rápido: se encolhe ("Opa!"); ponteiro rodando em volta: fica tonto ("Para de
+  rodar!"); rolar a página rápido: se segura nas bordas ("Calma!"); clique duplo: pulo com uma volta ("Iupi!"); parado:
+  cochila (Zzz) e acorda num susto; de tempos em tempos olha em volta, se espreguiça, coça a cabeça, lê o título ou acena.
+  **Arrancado** (ponteiro ou dedo): estica agarrado no lugar e sai com "Plop!"; preso, balança, olha para cima e empurra a
+  seta (nossa; o ponteiro de verdade some) para fugir, com a argola da força; parado, ele foge e volta emburrado; batido na
+  borda, amassa, "Ai!", estrelas e galo (três batidas seguidas e ele chora); solto, cai abanando os braços com a tela junto,
+  quica, rola, se esborracha, fica zonzo, sacode a cabeça, se limpa, anda de perfil e escala de costas (a tela sobe junto);
+  o galo vira curativo. Pode ser pego de novo a qualquer hora, com a reação do momento ("Ufa, me pegou!" caindo, "Ei! Eu
+  tava quase lá!" escalando, "ME SOLTA!" voando bravo). Levado (ou a seta) até o lugar dele e solto, volta do jeito que
+  estava. A física roda só enquanto algo se mexe. A obra do Consultor (`travado`) manda ele para casa e não deixa arrancar.
+  Com Animações reduzidas ele não sai do lugar nem se mexe: só troca de cara.
 - **O humor** (`lib/kairo.ts`, puro): `humorDe` fica preocupado com atraso, urgência ou tom ruim, feliz com tudo em ordem e,
   no resto, calmo. `humorDoTom` dá a cara de uma fala só.
 - **O que ele diz em cada tela** (`falasDoKairo` e `falasDaTela`): junta o plano de ação, o conselheiro e os sinais que não

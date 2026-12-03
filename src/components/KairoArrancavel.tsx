@@ -3,53 +3,51 @@ import { createPortal } from 'react-dom'
 import type { Humor } from '../lib/kairo'
 import { tx } from '../lib/textos'
 import { Kairo, type Careta } from './Kairo'
-import { formaDoBraco, jeitoDoBraco, OMBRO_ATRAS, type JeitoDoBraco } from './bracosDoKairo'
+import { formaDoBraco, ombro3D, rosto3D } from './bracosDoKairo'
 import './kairo-arrancavel.css'
 
 /*
- * O Kairo do topo do Consultor, vivo como num desenho animado. Ele continua sendo o Kairo de sempre (components/Kairo.tsx)
- * quando ninguém mexe, mas reage a tudo:
+ * O Kairo do topo do Consultor, vivo como num desenho animado (docs/arquitetura-do-painel.md, "O Kairo arrancável").
  *
- * Em casa (no topo da aba)
- * - Ao entrar na aba ele cumprimenta: acena com um bracinho, dá um pulo ou se espreguiça e diz "Oi!".
- * - Com o ponteiro em cima, desconfia ("o que você vai fazer?"); se o ponteiro fica, ele fica sem graça e cora.
- * - Um clique faz cócegas; cliques demais irritam; mais ainda, ele fica vermelho e solta fumaça.
- * - Parado muito tempo (ninguém mexe no app), ele cochila (Zzz) e acorda num susto quando a pessoa volta a mexer.
- * - Voltando para a aba depois de um tempo fora, ele se espanta e dá oi.
+ * Ele é um corpo só: uma esfera de gelatina que gira em 3D (o rosto anda pela esfera e some de costas) com bracinhos de
+ * luvinha presos a pontos da superfície dela. Virado para um lado, um ombro vem para a frente e o braço passa por cima do
+ * corpo; o outro sai de trás. Para escalar, ele vira de costas.
  *
- * Arrancado
- * - Puxar com o ponteiro (ou o dedo) estica o Kairo para fora do lugar; ele se agarra fazendo força (>_<). Puxando mais,
- *   ele sai com um "plop" e fica furioso.
- * - Preso no ponteiro, ele balança como um pêndulo, mostra os bracinhos e empurra a seta (desenhada por nós, no lugar do
- *   ponteiro) para se soltar. A argola em volta da seta mostra quanto falta para ele fugir: puxar e mexer o ponteiro
- *   segura; deixar parado, ele vai se soltando. Se conseguir, ele empurra a seta com raiva e volta voando para o lugar,
- *   emburrado, de braços cruzados e soltando fumaça.
- * - Balançar de um lado para o outro deixa ele tonto (olhos em espiral, estrelinhas). Parou de balançar, ele cambaleia
- *   desnorteado e sacode a cabeça bem rápido para voltar ao normal.
- * - Batido com força na borda da janela, ele amassa contra a parede, vê estrelas, diz "Ai!" e ganha um galo.
- * - Solto no ar, ele cai gritando (a tela acompanha a queda), quica nas paredes e se esborracha no fim da página. Depois
- *   levanta zonzo, sacode a cabeça, anda até embaixo do lugar dele e escala a página de volta (a tela acompanha), com um
- *   curativo no galo. Solto perto de casa, ele só volta aliviado.
+ * Ele tem estado, e o estado continua valendo onde quer que ele esteja: tontura, raiva, afeto e cansaço sobem com o que
+ * acontece com ele e baixam com o tempo (e com carinho). Tonto continua tonto em casa até se recuperar (cambaleia e
+ * sacode a cabeça); bravo fica de cara amarrada e foge mais rápido; com afeto, cora quando o ponteiro chega e leva
+ * cutucadas na brincadeira; cansado, escala devagar e cochila antes.
  *
- * A física corre num quadro por vez só enquanto ele está fora de casa (ou sendo puxado); parado, tudo é CSS. Com
- * "Animações reduzidas" ele não sai do lugar: só troca de cara. `travado` (a obra do Consultor redesenhando a tela) manda
- * ele para casa e não deixa arrancar.
+ * A física: molas para tudo (o giro 3D, o corpo que balança em casa, a gelatina que amassa e treme), pêndulo preso no
+ * ponteiro, giro com inércia quando arremessado (girar muito deixa tonto), quique nas paredes, rolar no chão e se
+ * esborrachar no fim da página. Ela roda num quadro por vez só enquanto há algo se mexendo; parado, nada roda.
+ *
+ * As reações estão nas funções de cada momento (cutucar, carinho, arrancar, soltar, batida, chegar...). Com "Animações
+ * reduzidas" ele não sai do lugar e não se mexe: só troca de cara. `travado` (a obra do Consultor) manda ele para casa.
  */
 
 type Fase = 'casa' | 'puxando' | 'preso' | 'caindo' | 'chao' | 'andando' | 'escalando' | 'voltando'
-type Efeito = 'estrelas' | 'vapor' | 'zzz' | 'galo' | 'curativo' | 'poeira' | 'pow' | 'plop'
-type Pose = 'nenhum' | 'aceno' | 'cruzados' | 'livre'
+type Efeito = 'estrelas' | 'vapor' | 'zzz' | 'poeira' | 'pow' | 'plop' | 'coracoes'
+type Chegada = 'bravo' | 'aliviado' | 'escalou'
+/** O que os braços estão fazendo; a física põe as mãos no lugar a cada quadro. */
+type Pose = 'nenhum' | 'aceno' | 'cruzados' | 'agarra' | 'empurra' | 'mole' | 'abana' | 'anda' | 'escala' | 'voa' | 'voaFeliz'
+  | 'tapa' | 'segura' | 'espreguica' | 'coca' | 'carinho' | 'limpa'
 type Vetor = { x: number; y: number }
-interface Braco { forma: SVGPathElement | null; brilho: SVGPathElement | null }
-interface CorpoRefs { giro: HTMLElement | null; kairo: HTMLElement | null; esq: Braco; dir: Braco }
+type Mola = { x: number; v: number }
+interface BracoRefs { svg: SVGSVGElement | null; forma: SVGPathElement | null; brilho: SVGPathElement | null; grad: SVGLinearGradientElement | null }
+interface CorpoRefs { raiz: HTMLElement | null; giro: HTMLElement | null; kairo: HTMLElement | null; esq: BracoRefs; dir: BracoRefs }
 
-const novoCorpo = (): CorpoRefs => ({ giro: null, kairo: null, esq: { forma: null, brilho: null }, dir: { forma: null, brilho: null } })
-/** O jeito dos braços (lido uma vez da página: `?bracos=` troca enquanto o dono escolhe). */
-let jeitoAtual: JeitoDoBraco | null = null
-const jeito = () => (jeitoAtual ??= jeitoDoBraco())
+const novoBraco = (): BracoRefs => ({ svg: null, forma: null, brilho: null, grad: null })
+const novoCorpo = (): CorpoRefs => ({ raiz: null, giro: null, kairo: null, esq: novoBraco(), dir: novoBraco() })
 const limite = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const sorteia = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 const parado = () => document.documentElement.dataset.movimento === 'reduzido'
+const mola = (m: Mola, alvo: number, k: number, c: number, dt: number) => { m.v += (k * (alvo - m.x) - c * m.v) * dt; m.x += m.v * dt }
+const nova = (x = 0): Mola => ({ x, v: 0 })
+const gira = (p: Vetor, graus: number): Vetor => {
+  const a = (graus * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a)
+  return { x: p.x * c - p.y * s, y: p.x * s + p.y * c }
+}
 /** A dica "puxe pra segurar" aparece uma vez por visita ao app. */
 let jaDeuADica = false
 
@@ -71,11 +69,10 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   const [cara, setCaraR] = useState<Careta | null>(null)
   const [efeitos, setEfeitos] = useState<Efeito[]>([])
   const [fala, setFala] = useState<{ t: string; k: number } | null>(null)
-  const [pose, setPoseR] = useState<Pose>('nenhum')
   const [anima, setAnimaR] = useState('')
-  const [olharDeLado, setOlharDeLado] = useState(false)
   const [mira, setMira] = useState<'' | 'seta' | 'dedo'>('')
   const [dica, setDica] = useState(false)
+  const [marcas, setMarcas] = useState({ galos: 0, curativos: 0 })
 
   const casa = useRef<HTMLSpanElement>(null)
   const corpoCasa = useRef<CorpoRefs>(novoCorpo())
@@ -86,21 +83,42 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   // tudo o que a física lê e escreve a cada quadro (fora do React)
   const m = useRef({
     fase: 'casa' as Fase, raf: 0, t: 0, timers: [] as number[], fixos: [] as number[],
-    p: { x: 0, y: 0 } as Vetor, v: { x: 0, y: 0 } as Vetor, rot: 0,
+    // o corpo solto pela página
+    p: { x: 0, y: 0 } as Vetor, v: { x: 0, y: 0 } as Vetor, roll: nova(), chao: 0, noChao: false,
+    // em casa: o corpo balança em volta do lugar
+    offX: nova(), offY: nova(), offAlvo: { x: 0, y: 0 } as Vetor, rollAlvo: 0,
+    // o giro 3D, a gelatina e os braços
+    yaw: nova(), pitch: nova(), alvoYaw: 0, alvoPitch: 0, giroAte: 0,
+    gel: nova(), gelAng: 90, extE: nova(), extD: nova(), maoE: null as Vetor | null, maoD: null as Vetor | null, frente: 0.15,
+    pose: 'nenhum' as Pose, poseAte: 0,
+    // o ponteiro
     ponteiro: { x: 0, y: 0 } as Vetor, tipo: 'mouse' as string, hist: [] as { t: number; x: number; y: number }[],
-    inicio: { x: 0, y: 0 } as Vetor, apertouEm: 0, idPonteiro: -1, segurando: false,
-    fuga: 0, tontura: 0, sinalX: 0, sinalY: 0, pegouEm: 0, recuperando: false, tonto: false, falouSolta: false,
-    empurrao: { x: 0, y: 0 } as Vetor, bateuEm: 0, chao: 0, cara: null as Careta | null, caraEm: 0,
-    voo: null as null | { de: Vetor; ctrl: Vetor; t: number; dur: number; atraso: number; chegada: 'bravo' | 'aliviado' | 'escalou' },
-    fase2: 0, alvoX: 0, reagindo: false, cliques: [] as number[], dormindo: false, ultimaAtividade: Date.now(), escondidoEm: 0,
-    poseAtual: 'nenhum' as Pose, sobre: false,
+    inicio: { x: 0, y: 0 } as Vetor, idPonteiro: -1, segurando: false, apertouEm: 0,
+    // preso
+    fuga: 0, pegouEm: 0, falouSolta: false, empurrao: { x: 0, y: 0 } as Vetor, sinalX: 0, sinalY: 0, desistiu: false,
+    // o que ele sente (vale em qualquer lugar e passa com o tempo)
+    sente: { tontura: 0, raiva: 0, afeto: 0, cansaco: 0 }, tEnv: 0,
+    tonto: false, recuperando: false, recupDesde: 0, travaRecup: 0, sacudeAte: 0, enjoouFalou: false,
+    bateuEm: 0, batidas: [] as number[],
+    // a cara: a de uma cena vale até `caraAte`; depois, a do estado
+    cara: null as Careta | null, caraAte: 0,
+    voo: null as null | { de: Vetor; ctrl: Vetor; t: number; dur: number; atraso: number; chegada: Chegada },
+    fase2: 0, alvoX: 0, irAgendado: false,
+    // em casa
+    cena: false, cenaAte: 0, cliques: [] as number[], ladoSeguidos: 0, ultimoLado: 0, deCostasAte: 0,
+    dormindo: false, ultimaAtividade: Date.now(), escondidoEm: 0, sobre: false, sobreDesde: 0, motorAte: 0,
+    carinho: { ativo: false, desde: 0, ultimo: 0, t0: 0, dist: 0, rev: 0, dirX: 0, x: 0, y: 0, toque: false },
+    circ: { ang: 0, acum: 0, falou: false }, sustoAte: 0, scrollY: 0, scrollT: 0, scrollCalmaAte: 0, proximaVariedade: 0,
+    galos: 0, curativos: 0,
   })
 
-  // ---------- pequenos ajudantes de estado ----------
+  // ---------- pequenos ajudantes ----------
   const setFase = (f: Fase) => { m.current.fase = f; setFaseR(f) }
-  const setCara = (c: Careta | null) => { if (m.current.cara !== c) { m.current.cara = c; m.current.caraEm = performance.now(); setCaraR(c) } }
-  const setPose = (p: Pose) => { if (m.current.poseAtual !== p) { m.current.poseAtual = p; setPoseR(p) } }
+  const setCara = (c: Careta | null) => { if (m.current.cara !== c) { m.current.cara = c; setCaraR(c) } }
+  /** Uma cara de cena, que vale por `ms` (depois volta a cara do estado). */
+  const mostrar = (c: Careta | null, ms: number) => { m.current.caraAte = performance.now() + ms; setCara(c) }
   const setAnima = (a: string) => setAnimaR((x) => (x === a ? x : a))
+  const setPose = (p: Pose, ms?: number) => { const s = m.current; s.pose = p; s.poseAte = ms ? performance.now() + ms : Infinity; acordarMotor() }
   const falar = (t: string, ms = 1600) => {
     const k = Math.random()
     setFala({ t, k })
@@ -115,11 +133,29 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   /** O que some sozinho (balão, efeito curto): nem uma cena nova cancela. */
   const sempre = (ms: number, f: () => void) => { m.current.fixos.push(window.setTimeout(f, ms)) }
   const limpar = () => { m.current.timers.forEach((t) => window.clearTimeout(t)); m.current.timers = [] }
+  /** Um tranco de gelatina: `a` > 0 estica, < 0 amassa, na direção `ang` (graus). */
+  const tranco = (a: number, ang: number) => { const s = m.current; s.gelAng = ang; s.gel.v += a * 30; acordarMotor() }
+  const raio = () => (m.current.fase === 'casa' || m.current.fase === 'puxando' ? R0 : R)
+  const solto = () => m.current.fase !== 'casa' && m.current.fase !== 'puxando'
+  const mudar = (k: keyof typeof m.current.sente, d: number) => { const se = m.current.sente; se[k] = limite(se[k] + d, 0, k === 'tontura' ? 1.6 : 1) }
+  const galo = () => {
+    const s = m.current
+    if (s.galos >= 3) return
+    s.galos++
+    setMarcas({ galos: s.galos, curativos: s.curativos })
+    // o galo some sozinho depois de um tempo
+    sempre(45000, () => { const t = m.current; if (t.galos > 0) { t.galos--; setMarcas({ galos: t.galos, curativos: t.curativos }) } })
+  }
 
   /** O centro do lugar dele no topo, em coordenadas da página. */
   const centroDeCasa = (): Vetor => {
     const r = casa.current?.getBoundingClientRect()
     return r ? { x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY } : { x: 80, y: 80 }
+  }
+  /** O centro do lugar dele na tela (para o ponteiro). */
+  const centroNaTela = (): Vetor => {
+    const r = casa.current?.getBoundingClientRect()
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: 80, y: 80 }
   }
 
   /** O chão: o fim da página (acima da barra de abas do celular, se houver). */
@@ -144,74 +180,6 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     if (Math.abs(novo - sy) > 0.5) window.scrollTo({ top: novo, behavior: 'instant' })
   }
 
-  // ---------- os braços (desenhados à mão a cada quadro) ----------
-  const braco = (b: Braco, s: Vetor, h: Vetor, curva: number, raio: number, lado: number) => {
-    const f = formaDoBraco(jeito(), s, h, curva, raio, lado)
-    b.forma?.setAttribute('d', f.d)
-    b.brilho?.setAttribute('d', f.brilho)
-  }
-  /** Os dois braços: ombros na borda do corpo (girados com ele) e mãos onde ele quer pôr, sem passar do comprimento. */
-  const bracos = (c: CorpoRefs, raio: number, rot: number, maoE: Vetor, maoD: Vetor, abre = 50) => {
-    const giro = (rot * Math.PI) / 180
-    const ombro = (lado: number) => {
-      // o ombro fica do lado da mão, a `abre` graus do rumo dela
-      const alvo = lado < 0 ? maoE : maoD
-      const rumo = Math.atan2(alvo.y, alvo.x)
-      const a = rumo + lado * ((abre * Math.PI) / 180) * (Math.cos(rumo) < 0 ? -1 : 1) * 0.5 + giro * 0.2
-      // o ombro fica por dentro do corpo: o braço sai de trás da silhueta
-      return { x: Math.cos(a) * raio * OMBRO_ATRAS, y: Math.sin(a) * raio * OMBRO_ATRAS }
-    }
-    const alcance = (s: Vetor, h: Vetor) => {
-      const dx = h.x - s.x, dy = h.y - s.y, L = Math.hypot(dx, dy), max = raio * 1.75
-      return L > max ? { x: s.x + (dx / L) * max, y: s.y + (dy / L) * max } : h
-    }
-    const sE = ombro(-1), sD = ombro(1)
-    braco(c.esq, sE, alcance(sE, maoE), raio * 0.22, raio, -1)
-    braco(c.dir, sD, alcance(sD, maoD), -raio * 0.22, raio, 1)
-  }
-
-  // ---------- um quadro ----------
-  const quadro = (agora: number) => {
-    const s = m.current
-    const dt = Math.min(0.033, Math.max(0.001, (agora - s.t) / 1000))
-    s.t = agora
-    switch (s.fase) {
-      case 'puxando': quadroPuxando(); break
-      case 'preso': quadroPreso(dt, agora); break
-      case 'caindo': quadroCaindo(dt, agora); break
-      case 'chao': camera(s.p.y, dt, 0.62); break
-      case 'andando': quadroAndando(dt); break
-      case 'escalando': quadroEscalando(dt); break
-      case 'voltando': quadroVoltando(dt); break
-      default: break
-    }
-    if (s.fase !== 'casa' && s.fase !== 'puxando') desenharSolto(agora)
-    s.raf = s.fase === 'casa' ? 0 : requestAnimationFrame(quadro)
-  }
-  const ligarMotor = () => {
-    const s = m.current
-    if (!s.raf) { s.t = performance.now(); s.raf = requestAnimationFrame(quadro) }
-  }
-
-  /** Puxando em casa: ele estica na direção do ponteiro, agarrado no lugar, e sai com um "plop" se puxar demais. */
-  const quadroPuxando = () => {
-    const s = m.current, c = corpoCasa.current
-    const r = casa.current?.getBoundingClientRect()
-    if (!r || !c.giro) return
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2
-    const dx = s.ponteiro.x - cx, dy = s.ponteiro.y - cy, L = Math.hypot(dx, dy) || 1
-    const ang = (Math.atan2(dy, dx) * 180) / Math.PI
-    const anda = Math.min(L * 0.32, R0 * 1.1)
-    const estica = 1 + Math.min(0.55, L / 150), afina = 1 - Math.min(0.3, L / 300)
-    const treme = Math.sin(performance.now() / 28) * Math.min(2, L / 40)
-    c.giro.style.transform = `translate(${((dx / L) * anda + treme).toFixed(1)}px, ${((dy / L) * anda).toFixed(1)}px) rotate(${ang}deg) scale(${estica}, ${afina}) rotate(${-ang}deg)`
-    // as mãos agarradas no lugar, do lado de trás do puxão
-    const tras = { x: (-dx / L) * R0 * 1.15, y: (-dy / L) * R0 * 1.15 }
-    const lado = { x: (-dy / L) * R0 * 0.55, y: (dx / L) * R0 * 0.55 }
-    bracos(c, R0, 0, { x: tras.x - lado.x, y: tras.y - lado.y }, { x: tras.x + lado.x, y: tras.y + lado.y }, 70)
-    if (L > R0 * 2.7) arrancar()
-  }
-
   /** Velocidade do ponteiro (px/s) nos últimos instantes. */
   const velPonteiro = (agora: number) => {
     const h = m.current.hist.filter((p) => agora - p.t < 120)
@@ -220,9 +188,224 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     return Math.hypot(b.x - a.x, b.y - a.y) / Math.max(0.016, (b.t - a.t) / 1000)
   }
 
-  /** Preso no ponteiro: pendura embaixo da seta como um pêndulo, luta para se soltar e fica tonto se balançado. */
-  const quadroPreso = (dt: number, agora: number) => {
+  // ---------- o que ele sente ----------
+  /** O tempo passando: a tontura, a raiva e o cansaço baixam; o carinho ajuda. Tonto e calmo, ele se recupera. */
+  const envelhecer = (agora: number) => {
+    const s = m.current, se = s.sente
+    const dt = Math.min(1, Math.max(0, (agora - (s.tEnv || agora)) / 1000))
+    s.tEnv = agora
+    const carinho = s.carinho.ativo
+    const calmo = s.fase === 'casa' || s.fase === 'chao' || (s.fase === 'preso' && velPonteiro(agora) < 120 && Math.hypot(s.v.x, s.v.y) < 160)
+    mudar('tontura', -dt * ((calmo ? 0.2 : 0.04) + (carinho ? 0.25 : 0)))
+    mudar('raiva', -dt * (0.035 + (carinho ? 0.25 : 0)))
+    mudar('afeto', dt * (carinho ? 0.16 : -0.004))
+    mudar('cansaco', -dt * (s.fase === 'casa' ? 0.06 : 0.02))
+    if (!s.tonto && se.tontura > 0.6) {
+      s.tonto = true
+      efeito('estrelas')
+      acordarMotor()
+    }
+    if (s.tonto && se.tontura > 1.25 && !s.enjoouFalou) { s.enjoouFalou = true; falar(tx('Acho que vou passar mal...'), 1800) }
+    // tonto, calmo e a tontura baixou: cambaleia desnorteado, sacode a cabeça e volta ao normal
+    if (s.tonto && !s.recuperando && agora > s.travaRecup && se.tontura < 0.4) {
+      s.recuperando = true
+      s.recupDesde = agora
+      if (s.fase !== 'preso') falar(tx('Tô tonto...'), 1200)
+    }
+    if (s.recuperando) {
+      const t = agora - s.recupDesde
+      if (t > 900 && s.sacudeAte < s.recupDesde) { s.sacudeAte = agora + 650; mostrar('sacudindo', 650) }
+      if (t > 1600) {
+        s.recuperando = false
+        s.tonto = false
+        s.enjoouFalou = false
+        se.tontura = 0
+        tirar('estrelas')
+        mostrar(s.fase === 'casa' ? 'aliviado' : 'irritado', 700)
+        if (s.fase === 'chao') { setPose('limpa', 800); agendarIrParaCasa(950) }
+      }
+    }
+  }
+
+  /** A cara do momento, quando nenhuma cena está mandando: sai da fase e do que ele sente. */
+  const caraBase = (agora: number): Careta | null => {
+    const s = m.current, se = s.sente
+    if (s.recuperando) return 'zonzo'
+    if (s.tonto) {
+      if (se.tontura > 1.25) return 'enjoado'
+      const mexendo = s.fase === 'preso' ? velPonteiro(agora) > 150 : s.fase === 'caindo'
+      return mexendo ? 'tonto' : 'zonzo'
+    }
+    switch (s.fase) {
+      case 'preso': {
+        if (s.desistiu) return 'cansado'
+        if (s.fuga > 0.5) return 'esforco'
+        if (velPonteiro(agora) > 1500) return 'assustado'
+        return se.raiva > 0.7 || agora - s.pegouEm < 1500 ? 'furioso' : 'irritado'
+      }
+      case 'caindo': return s.noChao ? 'atordoado' : 'gritando'
+      case 'chao': case 'andando': case 'escalando': return se.cansaco > 0.5 ? 'cansado' : 'irritado'
+      case 'voltando': return s.voo?.chegada === 'bravo' ? 'furioso' : 'aliviado'
+      case 'puxando': return 'esforco'
+      default: break
+    }
+    if (s.dormindo) return 'dormindo'
+    if (s.carinho.ativo) return se.afeto > 0.6 ? 'apaixonado' : 'carinho'
+    if (agora < s.deCostasAte) return s.sobre ? 'desconfiado' : 'emburrado'
+    if (se.raiva > 0.7) return 'irritado'
+    if (se.raiva > 0.4) return 'emburrado'
+    if (se.cansaco > 0.45) return 'cansado'
+    if (s.sobre) {
+      if (se.afeto > 0.5 || agora - s.sobreDesde > 2400) return 'envergonhado'
+      return se.raiva > 0.2 ? 'desconfiado' : 'curioso'
+    }
+    return null
+  }
+  const atualizarCara = (agora: number) => { if (agora >= m.current.caraAte) setCara(caraBase(agora)) }
+
+  // ---------- o motor (um quadro por vez, só enquanto algo se mexe) ----------
+  const agitado = (agora: number) => {
     const s = m.current
+    if (s.fase !== 'casa') return true
+    if (parado()) return false
+    if (s.pose !== 'nenhum' || s.extE.x > 0.01 || s.extD.x > 0.01 || s.tonto || s.recuperando || s.carinho.ativo || s.sobre) return true
+    if (agora < s.motorAte || agora < s.deCostasAte || agora < s.giroAte) return true
+    const e = Math.abs(s.offX.x) + Math.abs(s.offY.x) + Math.abs(s.offX.v) * 0.02 + Math.abs(s.offY.v) * 0.02
+      + Math.abs(s.gel.x) * 20 + Math.abs(s.gel.v) + Math.abs(s.roll.x) * 0.2 + Math.abs(s.roll.v) * 0.02
+      + Math.abs(s.yaw.x) * 20 + Math.abs(s.yaw.v) * 2 + Math.abs(s.pitch.x) * 20 + Math.abs(s.pitch.v) * 2
+    return e > 0.08
+  }
+  const acordarMotor = () => {
+    const s = m.current
+    if (s.raf || (s.fase === 'casa' && parado())) return
+    s.t = performance.now()
+    s.raf = requestAnimationFrame(quadro)
+  }
+  const quadro = (agora: number) => {
+    const s = m.current
+    const dt = Math.min(0.033, Math.max(0.001, (agora - s.t) / 1000))
+    s.t = agora
+    envelhecer(agora)
+    switch (s.fase) {
+      case 'casa': quadroCasa(agora); break
+      case 'puxando': quadroPuxando(agora); break
+      case 'preso': quadroPreso(dt, agora); break
+      case 'caindo': quadroCaindo(dt, agora); break
+      case 'chao': quadroChao(dt); break
+      case 'andando': quadroAndando(dt); break
+      case 'escalando': quadroEscalando(dt); break
+      case 'voltando': quadroVoltando(dt); break
+    }
+    molas(dt, agora)
+    maos(agora)
+    desenhar()
+    atualizarCara(agora)
+    if (agitado(agora)) s.raf = requestAnimationFrame(quadro)
+    else { s.raf = 0; repousar() }
+  }
+  /** Parou de se mexer em casa: tudo zerado, sem nada rodando. */
+  const repousar = () => {
+    const s = m.current, c = corpoCasa.current
+    s.offX = nova(); s.offY = nova(); s.roll = nova(); s.gel = nova(); s.yaw = nova(); s.pitch = nova()
+    if (c.giro) c.giro.style.transform = ''
+    if (c.raiz) for (const v of ['--yx', '--yy', '--ys', '--ps', '--ro']) c.raiz.style.removeProperty(v)
+    for (const b of [c.esq, c.dir]) if (b.svg) b.svg.style.opacity = '0'
+  }
+
+  /** As molas: o giro 3D, a gelatina, os braços saindo e, em casa, o corpo balançando em volta do lugar. */
+  const molas = (dt: number, agora: number) => {
+    const s = m.current
+    let yaw = s.alvoYaw, pitch = s.alvoPitch, rollExtra = 0, offExtra = 0
+    if (agora < s.sacudeAte) yaw = Math.sin(agora / 22) * 0.6 // sacudindo a cabeça: rápido, de um lado para o outro
+    else if (s.tonto || s.recuperando) {
+      // tonto: o corpo cambaleia e a cabeça roda devagar
+      const w = agora / 1000
+      rollExtra = Math.sin(w * 2.6) * 13
+      offExtra = Math.sin(w * 2.6) * 0.1
+      yaw += Math.sin(w * 1.7) * 0.4
+    }
+    mola(s.yaw, yaw, 70, 11, dt)
+    mola(s.pitch, pitch, 70, 12, dt)
+    mola(s.gel, 0, 520, 10, dt)
+    s.gel.x = limite(s.gel.x, -0.45, 0.45)
+    mola(s.extE, s.maoE ? 1 : 0, 170, 19, dt)
+    mola(s.extD, s.maoD ? 1 : 0, 170, 19, dt)
+    if (s.fase === 'casa') {
+      mola(s.offX, s.offAlvo.x + offExtra * R0, 170, 11, dt)
+      mola(s.offY, s.offAlvo.y, 170, 11, dt)
+      mola(s.roll, s.rollAlvo + rollExtra, 140, 10, dt)
+    } else if (s.fase === 'chao' && !s.recuperando && !s.tonto) {
+      // de pé de novo como um joão-bobo: balança até ficar em pé
+      mola(s.roll, Math.round(s.roll.x / 360) * 360, 90, 6, dt)
+    } else if (s.fase === 'chao' || s.fase === 'preso') {
+      s.roll.x += rollExtra * dt * 0.5
+    }
+    // a volta inteira acabou: o giro volta para perto de zero sem pular
+    if (agora > s.giroAte && Math.abs(s.yaw.x) > Math.PI * 1.5 && Math.abs(s.alvoYaw) < 0.01) s.yaw.x -= Math.sign(s.yaw.x) * Math.PI * 2
+  }
+
+  // ---------- em casa ----------
+  /** Os alvos de giro em casa: de costas, olhando o ponteiro, ou de frente. */
+  const quadroCasa = (agora: number) => {
+    const s = m.current, c = s.carinho
+    if (agora > s.poseAte) s.pose = 'nenhum'
+    if (agora > s.giroAte) {
+      if (agora < s.deCostasAte) {
+        // de costas, emburrado; com o ponteiro perto, espia por cima do ombro
+        const lado = Math.sign(s.yaw.x) || 1
+        s.alvoYaw = lado * Math.PI * (s.sobre ? 0.7 : 1)
+        s.alvoPitch = 0
+      } else if (s.sobre || c.ativo) {
+        // ele vira o corpo todo para o ponteiro, de leve
+        const o = centroNaTela()
+        s.alvoYaw = limite((s.ponteiro.x - o.x) / 260, -0.4, 0.4)
+        s.alvoPitch = limite(-(s.ponteiro.y - o.y) / 340, -0.3, 0.3)
+      } else { s.alvoYaw = 0; s.alvoPitch = 0 }
+    }
+    if (agora >= s.deCostasAte && s.deCostasAte > 0) { s.deCostasAte = 0; s.cliques = []; if (s.pose === 'cruzados') s.pose = 'nenhum' }
+    if (c.ativo) {
+      // o carinho: ele se encosta no ponteiro e ronrona
+      if (agora - c.ultimo > 700 && !(c.toque && s.segurando)) terminarCarinho()
+      else {
+        const o = centroNaTela()
+        const dx = s.ponteiro.x - o.x, dy = s.ponteiro.y - o.y, L = Math.hypot(dx, dy) || 1
+        s.offAlvo = { x: (dx / L) * R0 * 0.12, y: (dy / L) * R0 * 0.1 }
+        s.rollAlvo = limite(dx / 6, -10, 10)
+        s.gel.x += Math.sin(agora / 16) * 0.004
+        if (agora - c.desde > 1200 && s.sente.afeto > 0.35 && s.pose === 'nenhum') setPose('carinho')
+        if (agora - c.desde > 7000 && !s.dormindo) { s.dormindo = true; efeito('zzz'); tirar('coracoes'); falar(tx('Zzz...'), 1500) }
+      }
+    }
+  }
+
+  /** Puxando em casa: ele estica na direção do ponteiro, agarrado no lugar, e sai com um "plop" se puxar demais. */
+  const quadroPuxando = (agora: number) => {
+    const s = m.current, c = corpoCasa.current
+    const o = centroNaTela()
+    if (!c.giro) return
+    const dx = s.ponteiro.x - o.x, dy = s.ponteiro.y - o.y, L = Math.hypot(dx, dy) || 1
+    const ang = (Math.atan2(dy, dx) * 180) / Math.PI
+    // quanto mais bravo, mais ele resiste
+    const resiste = 1 + s.sente.raiva * 0.5
+    const anda = Math.min((L * 0.32) / resiste, R0 * 1.1)
+    const estica = 1 + Math.min(0.55, L / 150), afina = 1 - Math.min(0.3, L / 300)
+    const treme = Math.sin(agora / 28) * Math.min(2, L / 40)
+    c.giro.style.transform = `translate(${((dx / L) * anda + treme).toFixed(1)}px, ${((dy / L) * anda).toFixed(1)}px) rotate(${ang}deg) scale(${estica}, ${afina}) rotate(${-ang}deg)`
+    // olha para quem puxa; as mãos agarradas no lugar, do lado de trás do puxão
+    s.alvoYaw = limite((dx / L) * 0.6, -0.6, 0.6)
+    s.alvoPitch = limite((-dy / L) * 0.35, -0.35, 0.35)
+    s.pose = 'agarra'
+    const tras = { x: (-dx / L) * R0 * 1.25, y: (-dy / L) * R0 * 1.25 }
+    const lado = { x: (-dy / L) * R0 * 0.6, y: (dx / L) * R0 * 0.6 }
+    s.maoE = { x: tras.x - lado.x, y: tras.y - lado.y }
+    s.maoD = { x: tras.x + lado.x, y: tras.y + lado.y }
+    if (L > R0 * 2.7 * resiste) arrancar()
+  }
+
+  // ---------- preso no ponteiro ----------
+  /** Preso: pendura embaixo da seta como um pêndulo, luta para se soltar, fica tonto se balançado e cansa. */
+  const quadroPreso = (dt: number, agora: number) => {
+    const s = m.current, se = s.sente
     const sx = scrollX, sy = scrollY, iw = document.documentElement.clientWidth, ih = innerHeight
     // a câmera desce/sobe quando a pessoa leva ele para a beirada de cima ou de baixo
     const borda = 56
@@ -230,11 +413,14 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     else if (s.ponteiro.y < borda) window.scrollBy({ top: -(borda - s.ponteiro.y) * dt * 14, behavior: 'instant' })
 
     const vel = velPonteiro(agora)
-    // a luta: parado, ele vai se soltando; puxado e mexido, ele perde força
-    if (s.recuperando || s.tonto) s.fuga = Math.max(0, s.fuga - dt * 0.6)
+    // a luta: parado, ele vai se soltando (mais rápido bravo, mais devagar cansado); puxado e mexido, perde força
+    const forca = 0.34 * (1 + se.raiva * 0.6) * (1 - se.cansaco * 0.55)
+    if (s.recuperando || s.tonto || s.desistiu) s.fuga = Math.max(0, s.fuga - dt * 0.6)
     else if (agora - s.pegouEm < 900) { /* o susto de ter saído: ainda não luta */ }
-    else if (vel < 260) s.fuga = Math.min(1, s.fuga + dt * 0.34)
+    else if (vel < 260) { s.fuga = Math.min(1, s.fuga + dt * forca); mudar('cansaco', dt * 0.05) }
     else s.fuga = Math.max(0, s.fuga - dt * Math.min(1.3, vel / 700))
+    // cansou de lutar: desiste, mole ("tá bom, você venceu")
+    if (!s.desistiu && se.cansaco > 0.75 && agora - s.pegouEm > 6000) { s.desistiu = true; falar(tx('Tá bom, você venceu...'), 1800) }
 
     const ponta = { x: s.ponteiro.x + sx, y: s.ponteiro.y + sy }
     const dx0 = ponta.x - s.p.x, dy0 = ponta.y - s.p.y, L0 = Math.hypot(dx0, dy0) || 1
@@ -242,9 +428,8 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     s.empurrao = { x: (dx0 / L0) * s.fuga * 22 + (-dy0 / L0) * tremor, y: (dy0 / L0) * s.fuga * 22 + (dx0 / L0) * tremor }
     const seta = { x: ponta.x + s.empurrao.x, y: ponta.y + s.empurrao.y }
 
-    // a mola até embaixo da seta (pouco amortecida: ele balança)
-    // pendurado um pouco abaixo da seta: os bracinhos esticados para cima, segurando e empurrando
-    const alvo = { x: seta.x, y: seta.y + R * 1.4 + s.fuga * 10 }
+    // a mola até embaixo da seta (pouco amortecida: ele balança); os bracinhos esticados para cima, segurando
+    const alvo = { x: seta.x, y: seta.y + R * (s.desistiu ? 1.6 : 1.4) + s.fuga * 10 }
     const k = 300, c = 13
     s.v.x += (k * (alvo.x - s.p.x) - c * s.v.x) * dt
     s.v.y += (k * (alvo.y - s.p.y) - c * s.v.y) * dt
@@ -255,27 +440,22 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     // balançar deixa tonto: cada vez que ele troca de lado, um pouco mais
     const sgX = Math.abs(s.v.x) > 260 ? Math.sign(s.v.x) : 0
     const sgY = Math.abs(s.v.y) > 320 ? Math.sign(s.v.y) : 0
-    if (sgX && s.sinalX && sgX !== s.sinalX) s.tontura = Math.min(1.6, s.tontura + 0.1 + Math.min(0.16, Math.abs(s.v.x) / 7000))
-    if (sgY && s.sinalY && sgY !== s.sinalY) s.tontura = Math.min(1.6, s.tontura + 0.06)
+    if (sgX && s.sinalX && sgX !== s.sinalX) mudar('tontura', 0.1 + Math.min(0.16, Math.abs(s.v.x) / 7000))
+    if (sgY && s.sinalY && sgY !== s.sinalY) mudar('tontura', 0.06)
     if (sgX) s.sinalX = sgX
     if (sgY) s.sinalY = sgY
-    s.tontura = Math.max(0, s.tontura - dt * (s.tonto ? 0.05 : 0.1))
-    if (!s.tonto && s.tontura > 0.6) { s.tonto = true; efeito('estrelas') }
-    // tonto e a pessoa parou de balançar: ele se recupera (cambaleia e sacode a cabeça)
-    if (s.tonto && !s.recuperando && vel < 90 && Math.hypot(s.v.x, s.v.y) < 120) recuperar(false)
 
-    // o giro: inclinado pela corda (da seta até ele), com a luta sacudindo
-    const ang = Math.atan2(s.p.x - seta.x, s.p.y - seta.y)
-    s.rot = (-ang * 180) / Math.PI * 0.85 + Math.sin(agora / 45) * s.fuga * 9
+    // o giro: o pêndulo (com atraso de mola, por isso balança), e a luta sacudindo
+    const corda = (-Math.atan2(s.p.x - seta.x, s.p.y - seta.y) * 180) / Math.PI * 0.85
+    mola(s.roll, corda + Math.sin(agora / 45) * s.fuga * 9, 160, 9, dt)
+    // em 3D: olha para cima (para a seta), vira para o lado dela e se contorce lutando
+    s.alvoPitch = s.desistiu ? -0.2 : 0.5
+    s.alvoYaw = limite((seta.x - s.p.x) / R * 0.35, -0.5, 0.5) + Math.sin(agora / 70) * s.fuga * 0.35
+    s.pose = s.tonto || s.desistiu ? 'mole' : 'empurra'
 
-    // a cara
-    if (!s.recuperando && agora - s.caraEm > 220) {
-      const quer: Careta = s.tonto ? 'tonto' : s.fuga > 0.5 ? 'esforco' : vel > 1500 ? 'assustado' : agora - s.pegouEm < 1500 ? 'furioso' : 'irritado'
-      setCara(quer)
-    }
     if (s.fuga > 0.5 && !s.falouSolta) { s.falouSolta = true; falar(tx('Me solta!'), 1500) }
     if (s.fuga < 0.2) s.falouSolta = false
-    if (s.fuga > 0.3 && !jaDeuADica) { jaDeuADica = true; setDica(true); depois(3200, () => setDica(false)) }
+    if (s.fuga > 0.3 && !jaDeuADica) { jaDeuADica = true; setDica(true); sempre(3200, () => setDica(false)) }
     if (s.fuga >= 1) fugir()
 
     // a seta (nossa) e a argola da força
@@ -287,150 +467,163 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     }
   }
 
-  /** As bordas da janela (e o teto e o chão da página, solto): ele amassa, quica e vê estrelas se bater forte. */
+  /** As bordas da janela (e o teto da página, solto): ele amassa, quica, gira com o atrito e vê estrelas se bater forte. */
   const paredes = (sx: number, sy: number, iw: number, ih: number, agora: number, preso: boolean) => {
     const s = m.current
     const esq = sx + R, dir = sx + iw - R
     const cima = preso ? sy + R : R, baixo = preso ? sy + ih - R : Infinity
     const bate = (lado: 'esq' | 'dir' | 'cima' | 'baixo', impacto: number) => {
-      if (impacto > 520 && agora - s.bateuEm > 350) batida(lado, impacto)
+      if (impacto > 260) tranco(-Math.min(0.42, impacto / 3200), lado === 'esq' || lado === 'dir' ? 0 : 90)
+      if (impacto > 520 && agora - s.bateuEm > 350) batida(impacto)
     }
-    if (s.p.x < esq) { s.p.x = esq; bate('esq', -s.v.x); s.v.x = Math.abs(s.v.x) * 0.45 }
-    if (s.p.x > dir) { s.p.x = dir; bate('dir', s.v.x); s.v.x = -Math.abs(s.v.x) * 0.45 }
-    if (s.p.y < cima) { s.p.y = cima; bate('cima', -s.v.y); s.v.y = Math.abs(s.v.y) * 0.4 }
-    if (s.p.y > baixo) { s.p.y = baixo; bate('baixo', s.v.y); s.v.y = -Math.abs(s.v.y) * 0.4 }
+    if (s.p.x < esq) { s.p.x = esq; bate('esq', -s.v.x); s.roll.v += s.v.y * 0.3; s.v.x = Math.abs(s.v.x) * 0.45 }
+    if (s.p.x > dir) { s.p.x = dir; bate('dir', s.v.x); s.roll.v -= s.v.y * 0.3; s.v.x = -Math.abs(s.v.x) * 0.45 }
+    if (s.p.y < cima) { s.p.y = cima; bate('cima', -s.v.y); s.roll.v -= s.v.x * 0.3; s.v.y = Math.abs(s.v.y) * 0.4 }
+    if (s.p.y > baixo) { s.p.y = baixo; bate('baixo', s.v.y); s.roll.v += s.v.x * 0.3; s.v.y = -Math.abs(s.v.y) * 0.4 }
   }
 
-  /** Bateu na parede: amassa contra ela, "Ai!", estrelas e um galo se foi forte. */
-  const batida = (lado: 'esq' | 'dir' | 'cima' | 'baixo', impacto: number) => {
+  /** Bateu com força: "Ai!", estrelas, tontura e galo; três batidas seguidas e ele chora. */
+  const batida = (impacto: number) => {
     const s = m.current
-    s.bateuEm = performance.now()
-    s.tontura = Math.min(1.6, s.tontura + (impacto > 1100 ? 0.45 : 0.25))
-    const g = corpoSolto.current.giro?.parentElement
-    if (g) {
-      g.dataset.lado = lado
-      g.classList.remove('ka-amassa')
-      void g.offsetWidth
-      g.classList.add('ka-amassa')
-    }
+    const agora = performance.now()
+    s.bateuEm = agora
+    mudar('tontura', impacto > 1100 ? 0.45 : 0.25)
+    mudar('raiva', 0.12)
     efeito('pow', 500)
-    efeito('estrelas', s.tonto ? undefined : 1600)
-    if (impacto > 1000) efeito('galo')
-    setCara('atordoado')
-    s.caraEm = performance.now() + 380
+    if (!s.tonto) efeito('estrelas', 1600)
+    if (impacto > 1000) galo()
+    s.batidas = [...s.batidas.filter((t) => agora - t < 15000), agora]
+    if (s.batidas.length >= 3) {
+      s.batidas = []
+      mudar('afeto', -0.1)
+      mostrar('chorando', 2600)
+      falar(tx('Buááá!'), 1800)
+      return
+    }
+    mostrar('atordoado', 380)
     falar(sorteia([tx('Ai!'), tx('Ui!'), tx('Ai!')]), 900)
   }
 
-  /** Solto no ar: gravidade, paredes, a câmera junto, e o chão no fim da página. */
+  // ---------- solto no ar e no chão ----------
+  /** Solto no ar: gravidade, giro com inércia, paredes, a câmera junto, e o chão no fim da página (onde rola). */
   const quadroCaindo = (dt: number, agora: number) => {
     const s = m.current
     const sx = scrollX, sy = scrollY, iw = document.documentElement.clientWidth, ih = innerHeight
-    s.v.y = Math.min(QUEDA_MAX, s.v.y + GRAVIDADE * dt)
-    s.v.x *= 1 - 0.35 * dt
+    if (!s.noChao) {
+      s.v.y = Math.min(QUEDA_MAX, s.v.y + GRAVIDADE * dt)
+      s.v.x *= 1 - 0.35 * dt
+      s.roll.v *= 1 - 0.5 * dt
+    } else {
+      // rolando no chão: o atrito freia e o giro acompanha a distância (sem escorregar)
+      s.v.x *= 1 - 2.6 * dt
+      s.v.y = 0
+      s.roll.v = (s.v.x / R) * 57.3
+    }
     s.p.x += s.v.x * dt
     s.p.y += s.v.y * dt
+    s.roll.x += s.roll.v * dt
+    // girar muito deixa tonto: cada volta inteira, um pouco mais
+    if (!s.noChao) mudar('tontura', ((Math.abs(s.roll.v) * dt) / 360) * 0.12)
     paredes(sx, sy, iw, ih, agora, false)
-    s.rot += (limite(s.v.x * 0.02, -28, 28) + Math.sin(agora / 70) * 6 - s.rot) * Math.min(1, dt * 8)
-    s.tontura = Math.max(0, s.tontura - dt * 0.08)
-    if (s.p.y >= s.chao) { s.p.y = s.chao; aterrissar(s.v.y) }
+    s.alvoPitch = s.noChao ? 0 : -0.25
+    s.alvoYaw = 0
+    s.pose = s.noChao ? 'nenhum' : s.tonto ? 'mole' : 'abana'
+    if (s.p.y >= s.chao) { s.p.y = s.chao; if (!s.noChao) aterrissar(s.v.y) }
+    if (s.noChao && Math.abs(s.v.x) < 14) pousou()
     camera(s.p.y, dt, 0.52, 9)
   }
 
   const aterrissar = (impacto: number) => {
     const s = m.current
-    const g = corpoSolto.current.giro?.parentElement
-    if (impacto > 1000) return esborrachar()
-    if (impacto > 320) {
-      // quica, com um "Ai!"
-      s.v.y = -impacto * 0.36
-      s.v.x *= 0.7
-      if (g) { g.dataset.lado = 'baixo'; g.classList.remove('ka-amassa'); void g.offsetWidth; g.classList.add('ka-amassa') }
-      if (impacto > 600) { setCara('atordoado'); s.caraEm = performance.now() + 300; falar(tx('Ai!'), 800) }
+    tranco(-Math.min(0.42, impacto / 3000), 90)
+    if (impacto > 1100) return esborrachar()
+    if (impacto > 280) {
+      // quica
+      s.v.y = -impacto * 0.38
+      s.v.x *= 0.75
+      if (impacto > 650) { mostrar('atordoado', 300); falar(tx('Ai!'), 800); mudar('raiva', 0.05) }
       return
     }
-    // pousou de leve
+    // já perto do chão: rola até parar
+    s.noChao = true
+    s.v.y = 0
+  }
+
+  /** Parou de rolar: fica em pé balançando (joão-bobo) e, se não estiver tonto, vai para casa. */
+  const pousou = () => {
+    const s = m.current
+    s.noChao = false
     s.v = { x: 0, y: 0 }
-    s.rot = 0
+    s.roll.v = 0
+    s.roll.x = ((s.roll.x % 360) + 540) % 360 - 180
     setFase('chao')
-    setPose('nenhum')
-    if (s.tonto || s.tontura > 0.5) { recuperar(true) } else {
-      setCara('irritado')
+    if (!s.tonto) {
+      mostrar('irritado', 900)
       falar(tx('Hmpf!'), 1100)
-      depois(900, () => irParaCasa())
+      agendarIrParaCasa(1100)
     }
   }
 
-  /** Se esborrachou no chão: vira panqueca, levanta zonzo, cambaleia, sacode a cabeça e vai embora escalando. */
+  /** Se esborrachou no chão: vira panqueca, levanta zonzo, cambaleia, sacode a cabeça, se limpa e vai embora. */
   const esborrachar = () => {
     const s = m.current
     s.v = { x: 0, y: 0 }
-    s.rot = 0
+    s.roll = nova()
+    s.noChao = false
     setFase('chao')
-    setPose('nenhum')
-    setCara('atordoado')
+    s.sente.tontura = Math.max(s.sente.tontura, 0.85)
+    s.tonto = true
+    s.travaRecup = performance.now() + 1700
+    mudar('raiva', 0.25)
+    mostrar('atordoado', 1300)
     efeito('poeira', 900)
     efeito('estrelas')
-    efeito('galo')
+    galo()
     setAnima('esborracha')
     falar(tx('Ai!'), 900)
-    s.recuperando = true
-    depois(1150, () => { setAnima('levanta'); setCara('zonzo') })
-    depois(1550, () => { setAnima('cambaleia'); falar(tx('Tô tonto...'), 1400) })
-    depois(3000, () => { setAnima('sacode'); setCara('sacudindo') })
-    depois(3700, () => {
-      setAnima('')
-      tirar('estrelas')
-      setCara('irritado')
-      s.recuperando = false
-      s.tonto = false
-      s.tontura = 0
-    })
-    depois(4100, () => irParaCasa())
+    depois(1150, () => setAnima('levanta'))
+    depois(1600, () => setAnima(''))
+    // a recuperação (zonzo, sacode a cabeça) vem do envelhecer; depois dela ele se limpa e vai para casa
   }
 
-  /** Tonto: cambaleia desnorteado e sacode a cabeça bem rápido para voltar ao normal (preso ou no chão). */
-  const recuperar = (noChao: boolean) => {
+  const quadroChao = (dt: number) => {
     const s = m.current
-    s.recuperando = true
-    setCara('zonzo')
-    setAnima('cambaleia')
-    falar(tx('Tô tonto...'), 1300)
-    depois(1400, () => { setAnima('sacode'); setCara('sacudindo') })
-    depois(2050, () => {
-      setAnima('')
-      tirar('estrelas')
-      s.tonto = false
-      s.tontura = 0
-      s.recuperando = false
-      setCara('irritado')
-      s.caraEm = performance.now() + 600
-    })
-    if (noChao) depois(2500, () => irParaCasa())
+    s.alvoYaw = 0
+    s.alvoPitch = 0
+    camera(s.p.y, dt, 0.62)
   }
 
-  /** De volta para casa a pé: anda pelo chão até embaixo do lugar e escala a página. */
+  const agendarIrParaCasa = (ms: number) => {
+    const s = m.current
+    if (s.irAgendado) return
+    s.irAgendado = true
+    depois(ms, () => { m.current.irAgendado = false; irParaCasa() })
+  }
+
+  /** De volta para casa a pé: anda pelo chão (de perfil) até embaixo do lugar e escala a página (de costas). */
   const irParaCasa = () => {
     const s = m.current
-    if (s.fase !== 'chao') return
+    if (s.fase !== 'chao' || s.tonto) return
     s.alvoX = centroDeCasa().x
     s.fase2 = 0
-    setPose('livre')
-    setCara('irritado')
+    if (s.sente.cansaco > 0.5) falar(tx('Ufa... ufa...'), 1400)
     setFase(Math.abs(s.alvoX - s.p.x) > 24 ? 'andando' : 'escalando')
   }
 
   const quadroAndando = (dt: number) => {
     const s = m.current
-    const dx = s.alvoX - s.p.x
-    const passo = Math.sign(dx) * Math.min(Math.abs(dx), 300 * dt)
+    const dx = s.alvoX - s.p.x, dir = Math.sign(dx) || 1
+    const passo = dir * Math.min(Math.abs(dx), 300 * (1 - s.sente.cansaco * 0.4) * dt)
     s.p.x += passo
     s.fase2 += dt * 11
     const pulo = Math.abs(Math.sin(s.fase2))
     s.p.y = s.chao - pulo * R * 0.45
-    s.rot = Math.sign(dx) * 6 + Math.sin(s.fase2 * 2) * 3
+    // de perfil, virado para onde vai
+    s.alvoYaw = dir * 1.15
+    s.alvoPitch = 0
+    mola(s.roll, dir * 6 + Math.sin(s.fase2 * 2) * 3, 200, 14, dt)
+    s.pose = 'anda'
     camera(s.p.y, dt, 0.62)
-    const c = corpoSolto.current
-    bracos(c, R, s.rot, { x: -R * 1.05, y: R * 0.2 + Math.sin(s.fase2) * R * 0.3 }, { x: R * 1.05, y: R * 0.2 - Math.sin(s.fase2) * R * 0.3 })
     if (Math.abs(dx) < 2) { s.p.y = s.chao; s.fase2 = 0; setFase('escalando') }
   }
 
@@ -438,25 +631,26 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const s = m.current
     const alvo = centroDeCasa()
     const falta = s.p.y - alvo.y
-    const vel = Math.max(600, falta / 4)
-    s.fase2 += dt * 12
+    // cansado, sobe mais devagar
+    const vel = Math.max(600, falta / 3.2) * (1 - s.sente.cansaco * 0.45)
+    s.fase2 += dt * 12 * (1 - s.sente.cansaco * 0.3)
     // sobe aos puxões: rápido quando a mão puxa, devagar quando troca de mão
     const puxao = 0.45 + 0.55 * Math.abs(Math.sin(s.fase2))
     s.p.y -= Math.min(falta, vel * puxao * dt)
     s.p.x += (alvo.x - s.p.x) * Math.min(1, dt * 4)
-    s.rot = Math.sin(s.fase2) * 9
+    // de costas para quem vê, agarrado na página
+    s.alvoYaw = (Math.sign(s.yaw.x) || 1) * Math.PI
+    s.alvoPitch = 0
+    mola(s.roll, Math.sin(s.fase2) * 9, 200, 14, dt)
+    s.pose = 'escala'
+    mudar('cansaco', dt * 0.05)
     camera(s.p.y, dt, 0.45, 8)
-    const c = corpoSolto.current
-    const a = Math.sin(s.fase2), b = Math.sin(s.fase2 + Math.PI)
-    bracos(c, R, s.rot, { x: -R * 0.75, y: -R * (1.05 + a * 0.35) }, { x: R * 0.75, y: -R * (1.05 + b * 0.35) }, 30)
-    if (falta < R * 1.6) {
-      // o último pulinho para dentro do lugar
-      voarPara(alvo, 'escalou', 0.42, -R * 2)
-    }
+    // o último pulinho para dentro do lugar (virando de frente no ar)
+    if (falta < R * 1.6) voarPara(alvo, 'escalou', 0.5, -R * 2)
   }
 
   /** Voa até casa numa curva (fugindo bravo, ou voltando aliviado / depois de escalar). */
-  const voarPara = (alvo: Vetor, chegada: 'bravo' | 'aliviado' | 'escalou', dur?: number, altura?: number, atraso = 0) => {
+  const voarPara = (alvo: Vetor, chegada: Chegada, dur?: number, altura?: number, atraso = 0) => {
     const s = m.current
     const dist = Math.hypot(alvo.x - s.p.x, alvo.y - s.p.y)
     const de = { ...s.p }
@@ -469,14 +663,14 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const s = m.current, v = s.voo
     if (!v) return
     if (v.atraso > 0) {
-      // o tranco de ter se soltado: voa um pouco para trás antes de virar para casa
+      // o tranco de ter se soltado: voa um pouco para trás, girando, antes de virar para casa
       v.atraso -= dt
       s.v.x *= 1 - 5 * dt
       s.v.y *= 1 - 5 * dt
       s.p.x += s.v.x * dt
       s.p.y += s.v.y * dt
-      s.rot += 900 * dt
-      if (v.atraso <= 0) { v.de = { ...s.p }; v.ctrl = { x: v.ctrl.x, y: Math.min(v.ctrl.y, s.p.y - 80) } }
+      s.roll.x += 900 * dt
+      if (v.atraso <= 0) { v.de = { ...s.p }; v.ctrl = { x: v.ctrl.x, y: Math.min(v.ctrl.y, s.p.y - 80) }; s.roll.x = ((s.roll.x % 360) + 540) % 360 - 180 }
       return
     }
     const alvo = centroDeCasa()
@@ -487,108 +681,187 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const ny = u * u * v.de.y + 2 * u * t * v.ctrl.y + t * t * alvo.y
     s.v = { x: (nx - s.p.x) / dt, y: (ny - s.p.y) / dt }
     s.p = { x: nx, y: ny }
-    s.rot = v.chegada === 'bravo' ? s.rot * (1 - Math.min(1, dt * 6)) + limite(s.v.x * 0.02, -20, 20) * Math.min(1, dt * 6) : limite(s.v.x * 0.015, -15, 15)
+    mola(s.roll, limite(s.v.x * 0.02, -20, 20), 150, 14, dt)
+    s.alvoYaw = v.chegada === 'bravo' ? limite(s.v.x / 1200, -0.7, 0.7) : 0
+    s.alvoPitch = 0
+    s.pose = v.chegada === 'bravo' ? 'voa' : 'voaFeliz'
     camera(s.p.y, dt, 0.4, 10)
     if (v.t >= 1) chegar(v.chegada)
   }
 
-  /** Desenha o Kairo solto: posição, giro, estica-e-amassa pela velocidade, olhos e braços. */
-  const desenharSolto = (agora: number) => {
-    const s = m.current, c = corpoSolto.current
-    const ator = c.giro?.parentElement?.parentElement
-    if (!ator || !c.giro) return
-    ator.style.transform = `translate3d(${(s.p.x - scrollX - R).toFixed(1)}px, ${(s.p.y - scrollY - R).toFixed(1)}px, 0)`
-    const vel = Math.hypot(s.v.x, s.v.y)
-    const estica = s.fase === 'chao' ? 0 : Math.min(0.22, vel / 5000)
-    const ang = (Math.atan2(s.v.y, s.v.x) * 180) / Math.PI
-    c.giro.style.transform = `rotate(${s.rot.toFixed(1)}deg) rotate(${(ang - s.rot).toFixed(1)}deg) scale(${1 + estica}, ${1 - estica * 0.7}) rotate(${(s.rot - ang).toFixed(1)}deg)`
-    // os olhos: para o ponteiro quando preso; para onde vai quando voa
-    if (c.kairo) {
+  // ---------- os braços ----------
+  /** Onde as mãos querem estar (perto do corpo, em px, sem o giro do corpo), conforme o que ele está fazendo. */
+  const maos = (agora: number) => {
+    const s = m.current, r = raio()
+    if (s.fase === 'casa' && agora > s.poseAte) s.pose = 'nenhum'
+    const local = (mundo: Vetor, centro: Vetor) => gira({ x: mundo.x - centro.x, y: mundo.y - centro.y }, -s.roll.x)
+    const ate = (p: Vetor, max: number) => { const L = Math.hypot(p.x, p.y); return L > max ? { x: (p.x / L) * max, y: (p.y / L) * max } : p }
+    let e: Vetor | null = null, d: Vetor | null = null
+    s.frente = 0.15
+    switch (s.pose) {
+      case 'aceno': d = { x: r * 1.25, y: -r * 1.0 + Math.sin(agora / 70) * r * 0.22 }; break
+      case 'cruzados': e = { x: r * 0.4, y: r * 0.62 }; d = { x: -r * 0.38, y: r * 0.5 }; s.frente = 0.6; break
+      case 'agarra': return // quadroPuxando já pôs as mãos
+      case 'empurra': {
+        const seta = local({ x: s.ponteiro.x + scrollX + s.empurrao.x, y: s.ponteiro.y + scrollY + s.empurrao.y }, s.p)
+        e = { x: seta.x - r * 0.32, y: seta.y + r * 0.3 }; d = { x: seta.x + r * 0.55, y: seta.y + r * 0.42 }; break
+      }
+      case 'mole': e = { x: -r * 0.85, y: r * 1.05 + Math.sin(agora / 160) * 4 }; d = { x: r * 0.85, y: r * 1.05 + Math.cos(agora / 160) * 4 }; break
+      case 'abana': { const w = agora / 55; e = { x: -r * 1.15, y: -r * (0.9 + Math.sin(w) * 0.45) }; d = { x: r * 1.15, y: -r * (0.9 + Math.sin(w + 2) * 0.45) }; break }
+      case 'anda': { const sw = Math.sin(s.fase2) * r * 0.5; e = { x: sw, y: r * 0.95 }; d = { x: -sw, y: r * 0.95 }; break }
+      case 'escala': { const a = Math.sin(s.fase2); e = { x: -r * 0.72, y: -r * (1.15 + a * 0.35) }; d = { x: r * 0.72, y: -r * (1.15 - a * 0.35) }; break }
+      case 'voa': { const dir = Math.sign(s.v.x) || 1; e = { x: -dir * r * 1.25, y: r * 0.2 }; d = { x: -dir * r * 1.1, y: -r * 0.3 }; break }
+      case 'voaFeliz': e = { x: -r * 0.8, y: -r * 1.15 }; d = { x: r * 0.8, y: -r * 1.15 }; break
+      case 'segura': e = { x: -r * 1.3, y: r * 0.35 }; d = { x: r * 1.3, y: r * 0.35 }; break
+      case 'espreguica': e = { x: -r * 0.45, y: -r * 1.65 }; d = { x: r * 0.45, y: -r * 1.65 }; break
+      case 'coca': d = { x: r * 0.15 + Math.sin(agora / 50) * r * 0.08, y: -r * 1.02 }; s.frente = 0.3; break
+      case 'limpa': d = { x: r * 0.15 + Math.sin(agora / 60) * r * 0.35, y: r * 0.35 }; s.frente = 0.6; break
+      case 'tapa': case 'carinho': {
+        const o = s.fase === 'casa' ? centroNaTela() : { x: s.p.x - scrollX, y: s.p.y - scrollY }
+        const alvo = ate(local({ x: s.ponteiro.x, y: s.ponteiro.y }, o), r * 1.6)
+        if (alvo.x < 0) e = alvo; else d = alvo
+        s.frente = 0.45
+        break
+      }
+      default: break
+    }
+    s.maoE = e
+    s.maoD = d
+  }
+
+  /** Desenha os dois braços: ombro na esfera girada em 3D, na frente ou atrás do corpo, a mão onde ele quer. */
+  const desenharBracos = (c: CorpoRefs, r: number) => {
+    const s = m.current
+    const ombros = [ombro3D(-1, s.yaw.x, s.pitch.x, s.frente), ombro3D(1, s.yaw.x, s.pitch.x, s.frente)]
+    // cada mão vai para o ombro do mesmo lado da tela (de costas, os lados trocam e os braços não se cruzam)
+    const alvos = [s.maoE, s.maoD]
+    const ordem = ombros[0].x <= ombros[1].x ? [0, 1] : [1, 0]
+    const exts = [s.extE.x, s.extD.x]
+    ;[c.esq, c.dir].forEach((b, i) => {
+      if (!b.svg) return
+      const o = ombros[ordem[i]]
+      const alvo = alvos[i] ?? alvos[i === 0 ? 1 : 0] ?? null
+      const ext = exts[i]
+      if (ext < 0.02 || !alvo) { b.svg.style.opacity = '0'; return }
+      const S = { x: o.x * r * 0.86, y: o.y * r * 0.86 }
+      let H = { x: S.x + (alvo.x - S.x) * ext, y: S.y + (alvo.y - S.y) * ext }
+      const dx = H.x - S.x, dy = H.y - S.y, L = Math.hypot(dx, dy) || 1, max = r * 1.8
+      if (L > max) H = { x: S.x + (dx / L) * max, y: S.y + (dy / L) * max }
+      // o cotovelo puxa para fora do corpo
+      const n = { x: -dy / L, y: dx / L }, meio = { x: (S.x + H.x) / 2, y: (S.y + H.y) / 2 }
+      const curva = (n.x * meio.x + n.y * meio.y >= 0 ? 1 : -1) * r * 0.2
+      const f = formaDoBraco(S, H, curva, r, (S.x < 0 ? -1 : 1) * (o.z >= 0 ? 1 : -1))
+      b.forma?.setAttribute('d', f.d)
+      b.brilho?.setAttribute('d', f.brilho)
+      // a base nasce do corpo: some no ombro e aparece ao longo do braço
+      if (b.grad) {
+        const Lf = Math.min(L, r * 0.5)
+        b.grad.setAttribute('x1', S.x.toFixed(1)); b.grad.setAttribute('y1', S.y.toFixed(1))
+        b.grad.setAttribute('x2', (S.x + (dx / L) * Lf).toFixed(1)); b.grad.setAttribute('y2', (S.y + (dy / L) * Lf).toFixed(1))
+      }
+      b.svg.style.zIndex = o.z >= -0.05 ? '2' : '0'
+      b.svg.style.opacity = String(Math.min(1, ext * 3))
+    })
+  }
+
+  /** Um quadro desenhado: corpo (posição, giro, gelatina), rosto em 3D, olhos e braços. */
+  const desenhar = () => {
+    const s = m.current
+    const fora = solto()
+    const c = fora ? corpoSolto.current : corpoCasa.current
+    const r = fora ? R : R0
+    if (!c.giro) return
+    const g = s.gel.x
+    const gelT = `rotate(${s.gelAng}deg) scale(${(1 + g).toFixed(3)}, ${(1 - g * 0.85).toFixed(3)}) rotate(${-s.gelAng}deg)`
+    if (fora) {
+      const ator = c.raiz?.parentElement
+      if (ator) ator.style.transform = `translate3d(${(s.p.x - scrollX - R).toFixed(1)}px, ${(s.p.y - scrollY - R).toFixed(1)}px, 0)`
+      const vel = Math.hypot(s.v.x, s.v.y)
+      const estica = s.fase === 'chao' || s.noChao ? 0 : Math.min(0.22, vel / 5000)
+      const ang = (Math.atan2(s.v.y, s.v.x) * 180) / Math.PI
+      c.giro.style.transform = `rotate(${s.roll.x.toFixed(1)}deg) rotate(${(ang - s.roll.x).toFixed(1)}deg) scale(${1 + estica}, ${1 - estica * 0.7}) rotate(${(s.roll.x - ang).toFixed(1)}deg) ${gelT}`
+    } else if (s.fase === 'casa') {
+      c.giro.style.transform = `translate(${s.offX.x.toFixed(1)}px, ${s.offY.x.toFixed(1)}px) rotate(${s.roll.x.toFixed(1)}deg) ${gelT}`
+    }
+    // o rosto anda pela esfera girada
+    if (c.raiz) {
+      const f = rosto3D(s.yaw.x, s.pitch.x)
+      c.raiz.style.setProperty('--yx', f.x.toFixed(2))
+      c.raiz.style.setProperty('--yy', f.y.toFixed(2))
+      c.raiz.style.setProperty('--ys', f.sx.toFixed(3))
+      c.raiz.style.setProperty('--ps', f.sy.toFixed(3))
+      c.raiz.style.setProperty('--ro', f.opacidade.toFixed(2))
+    }
+    // os olhos (solto): para o ponteiro quando preso; para onde vai quando voa
+    if (fora && c.kairo) {
       let ox = 0, oy = 0
+      const vel = Math.hypot(s.v.x, s.v.y)
       if (s.fase === 'preso') { const dx = s.ponteiro.x + scrollX - s.p.x, dy = s.ponteiro.y + scrollY - s.p.y, L = Math.hypot(dx, dy) || 1; ox = (dx / L) * 6; oy = (dy / L) * 5 }
       else if (vel > 200) { ox = (s.v.x / vel) * 6; oy = (s.v.y / vel) * 5 }
-      else if (s.fase === 'escalando') { oy = -5 }
       c.kairo.style.setProperty('--px', `${ox.toFixed(1)}px`)
       c.kairo.style.setProperty('--py', `${oy.toFixed(1)}px`)
     }
-    // os braços
-    if (s.poseAtual !== 'livre') return
-    if (s.fase === 'preso') {
-      // as mãos na seta, empurrando
-      const sx = s.ponteiro.x + scrollX + s.empurrao.x - s.p.x, sy = s.ponteiro.y + scrollY + s.empurrao.y - s.p.y
-      if (s.tonto) bracos(c, R, s.rot, { x: -R * 0.9, y: R * 0.95 + Math.sin(agora / 160) * 4 }, { x: R * 0.9, y: R * 0.95 + Math.cos(agora / 160) * 4 })
-      // uma mão de cada lado da seta (a ponta e o corpo dela), para os dois bracinhos aparecerem empurrando
-      else bracos(c, R, s.rot, { x: sx - R * 0.32, y: sy + R * 0.3 }, { x: sx + R * 0.55, y: sy + R * 0.42 }, 70)
-    } else if (s.fase === 'caindo') {
-      // abanando os braços para cima, desesperado
-      const w = agora / 55
-      bracos(c, R, s.rot, { x: -R * 1.15, y: -R * (0.9 + Math.sin(w) * 0.45) }, { x: R * 1.15, y: -R * (0.9 + Math.sin(w + 2) * 0.45) })
-    } else if (s.fase === 'voltando') {
-      const bravo = s.voo?.chegada === 'bravo'
-      if (bravo) bracos(c, R, s.rot, { x: -R * 1.2, y: R * 0.1 }, { x: R * 1.2, y: R * 0.1 })
-      else bracos(c, R, s.rot, { x: -R * 0.8, y: -R * 1.15 }, { x: R * 0.8, y: -R * 1.15 })
-    }
+    desenharBracos(c, r)
   }
 
   // ---------- as transições ----------
   /** Saiu do lugar com um "plop": agora ele é um Kairo solto, preso no ponteiro. */
   const arrancar = () => {
     const s = m.current
-    const r = casa.current!.getBoundingClientRect()
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2
-    const dx = s.ponteiro.x - cx, dy = s.ponteiro.y - cy, L = Math.hypot(dx, dy) || 1
-    s.p = { x: cx + (dx / L) * R0 * 1.1 + scrollX, y: cy + (dy / L) * R0 * 1.1 + scrollY }
+    const o = centroNaTela()
+    const dx = s.ponteiro.x - o.x, dy = s.ponteiro.y - o.y, L = Math.hypot(dx, dy) || 1
+    s.p = { x: o.x + (dx / L) * R0 * 1.1 + scrollX, y: o.y + (dy / L) * R0 * 1.1 + scrollY }
     s.v = { x: (dx / L) * 900, y: (dy / L) * 900 }
     if (corpoCasa.current.giro) corpoCasa.current.giro.style.transform = ''
-    // pegar() limpa os temporizadores: o que vem depois dele
+    mudar('raiva', 0.3)
     pegar()
     efeito('plop', 700)
     falar(tx('Ei!'), 900)
+    tranco(0.35, (Math.atan2(dy, dx) * 180) / Math.PI)
   }
 
-  /** Começa a segurar (vindo de casa ou pegando ele de novo no ar ou no chão). */
+  /** Começa a segurar (vindo de casa ou pegando ele de novo no ar, no chão, andando ou escalando). */
   const pegar = () => {
     const s = m.current
     limpar()
+    s.irAgendado = false
     s.pegouEm = performance.now()
     s.fuga = 0
     s.falouSolta = false
-    s.recuperando = false
+    s.desistiu = false
+    s.noChao = false
     s.voo = null
+    s.roll.x = ((s.roll.x % 360) + 540) % 360 - 180
+    // a recuperação para no meio (continua tonto), e volta quando ele se acalmar
+    if (s.recuperando) { s.recuperando = false; s.sacudeAte = 0 }
+    s.dormindo = false
     setAnima('')
     setFase('preso')
-    setPose('livre')
-    setCara('assustado')
-    s.caraEm = performance.now() + 200
+    mostrar('assustado', 220)
     tirar('zzz')
     setMira(s.tipo === 'mouse' ? 'seta' : 'dedo')
     document.documentElement.classList.add('ka-segurando')
-    ligarMotor()
+    acordarMotor()
   }
 
-  /** Soltou o ponteiro: perto de casa ele volta aliviado; longe, cai. */
+  /** Soltou o ponteiro: perto de casa ele volta (aliviado, mas do jeito que estava); longe, cai. */
   const soltar = () => {
     const s = m.current
     soltarMira(false)
-    if (s.recuperando) {
-      // soltou no meio da recuperação: cai tonto e se recupera no chão
-      limpar()
-      setAnima('')
-      s.recuperando = false
-      s.tonto = true
-    }
     const h = centroDeCasa()
-    if (Math.hypot(s.p.x - h.x, s.p.y - h.y) < R * 1.6) {
-      setCara('aliviado')
+    // levou ele (ou a seta) até o lugar dele: volta para casa
+    const seta = { x: s.ponteiro.x + scrollX, y: s.ponteiro.y + scrollY }
+    if (Math.min(Math.hypot(s.p.x - h.x, s.p.y - h.y), Math.hypot(seta.x - h.x, seta.y - h.y)) < R * 1.6) {
       voarPara(h, 'aliviado', 0.35, -20)
       return
     }
     s.v = { x: limite(s.v.x, -2600, 2600), y: limite(s.v.y, -2600, 2600) }
+    // arremessado de lado, sai girando
+    s.roll.v = limite(s.roll.v + s.v.x * 0.35, -1100, 1100)
     s.chao = piso()
+    s.noChao = false
     setFase('caindo')
-    setPose('livre')
-    setCara(s.tonto ? 'tonto' : 'gritando')
-    if (s.chao - s.p.y > innerHeight * 0.5) falar(tx('Socorrooo!'), 1600)
+    if (s.chao - s.p.y > innerHeight * 0.5 && !s.tonto) falar(tx('Socorrooo!'), 1600)
   }
 
   /** Conseguiu se soltar: empurra a seta com raiva e volta voando para casa. */
@@ -597,7 +870,8 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const dx = s.ponteiro.x + scrollX - s.p.x, dy = s.ponteiro.y + scrollY - s.p.y, L = Math.hypot(dx, dy) || 1
     soltarMira(true, { x: (dx / L) * 70, y: (dy / L) * 70 })
     s.v = { x: (-dx / L) * 650, y: (-dy / L) * 650 }
-    setCara('furioso')
+    mudar('cansaco', 0.15)
+    mudar('raiva', 0.15)
     efeito('vapor')
     falar(tx('Hmpf!'), 1300)
     voarPara(centroDeCasa(), 'bravo', undefined, undefined, 0.24)
@@ -613,99 +887,279 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       miraEl.current.style.setProperty('--vx', `${para.x}px`)
       miraEl.current.style.setProperty('--vy', `${para.y}px`)
       miraEl.current.classList.add('voa')
-      depois(420, () => { setMira(''); document.documentElement.classList.remove('ka-segurando') })
+      sempre(420, () => { setMira(''); document.documentElement.classList.remove('ka-segurando') })
     } else {
       setMira('')
       document.documentElement.classList.remove('ka-segurando')
     }
   }
 
-  /** Chegou em casa: cada jeito de chegar tem a sua cara. */
-  const chegar = (como: 'bravo' | 'aliviado' | 'escalou') => {
+  /** Chegou em casa: do jeito que estava (tonto continua tonto), com a cara de como chegou. */
+  const chegar = (como: Chegada) => {
     const s = m.current
     s.voo = null
     s.v = { x: 0, y: 0 }
-    s.rot = 0
-    s.tontura = 0
-    s.tonto = false
     s.fuga = 0
+    s.offX = nova(); s.offY = nova(); s.offAlvo = { x: 0, y: 0 }; s.rollAlvo = 0
+    s.roll.x = ((s.roll.x % 360) + 540) % 360 - 180
     setFase('casa')
-    setAnima('boing')
-    s.reagindo = true
-    tirar('estrelas')
     tirar('pow')
+    tranco(-0.3, 90)
+    if (como === 'escalou' && s.galos > 0) {
+      // o galo vira curativo
+      s.curativos = Math.min(3, s.curativos + s.galos)
+      s.galos = 0
+      setMarcas({ galos: 0, curativos: s.curativos })
+      sempre(40000, () => { const t = m.current; t.curativos = 0; setMarcas({ galos: t.galos, curativos: 0 }) })
+    }
+    if (s.tonto) { acordarMotor(); return } // tonto, continua tonto em casa até passar
     if (como === 'aliviado') {
-      setPose('nenhum')
-      setCara('aliviado')
+      mostrar(s.sente.raiva > 0.5 ? 'emburrado' : 'aliviado', 1300)
       falar(tx('Ufa!'), 1300)
-      depois(1500, () => { setCara(null); setAnima(''); s.reagindo = false })
       return
     }
-    // emburrado, de braços cruzados, olhando para o outro lado
-    setPose('cruzados')
-    setCara('emburrado')
-    setOlharDeLado(true)
+    // emburrado, de braços cruzados, virado para o outro lado (o do ponteiro, não)
+    const o = centroNaTela()
+    s.alvoYaw = (s.ponteiro.x > o.x ? -1 : 1) * 0.65
+    s.giroAte = performance.now() + 3800
+    setPose('cruzados', 4000)
+    mostrar('emburrado', 3800)
     if (como === 'bravo') efeito('vapor', 2600)
-    else { tirar('galo'); efeito('curativo', 30000) }
-    falar(tx('Hmpf!'), 1500)
+    falar(como === 'escalou' && s.sente.cansaco > 0.5 ? tx('Ufa... ufa...') : tx('Hmpf!'), 1500)
     depois(700, () => setAnima('bufa'))
-    depois(3800, () => { setCara('irritado'); setOlharDeLado(false); setAnima('') })
-    depois(4300, () => setPose('nenhum'))
-    depois(5600, () => { tirar('vapor'); setCara(null); s.reagindo = false })
+    depois(2300, () => setAnima(''))
   }
 
-  /** Volta para casa na hora, sem cena (a obra começou, a tela mudou, Esc...). */
+  /** Volta para casa na hora, sem cena (a obra começou, Esc...). O que ele sente continua. */
   const paraCasaJa = () => {
     const s = m.current
     limpar()
     cancelAnimationFrame(s.raf)
     s.raf = 0
     s.voo = null
-    s.recuperando = false
-    s.tonto = false
-    s.tontura = 0
     s.fuga = 0
-    s.reagindo = false
+    s.noChao = false
+    s.irAgendado = false
+    s.pose = 'nenhum'
     if (corpoCasa.current.giro) corpoCasa.current.giro.style.transform = ''
     setMira('')
     setDica(false)
-    document.documentElement.classList.remove('ka-segurando')
+    document.documentElement.classList.remove('ka-segurando', 'ka-arrastando')
     setFase('casa')
-    setPose('nenhum')
-    setCara(null)
     setAnima('')
-    setOlharDeLado(false)
-    setEfeitos((xs) => xs.filter((x) => x === 'curativo'))
+    s.caraAte = 0
+    repousar()
   }
 
   // ---------- reações em casa ----------
-  /** Uma cena curta em casa: cara, braços, animação do corpo e o que ele diz. Termina sozinha. */
-  const cena = (passos: { em: number; cara?: Careta | null; pose?: Pose; anima?: string; fala?: string; efeito?: Efeito; tira?: Efeito }[], fim: number) => {
+  type Passo = { em: number; cara?: Careta | null; caraMs?: number; pose?: Pose; poseMs?: number; anima?: string; fala?: string; efeito?: Efeito; tira?: Efeito; yaw?: number; pitch?: number; giroMs?: number }
+  /** Uma cena curta em casa: cara, braços, giro 3D, animação do corpo e o que ele diz. Termina sozinha. */
+  const cena = (passos: Passo[], fim: number) => {
     const s = m.current
     if (s.fase !== 'casa') return
     limpar()
-    s.reagindo = true
+    s.cena = true
+    s.cenaAte = performance.now() + fim
     for (const p of passos) depois(p.em, () => {
-      if (m.current.fase !== 'casa') return
-      if (p.cara !== undefined) setCara(p.cara)
-      if (p.pose) setPose(p.pose)
+      const t = m.current
+      if (t.fase !== 'casa') return
+      if (p.cara !== undefined) mostrar(p.cara, p.caraMs ?? fim - p.em)
+      if (p.pose) setPose(p.pose, p.poseMs ?? fim - p.em)
       if (p.anima !== undefined) setAnima(p.anima)
       if (p.fala) falar(p.fala, 1500)
       if (p.efeito) efeito(p.efeito)
       if (p.tira) tirar(p.tira)
+      if (p.yaw !== undefined || p.pitch !== undefined) {
+        t.alvoYaw = p.yaw ?? 0
+        t.alvoPitch = p.pitch ?? 0
+        t.giroAte = performance.now() + (p.giroMs ?? fim - p.em)
+        acordarMotor()
+      }
     })
-    depois(fim, () => {
-      if (m.current.fase !== 'casa') return
-      setCara(null); setPose('nenhum'); setAnima(''); s.reagindo = false
-      if (s.sobre) setCara('desconfiado')
-    })
+    depois(fim, () => { const t = m.current; t.cena = false; if (t.fase === 'casa') setAnima('') })
+  }
+
+  /** Uma volta inteira em 3D (no mesmo lugar). */
+  const darUmaVolta = (dir = 1, ms = 900) => {
+    const s = m.current
+    s.alvoYaw = s.yaw.x + dir * Math.PI * 2
+    s.giroAte = performance.now() + ms
+    sempre(ms, () => { const t = m.current; if (performance.now() >= t.giroAte - 5) t.alvoYaw = 0 })
+    acordarMotor()
   }
 
   const cumprimentar = () => {
     const jeito = sorteia(['aceno', 'pulo', 'espreguica'] as const)
-    if (jeito === 'aceno') cena([{ em: 0, cara: 'oi', pose: 'aceno', anima: 'quica', fala: tx('Oi!') }], 2000)
-    else if (jeito === 'pulo') cena([{ em: 0, cara: 'surpreso' }, { em: 250, cara: 'cocegas', anima: 'pulo', fala: tx('Oi!') }, { em: 1300, cara: 'feliz', anima: '' }], 1900)
-    else cena([{ em: 0, cara: 'fechado', anima: 'espreguica' }, { em: 1250, cara: 'oi', pose: 'aceno', anima: '', fala: tx('Oi!') }], 2900)
+    if (jeito === 'aceno') cena([{ em: 0, cara: 'oi', pose: 'aceno', yaw: -0.45, anima: 'quica', fala: tx('Oi!') }], 2000)
+    else if (jeito === 'pulo') {
+      cena([{ em: 0, cara: 'surpreso', caraMs: 250 }, { em: 250, cara: 'cocegas', caraMs: 1100, fala: tx('Oi!') }, { em: 1350, cara: 'feliz', caraMs: 600 }], 1900)
+      sempre(250, () => { const s = m.current; s.offY.v = -R0 * 13; tranco(0.3, 90); darUmaVolta(1, 900) })
+    } else cena([{ em: 0, cara: 'bocejo', pose: 'espreguica', poseMs: 1250, anima: 'espreguica' }, { em: 1250, cara: 'oi', pose: 'aceno', yaw: -0.45, anima: '', fala: tx('Oi!') }], 2900)
+  }
+
+  /** Uma cutucada: depende de onde (cabeça, olho, barriga, lado, galo) e de quantas vieram antes. */
+  const cutucar = (px: number, py: number) => {
+    const s = m.current, se = s.sente
+    const o = centroNaTela()
+    const lx = (px - o.x - s.offX.x) / R0, ly = (py - o.y - s.offY.x) / R0
+    const agora = Date.now()
+    s.cliques = [...s.cliques.filter((t) => agora - t < 4500), agora]
+    const n = s.cliques.length
+    const brincando = se.afeto > 0.55 && n <= 3
+    if (!brincando) mudar('raiva', 0.06)
+    // a física: o corpo é empurrado para longe do dedo e amassa
+    const L = Math.hypot(lx, ly) || 1
+    s.offX.v += (-lx / L) * R0 * 7
+    s.offY.v += (-ly / L) * R0 * 7
+    tranco(-0.24, (Math.atan2(ly, lx) * 180) / Math.PI)
+    if (parado()) { mostrar(brincando ? 'cocegas' : 'irritado', 900); return }
+    if (performance.now() < s.deCostasAte) {
+      s.deCostasAte += 2500
+      mostrar('emburrado', 800)
+      falar(tx('Hmpf!'), 1000)
+      return
+    }
+    if (n >= 10) return virarDeCostas()
+    if (n >= 7) return cena([{ em: 0, cara: 'furioso', anima: 'bufa', fala: tx('Chega!'), efeito: 'vapor', pose: 'tapa', poseMs: 380 }, { em: 1800, tira: 'vapor' }], 2200)
+    if (se.raiva > 0.8 && n >= 3) return cena([{ em: 0, cara: 'furioso', pose: 'tapa', poseMs: 380, fala: tx('Sai!') }], 1200)
+    if (n >= 4) return cena([{ em: 0, cara: 'irritado', anima: 'treme', fala: tx('Para com isso!') }], 1400)
+    const zona = s.galos > 0 && Math.hypot(lx + 0.46, ly + 0.86) < 0.45 ? 'galo'
+      : ly < -0.5 ? 'cabeca' : ly > 0.45 ? 'barriga' : Math.abs(lx) > 0.55 ? 'lado' : 'olho'
+    if (zona !== 'lado') s.ladoSeguidos = 0
+    switch (zona) {
+      case 'galo':
+        mudar('raiva', 0.1)
+        tranco(-0.35, 90)
+        return cena([{ em: 0, cara: 'dor', pose: 'coca', fala: tx('Ai! Bem no galo!') }], 1300)
+      case 'cabeca':
+        // amassa de cima para baixo, como quem levou um "plim"
+        tranco(-0.4, 90)
+        s.offY.v += R0 * 6
+        return cena([{ em: 0, cara: brincando ? 'boop' : 'sacudindo', caraMs: 500, fala: brincando ? tx('Boop!') : sorteia([tx('Plim!'), tx('Ei!')]) }, { em: 500, cara: 'irritado', caraMs: 500 }], 1000)
+      case 'olho':
+        return cena([{ em: 0, cara: brincando ? 'boop' : 'dor', pose: brincando ? undefined : 'coca', fala: brincando ? tx('Boop!') : tx('Ai, meu olho!') }], 1100)
+      case 'barriga':
+        mudar('afeto', 0.05)
+        mudar('raiva', -0.06)
+        return cena([{ em: 0, cara: 'cocegas', anima: 'ri', fala: n === 1 ? tx('Hihi!') : tx('Hahaha, para!') }], 1100)
+      case 'lado': {
+        // empurrado de lado, ele gira e vira para ver quem foi; três seguidas e ele roda inteiro
+        const lado = Math.sign(lx) || 1
+        s.roll.v += -lado * 260
+        s.ladoSeguidos = agora - s.ultimoLado < 1800 ? s.ladoSeguidos + 1 : 1
+        s.ultimoLado = agora
+        if (s.ladoSeguidos >= 3) {
+          s.ladoSeguidos = 0
+          mudar('tontura', 0.35)
+          darUmaVolta(-lado, 1000)
+          return cena([{ em: 0, cara: 'tonto', caraMs: 1000, fala: tx('Uééé!') }], 1200)
+        }
+        return cena([{ em: 0, cara: 'curioso', yaw: lado * 0.55, giroMs: 900, fala: tx('Hm?') }], 1000)
+      }
+    }
+  }
+
+  /** Cutucado demais: vira de costas, de braços cruzados, e não fala mais com você (até um carinho ou o tempo). */
+  const virarDeCostas = () => {
+    const s = m.current
+    s.cliques = []
+    s.deCostasAte = performance.now() + 7000
+    mudar('raiva', 0.2)
+    setPose('cruzados', 7000)
+    falar(tx('Não falo mais com você.'), 2000)
+    acordarMotor()
+  }
+
+  const iniciarCarinho = (toque: boolean) => {
+    const s = m.current, c = s.carinho, se = s.sente
+    if (parado()) return
+    if (se.raiva > 0.75 && !toque) {
+      // bravo demais: dá um tapa na mão ("não me toca!"), e fica um pouco menos bravo
+      mudar('raiva', -0.15)
+      c.dist = 0; c.rev = 0
+      cena([{ em: 0, cara: 'furioso', pose: 'tapa', poseMs: 380, fala: tx('Não me toca!') }], 1000)
+      return
+    }
+    c.ativo = true
+    c.toque = toque
+    c.desde = performance.now()
+    c.ultimo = c.desde
+    s.caraAte = 0
+    if (performance.now() < s.deCostasAte) {
+      // de costas, emburrado: o carinho faz ele desvirar e desculpar
+      s.deCostasAte = 0
+      s.pose = 'nenhum'
+      falar(tx('...tá bom.'), 1500)
+    }
+    efeito('coracoes')
+    acordarMotor()
+  }
+
+  const terminarCarinho = () => {
+    const s = m.current, c = s.carinho
+    if (!c.ativo) return
+    c.ativo = false
+    c.dist = 0; c.rev = 0
+    s.offAlvo = { x: 0, y: 0 }
+    s.rollAlvo = 0
+    if (s.pose === 'carinho') s.pose = 'nenhum'
+    tirar('coracoes')
+    const durou = performance.now() - c.desde
+    if (s.dormindo) return
+    if (durou > 1500) { mostrar('carinho', 900); falar(s.sente.afeto > 0.5 ? tx('Mais!') : tx('Hmm...'), 1200) }
+  }
+
+  /** O mouse passando por cima dele, de um lado para o outro, é carinho. */
+  const passouPorCima = (e: PEvent) => {
+    const s = m.current, c = s.carinho
+    if (e.pointerType !== 'mouse' || e.buttons || s.fase !== 'casa') return
+    const agora = performance.now()
+    if (agora - c.ultimo > 450) { c.dist = 0; c.rev = 0; c.t0 = agora; c.dirX = 0; c.x = e.clientX; c.y = e.clientY }
+    const dx = e.clientX - c.x, dy = e.clientY - c.y
+    c.dist += Math.hypot(dx, dy)
+    const dir = Math.abs(dx) > 1.5 ? Math.sign(dx) : 0
+    if (dir && c.dirX && dir !== c.dirX) c.rev++
+    if (dir) c.dirX = dir
+    c.x = e.clientX; c.y = e.clientY
+    c.ultimo = agora
+    if (!c.ativo && c.rev >= 2 && c.dist > 60 && agora - c.t0 < 1800) iniciarCarinho(false)
+  }
+
+  const pular = () => {
+    const s = m.current
+    if (s.fase !== 'casa' || parado()) return
+    if (s.sente.raiva > 0.5 || performance.now() < s.deCostasAte) return
+    s.offY.v = -R0 * 14
+    tranco(0.32, 90)
+    darUmaVolta(Math.random() < 0.5 ? -1 : 1, 900)
+    cena([{ em: 0, cara: 'cocegas', fala: tx('Iupi!') }], 1000)
+  }
+
+  const acordar = () => {
+    const s = m.current
+    if (!s.dormindo) return
+    s.dormindo = false
+    tirar('zzz')
+    s.offY.v = -R0 * 10
+    tranco(0.3, 90)
+    cena([{ em: 0, cara: 'assustado', fala: tx('Hã?!'), caraMs: 900 }, { em: 900, cara: 'piscadela', caraMs: 700 }], 1600)
+  }
+
+  /** De vez em quando, parado em casa, ele faz alguma coisa: olha em volta, se espreguiça, coça a cabeça, acena... */
+  const variedade = () => {
+    const s = m.current, se = s.sente
+    if (se.raiva > 0.45) return cena([{ em: 0, cara: 'emburrado', efeito: 'vapor' }, { em: 1500, tira: 'vapor' }], 1800)
+    const o = centroNaTela()
+    const perto = Math.hypot(s.ponteiro.x - o.x, s.ponteiro.y - o.y) < 420
+    const jeitos = ['olha', 'espreguica', 'coca', 'le'] as string[]
+    if (perto && se.afeto > 0.3) jeitos.push('acena', 'acena')
+    switch (sorteia(jeitos)) {
+      case 'olha': return cena([{ em: 0, cara: 'curioso', yaw: -0.75, pitch: 0.1, giroMs: 900 }, { em: 900, yaw: 0.75, pitch: -0.1, giroMs: 900 }, { em: 1800, yaw: 0, giroMs: 300 }], 2100)
+      case 'espreguica': return cena([{ em: 0, cara: 'bocejo', pose: 'espreguica', anima: 'espreguica' }], 1400)
+      case 'coca': return cena([{ em: 0, cara: 'pensando', pose: 'coca', yaw: 0.25, fala: tx('Hmm...') }], 1600)
+      case 'le': return cena([{ em: 0, cara: 'pensando', yaw: 0.85, pitch: -0.05 }], 1700)
+      case 'acena': return cena([{ em: 0, cara: 'oi', pose: 'aceno', yaw: -0.45 }], 1500)
+    }
   }
 
   // ---------- o ponteiro ----------
@@ -717,7 +1171,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     while (s.hist.length > 12 || (s.hist.length && agora - s.hist[0].t > 200)) s.hist.shift()
   }
 
-  const apertou = (e: PEvent, solto: boolean) => {
+  const apertou = (e: PEvent, foraDeCasa: boolean) => {
     const s = m.current
     if (e.button !== 0 || travado) return
     e.preventDefault()
@@ -728,54 +1182,46 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     s.inicio = { x: e.clientX, y: e.clientY }
     s.apertouEm = performance.now()
     s.segurando = true
-    if (solto) {
-      // pegou de novo no ar, no chão ou escalando
+    if (foraDeCasa) {
       if (parado()) return
+      // pegou de novo: a reação depende do que ele estava fazendo
+      const antes = s.fase, chegada = s.voo?.chegada
       pegar()
-      falar(sorteia([tx('Ei!'), tx('De novo não!'), tx('Me solta!')]), 1100)
-      setCara('furioso')
+      if (antes === 'caindo' && !s.noChao) { falar(tx('Ufa, me pegou!'), 1300); mudar('raiva', -0.15); mudar('afeto', 0.1); mostrar('aliviado', 700) }
+      else if (antes === 'escalando' || antes === 'andando') { falar(tx('Ei! Eu tava quase lá!'), 1400); mudar('raiva', 0.2); mostrar('furioso', 900) }
+      else if (antes === 'voltando' && chegada === 'bravo') { falar(tx('ME SOLTA!'), 1300); mudar('raiva', 0.3); mostrar('furioso', 900) }
+      else if (antes === 'chao') { falar(tx('Me deixa levantar!'), 1300); mudar('raiva', 0.15); mostrar('irritado', 900) }
+      else { falar(sorteia([tx('Ei!'), tx('De novo não!'), tx('Me solta!')]), 1100); mostrar('furioso', 700) }
       return
     }
     if (s.dormindo) acordar()
-    // segurou sem mexer: ele se assusta ("o que você vai fazer?")
-    depois(480, () => { if (m.current.segurando && m.current.fase === 'casa') { setCara('assustado'); s.reagindo = true } })
-  }
-
-  const cocegas = () => {
-    const s = m.current
-    const agora = Date.now()
-    s.cliques = [...s.cliques.filter((t) => agora - t < 3500), agora]
-    const n = s.cliques.length
-    if (n >= 7) cena([{ em: 0, cara: 'furioso', anima: 'bufa', fala: tx('Chega!'), efeito: 'vapor' }, { em: 1800, tira: 'vapor' }], 2200)
-    else if (n >= 4) cena([{ em: 0, cara: 'irritado', anima: 'treme', fala: tx('Para com isso!') }], 1400)
-    else cena([{ em: 0, cara: 'cocegas', anima: 'ri', fala: n === 1 ? tx('Hihi!') : undefined }], 1000)
-  }
-
-  const acordar = () => {
-    const s = m.current
-    if (!s.dormindo) return
-    s.dormindo = false
-    tirar('zzz')
-    cena([{ em: 0, cara: 'assustado', anima: 'susto', fala: tx('Hã?!') }, { em: 900, cara: 'piscadela', anima: '' }], 1600)
+    // segurou sem arrastar: primeiro desconfia, depois relaxa (carinho de quem segura)
+    depois(500, () => { const t = m.current; if (t.segurando && t.fase === 'casa') mostrar('desconfiado', 700) })
+    depois(1100, () => { const t = m.current; if (t.segurando && t.fase === 'casa') iniciarCarinho(true) })
   }
 
   useEffect(() => {
     const mexeu = (e: PointerEvent) => {
       const s = m.current
       s.ultimaAtividade = Date.now()
-      if (s.dormindo) acordar()
-      if (!s.segurando || e.pointerId !== s.idPonteiro) return
+      if (s.dormindo && !s.carinho.ativo) acordar()
+      if (!s.segurando) {
+        s.ponteiro = { x: e.clientX, y: e.clientY }
+        if (s.fase === 'casa' && e.pointerType === 'mouse') reparar(e)
+        return
+      }
+      if (e.pointerId !== s.idPonteiro) return
       anotar(e)
       if (s.fase === 'casa' && !parado() && Math.hypot(e.clientX - s.inicio.x, e.clientY - s.inicio.y) > 6) {
         limpar()
-        s.reagindo = true
+        if (s.carinho.ativo) terminarCarinho()
+        s.cena = false
         setFase('puxando')
-        setCara('esforco')
-        setPose('livre')
-        setOlharDeLado(false)
+        mostrar('esforco', 200)
         tirar('zzz')
+        s.dormindo = false
         document.documentElement.classList.add('ka-arrastando')
-        ligarMotor()
+        acordarMotor()
       }
       if (s.fase === 'puxando' || s.fase === 'preso') e.preventDefault()
     }
@@ -787,22 +1233,41 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       if (s.fase === 'preso') return soltar()
       if (s.fase === 'puxando') {
         // não puxou o bastante: volta para o lugar com um "boing", bravo
-        cancelAnimationFrame(s.raf)
-        s.raf = 0
         if (corpoCasa.current.giro) corpoCasa.current.giro.style.transform = ''
+        s.pose = 'nenhum'
         setFase('casa')
-        setPose('nenhum')
-        cena([{ em: 0, cara: 'irritado', anima: 'boing', fala: tx('Hmpf!') }], 1500)
+        s.offY.v = R0 * 4
+        tranco(-0.35, 90)
+        mudar('raiva', 0.1)
+        cena([{ em: 0, cara: 'irritado', fala: tx('Hmpf!') }], 1300)
         return
       }
-      if (s.fase === 'casa') cocegas()
+      if (s.fase === 'casa') {
+        if (s.carinho.toque && s.carinho.ativo) return terminarCarinho()
+        limpar()
+        if (performance.now() - s.apertouEm < 450) cutucar(e.clientX, e.clientY)
+        else s.caraAte = 0
+      }
     }
     const tecla = (e: KeyboardEvent) => {
       m.current.ultimaAtividade = Date.now()
       if (m.current.dormindo) acordar()
       if (e.key === 'Escape' && m.current.fase === 'preso') { m.current.segurando = false; document.documentElement.classList.remove('ka-arrastando'); soltar() }
     }
-    const rolou = () => { m.current.ultimaAtividade = Date.now() }
+    /** Rolar rápido: em casa, ele se segura nas bordas do lugar ("Calma!"). */
+    const rolou = () => {
+      const s = m.current
+      s.ultimaAtividade = Date.now()
+      const agora = performance.now(), y = scrollY
+      const vel = Math.abs(y - s.scrollY) / Math.max(0.016, (agora - s.scrollT) / 1000)
+      s.scrollY = y; s.scrollT = agora
+      if (s.fase !== 'casa' || s.cena || parado() || agora < s.scrollCalmaAte || vel < 2200) return
+      const r = casa.current?.getBoundingClientRect()
+      if (!r || r.bottom < 0 || r.top > innerHeight) return
+      s.scrollCalmaAte = agora + 5000
+      tranco(0.25, 90)
+      cena([{ em: 0, cara: 'assustado', pose: 'segura', fala: tx('Calma!') }, { em: 1100, cara: 'aliviado', caraMs: 500 }], 1600)
+    }
     window.addEventListener('pointermove', mexeu, { passive: false })
     window.addEventListener('pointerup', largou)
     window.addEventListener('pointercancel', largou)
@@ -817,7 +1282,44 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ---------- a vida em casa: chegar, cochilar, a aba voltar ----------
+  /** O ponteiro solto pela tela, em casa: ele se assusta se vier rápido demais e fica tonto se rodar em volta dele. */
+  const reparar = (e: PointerEvent) => {
+    const s = m.current
+    if (parado()) return
+    const o = centroNaTela()
+    const dx = e.clientX - o.x, dy = e.clientY - o.y, d = Math.hypot(dx, dy)
+    const agora = performance.now()
+    // vindo rápido na direção dele: se encolhe
+    const h = s.hist
+    s.hist = [...h.filter((p) => agora - p.t < 120), { t: agora, x: e.clientX, y: e.clientY }]
+    if (d < 150 && !s.sobre && agora > s.sustoAte && s.hist.length > 2) {
+      const a = s.hist[0], dA = Math.hypot(a.x - o.x, a.y - o.y)
+      const radial = (dA - d) / Math.max(0.016, (agora - a.t) / 1000)
+      if (radial > 1600) {
+        s.sustoAte = agora + 3000
+        s.offY.v += R0 * 6
+        tranco(-0.3, 90)
+        cena([{ em: 0, cara: 'assustado', fala: tx('Opa!') }], 600)
+      }
+    }
+    // rodando em volta dele: os olhos seguem e ele fica tonto
+    if (d < 230 && d > R0 * 1.2) {
+      const ang = Math.atan2(dy, dx)
+      let da = ang - s.circ.ang
+      if (da > Math.PI) da -= Math.PI * 2
+      if (da < -Math.PI) da += Math.PI * 2
+      s.circ.ang = ang
+      if (Math.abs(da) < 1) s.circ.acum += da
+      if (Math.abs(s.circ.acum) > Math.PI * 2.5) {
+        s.circ.acum = 0
+        mudar('tontura', 0.45)
+        acordarMotor()
+        if (!s.circ.falou) { s.circ.falou = true; falar(tx('Para de rodar!'), 1400) }
+      }
+    } else s.circ.acum *= 0.9
+  }
+
+  // ---------- a vida em casa: chegar, cochilar, a aba voltar, o tempo passar ----------
   useEffect(() => {
     let t = 0
     const tentar = (n = 0) => {
@@ -825,15 +1327,27 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       if (!travado && !parado() && m.current.fase === 'casa') cumprimentar()
     }
     t = window.setTimeout(() => tentar(), 650)
-    const sono = window.setInterval(() => {
-      const s = m.current
-      if (s.fase !== 'casa' || s.reagindo || s.dormindo || s.segurando || document.hidden) return
-      if (Date.now() - s.ultimaAtividade > 45000) {
+    m.current.proximaVariedade = performance.now() + 20000 + Math.random() * 15000
+    // com o motor parado, o tempo passa assim (o que ele sente, a cara, o sono, as manias)
+    const vida = window.setInterval(() => {
+      const s = m.current, agora = performance.now()
+      if (s.raf) return
+      envelhecer(agora)
+      atualizarCara(agora)
+      if (s.fase !== 'casa' || document.hidden) return
+      if (s.tonto) return acordarMotor()
+      if (s.cena || s.segurando || s.carinho.ativo || s.dormindo) return
+      const parada = Date.now() - s.ultimaAtividade
+      if (parada > (s.sente.cansaco > 0.4 ? 20000 : 45000)) {
         s.dormindo = true
-        setCara('dormindo')
         efeito('zzz')
+        return
       }
-    }, 2000)
+      if (agora > s.proximaVariedade && parada < 60000 && !parado()) {
+        s.proximaVariedade = agora + 18000 + Math.random() * 17000
+        variedade()
+      }
+    }, 500)
     const visivel = () => {
       const s = m.current
       if (document.hidden) { s.escondidoEm = Date.now(); return }
@@ -841,13 +1355,13 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       if (s.fase === 'casa' && s.escondidoEm && Date.now() - s.escondidoEm > 8000 && !parado()) {
         s.dormindo = false
         tirar('zzz')
-        cena([{ em: 0, cara: 'surpreso' }, { em: 450, cara: 'oi', pose: 'aceno', anima: 'quica', fala: tx('Você voltou!') }], 2300)
+        cena([{ em: 0, cara: 'surpreso', caraMs: 450 }, { em: 450, cara: 'oi', pose: 'aceno', yaw: -0.45, anima: 'quica', fala: tx('Você voltou!') }], 2300)
       }
     }
     document.addEventListener('visibilitychange', visivel)
     return () => {
       window.clearTimeout(t)
-      window.clearInterval(sono)
+      window.clearInterval(vida)
       document.removeEventListener('visibilitychange', visivel)
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -865,12 +1379,12 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   }, [])
 
   const fora = fase !== 'casa' && fase !== 'puxando'
-  const corpo = (refs: CorpoRefs, raio: number, solto: boolean) => (
-    <Corpo refs={refs} raio={raio} humor={humor} careta={cara} pose={pose} anima={solto || fase === 'casa' ? anima : ''} efeitos={efeitos}
-      fala={fala} olhar={olharDeLado ? [-9, 1] : null} solto={solto} rotulo={solto ? undefined : rotulo}
-      aoApertar={(e) => apertou(e, solto)}
-      aoEntrar={() => { m.current.sobre = true; if (m.current.fase === 'casa' && !m.current.reagindo && !m.current.dormindo) { setCara('desconfiado'); depois(2400, () => { if (m.current.sobre && m.current.fase === 'casa' && !m.current.reagindo) setCara('envergonhado') }) } }}
-      aoSair={() => { m.current.sobre = false; if (m.current.fase === 'casa' && !m.current.reagindo && !m.current.dormindo) setCara(null) }} />
+  const corpo = (refs: CorpoRefs, raioDoCorpo: number, soltoAgora: boolean) => (
+    <Corpo refs={refs} raio={raioDoCorpo} humor={humor} careta={cara} anima={soltoAgora || fase === 'casa' ? anima : ''} efeitos={efeitos}
+      marcas={marcas} fala={fala} solto={soltoAgora} rotulo={soltoAgora ? undefined : rotulo}
+      aoApertar={(e) => apertou(e, soltoAgora)} aoMexer={passouPorCima} aoPular={pular}
+      aoEntrar={() => { const s = m.current; s.sobre = true; s.sobreDesde = performance.now(); acordarMotor() }}
+      aoSair={() => { m.current.sobre = false }} />
   )
 
   return (
@@ -891,20 +1405,21 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   )
 }
 
-/** O Kairo com braços, efeitos e balão: o mesmo desenho em casa e solto pela página. */
-function Corpo({ refs, raio, humor, careta, pose, anima, efeitos, fala, olhar, solto, rotulo, aoApertar, aoEntrar, aoSair }: {
+/** O Kairo com braços, marcas, efeitos e balão: o mesmo desenho em casa e solto pela página. */
+function Corpo({ refs, raio, humor, careta, anima, efeitos, marcas, fala, solto, rotulo, aoApertar, aoMexer, aoPular, aoEntrar, aoSair }: {
   refs: CorpoRefs
   raio: number
   humor: Humor
   careta: Careta | null
-  pose: Pose
   anima: string
   efeitos: Efeito[]
+  marcas: { galos: number; curativos: number }
   fala: { t: string; k: number } | null
-  olhar: [number, number] | null
   solto: boolean
   rotulo?: string
   aoApertar: (e: PEvent) => void
+  aoMexer: (e: PEvent) => void
+  aoPular: () => void
   aoEntrar: () => void
   aoSair: () => void
 }) {
@@ -912,64 +1427,55 @@ function Corpo({ refs, raio, humor, careta, pose, anima, efeitos, fala, olhar, s
   const raiz = useRef<HTMLSpanElement>(null)
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   const tem = (e: Efeito) => efeitos.includes(e)
-  const j = jeito()
-  // as poses paradas (em casa); a "livre" é desenhada pela física a cada quadro
-  const fixo = (s: [number, number], h: [number, number], curva: number, lado: number) =>
-    formaDoBraco(j, { x: s[0], y: s[1] }, { x: h[0], y: h[1] }, curva, r, lado)
-  const poses: Record<'aceno' | 'cruzados', { esq: ReturnType<typeof fixo>; dir: ReturnType<typeof fixo> }> = {
-    // acenando: o esquerdo solto do lado, o direito para cima (saindo de trás do corpo)
-    aceno: { esq: fixo([-r * 0.45, r * 0.3], [-r * 1.2, r * 0.85], r * 0.18, -1), dir: fixo([r * 0.4, -r * 0.3], [r * 1.35, -r * 1.05], -r * 0.25, 1) },
-    // cruzados na frente, embaixo da boca (para o bico de emburrado aparecer), saindo dos lados
-    cruzados: { esq: fixo([-r * 0.9, r * 0.42], [r * 0.42, r * 0.8], -r * 0.3, -1), dir: fixo([r * 0.9, r * 0.36], [-r * 0.38, r * 0.68], r * 0.3, 1) },
-  }
-  const p = pose === 'aceno' || pose === 'cruzados' ? poses[pose] : null
   const umBraco = (lado: 'esq' | 'dir') => {
-    const f = p?.[lado]
     const b = refs[lado]
     return (
-      <g className={`ka-braco-${lado}`}>
-        <path ref={(el) => { b.forma = el }} className="ka-braco" d={f?.d} fill={`url(#${id}${j})`} />
-        <path ref={(el) => { b.brilho = el }} className="ka-braco-brilho" d={f?.brilho} />
-      </g>
+      <svg ref={(el) => { b.svg = el }} className="ka-bracos" data-lado={lado} viewBox={`${-r * 2} ${-r * 2} ${r * 4} ${r * 4}`} aria-hidden="true">
+        <defs>
+          <linearGradient ref={(el) => { b.grad = el }} id={`${id}${lado}g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" />
+          </linearGradient>
+          <mask id={`${id}${lado}m`} maskUnits="userSpaceOnUse" x={-r * 2} y={-r * 2} width={r * 4} height={r * 4}>
+            <rect x={-r * 2} y={-r * 2} width={r * 4} height={r * 4} fill={`url(#${id}${lado}g)`} />
+          </mask>
+        </defs>
+        <g mask={`url(#${id}${lado}m)`}>
+          <path ref={(el) => { b.forma = el }} className="ka-braco" fill={`url(#${id}vidro)`} />
+          <path ref={(el) => { b.brilho = el }} className="ka-braco-brilho" />
+        </g>
+      </svg>
     )
   }
   return (
-    <span ref={raiz} className={`ka-corpo ${solto ? 'solto' : ''}`} data-pose={pose}>
-      <span className="ka-giro" ref={(el) => { refs.giro = el }}>
-        <span className={`ka-anima ${anima ? `ka-${anima}` : ''}`}
-          onPointerDown={aoApertar} onPointerEnter={(e) => e.pointerType === 'mouse' && aoEntrar()} onPointerLeave={(e) => e.pointerType === 'mouse' && aoSair()}>
-          <span ref={(el) => { refs.kairo = el?.querySelector('.kairo') ?? null }} className="ka-bola">
-            <Kairo humor={humor} careta={careta} olhar={olhar} tamanho={r * 2} vivo flutua={!solto} sombra={!solto} segue={!solto} rotulo={rotulo} />
-          </span>
-          {tem('galo') && <span className="ka-galo" aria-hidden="true" />}
-          {tem('curativo') && <span className="ka-curativo" aria-hidden="true" />}
-        </span>
-      </span>
-      <svg className="ka-bracos" data-jeito={j} viewBox={`${-r * 2} ${-r * 2} ${r * 4} ${r * 4}`} aria-hidden="true">
+    <span ref={(el) => { raiz.current = el; refs.raiz = el }} className={`ka-corpo ${solto ? 'solto' : ''}`}>
+      {/* o vidro dos braços: o azul do corpo perto do ombro, clareando para a mão */}
+      <svg className="ka-defs" aria-hidden="true" width="0" height="0">
         <defs>
-          {/* o mesmo degradê do corpo (Kairo.tsx), no mesmo lugar: o braço tem a cor do pedaço de onde sai */}
-          {/* o azul do corpo perto do ombro, clareando para a ponta como a borda de vidro dele */}
-          <radialGradient id={`${id}massinha`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r * 1.8}>
-            <stop offset="0.3" stopColor="#2440dc" /><stop offset="0.7" stopColor="#3f63f2" /><stop offset="1" stopColor="#7ea2ff" />
-          </radialGradient>
-          <radialGradient id={`${id}luvinha`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r * 1.8}>
+          <radialGradient id={`${id}vidro`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r * 1.8}>
             <stop offset="0.3" stopColor="#2a45e3" /><stop offset="0.68" stopColor="#4a70f6" /><stop offset="1" stopColor="#9db8ff" />
           </radialGradient>
-          {/* a luz da barriga: fraca perto do corpo, forte na ponta */}
-          <radialGradient id={`${id}luz`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={r * 1.9}>
-            <stop offset="0.25" stopColor="#3fd6ff" stopOpacity="0.15" /><stop offset="0.5" stopColor="#3fd6ff" stopOpacity="0.7" />
-            <stop offset="0.75" stopColor="#5ff6ff" stopOpacity="0.95" /><stop offset="1" stopColor="#b9ffe0" />
-          </radialGradient>
         </defs>
-        {umBraco('esq')}
-        {umBraco('dir')}
       </svg>
+      <span className="ka-giro" ref={(el) => { refs.giro = el }}>
+        <span className={`ka-anima ${anima ? `ka-${anima}` : ''}`}
+          onPointerDown={aoApertar} onPointerMove={aoMexer} onDoubleClick={aoPular}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && aoEntrar()} onPointerLeave={(e) => e.pointerType === 'mouse' && aoSair()}>
+          {umBraco('esq')}
+          <span ref={(el) => { refs.kairo = el?.querySelector('.kairo') ?? null }} className="ka-bola">
+            <Kairo humor={humor} careta={careta} tamanho={r * 2} vivo flutua={!solto} sombra={!solto} segue={!solto} rotulo={rotulo} />
+          </span>
+          {umBraco('dir')}
+          {Array.from({ length: marcas.galos }, (_, i) => <span key={`g${i}`} className="ka-galo" data-i={i} aria-hidden="true" />)}
+          {Array.from({ length: marcas.curativos }, (_, i) => <span key={`c${i}`} className="ka-curativo" data-i={i} aria-hidden="true" />)}
+        </span>
+      </span>
       <span className="ka-efeitos" aria-hidden="true">
         {tem('estrelas') && <span className="ka-estrelas"><i /><i /><i /></span>}
         {tem('vapor') && <span className="ka-vapor"><i /><i /><i /><i /></span>}
         {tem('zzz') && <span className="ka-zzz"><i>z</i><i>z</i><i>Z</i></span>}
         {tem('poeira') && <span className="ka-poeira"><i /><i /><i /><i /><i /></span>}
         {tem('pow') && <span className="ka-pow"><i /><i /><i /><i /><i /><i /></span>}
+        {tem('coracoes') && <span className="ka-coracoes"><i /><i /><i /></span>}
       </span>
       {/* em casa, o balão fica por cima da barra do topo (que cobriria o que sai acima dele) */}
       {fala && (solto ? <span key={fala.k} className="ka-fala" role="status">{fala.t}</span> : <FalaPorCima key={fala.k} ancora={raiz} texto={fala.t} />)}

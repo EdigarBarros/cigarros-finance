@@ -21,12 +21,13 @@ export type Careta = Humor | 'piscadela' | 'surpreso' | 'fechado'
   // as caretas de desenho animado do Kairo que se arranca do topo (components/KairoArrancavel.tsx)
   | 'irritado' | 'furioso' | 'emburrado' | 'esforco' | 'tonto' | 'zonzo' | 'atordoado' | 'assustado' | 'gritando'
   | 'curioso' | 'desconfiado' | 'cocegas' | 'envergonhado' | 'dormindo' | 'aliviado' | 'sacudindo' | 'oi'
-type JeitoDoOlho = 'aberto' | 'feliz' | 'fechado' | 'ponto' | 'xis' | 'espiral' | 'maior' | 'menor' | 'bola' | 'meio'
+  | 'carinho' | 'apaixonado' | 'dor' | 'chorando' | 'enjoado' | 'cansado' | 'boop' | 'bocejo'
+type JeitoDoOlho = 'aberto' | 'feliz' | 'fechado' | 'ponto' | 'xis' | 'espiral' | 'maior' | 'menor' | 'bola' | 'meio' | 'coracao'
 type Boca = 'nenhuma' | 'sorriso' | 'riso' | 'o' | 'grito' | 'franze' | 'zigue' | 'dentes' | 'bico'
 type Sobrancelha = 'nenhuma' | 'brava' | 'furiosa' | 'triste' | 'alta' | 'reta' | 'desconfiada'
 
 /** O rosto de cada careta: os dois olhos e, nas de desenho animado, a boca, as sobrancelhas e os detalhes. */
-interface Rosto { olhos: [JeitoDoOlho, JeitoDoOlho]; boca?: Boca; sobr?: Sobrancelha; bochecha?: boolean; gota?: boolean; veia?: boolean; vermelho?: boolean }
+interface Rosto { olhos: [JeitoDoOlho, JeitoDoOlho]; boca?: Boca; sobr?: Sobrancelha; bochecha?: boolean; gota?: boolean; veia?: boolean; vermelho?: boolean; verde?: boolean; lagrimas?: boolean }
 
 const ROSTOS: Record<Careta, Rosto> = {
   calmo: { olhos: ['aberto', 'aberto'] },
@@ -54,6 +55,14 @@ const ROSTOS: Record<Careta, Rosto> = {
   aliviado: { olhos: ['fechado', 'fechado'], boca: 'sorriso', gota: true },
   sacudindo: { olhos: ['maior', 'menor'], boca: 'zigue' },
   oi: { olhos: ['feliz', 'feliz'], boca: 'riso' },
+  carinho: { olhos: ['feliz', 'feliz'], boca: 'sorriso', bochecha: true },
+  apaixonado: { olhos: ['coracao', 'coracao'], boca: 'sorriso', bochecha: true },
+  dor: { olhos: ['maior', 'aberto'], boca: 'franze', sobr: 'triste', gota: true },
+  chorando: { olhos: ['fechado', 'fechado'], boca: 'grito', sobr: 'triste', lagrimas: true },
+  enjoado: { olhos: ['espiral', 'espiral'], boca: 'zigue', sobr: 'triste', verde: true, gota: true },
+  cansado: { olhos: ['meio', 'meio'], boca: 'o', sobr: 'triste', gota: true },
+  boop: { olhos: ['fechado', 'fechado'], boca: 'sorriso', bochecha: true },
+  bocejo: { olhos: ['fechado', 'fechado'], boca: 'grito', sobr: 'alta' },
 }
 
 export function Kairo({ humor = 'calmo', careta, olhar, tamanho = 40, vivo, flutua, segue, sombra, rotulo, className = '' }: {
@@ -118,6 +127,11 @@ export function Kairo({ humor = 'calmo', careta, olhar, tamanho = 40, vivo, flut
               <stop offset="0.6" stopColor="#ff4f6a" stopOpacity="0.55" />
               <stop offset="1" stopColor="#ff4f6a" stopOpacity="0" />
             </radialGradient>
+            {/* enjoado: um verde que sobe */}
+            <radialGradient id={g('enjoo')} cx="0.5" cy="0.7" r="0.8">
+              <stop offset="0" stopColor="#7dff6a" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#7dff6a" stopOpacity="0" />
+            </radialGradient>
             {/* a borda macia, mais clara, de vidro fosco */}
             <radialGradient id={g('borda')} cx="0.5" cy="0.5" r="0.5">
               <stop offset="0.78" stopColor="#ffffff" stopOpacity="0" />
@@ -134,8 +148,11 @@ export function Kairo({ humor = 'calmo', careta, olhar, tamanho = 40, vivo, flut
           <circle cx="50" cy="50" r="47" fill={`url(#${g('verde')})`} />
           <circle cx="50" cy="50" r="47" fill={`url(#${g('baixo')})`} />
           <circle className="k-raiva" cx="50" cy="50" r="47" fill={`url(#${g('raiva')})`} data-on={rosto.vermelho ? '' : undefined} />
+          <circle className="k-enjoo" cx="50" cy="50" r="47" fill={`url(#${g('enjoo')})`} data-on={rosto.verde ? '' : undefined} />
           <circle cx="50" cy="50" r="47" fill={`url(#${g('borda')})`} />
-          <ellipse cx="40" cy="22" rx="26" ry="13" transform="rotate(-18 40 22)" fill={`url(#${g('brilho')})`} />
+          <ellipse className="k-reflexo" cx="40" cy="22" rx="26" ry="13" transform="rotate(-18 40 22)" fill={`url(#${g('brilho')})`} />
+          {/* o rosto em 3D: quando ele gira (--yx, --yy, --ys, --ps, --ro, do KairoArrancavel), o rosto anda pela esfera e some de costas */}
+          <g className="k-rosto">
           <g className="k-olhos">
             <g className="k-bochechas" data-on={rosto.bochecha ? '' : undefined}>
               <ellipse cx="29" cy="62" rx="7" ry="4" /><ellipse cx="71" cy="62" rx="7" ry="4" />
@@ -147,6 +164,10 @@ export function Kairo({ humor = 'calmo', careta, olhar, tamanho = 40, vivo, flut
             <Olho jeito={esq} x={40} lado="esq" />
             <Olho jeito={dir} x={60} lado="dir" />
             <BocaDoKairo boca={rosto.boca ?? 'nenhuma'} />
+            <g className="k-lagrimas" data-on={rosto.lagrimas ? '' : undefined}>
+              <path d="M36 56 q-2 8 -1 16 q1 6 3 10" /><path d="M64 56 q2 8 1 16 q-1 6 -3 10" />
+            </g>
+          </g>
           </g>
           <path className="k-gota" data-on={rosto.gota ? '' : undefined} d="M80 22 C80 22 74 31 74 35 a6 6 0 0 0 12 0 C86 31 80 22 80 22Z" />
           <g className="k-veia" data-on={rosto.veia ? '' : undefined} transform="translate(77 20)">
@@ -171,6 +192,7 @@ function Olho({ jeito, x, lado }: { jeito: JeitoDoOlho; x: number; lado: 'esq' |
       <path className="k-xis k-extra" d={`M${x - 5} ${46} L${x + 5} ${56} M${x + 5} ${46} L${x - 5} ${56}`} />
       <path className="k-espiral k-extra" d={`M${x} ${51} m0 -1 a1.2 1.2 0 1 1 -1.2 1.4 a2.6 2.6 0 1 1 3.4 2.4 a4.2 4.2 0 1 1 -6.2 -4.6 a6 6 0 1 1 9.4 2`} />
       <path className="k-chevron k-extra" d={lado === 'esq' ? `M${x - 4.5} ${45} L${x + 4} ${51} L${x - 4.5} ${57}` : `M${x + 4.5} ${45} L${x - 4} ${51} L${x + 4.5} ${57}`} />
+      <path className="k-coracao k-extra" d={`M${x} ${57} C${x - 9} ${51} ${x - 7} ${43} ${x - 3} ${44} C${x - 1} ${44.4} ${x} ${46} ${x} ${47} C${x} ${46} ${x + 1} ${44.4} ${x + 3} ${44} C${x + 7} ${43} ${x + 9} ${51} ${x} ${57}Z`} />
       <g className="k-bola k-extra">
         <circle cx={x} cy={51} r={7.6} fill="#fff" />
         <circle className="k-pupila" cx={x} cy={52} r={3.4} fill="#0d1652" />
