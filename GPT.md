@@ -2798,3 +2798,24 @@ num `aria-live="polite"`. Topo do Kairo (computador e celular): "pensando" só a
 fim, um título só, nada `inert` no fim e depois de Pular, Kairo sem cara de "pensando", reduzidas abrindo no estado final).
 Contraprova: sem o `inert`, o item do Tab falha focando "Planejar o mês", como no relatório. `testar-movel.cjs` 379 OK,
 `testar-consultor-que-aprende.cjs` 38 OK. Sem teste no app Android nativo.
+
+### 03/12/2026 — Claude — Análise do período redesenhada (mais visual, com desenhos e animações)
+
+**Pedido do dono.** Redesenhar a análise do período (foto do tema escuro, "De 1 a 3 de dezembro"): mais visual e mais
+visível, com desenhos e animações.
+
+**Mudança.** `lib/periodo.ts`: `serie` (dia a dia, do primeiro dia ao último contado: entrou e gastou; a compra no cartão no
+dia da compra). `AnaliseDoPeriodo.tsx`: o Kairo no topo com a cara do resultado; `Balanca` (SVG: o braço pende para o lado
+mais pesado, de 3 a 14 graus, balança antes de parar; as moedas caem uma a uma); números com `Numero` (contam até o valor),
+barrinha conta × cartão e medidor do que sobrou; `Ritmo` (uma barra por dia, por mês acima de 62 dias; pico com valor, linha
+da média, ponto verde onde entrou dinheiro); `Rosca` (5 maiores + "Outros", total no meio, fatias se desenham);
+`AntesEAgora` (barras entrou/gastou antes e agora, selo de quanto o gasto mudou); achados em cartões coloridos em duas
+colunas. `periodo.css` refeito (container queries: o painel do computador tem ~750 px; a 620 px a balança vai para cima; a
+520 px, dois números por linha). Cuidado: a barrinha usava a classe `cartao` (a do cartão global) e virava uma bolha; agora
+`na-conta`/`no-cartao`. 10 textos novos com `en`/`es`.
+
+**Validação.** tsc, lint, build. Painel 70/70 (o caso "período" ganhou 4 conferências da `serie`). `testar-periodo.cjs` 38/38
+(novos: a balança pende para o lado certo, 36 barras com um pico, rosca e Kairo, antes e agora, 12 barras no ano; espera a
+contagem dos números). Fotos no computador (claro e escuro) e no celular 390 sem rolagem de lado. Animações reduzidas: braço
+já inclinado, moedas visíveis, fatias desenhadas, números finais. O app Android não recebe isso sozinho (precisa de versão
+nova).

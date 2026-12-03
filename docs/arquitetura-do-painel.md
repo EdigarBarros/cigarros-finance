@@ -240,6 +240,13 @@ dias sem gasto, dia mais caro, cartão, dívidas novas pelo saldo mais antigo, e
 recebeu de volta, guardou, marcado; da leitura do Cairo, mês com bem menos saídas que o normal e fatura lançada também como
 saída) e "Para onde foi" (5 maiores categorias). Testes: `scripts/painel/casos.ts` ("período") e
 `scripts/app-de-demonstracao/testar-periodo.cjs`.
+Desde 03/12/2026, em desenhos: o Kairo do topo com a cara do resultado (preocupado se faltou, comemorando se sobrou 20% ou
+mais); uma balança (moedas verdes do que entrou, vermelhas do que foi gasto) que pende para o lado mais pesado, balançando antes
+de parar; os números contam até o valor, com a barrinha conta × cartão e a do quanto sobrou do que entrou; "Gasto de cada
+dia" (`serie` de `analisarPeriodo`: uma barra por dia, ou por mês acima de 62 dias, com o dia mais caro, a linha da média e um
+ponto verde nos dias em que entrou dinheiro); "Para onde foi" em rosca (5 maiores e "Outros", o total no meio);
+"Comparado com os N dias antes" (barras de entrou e gastou, antes e agora, com o selo de quanto o gasto mudou) e os achados em
+cartões com a cor do que dizem. Com animações reduzidas, tudo já aparece no estado final.
 
 **Comparado com o mês anterior** (`lib/comparacao.ts`, `components/ComparacaoMes.tsx`, equilibrado e detalhado): no mês
 de hoje, do dia 1 até hoje contra o mesmo intervalo do mês anterior (num mês mais curto, até o último dia dele); num mês que

@@ -1617,6 +1617,11 @@ export const CASOS: Caso[] = [
       perto('média por dia (2500 / 10)', a.mediaPorDia, 250)
       igual('dias sem gasto: 10 dias, gasto em 6, 7, 10 e 12', a.diasSemGasto, 6)
       igual('sem comparação: o período não passou inteiro', a.anterior, null)
+      // dia a dia: do dia 5 até hoje (14), a compra no cartão no dia da compra, o agendado fora
+      igual('série: 10 dias, do primeiro ao último contado', [a.serie.length, a.serie[0].data, a.serie[9].data], [10, '2026-11-05', '2026-11-14'])
+      igual('série: entrou só o salário, no dia 5', a.serie.filter((d) => d.entrou).map((d) => [d.data, d.entrou]), [['2026-11-05', 3000]])
+      igual('série: gastos de cada dia', a.serie.filter((d) => d.gastou).map((d) => [d.data, d.gastou]), [['2026-11-06', 400], ['2026-11-07', 600], ['2026-11-10', 1200], ['2026-11-12', 300]])
+      perto('série: a soma dos dias é o gasto', a.serie.reduce((x, d) => x + d.gastou, 0), a.gastou)
     },
   },
   {
@@ -1631,7 +1636,7 @@ export const CASOS: Caso[] = [
       perto('guardou da renda (700 de 1000)', a.guardouDaRenda, 0.7)
       igual('fora do carregado: sem comparação', analisarPeriodo({ ...base, de: '2026-11-08', ate: '2026-11-14', cobertoDesde: '2026-11-05' }).anterior, null)
       const futuro = analisarPeriodo({ ...base, de: '2026-11-20', ate: '2026-11-25' })
-      igual('período todo no futuro: nada contado', [futuro.ateContado, futuro.gastou, futuro.diasContados], [null, 0, 0])
+      igual('período todo no futuro: nada contado', [futuro.ateContado, futuro.gastou, futuro.diasContados, futuro.serie.length], [null, 0, 0, 0])
     },
   },
   {

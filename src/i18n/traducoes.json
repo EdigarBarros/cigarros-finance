@@ -20082,5 +20082,45 @@
   "{0} subiu de {1} para {2} desde que você salvou o plano. O plano acompanhou: a diferença sai do mesmo dinheiro.": {
     "en": "{0} went up from {1} to {2} since you saved the plan. The plan followed: the difference comes from the same money.",
     "es": "{0} subió de {1} a {2} desde que guardaste el plan. El plan acompañó: la diferencia sale del mismo dinero."
+  },
+  "Gasto de cada mês": {
+    "en": "Spending each month",
+    "es": "Gasto de cada mes"
+  },
+  "Gasto de cada dia": {
+    "en": "Spending each day",
+    "es": "Gasto de cada día"
+  },
+  "Média: {0} por dia": {
+    "en": "Average: {0} a day",
+    "es": "Promedio: {0} por día"
+  },
+  "Dia sem gasto": {
+    "en": "Day with no spending",
+    "es": "Día sin gastos"
+  },
+  "O mais caro: {0}, {1}": {
+    "en": "The most expensive: {0}, {1}",
+    "es": "El más caro: {0}, {1}"
+  },
+  "gasto no total": {
+    "en": "spent in total",
+    "es": "gastado en total"
+  },
+  "Comparado com os {0} dias antes": {
+    "en": "Compared with the {0} days before",
+    "es": "Comparado con los {0} días anteriores"
+  },
+  "Gasto quase igual": {
+    "en": "Spending about the same",
+    "es": "Gasto casi igual"
+  },
+  "Gasto {0} maior": {
+    "en": "Spending {0} higher",
+    "es": "Gasto {0} mayor"
+  },
+  "Gasto {0} menor": {
+    "en": "Spending {0} lower",
+    "es": "Gasto {0} menor"
   }
 }
