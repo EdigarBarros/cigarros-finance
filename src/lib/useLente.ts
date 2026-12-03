@@ -61,14 +61,21 @@ export function useLente(ref: RefObject<HTMLElement | null>, seletor: string, ch
     return () => { caixa.removeEventListener('pointerdown', apertou); window.clearTimeout(volta) }
   }, [ref, seletor, alvos]) // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    const caixa = ref.current
-    if (!caixa) return
-    const medir = () => ir(caixa.querySelector<HTMLElement>(seletor))
-    medir()
-    let quadro = 0
-    const ro = new ResizeObserver(() => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(medir) })
-    ro.observe(caixa)
-    return () => { cancelAnimationFrame(quadro); ro.disconnect() }
+    let quadro = 0, tentativas = 0
+    let ro: ResizeObserver | null = null
+    // A lente costuma ficar dentro da própria caixa (`LenteDe`): o React roda este efeito antes de ligar o `ref` da caixa,
+    // que é a mãe. Sem a caixa ainda, tenta de novo no quadro seguinte; antes, a lente só aparecia no primeiro clique (e
+    // surgia no lugar, sem deslizar), como na lista das Configurações.
+    const ligar = () => {
+      const caixa = ref.current
+      if (!caixa) { if (tentativas++ < 10) quadro = requestAnimationFrame(ligar); return }
+      const medir = () => ir(caixa.querySelector<HTMLElement>(seletor))
+      medir()
+      ro = new ResizeObserver(() => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(medir) })
+      ro.observe(caixa)
+    }
+    ligar()
+    return () => { cancelAnimationFrame(quadro); ro?.disconnect() }
   }, [ref, seletor, chave])
   return lente
 }
