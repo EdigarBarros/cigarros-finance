@@ -77,7 +77,7 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
       <HeroDeslizante paginas={paginas} aoMudar={(p) => aoMudarTom(p.tom)} />
       <BotoesDeAcao acoes={acoes} />
       {!c.contaNova && <div className="an-kairo-faixa">
-        <Kairo humor={obra.fase !== 'parada' ? 'pensando' : humor} tamanho={46} vivo flutua />
+        <Kairo humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor} tamanho={46} vivo flutua />
         <span>
           <KairoMarca sub={false} />
           <small>{c.contaNova ? tx('Ele começa a pensar no primeiro lançamento.') : a.resumo[0] ?? tx('Estou de olho nos seus números.')}</small>

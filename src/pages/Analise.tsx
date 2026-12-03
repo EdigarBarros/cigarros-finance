@@ -65,7 +65,7 @@ export function Analise(c: Ctx) {
     <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} ${movimento === 'reduzido' ? 'parado' : ''}`}>
       {obra.camada}
       <header className="pagina-topo an-cabecalho">
-        <CabecalhoDoKairo humor={obra.fase !== 'parada' ? 'pensando' : humor}
+        <CabecalhoDoKairo humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor}
           sub={nivel === 'simples' ? tx('O que importa hoje, num olhar.') : tx('Uma tela montada para você, refeita a cada lançamento.')} />
         <BotaoAtualizar obra={obra} />
       </header>
@@ -314,10 +314,11 @@ export function OQueMudou({ reanalise, desdeAVisita, max, fase }: { reanalise: C
   const mostradas = lista.slice(0, max)
   const resto = lista.length - mostradas.length
   return (
-    <section className={`cartao an-mudou ${aoVivo ? 'ao-vivo' : ''} ${refazendo ? 'refazendo' : ''}`} aria-label={aoVivo ? tx('Refiz sua tela') : tx('O que mudou')}>
+    <section className={`cartao an-mudou ${aoVivo ? 'ao-vivo' : ''} ${refazendo ? 'refazendo' : ''}`} aria-label={refazendo ? tx('Refazendo sua tela…') : aoVivo ? tx('Refiz sua tela') : tx('O que mudou')}>
       <header className="an-mudou-cab">
         <span className="an-mudou-selo" aria-hidden="true">{aoVivo ? <Kairo humor={refazendo ? 'pensando' : 'feliz'} tamanho={30} /> : <Icone nome="historico" tamanho={18} />}</span>
-        <span className="an-mudou-textos">
+        {/* ao vivo, a troca "Refazendo…" → "Refiz" é anunciada a quem usa leitor de tela */}
+        <span className="an-mudou-textos" aria-live={aoVivo ? 'polite' : undefined}>
           {aoVivo ? <b key={refazendo ? 'a' : 'b'} className="an-mudou-titulo">{refazendo ? tx('Refazendo sua tela…') : tx('Refiz sua tela')}</b> : <b>{tx('O que mudou')}</b>}
           <small>{quando}{lista.length > 1 && ` · ${lista.length === 1 ? tx('1 mudança') : tx('{0} mudanças', lista.length)}`}</small>
         </span>

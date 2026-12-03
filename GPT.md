@@ -2778,3 +2778,23 @@ R$ 713,45). **Resolvido:** `testar-plano-travado.cjs` falhava 6 itens porque cli
 hoje, a do Nubank) e pagava em parte a do Itaú Click; agora escolhe a do Itaú Click: 30/30. `testar-fatura-em-parte.cjs` segue
 com a falha antiga (1 item).
 
+
+### 03/12/2026 — Claude — Obra do Kairo: teclado, leitor de tela e animações reduzidas
+
+**Pedido do dono.** Resolver 7 bugs de uma verificação da animação "Refazendo sua tela…", feita na revisão `64d17f0`.
+
+**O que ainda existia.** A animação foi reescrita depois daquela revisão (a obra do Kairo, #327 a #332). Quatro bugs eram da
+montagem antiga e não existem mais: a trilha de passos cortada no celular (#6), o atraso de 1,3 s ao trocar de assunto (#3), o
+`useMontagem` (#4) e os dois títulos sobrepostos (#7; hoje o título troca por `key`, um só). Continuavam: o Tab chegava a
+botões de blocos apagados pela obra (#2; "Planejar o mês" com opacidade zero) e o cartão do topo se chamava "Refiz sua tela"
+para o leitor de tela durante a obra, sem anunciar o fim (#5). Restos menores: com animações reduzidas, o primeiro quadro
+ainda mostrava "Refazendo sua tela…" e o Kairo pensando (#1); o Kairo do topo reaparecia com cara de "pensando" ~0,4 s (#4).
+
+**Mudança.** `ObraDoKairo.tsx`: bloco apagado fica `inert` até reaparecer (volta ao que era ao mostrar, ao Pular e no fim);
+sem movimento e sem busca, a obra já nasce na fase `pronta`. `Analise.tsx`: o rótulo do cartão segue a fase e o título fica
+num `aria-live="polite"`. Topo do Kairo (computador e celular): "pensando" só até a fase `pronta`.
+
+**Validação.** tsc, lint, build. `testar-obra-do-kairo.cjs` 58/58, com 9 itens novos (Tab durante a obra, rótulo durante e no
+fim, um título só, nada `inert` no fim e depois de Pular, Kairo sem cara de "pensando", reduzidas abrindo no estado final).
+Contraprova: sem o `inert`, o item do Tab falha focando "Planejar o mês", como no relatório. `testar-movel.cjs` 379 OK,
+`testar-consultor-que-aprende.cjs` 38 OK. Sem teste no app Android nativo.

@@ -81,6 +81,33 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
       const comAbertura = await p.evaluate(() => document.documentElement.hasAttribute('data-abertura'))
       const kairoAtrasDaAbertura = comAbertura && await p.evaluate(() => Boolean(document.querySelector('.obra-kairo.visivel')))
       ok(!kairoAtrasDaAbertura, 'computador: a obra espera a abertura do app sair')
+      // no começo da obra: o cartão do topo diz (e anuncia) que está refazendo, e o Tab não cai em bloco apagado
+      await p.waitForSelector('.an-mudou.ao-vivo.refazendo', { timeout: 8000 })
+      const inicio = await p.evaluate(() => {
+        const s = document.querySelector('.an-mudou.ao-vivo')
+        return { rotulo: s.getAttribute('aria-label'), vivo: s.querySelector('.an-mudou-textos').getAttribute('aria-live') }
+      })
+      ok(inicio.rotulo === 'Refazendo sua tela…' && inicio.vivo === 'polite', `computador: durante a obra, o leitor de tela ouve "Refazendo sua tela…" (${JSON.stringify(inicio)})`)
+      // a partir do título do cabeçalho (o Atualizar fica desabilitado durante a obra e não recebe foco)
+      await p.evaluate(() => { const h = document.querySelector('.an-cabecalho h1'); h.tabIndex = -1; h.focus() })
+      const focados = []
+      for (let i = 0; i < 6; i++) {
+        await p.keyboard.press('Tab')
+        focados.push(await p.evaluate(() => {
+          const el = document.activeElement
+          // apagado pela obra: algum ancestral com a animação que leva a opacidade a 0 e fica lá (fill forwards)
+          let x = el, apagado = false
+          while (x && x !== document.body) {
+            if (x.getAnimations().some((a) => a.effect?.getTiming().fill === 'forwards' && a.effect.getKeyframes().at(-1)?.opacity === '0')) apagado = true
+            x = x.parentElement
+          }
+          return { texto: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 30), apagado, inerte: !!el.closest('[inert]') }
+        }))
+      }
+      // o foco rolou a página: volta ao topo (a conferência de "dentro da janela" abaixo mede com a página parada)
+      await p.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0) })
+      const invisiveis = focados.filter((f) => f.apagado || f.inerte)
+      ok(!invisiveis.length, `computador: durante a obra, o Tab não cai em bloco apagado pela obra (${focados.map((f) => f.texto).join(' · ')})`)
       const r = await acompanhar(p)
       ok(r.viu, `computador: com mudança desde a última visita, o Kairo redesenha a tela (${r.tempo} ms)`)
       ok([...r.falas].some((f) => FAZENDO.test(f)) && r.falas.has('Pronto, tela nova!'), `computador: ele conta o que faz (${[...r.falas].join(' · ')})`)
@@ -91,6 +118,10 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
       ok(pe.apagados === 0 && pe.obra === 0, `computador: no fim, nenhum bloco ficou apagado ou cortado (${pe.apagados})`)
       ok(pe.casa === '1', 'computador: o Kairo volta para o topo da tela')
       ok(await p.locator('.an-mudou.ao-vivo').textContent().then((x) => x.includes('Refiz sua tela')), 'computador: o cartão do topo diz "Refiz sua tela"')
+      ok(await p.locator('.an-mudou.ao-vivo').getAttribute('aria-label') === 'Refiz sua tela', 'computador: no fim, o leitor de tela ouve "Refiz sua tela"')
+      ok(await p.locator('.an-mudou.ao-vivo .an-mudou-titulo').count() === 1, 'computador: um título só no cartão do topo')
+      ok(await p.evaluate(() => !document.querySelector('.analise [inert]')), 'computador: no fim, nenhum bloco ficou fora do alcance do teclado')
+      ok(await p.locator('.an-cabecalho .kairo.k-pensando').count() === 0, 'computador: no fim, o Kairo do topo sai da cara de "pensando"')
       await foto(p, 'pc-depois')
 
       // voltar à aba sem mudança nova não repete a obra
@@ -147,6 +178,7 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
       const pulado = await tudoDePe(p, '.an-cabecalho .kairo')
       ok(pulado.obra === 0 && pulado.apagados === 0 && pulado.casa === '1' && await p.locator('.obra-pular').count() === 0,
         `computador: "Pular" termina na hora, sem nada apagado e com o Kairo no lugar (${JSON.stringify(pulado)})`)
+      ok(await p.evaluate(() => !document.querySelector('.analise [inert]')), 'computador: depois de "Pular", nenhum bloco ficou fora do alcance do teclado')
       await p.locator('.an-atualizar').click()
       await esperar(p, 2200)
       await p.keyboard.press('Escape')
@@ -203,6 +235,19 @@ const tudoDePe = (p, casa) => p.evaluate((casa) => {
       await visitaAntiga(p)
       await p.reload(); await esperar(p, 3000)
       ok(await p.locator('.obra').count() === 0, 'reduzidas: sem obra, a tela aparece pronta')
+      // com algo mudado desde a última visita: o cartão do topo já abre no estado final, desde o primeiro quadro
+      await p.goto(t.url + '#/inicio'); await esperar(p, 800)
+      await visitaAntiga(p)
+      await p.reload(); await esperar(p, 300)
+      await p.evaluate(() => { location.hash = '#/analise' })
+      await p.waitForSelector('.an-mudou.ao-vivo', { timeout: 5000 })
+      const topo = await p.evaluate(() => {
+        const s = document.querySelector('.an-mudou.ao-vivo')
+        return s && { texto: s.querySelector('.an-mudou-titulo')?.textContent, titulos: s.querySelectorAll('.an-mudou-titulo').length, refazendo: s.classList.contains('refazendo'), rotulo: s.getAttribute('aria-label'), inertes: document.querySelectorAll('.analise [inert]').length }
+      })
+      ok(topo && topo.texto === 'Refiz sua tela' && topo.titulos === 1 && !topo.refazendo && topo.rotulo === 'Refiz sua tela' && topo.inertes === 0,
+        `reduzidas: o cartão do topo já abre no estado final (${JSON.stringify(topo)})`)
+      ok(await p.locator('.an-cabecalho .kairo.k-pensando').count() === 0, 'reduzidas: o Kairo do topo não fica com cara de "pensando"')
       await p.locator('.an-atualizar').click(); await esperar(p, 1500)
       const pe = await tudoDePe(p, '.an-cabecalho .kairo')
       ok(pe.apagados === 0 && await p.locator('.an-atualizar').textContent() === 'Atualizar', 'reduzidas: o Atualizar busca e volta, sem animar')
