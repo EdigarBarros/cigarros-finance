@@ -67,6 +67,11 @@
 .apd-bal-prato.dir { --y: var(--dy); }
 .apd-bal-prato { transform: translateY(var(--y)); animation: apd-prato 1.6s cubic-bezier(.3, .7, .3, 1) .2s backwards; }
 .apd-bal-bacia { stroke-width: 1.5; }
+/* o estilingue: puxar o prato para baixo e soltar (as moedas pulam e voltam empilhadas) */
+.apd-bal-fio { transform-box: view-box; }
+.apd-bal-pega { fill: transparent; cursor: grab; touch-action: none; }
+.apd-bal-pega:active { cursor: grabbing; }
+.apd-moeda { translate: 0 calc(var(--k) * var(--aperto, 0px)); }
 .apd-bal-bacia.entra { fill: color-mix(in srgb, var(--entrada) 30%, var(--superficie-2)); stroke: var(--entrada); }
 .apd-bal-bacia.sai { fill: color-mix(in srgb, var(--saida) 30%, var(--superficie-2)); stroke: var(--saida); }
 .apd-moeda { stroke-width: 1.5; transform-box: fill-box; animation: apd-moeda .5s var(--mola-salto) calc(.25s + var(--k) * 110ms) backwards; }
