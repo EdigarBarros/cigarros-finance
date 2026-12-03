@@ -247,6 +247,23 @@ dia" (`serie` de `analisarPeriodo`: uma barra por dia, ou por mês acima de 62 d
 ponto verde nos dias em que entrou dinheiro); "Para onde foi" em rosca (5 maiores e "Outros", o total no meio);
 "Comparado com os N dias antes" (barras de entrou e gastou, antes e agora, com o selo de quanto o gasto mudou) e os achados em
 cartões com a cor do que dizem. Com animações reduzidas, tudo já aparece no estado final.
+Desde 03/12/2026 (2ª versão): o Faltou tem cor própria (âmbar, `--divida`), diferente do Gastou. O gráfico virou "Dia a dia"
+(ou "Mês a mês" acima de 62 dias): barras de entrou e saiu lado a lado e a linha de "Sobrou até aqui" (âmbar abaixo de zero),
+com um painel do dia escolhido (começa no dia mais caro; setas e toque na coluna trocam) com Entrou, Saiu, o acumulado e cada
+lançamento do dia (categoria, conta fixa, parcela do cartão); no mês a mês, os 5 maiores gastos do mês. "Comparado com os N
+dias antes" saiu. A análise muda com o tamanho (`tamanhoDoPeriodo`: até 7 dias curto, até 45 médio, mais é longo):
+- **Contas fixas** (`fixa`): a mesma descrição (`chaveDaDescricao`, sem acento, número e pontuação) em 2 ou mais meses dos 90
+  dias antes, no máximo uma vez por mês, e nunca compra no cartão. Ficam de fora das comparações com o normal e são citadas
+  à parte ("N contas fixas caíram no período").
+- **Seu normal** (`normal`): os até 90 dias antes do período (pelo menos 28, dentro do que está carregado), por dia, sem as
+  contas fixas. Curto e médio mostram "Comparado com o seu normal": gasto variável por dia agora × normal (selo "Nx o normal"
+  a partir do dobro) e as categorias, agora × normal (listrado); categoria que não existia vira "Gastos novos em X: itens".
+  Se um gasto sozinho é mais da metade do variável, o Kairo diz quanto ficaria sem ele.
+- **Médio** (14 dias ou mais) e **longo**: "Gasto médio em cada dia da semana"; no médio, fim de semana × dias úteis e o dia
+  mais caro sem as contas fixas.
+- **Longo** (2 meses ou mais): como cada mês terminou (sobrou/faltou), média por mês, melhor e pior mês, a categoria que mais
+  cresceu (primeira metade × segunda).
+- Todos: o que se repetiu (sem as fixas, até 5), gastos pequenos (até R$ 30, `GASTO_PEQUENO`), dias sem gasto.
 
 **Comparado com o mês anterior** (`lib/comparacao.ts`, `components/ComparacaoMes.tsx`, equilibrado e detalhado): no mês
 de hoje, do dia 1 até hoje contra o mesmo intervalo do mês anterior (num mês mais curto, até o último dia dele); num mês que

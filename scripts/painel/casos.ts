@@ -22,7 +22,7 @@ import { fmtValor } from '../../src/lib/format'
 import { falasDaTela, falasDoKairo, humorDe } from '../../src/lib/kairo'
 import type { Conselho } from '../../src/lib/conselheiro'
 import { previstosDoMes } from '../../src/lib/previstos'
-import { analisarPeriodo } from '../../src/lib/periodo'
+import { analisarPeriodo, chaveDaDescricao, tamanhoDoPeriodo } from '../../src/lib/periodo'
 import { pagoDaFatura } from '../../src/lib/cartoes'
 import { previsaoDoAno } from '../../src/lib/previsao'
 import { chaveDoMes, sobrasPorMes } from '../../src/lib/saldoCorrido'
@@ -1637,6 +1637,74 @@ export const CASOS: Caso[] = [
       igual('fora do carregado: sem comparação', analisarPeriodo({ ...base, de: '2026-11-08', ate: '2026-11-14', cobertoDesde: '2026-11-05' }).anterior, null)
       const futuro = analisarPeriodo({ ...base, de: '2026-11-20', ate: '2026-11-25' })
       igual('período todo no futuro: nada contado', [futuro.ateContado, futuro.gastou, futuro.diasContados, futuro.serie.length], [null, 0, 0, 0])
+    },
+  },
+  {
+    nome: 'período: tamanho, movimentos, o normal, dia da semana, pequenos e repetidos',
+    rodar() {
+      const L = (id: string, tipo: 'entrada' | 'saida', valor: number, data: string, extra: Partial<Lancamento> = {}): Lancamento =>
+        ({ id, ano: 2026, mes: Number(data.slice(5, 7)), tipo, descricao: id, valor, data, ...extra })
+      igual('tamanho: 3 curto, 7 curto, 8 médio, 45 médio, 46 longo', [3, 7, 8, 45, 46].map(tamanhoDoPeriodo), ['curto', 'curto', 'medio', 'medio', 'longo'])
+      igual('a descrição sem acento, número e pontuação', chaveDaDescricao('Café  Pão-de-Açúcar #12'), 'cafe pao de acucar')
+      // o normal: de 1/8 a 31/10 (92 dias antes do período, ficam 90), 9 de mercado a cada 3 dias = 270 + 900 de salário
+      const antes: Lancamento[] = []
+      for (let d = 0; d < 90; d += 3) {
+        const dia = new Date(2026, 9, 31 - d, 12)
+        antes.push(L(`m${d}`, 'saida', 9, `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`, { categoria_id: 'mercado' }))
+      }
+      antes.push(L('salario-out', 'entrada', 900, '2026-10-05'))
+      const no = [
+        L('Café', 'saida', 6, '2026-11-01', { categoria_id: 'mercado' }), // domingo
+        L('café 2', 'saida', 7, '2026-11-02', { categoria_id: 'mercado' }),
+        L('Aluguel', 'saida', 1000, '2026-11-02', { categoria_id: 'casa' }),
+        L('salario', 'entrada', 3000, '2026-11-03'),
+      ]
+      const compra = L('cel1', 'saida', 100, '2026-12-10', { cartao_id: 'c', compra_id: 'cel', parcela: 1, parcelas: 2, data_compra: '2026-11-03', descricao: 'Celular' })
+      const cats: Record<string, { id: string; nome: string; cor: string }> = { mercado: { id: 'mercado', nome: 'Mercado', cor: '#0a0' }, casa: { id: 'casa', nome: 'Casa', cor: '#00a' } }
+      const a = analisarPeriodo({
+        de: '2026-11-01', ate: '2026-11-03', hoje: '2026-11-20', lancs: [...antes, ...no], compras: [compra, { ...compra, id: 'cel2', parcela: 2, data: '2027-01-10' }],
+        dividas: [], saldos: [], categoriaDe: (l) => (l.categoria_id ? cats[l.categoria_id] : undefined), cobertoDesde: '2026-08-03',
+      })
+      igual('3 dias: curto', a.tamanho, 'curto')
+      igual('movimentos por data, o maior primeiro no dia', a.movimentos.map((m) => [m.data, m.descricao, m.valor, m.sentido]), [
+        ['2026-11-01', 'Café', 6, 'gastou'], ['2026-11-02', 'Aluguel', 1000, 'gastou'], ['2026-11-02', 'café 2', 7, 'gastou'],
+        ['2026-11-03', 'salario', 3000, 'entrou'], ['2026-11-03', 'Celular', 200, 'gastou'],
+      ])
+      igual('a compra no cartão: inteira, com as parcelas', [a.movimentos[4].noCartao, a.movimentos[4].parcelas], [true, 2])
+      igual('o normal: do que está carregado (3/8) até a véspera', [a.normal?.de, a.normal?.ate, a.normal?.dias], ['2026-08-03', '2026-10-31', 90])
+      perto('o normal: 270 de mercado em 90 dias = 3 por dia', a.normal?.gastoPorDia, 3)
+      perto('o normal: 900 de renda em 90 dias', a.normal?.entrouPorDia, 10)
+      perto('o normal de mercado por dia', a.normal?.categoriaPorDia.mercado, 3)
+      igual('domingo (1/11), segunda (2/11), terça (3/11)', [a.semana[0], a.semana[1], a.semana[2]], [{ gastou: 6, dias: 1 }, { gastou: 1007, dias: 1 }, { gastou: 200, dias: 1 }])
+      igual('pequenos: os dois cafés', a.pequenos, { n: 2, total: 13 })
+      igual('repetidos: "Café" e "café 2" são a mesma coisa', a.repetidos, [{ descricao: 'Café', n: 2, total: 13 }])
+      igual('sem dados antes: sem normal', analisarPeriodo({ de: '2026-11-01', ate: '2026-11-03', hoje: '2026-11-20', lancs: no, compras: [], dividas: [], saldos: [], categoriaDe: () => undefined, cobertoDesde: '2026-10-20' }).normal, null)
+    },
+  },
+  {
+    nome: 'período: contas fixas (uma vez por mês) ficam fora do normal e do que se repete',
+    rodar() {
+      const L = (id: string, valor: number, data: string, descricao: string, categoria_id: string): Lancamento =>
+        ({ id, ano: 2026, mes: Number(data.slice(5, 7)), tipo: 'saida', descricao, valor, data, categoria_id })
+      const lancs = [
+        // aluguel: um por mês (agosto, setembro, outubro e no período) → fixa
+        L('a8', 1500, '2026-08-05', 'Aluguel', 'casa'), L('a9', 1500, '2026-09-05', 'Aluguel', 'casa'), L('a10', 1500, '2026-10-05', 'Aluguel', 'casa'),
+        L('a11', 1500, '2026-11-05', 'Aluguel', 'casa'),
+        // mercado: toda semana → não é fixa
+        ...Array.from({ length: 14 }, (_, i) => { const d = new Date(2026, 7, 6 + i * 7, 12); return L(`m${i}`, 90, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, 'Mercado', 'mercado') }),
+        L('m-no', 120, '2026-11-06', 'Mercado', 'mercado'), L('m-no2', 60, '2026-11-07', 'Mercado', 'mercado'),
+      ]
+      const cats: Record<string, { id: string; nome: string; cor: string }> = { casa: { id: 'casa', nome: 'Casa', cor: '#00a' }, mercado: { id: 'mercado', nome: 'Mercado', cor: '#0a0' } }
+      const a = analisarPeriodo({ de: '2026-11-05', ate: '2026-11-07', hoje: '2026-11-20', lancs, compras: [], dividas: [], saldos: [],
+        categoriaDe: (l) => (l.categoria_id ? cats[l.categoria_id] : undefined), cobertoDesde: '2026-08-01' })
+      // o mercado da semana também cai no dia 5 (6/8 + 13 semanas)
+      igual('o aluguel é fixo; o mercado não', a.movimentos.map((m) => [m.descricao, m.fixa]), [['Aluguel', true], ['Mercado', false], ['Mercado', false], ['Mercado', false]])
+      perto('gasto sem as fixas: só o mercado', a.gastouVariavel, 270)
+      igual('o que se repete: só o mercado', a.repetidos.map((r) => r.descricao), ['Mercado'])
+      // o normal vai de 7/8 a 4/11 (90 dias): 12 mercados de 90
+      perto('o normal sem as fixas: o mercado por dia', a.normal?.variavelPorDia, 12)
+      perto('o normal com as fixas: mais o aluguel de setembro e outubro', a.normal?.gastoPorDia, (1080 + 3000) / 90)
+      perto('o normal de casa sem as fixas: nada', a.normal?.categoriaVariavelPorDia.casa ?? 0, 0)
     },
   },
   {

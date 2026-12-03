@@ -50,6 +50,41 @@ export interface EntradaDoPeriodo {
   cobertoDesde?: string
 }
 
+/** O tamanho do período decide o tipo de análise: curto (até 7 dias, o minucioso), médio (até 45, o ritmo), longo (o panorama). */
+export type TamanhoDoPeriodo = 'curto' | 'medio' | 'longo'
+export const tamanhoDoPeriodo = (dias: number): TamanhoDoPeriodo => (dias <= 7 ? 'curto' : dias <= 45 ? 'medio' : 'longo')
+/** Gasto pequeno: até este valor (na moeda principal). Somados, costumam surpreender. */
+export const GASTO_PEQUENO = 30
+
+/** Um lançamento contado no período (renda ou gasto; a compra no cartão inteira, no dia da compra). */
+export interface MovimentoDoPeriodo {
+  id: string
+  data: string
+  descricao: string
+  valor: number
+  sentido: 'entrou' | 'gastou'
+  categoria: { id: string; nome: string; cor: string } | null
+  noCartao: boolean
+  /** Parcelas da compra no cartão (1 à vista). */
+  parcelas: number
+  /** Conta fixa: o mesmo gasto, uma vez por mês, no histórico (aluguel, escola, assinatura). */
+  fixa: boolean
+}
+
+/** O jeito normal da pessoa: os até 90 dias antes do período (só com pelo menos 28 dias carregados e algum gasto). */
+export interface NormalDoPeriodo {
+  de: string
+  ate: string
+  dias: number
+  gastoPorDia: number
+  entrouPorDia: number
+  /** Gasto por dia em cada categoria (id). */
+  categoriaPorDia: Record<string, number>
+  /** O mesmo, sem as contas fixas: é com isso que um período curto se compara (o aluguel não cai todo dia). */
+  variavelPorDia: number
+  categoriaVariavelPorDia: Record<string, number>
+}
+
 export interface MaiorGasto { descricao: string; valor: number; data: string; categoria: string; noCartao: boolean }
 
 export interface AnaliseDoPeriodo {
@@ -97,7 +132,25 @@ export interface AnaliseDoPeriodo {
   anterior: { de: string; ate: string; entrou: number; gastou: number } | null
   /** Dia a dia, do primeiro dia até o último contado (vazio se o período está no futuro): o que entrou e o que foi gasto. */
   serie: { data: string; entrou: number; gastou: number }[]
+  /** Curto, médio ou longo (pelos dias contados): cada um tem a sua análise. */
+  tamanho: TamanhoDoPeriodo
+  /** Cada renda e cada gasto contado, por data (e o maior primeiro no mesmo dia). */
+  movimentos: MovimentoDoPeriodo[]
+  /** O normal da pessoa antes do período; null sem dados suficientes. */
+  normal: NormalDoPeriodo | null
+  /** Por dia da semana (0 = domingo): o gasto somado e quantos desses dias o período tem. */
+  semana: { gastou: number; dias: number }[]
+  /** Gastos de até GASTO_PEQUENO. */
+  pequenos: { n: number; total: number }
+  /** O que se repetiu (mesma descrição, 2 vezes ou mais, fora as contas fixas), do que somou mais para o que somou menos (até 5). */
+  repetidos: { descricao: string; n: number; total: number }[]
+  /** O gasto sem as contas fixas. */
+  gastouVariavel: number
 }
+
+/** A descrição para reconhecer o que se repete: sem acento, sem número, sem pontuação, em minúsculas. */
+export const chaveDaDescricao = (d: string) => d.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[0-9]+/g, ' ').replace(/[^a-z]+/g, ' ').trim()
 
 /** Uma compra no cartão inteira: as parcelas juntas, no dia em que foi feita. */
 interface CompraJunta { chave: string; dia: string; total: number; parcelas: number; depoisDeHoje: number; exemplo: Lancamento }
@@ -160,6 +213,11 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
     g.n++
     cats.set(id, g)
   }
+  const movimentos: MovimentoDoPeriodo[] = []
+  const mov = (l: Lancamento, valor: number, dia: string, sentido: MovimentoDoPeriodo['sentido'], noCartao: boolean, parcelas = 1, id = l.id) => {
+    const k = e.categoriaDe(l)
+    movimentos.push({ id, data: dia, descricao: l.descricao, valor: c2(valor), sentido, categoria: k ? { id: k.id, nome: k.nome, cor: k.cor } : null, noCartao, parcelas, fixa: false })
+  }
   const gasto = (l: Lancamento, valor: number, dia: string, noCartao: boolean) => {
     somaCategoria(l, valor)
     porDia.set(dia, (porDia.get(dia) ?? 0) + valor)
@@ -176,10 +234,11 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
       continue
     }
     lancamentos++
-    if (k === 'renda') { entrou += l.valor; entrouNoDia.set(l.data, (entrouNoDia.get(l.data) ?? 0) + l.valor) }
+    if (k === 'renda') { entrou += l.valor; entrouNoDia.set(l.data, (entrouNoDia.get(l.data) ?? 0) + l.valor); mov(l, l.valor, l.data, 'entrou', false) }
     else if (k === 'gasto') {
       gastouNaConta += l.valor
       gasto(l, l.valor, l.data, false)
+      mov(l, l.valor, l.data, 'gastou', false)
       if (l.divida_id && sentido.get(l.divida_id) === 'devo') { pagou += l.valor; pagamentos++ }
     } else if (k === 'credito_recebido') pegouEmprestado += l.valor
     else if (k === 'emprestimo_concedido') emprestou += l.valor
@@ -196,6 +255,7 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
     if (k.parcelas > 1) parceladas++
     aindaVaiCair += k.depoisDeHoje
     gasto(k.exemplo, k.total, k.dia, true)
+    mov(k.exemplo, k.total, k.dia, 'gastou', true, k.parcelas, k.chave)
   }
 
   // dívidas suas que começaram no período: o saldo mais antigo é deste período (o valor com que ela entrou no app)
@@ -230,8 +290,76 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
   const serie: AnaliseDoPeriodo['serie'] = []
   for (let d = de; ateContado && d <= ateContado; d = somarDias(d, 1)) serie.push({ data: d, entrou: c2(entrouNoDia.get(d) ?? 0), gastou: c2(porDia.get(d) ?? 0) })
 
+  movimentos.sort((x, y) => (x.data === y.data ? y.valor - x.valor : x.data < y.data ? -1 : 1))
+  const gastos = movimentos.filter((m) => m.sentido === 'gastou')
+
+  // as contas fixas: no histórico (os até 90 dias antes e o próprio período), o mesmo gasto fora do cartão em pelo menos 2
+  // meses e no máximo uma vez a mais que o número de meses (o mercado de toda semana não é conta fixa; o aluguel é)
+  const hDe = e.cobertoDesde && e.cobertoDesde > somarDias(de, -90) ? e.cobertoDesde : somarDias(de, -90)
+  const historia = new Map<string, { n: number; meses: Set<string> }>()
+  for (const l of e.lancs) {
+    if (!noPeriodo(l.data, hDe, ateContado) || classe(l) !== 'gasto') continue
+    const k = chaveDaDescricao(l.descricao)
+    if (!k) continue
+    const h = historia.get(k) ?? { n: 0, meses: new Set<string>() }
+    h.n++; h.meses.add(l.data.slice(0, 7))
+    historia.set(k, h)
+  }
+  const ehFixa = (descricao: string) => { const h = historia.get(chaveDaDescricao(descricao)); return !!h && h.meses.size >= 2 && h.n <= h.meses.size + 1 }
+  for (const m of gastos) if (!m.noCartao && ehFixa(m.descricao)) m.fixa = true
+  const gastouVariavel = c2(gastos.filter((m) => !m.fixa).reduce((x, m) => x + m.valor, 0))
+
+  // por dia da semana
+  const semana = Array.from({ length: 7 }, () => ({ gastou: 0, dias: 0 }))
+  for (const d of serie) { const w = meioDia(d.data).getDay(); semana[w].dias++; semana[w].gastou += d.gastou }
+  for (const w of semana) w.gastou = c2(w.gastou)
+
+  // os pequenos e os que se repetem
+  const pequenosLista = gastos.filter((m) => m.valor <= GASTO_PEQUENO)
+  const grupos = new Map<string, { descricao: string; n: number; total: number }>()
+  for (const m of gastos) {
+    const k = chaveDaDescricao(m.descricao)
+    if (!k || m.fixa) continue
+    const g = grupos.get(k) ?? { descricao: m.descricao.trim(), n: 0, total: 0 }
+    g.n++; g.total += m.valor
+    grupos.set(k, g)
+  }
+  const repetidos = [...grupos.values()].filter((g) => g.n >= 2).map((g) => ({ ...g, total: c2(g.total) }))
+    .sort((x, y) => y.total - x.total || y.n - x.n).slice(0, 5)
+
+  // o normal: os até 90 dias antes do período, dentro do que está carregado
+  let normal: NormalDoPeriodo | null = null
+  const nAte = somarDias(de, -1)
+  const nDe = e.cobertoDesde && e.cobertoDesde > somarDias(de, -90) ? e.cobertoDesde : somarDias(de, -90)
+  const nDias = nDe <= nAte ? diasNoPeriodo(nDe, nAte) : 0
+  if (nDias >= 28) {
+    let g = 0, r = 0, gv = 0
+    const cat = new Map<string, number>(), catV = new Map<string, number>()
+    const somaCat = (l: Lancamento, v: number, fixa: boolean) => {
+      const id = e.categoriaDe(l)?.id ?? 'sem'
+      cat.set(id, (cat.get(id) ?? 0) + v)
+      if (!fixa) { gv += v; catV.set(id, (catV.get(id) ?? 0) + v) }
+    }
+    for (const l of e.lancs) {
+      if (!noPeriodo(l.data, nDe, nAte)) continue
+      const k = classe(l)
+      if (k === 'renda') r += l.valor
+      else if (k === 'gasto') { g += l.valor; somaCat(l, l.valor, ehFixa(l.descricao)) }
+    }
+    for (const k of comprasSuas) if (noPeriodo(k.dia, nDe, nAte)) { g += k.total; somaCat(k.exemplo, k.total, false) }
+    if (g > 0) {
+      const porDia = (m: Map<string, number>) => Object.fromEntries([...m].map(([id, v]) => [id, v / nDias]))
+      normal = {
+        de: nDe, ate: nAte, dias: nDias, gastoPorDia: c2(g / nDias), entrouPorDia: c2(r / nDias), categoriaPorDia: porDia(cat),
+        variavelPorDia: c2(gv / nDias), categoriaVariavelPorDia: porDia(catV),
+      }
+    }
+  }
+
   return {
-    de, ate, ateContado, dias, diasContados, serie,
+    de, ate, ateContado, dias, diasContados, serie, tamanho: tamanhoDoPeriodo(diasContados || dias),
+    movimentos, normal, semana, repetidos, gastouVariavel,
+    pequenos: { n: pequenosLista.length, total: c2(pequenosLista.reduce((x, m) => x + m.valor, 0)) },
     entrou: c2(entrou), gastouNaConta: c2(gastouNaConta), gastouNoCartao: c2(gastouNoCartao), gastou, resultado,
     guardouDaRenda: entrou > 0 ? resultado / entrou : null,
     mediaPorDia: diasContados ? c2(gastou / diasContados) : 0,

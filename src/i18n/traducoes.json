@@ -20083,44 +20083,200 @@
     "en": "{0} went up from {1} to {2} since you saved the plan. The plan followed: the difference comes from the same money.",
     "es": "{0} subió de {1} a {2} desde que guardaste el plan. El plan acompañó: la diferencia sale del mismo dinero."
   },
-  "Gasto de cada mês": {
-    "en": "Spending each month",
-    "es": "Gasto de cada mes"
-  },
-  "Gasto de cada dia": {
-    "en": "Spending each day",
-    "es": "Gasto de cada día"
-  },
-  "Média: {0} por dia": {
-    "en": "Average: {0} a day",
-    "es": "Promedio: {0} por día"
-  },
-  "Dia sem gasto": {
-    "en": "Day with no spending",
-    "es": "Día sin gastos"
-  },
-  "O mais caro: {0}, {1}": {
-    "en": "The most expensive: {0}, {1}",
-    "es": "El más caro: {0}, {1}"
-  },
   "gasto no total": {
     "en": "spent in total",
     "es": "gastado en total"
   },
-  "Comparado com os {0} dias antes": {
-    "en": "Compared with the {0} days before",
-    "es": "Comparado con los {0} días anteriores"
+  "Agora, por dia": {
+    "en": "Now, per day",
+    "es": "Ahora, por día"
   },
-  "Gasto quase igual": {
-    "en": "Spending about the same",
-    "es": "Gasto casi igual"
+  "Como cada mês terminou": {
+    "en": "How each month ended",
+    "es": "Cómo terminó cada mes"
   },
-  "Gasto {0} maior": {
-    "en": "Spending {0} higher",
-    "es": "Gasto {0} mayor"
+  "Comparado com o seu normal": {
+    "en": "Compared with your usual",
+    "es": "Comparado con lo habitual"
   },
-  "Gasto {0} menor": {
-    "en": "Spending {0} lower",
-    "es": "Gasto {0} menor"
+  "Dentro do normal": {
+    "en": "Within your usual",
+    "es": "Dentro de lo habitual"
+  },
+  "Faltou até aqui": {
+    "en": "Short so far",
+    "es": "Faltó hasta aquí"
+  },
+  "Gasto médio em cada dia da semana": {
+    "en": "Average spending on each weekday",
+    "es": "Gasto promedio en cada día de la semana"
+  },
+  "Gastou {0} por dia, dentro do seu normal.": {
+    "en": "You spent {0} a day, within your usual.",
+    "es": "Gastaste {0} por día, dentro de lo habitual."
+  },
+  "Gastou {0} por dia, {1} abaixo do seu normal ({2} por dia).": {
+    "en": "You spent {0} a day, {1} below your usual ({2} a day).",
+    "es": "Gastaste {0} por día, {1} por debajo de lo habitual ({2} por día)."
+  },
+  "Gastou {0} por dia, {1} acima do seu normal ({2} por dia).": {
+    "en": "You spent {0} a day, {1} above your usual ({2} a day).",
+    "es": "Gastaste {0} por día, {1} por encima de lo habitual ({2} por día)."
+  },
+  "Maiores gastos do mês": {
+    "en": "Biggest expenses of the month",
+    "es": "Mayores gastos del mes"
+  },
+  "Nada lançado nesse dia.": {
+    "en": "Nothing recorded that day.",
+    "es": "Nada registrado ese día."
+  },
+  "Nada lançado nesse mês.": {
+    "en": "Nothing recorded that month.",
+    "es": "Nada registrado ese mes."
+  },
+  "No fim de semana você gasta {0} por dia; nos dias úteis, {1}.": {
+    "en": "On weekends you spend {0} a day; on weekdays, {1}.",
+    "es": "El fin de semana gastas {0} por día; los días hábiles, {1}."
+  },
+  "No seu normal": {
+    "en": "Your usual",
+    "es": "Lo habitual"
+  },
+  "No seu normal, em {0} dias": {
+    "en": "Your usual, over {0} days",
+    "es": "Lo habitual, en {0} días"
+  },
+  "O dia mais caro é {0}: {1} em média.": {
+    "en": "The most expensive day is {0}: {1} on average.",
+    "es": "El día más caro es {0}: {1} en promedio."
+  },
+  "O melhor mês foi {0}: sobraram {1}.": {
+    "en": "The best month was {0}: {1} left over.",
+    "es": "El mejor mes fue {0}: sobraron {1}."
+  },
+  "O mês mais apertado foi {0}: faltaram {1}.": {
+    "en": "The tightest month was {0}: {1} short.",
+    "es": "El mes más ajustado fue {0}: faltaron {1}."
+  },
+  "O mês mais apertado foi {0}: sobraram só {1}.": {
+    "en": "The tightest month was {0}: only {1} left over.",
+    "es": "El mes más ajustado fue {0}: sobraron solo {1}."
+  },
+  "Os dias úteis custam mais: {0} por dia, contra {1} no fim de semana.": {
+    "en": "Weekdays cost more: {0} a day, against {1} on weekends.",
+    "es": "Los días hábiles cuestan más: {0} por día, contra {1} el fin de semana."
+  },
+  "Por mês, em média: entraram {0} e saíram {1}.": {
+    "en": "Per month, on average: {0} came in and {1} went out.",
+    "es": "Por mes, en promedio: entraron {0} y salieron {1}."
+  },
+  "Sobrou até aqui": {
+    "en": "Left over so far",
+    "es": "Sobró hasta aquí"
+  },
+  "Sobrou dinheiro em {0} de {1} meses.": {
+    "en": "Money was left over in {0} of {1} months.",
+    "es": "Sobró dinero en {0} de {1} meses."
+  },
+  "cartão em {0}x": {
+    "en": "card in {0} installments",
+    "es": "tarjeta en {0} cuotas"
+  },
+  "fora do comum": {
+    "en": "unusual",
+    "es": "fuera de lo común"
+  },
+  "normal": {
+    "en": "usual",
+    "es": "habitual"
+  },
+  "{0} abaixo": {
+    "en": "{0} below",
+    "es": "{0} por debajo"
+  },
+  "{0} acima": {
+    "en": "{0} above",
+    "es": "{0} por encima"
+  },
+  "{0} apareceu {1} vezes: {2} no total.": {
+    "en": "{0} showed up {1} times: {2} in total.",
+    "es": "{0} apareció {1} veces: {2} en total."
+  },
+  "{0} do normal": {
+    "en": "{0} of your usual",
+    "es": "{0} de lo habitual"
+  },
+  "{0} foi o que mais cresceu: de {1} para {2} por mês, da primeira para a segunda metade do período.": {
+    "en": "{0} grew the most: from {1} to {2} a month, from the first to the second half of the period.",
+    "es": "{0} fue lo que más creció: de {1} a {2} por mes, de la primera a la segunda mitad del período."
+  },
+  "{0} gastos pequenos (até {1}) somaram {2}.": {
+    "en": "{0} small expenses (up to {1}) added up to {2}.",
+    "es": "{0} gastos pequeños (hasta {1}) sumaron {2}."
+  },
+  "{0}: entrou {1}, saiu {2}": {
+    "en": "{0}: {1} in, {2} out",
+    "es": "{0}: entró {1}, salió {2}"
+  },
+  "{0}: {1} em {2} dias. No seu normal, seriam uns {3}.": {
+    "en": "{0}: {1} in {2} days. Usually it would be about {3}.",
+    "es": "{0}: {1} en {2} días. Lo habitual serían unos {3}."
+  },
+  "{0}x o normal": {
+    "en": "{0}x your usual",
+    "es": "{0}x lo habitual"
+  },
+  "conta fixa": {
+    "en": "fixed bill",
+    "es": "cuenta fija"
+  },
+  "Nesse período, só contas fixas.": {
+    "en": "Only fixed bills in this period.",
+    "es": "En este período, solo cuentas fijas."
+  },
+  "Sem as contas fixas ({0}): elas não mudam de um mês para o outro.": {
+    "en": "Without the fixed bills ({0}): they don't change from one month to the next.",
+    "es": "Sin las cuentas fijas ({0}): no cambian de un mes a otro."
+  },
+  "{0} ({1}) é conta fixa: cai uma vez por mês. Deixei fora da comparação com o seu normal.": {
+    "en": "{0} ({1}) is a fixed bill: it comes once a month. I left it out of the comparison with your usual.",
+    "es": "{0} ({1}) es una cuenta fija: llega una vez al mes. La dejé fuera de la comparación con lo habitual."
+  },
+  "Gastos novos em {0}, que não apareciam nos 90 dias antes: {1}.": {
+    "en": "New expenses in {0}, not seen in the 90 days before: {1}.",
+    "es": "Gastos nuevos en {0}, que no aparecían en los 90 días anteriores: {1}."
+  },
+  "{0} contas fixas caíram no período, somando {1}: {2}. Deixei fora da comparação com o seu normal.": {
+    "en": "{0} fixed bills fell in the period, adding up to {1}: {2}. I left them out of the comparison with your usual.",
+    "es": "{0} cuentas fijas cayeron en el período, sumando {1}: {2}. Las dejé fuera de la comparación con lo habitual."
+  },
+  "Em {0} dos {1} dias você não gastou nada.": {
+    "en": "On {0} of the {1} days you spent nothing.",
+    "es": "En {0} de los {1} días no gastaste nada."
+  },
+  "Sem as contas fixas, o dia mais caro foi {0}: {1}.": {
+    "en": "Without the fixed bills, the most expensive day was {0}: {1}.",
+    "es": "Sin las cuentas fijas, el día más caro fue {0}: {1}."
+  },
+  "Gastou {0} por dia, {1}x o seu normal ({2} por dia).": {
+    "en": "You spent {0} a day, {1}x your usual ({2} a day).",
+    "es": "Gastaste {0} por día, {1}x lo habitual ({2} por día)."
+  },
+  "Sem {0} ({1}), o gasto por dia fica em {2}: dentro do seu normal.": {
+    "en": "Without {0} ({1}), spending comes to {2} a day: within your usual.",
+    "es": "Sin {0} ({1}), el gasto queda en {2} por día: dentro de lo habitual."
+  },
+  "Sem {0} ({1}), o gasto por dia fica em {2}: ainda {3} acima do seu normal.": {
+    "en": "Without {0} ({1}), spending comes to {2} a day: still {3} above your usual.",
+    "es": "Sin {0} ({1}), el gasto queda en {2} por día: todavía {3} por encima de lo habitual."
+  },
+  "Sem {0} ({1}), o gasto por dia fica em {2}: {3} abaixo do seu normal.": {
+    "en": "Without {0} ({1}), spending comes to {2} a day: {3} below your usual.",
+    "es": "Sin {0} ({1}), el gasto queda en {2} por día: {3} por debajo de lo habitual."
+  },
+  "Fora as contas fixas, você não gastou nada nesses {0} dias.": {
+    "en": "Apart from the fixed bills, you spent nothing in these {0} days.",
+    "es": "Aparte de las cuentas fijas, no gastaste nada en estos {0} días."
   }
 }
