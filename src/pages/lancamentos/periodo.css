@@ -72,6 +72,7 @@
 .apd-bal-pega { fill: transparent; cursor: grab; touch-action: none; }
 .apd-bal-pega:active { cursor: grabbing; }
 .apd-moeda { translate: 0 calc(var(--k) * var(--aperto, 0px)); }
+.apd-moeda-voo { transform-box: fill-box; transform-origin: 50% 50%; }
 .apd-bal-bacia.entra { fill: color-mix(in srgb, var(--entrada) 30%, var(--superficie-2)); stroke: var(--entrada); }
 .apd-bal-bacia.sai { fill: color-mix(in srgb, var(--saida) 30%, var(--superficie-2)); stroke: var(--saida); }
 .apd-moeda { stroke-width: 1.5; transform-box: fill-box; animation: apd-moeda .5s var(--mola-salto) calc(.25s + var(--k) * 110ms) backwards; }

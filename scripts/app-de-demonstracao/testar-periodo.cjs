@@ -69,7 +69,20 @@ const num=(t)=>Number((t||'').replace(/[^\d,-]/g,'').replace(',','.'))
       const yP=await topo(), oP=await outro(), gP=await giro(); await p.mouse.up(); await p.waitForTimeout(250); const yV=await topo(); await p.waitForTimeout(1500)
       const yF=await topo(), oF=await outro(), gF=await giro()
       ok(yP>y0+10 && yV<y0-20 && Math.abs(yF-y0)<0.5, `${tela.nome}: estilingue: o prato desce ao puxar (${Math.round(yP-y0)}), as moedas pulam (${Math.round(y0-yV)}) e voltam ao lugar`)
-      ok(gP>g0+5 && oP<o0-10 && Math.abs(gF-g0)<0.1 && Math.abs(oF-o0)<0.5, `${tela.nome}: estilingue: o braço gira (${g0.toFixed(1)}° → ${gP.toFixed(1)}°), o outro prato sobe (${Math.round(o0-oP)}) e tudo volta ao ângulo do resultado`) }
+      ok(gP>g0+5 && oP<o0-10 && Math.abs(gF-g0)<0.1 && Math.abs(oF-o0)<0.5, `${tela.nome}: estilingue: o braço gira (${g0.toFixed(1)}° → ${gP.toFixed(1)}°), o outro prato sobe (${Math.round(o0-oP)}) e tudo volta ao ângulo do resultado`)
+      // puxar de novo com as moedas no ar: nada se teletransporta (a moeda de cima e o braço andam aos poucos a cada quadro)
+      await p.evaluate(()=>{ const m=document.querySelectorAll('.apd-bal-prato.dir .apd-moeda'), topo=m[m.length-1], br=document.querySelector('.apd-bal-braco')
+        window.__rastro=[]; const g=()=>{ const t=new DOMMatrix(getComputedStyle(br).transform); window.__rastro.push([topo.getBoundingClientRect().y, Math.atan2(t.b,t.a)*180/Math.PI]); if(window.__rastro.length<200) requestAnimationFrame(g) }; requestAnimationFrame(g) })
+      const cx=b.x+b.width/2, cy=b.y+b.height/2
+      await p.mouse.move(cx,cy); await p.mouse.down(); for (let i=1;i<=8;i++){ await p.mouse.move(cx,cy+i*12); await p.waitForTimeout(16) }
+      await p.mouse.up(); await p.waitForTimeout(300)
+      const noAr=await topo()
+      await p.mouse.move(cx,cy); await p.mouse.down(); for (let i=1;i<=8;i++){ await p.mouse.move(cx,cy+i*12); await p.waitForTimeout(16) }
+      await p.mouse.up(); await p.waitForTimeout(2600)
+      const r=await p.evaluate(()=>window.__rastro); let saltoY=0, saltoG=0
+      for (let i=1;i<r.length;i++){ saltoY=Math.max(saltoY,Math.abs(r[i][0]-r[i-1][0])); saltoG=Math.max(saltoG,Math.abs(r[i][1]-r[i-1][1])) }
+      ok(noAr<y0-20 && saltoY<35 && saltoG<4, `${tela.nome}: estilingue: puxar de novo com as moedas no ar não as faz pular de lugar (maior passo: moeda ${saltoY.toFixed(1)} px, braço ${saltoG.toFixed(1)}°)`)
+      ok(Math.abs(await topo()-y0)<0.5 && Math.abs(await giro()-g0)<0.1, `${tela.nome}: estilingue: no fim, moedas e braço voltam ao lugar do resultado`) }
     ok(des.titulo==='Dia a dia' && des.cols===36 && des.escolhido===1, `${tela.nome}: médio (36 dias): o gráfico dia a dia, uma coluna por dia (${des.cols})`)
     ok(des.fatias>=2 && des.kairo, `${tela.nome}: a rosca de "Para onde foi" (${des.fatias} fatias) e o Kairo no topo`)
     ok(des.normal && des.semana && !des.meses, `${tela.nome}: médio: comparado com o seu normal e os dias da semana (sem o mês a mês)`)
