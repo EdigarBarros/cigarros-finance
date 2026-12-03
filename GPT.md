@@ -2870,3 +2870,22 @@ até o do resultado, passando para o outro lado e assentando (1,1 s). O prato pu
 braço e pratos voltam ao ângulo do resultado). Medido: esquerda puxada −6,8° → −24,7°, direita −6,8° → 11,2°; ambos voltam a
 −6,8°.
 
+### 03/12/2026 — Claude — Estilingue da balança com física de verdade (sem teletransporte)
+
+**Pedido do dono.** Puxar de novo com as moedas no ar fazia elas voltarem de uma vez para baixo e pularem de novo; queria
+física de verdade: a que está caindo segue caindo, e pula de novo só depois de pousar.
+
+**Causa.** Cada soltada disparava animações gravadas (Web Animations) do zero: a nova cancelava a anterior e a moeda (e o
+braço) começava da posição de repouso.
+
+**Mudança.** `AnaliseDoPeriodo.tsx`: o braço (`Balanca`) e o prato (`Prato`) viraram molas simuladas em `requestAnimationFrame`
+(segurando: segue a mão sem balançar; solto: passa do lugar e assenta), e cada moeda tem altura e velocidade com gravidade
+(1400 unidades/s²), pousando no seu lugar da pilha com um quique (25% da batida) e um amassado. Ao soltar, só pulam as moedas
+encostadas no prato (até 1,5 de altura); as do ar seguem a queda. Os valores vão direto no estilo (`--ang`, `--dy`, transform),
+sem desenho do React por quadro. Cada moeda ganhou um `<g class="apd-moeda-voo">` para o voo não brigar com a animação de entrada.
+
+**Validação.** tsc, lint, build. `testar-periodo.cjs` 65 OK (novo, computador e celular: solta, puxa de novo com moedas no ar,
+grava a moeda de cima e o braço a cada quadro: maior passo 13 px e 2,5°; no fim, tudo no lugar do resultado). Contraprova: na
+versão anterior o mesmo item falha (salto de 100,6 px e 15,5°). Toque simulado no celular: página não rola. Reduzidas: sem
+área de pegar. Painel 72/72.
+
