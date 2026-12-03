@@ -95,6 +95,8 @@ export interface AnaliseDoPeriodo {
   agendado: { entra: number; sai: number; n: number }
   /** Os mesmos dias logo antes do período (só quando cabem no que está carregado e o período já passou inteiro). */
   anterior: { de: string; ate: string; entrou: number; gastou: number } | null
+  /** Dia a dia, do primeiro dia até o último contado (vazio se o período está no futuro): o que entrou e o que foi gasto. */
+  serie: { data: string; entrou: number; gastou: number }[]
 }
 
 /** Uma compra no cartão inteira: as parcelas juntas, no dia em que foi feita. */
@@ -148,6 +150,7 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
   const agendado = { entra: 0, sai: 0, n: 0 }
   const cats = new Map<string, CategoriaDoPeriodo>()
   const porDia = new Map<string, number>()
+  const entrouNoDia = new Map<string, number>()
   let maiorGasto: MaiorGasto | null = null
   const somaCategoria = (l: Lancamento, valor: number) => {
     const k = e.categoriaDe(l)
@@ -173,7 +176,7 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
       continue
     }
     lancamentos++
-    if (k === 'renda') entrou += l.valor
+    if (k === 'renda') { entrou += l.valor; entrouNoDia.set(l.data, (entrouNoDia.get(l.data) ?? 0) + l.valor) }
     else if (k === 'gasto') {
       gastouNaConta += l.valor
       gasto(l, l.valor, l.data, false)
@@ -224,8 +227,11 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
     if (s.entrou > 0 || s.gastou > 0) anterior = { de: antesDe, ate: antesAte, ...s }
   }
 
+  const serie: AnaliseDoPeriodo['serie'] = []
+  for (let d = de; ateContado && d <= ateContado; d = somarDias(d, 1)) serie.push({ data: d, entrou: c2(entrouNoDia.get(d) ?? 0), gastou: c2(porDia.get(d) ?? 0) })
+
   return {
-    de, ate, ateContado, dias, diasContados,
+    de, ate, ateContado, dias, diasContados, serie,
     entrou: c2(entrou), gastouNaConta: c2(gastouNaConta), gastouNoCartao: c2(gastouNoCartao), gastou, resultado,
     guardouDaRenda: entrou > 0 ? resultado / entrou : null,
     mediaPorDia: diasContados ? c2(gastou / diasContados) : 0,

@@ -39,7 +39,7 @@ const num=(t)=>Number((t||'').replace(/[^\d,-]/g,'').replace(',','.'))
 
     // pelos campos de data, cruzando dois meses (os dados da demonstração vão até outubro de 2026)
     await p.locator('.apd-datas input').nth(0).fill('2026-09-15'); await p.waitForTimeout(300)
-    await p.locator('.apd-datas input').nth(1).fill('2026-10-20'); await p.waitForTimeout(500)
+    await p.locator('.apd-datas input').nth(1).fill('2026-10-20'); await p.waitForTimeout(1600) // os números contam até o valor
     ok(await p.locator('.apd-titulo strong').textContent().then((x)=>x==='De 15 de setembro a 20 de outubro'), `${tela.nome}: o período passa de um mês para o outro pelos campos de data`)
     const vals=await p.locator('.apd-num b').allTextContents()
     const sinal=(await p.locator('.apd-resultado small').textContent()).includes('Faltou')?-1:1
@@ -48,10 +48,25 @@ const num=(t)=>Number((t||'').replace(/[^\d,-]/g,'').replace(',','.'))
     ok(nAch>=3, `${tela.nome}: "O que o Kairo viu" com ${nAch} achados`)
     console.log('       '+(await p.locator('.apd-achados li').allTextContents()).join('\n       '))
     ok(await p.locator('.apd-cat').count()>=2, `${tela.nome}: "Para onde foi" com as categorias`)
+    // os desenhos: a balança pende para o lado mais pesado, uma barra por dia, a rosca e o antes e agora
+    const des=await p.evaluate(()=>{
+      const bal=document.querySelector('.apd-balanca-desenho')
+      const ang=parseFloat(bal?.style.getPropertyValue('--ang'))
+      const fatias=[...document.querySelectorAll('.apd-rosca-fatia')]
+      return { bal:!!bal, ang, moedas:document.querySelectorAll('.apd-moeda').length, dias:document.querySelectorAll('.apd-ritmo-col').length,
+        pico:document.querySelectorAll('.apd-ritmo-col.pico').length, fatias:fatias.length, aa:!!document.querySelector('.apd-aa'), kairo:!!document.querySelector('.apd-icone .kairo') }
+    })
+    const [vE,vG]=[num(vals[0]),num(vals[1])]
+    ok(des.bal && des.moedas>=2 && Math.sign(des.ang)===Math.sign(vG-vE), `${tela.nome}: a balança pende para o lado mais pesado (${des.ang}°, ${des.moedas} moedas)`)
+    ok(des.dias===36 && des.pico===1, `${tela.nome}: uma barra por dia, com o dia mais caro em destaque (${des.dias})`)
+    ok(des.fatias>=2 && des.kairo, `${tela.nome}: a rosca de "Para onde foi" (${des.fatias} fatias) e o Kairo no topo`)
+    ok(des.aa, `${tela.nome}: o "Comparado com os dias antes"`)
     await p.locator('.apd').scrollIntoViewIfNeeded(); await foto(p,`${tela.nome}-periodo`)
     // atalho
     await p.locator('.apd-atalho', {hasText:'Este ano'}).click(); await p.waitForTimeout(400)
     ok(await p.locator('.apd-atalho.ativo').textContent()==='Este ano', `${tela.nome}: atalho "Este ano" escolhido`)
+    const meses=await p.locator('.apd-ritmo-col').count()
+    ok(meses>=10 && meses<=12 && await p.locator('.apd-ritmo h4').textContent()==='Gasto de cada mês', `${tela.nome}: no ano, uma barra por mês (${meses})`)
     if (tela.toque) ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth), `${tela.nome}: sem rolagem de lado`)
     await p.locator('.apd .icone-btn').click(); await p.waitForTimeout(300)
     ok(await p.locator('.apd').count()===0 && await botao.count()===1, `${tela.nome}: fechar volta ao calendário normal`)

@@ -9,11 +9,14 @@
  */
 import type { CSSProperties } from 'react'
 import { Icone } from '../../components/Icone'
+import { Kairo } from '../../components/Kairo'
+import { Numero } from '../../components/Numero'
 import { fmtDataCurta, fmtDataLonga, fmtValor, MESES_NOME } from '../../lib/format'
 import { diasNoPeriodo, somarDias, type AnaliseDoPeriodo } from '../../lib/periodo'
 import { SEM_CATEGORIA } from '../../lib/categorias'
 import { tx } from '../../lib/textos'
 import type { LeituraDoCairo } from '../../cairo'
+import type { Humor } from '../../lib/kairo'
 import './periodo.css'
 
 interface Achado { id: string; icone: string; texto: string; tom?: 'bom' | 'ruim' | 'atencao' }
@@ -54,11 +57,16 @@ export function AnaliseDoPeriodo({ a, escolhendoFim, ano, hoje, limites, cairo, 
   const achados = escolhendoFim || semNada ? [] : oQueOKairoViu(a, cairo, data)
   const topo = a.categorias.slice(0, 5)
   const maiorCat = topo[0]?.total ?? 0
+  // a cara do Kairo acompanha o resultado do período
+  const humor: Humor = escolhendoFim || a.ateContado === null || semNada ? 'pensando'
+    : falta ? 'preocupado' : a.guardouDaRenda !== null && a.guardouDaRenda >= 0.2 ? 'comemorando' : a.resultado > 0 ? 'feliz' : 'calmo'
+  // a chave refaz os desenhos (e as animações deles) quando o período muda
+  const chave = `${a.de}:${a.ate}`
 
   return (
     <section className="cartao apd" aria-label={tx('Análise do período')}>
       <header className="apd-cab">
-        <span className="apd-icone"><Icone nome="kairo" tamanho={22} /></span>
+        <span className="apd-icone"><Kairo humor={humor} tamanho={40} vivo /></span>
         <span className="apd-titulo">
           <small>{tx('Análise do período')}</small>
           <strong>{titulo}</strong>
@@ -93,27 +101,58 @@ export function AnaliseDoPeriodo({ a, escolhendoFim, ano, hoje, limites, cairo, 
         <p className="apd-dica"><Icone nome="info" tamanho={16} /> {tx('Nada lançado nesse período.')}</p>
       ) : (
         <>
-          <div className="apd-numeros">
-            <span className="apd-num entra">
-              <small><Icone nome="receber" tamanho={14} /> {tx('Entrou')}</small>
-              <b>{fmtValor(a.entrou)}</b>
-            </span>
-            <span className="apd-num sai">
-              <small><Icone nome="enviar" tamanho={14} /> {tx('Gastou')}</small>
-              <b>{fmtValor(a.gastou)}</b>
-              {a.gastouNoCartao > 0 && <em>{tx('{0} na conta · {1} no cartão', fmtValor(a.gastouNaConta), fmtValor(a.gastouNoCartao))}</em>}
-            </span>
-            <span className={`apd-num ${falta ? 'sai' : 'entra'} apd-resultado`}>
-              <small><Icone nome={falta ? 'desce' : 'sobe'} tamanho={14} /> {falta ? tx('Faltou') : tx('Sobrou')}</small>
-              <b>{fmtValor(Math.abs(a.resultado))}</b>
-              {a.guardouDaRenda !== null && !falta && a.resultado > 0 && <em>{tx('{0} do que entrou', pct(a.guardouDaRenda))}</em>}
-            </span>
+          <div className="apd-topo">
+            {(a.entrou > 0 || a.gastou > 0) && <Balanca key={chave} entrou={a.entrou} gastou={a.gastou} />}
+            <div className="apd-numeros">
+              <span className="apd-num entra">
+                <small><Icone nome="receber" tamanho={14} /> {tx('Entrou')}</small>
+                <b><Numero valor={a.entrou} formato={fmtValor} duracao={900} /></b>
+              </span>
+              <span className="apd-num sai">
+                <small><Icone nome="enviar" tamanho={14} /> {tx('Gastou')}</small>
+                <b><Numero valor={a.gastou} formato={fmtValor} duracao={900} /></b>
+                {a.gastouNoCartao > 0 && (
+                  <span className="apd-num-partes" role="img" aria-label={tx('{0} na conta · {1} no cartão', fmtValor(a.gastouNaConta), fmtValor(a.gastouNoCartao))}>
+                    <i className="na-conta" style={{ flexGrow: a.gastouNaConta }} /><i className="no-cartao" style={{ flexGrow: a.gastouNoCartao }} />
+                  </span>
+                )}
+                {a.gastouNoCartao > 0 && <em>{tx('{0} na conta · {1} no cartão', fmtValor(a.gastouNaConta), fmtValor(a.gastouNoCartao))}</em>}
+              </span>
+              <span className={`apd-num ${falta ? 'sai' : 'entra'} apd-resultado`}>
+                <small><Icone nome={falta ? 'desce' : 'sobe'} tamanho={14} /> {falta ? tx('Faltou') : tx('Sobrou')}</small>
+                <b><Numero valor={Math.abs(a.resultado)} formato={fmtValor} duracao={900} /></b>
+                {a.guardouDaRenda !== null && !falta && a.resultado > 0 && (
+                  <>
+                    <span className="apd-num-medidor" role="img" aria-label={tx('{0} do que entrou', pct(a.guardouDaRenda))}><i style={{ '--p': Math.min(1, a.guardouDaRenda) } as CSSProperties} /></span>
+                    <em>{tx('{0} do que entrou', pct(a.guardouDaRenda))}</em>
+                  </>
+                )}
+              </span>
+            </div>
           </div>
 
-          {(a.entrou > 0 || a.gastou > 0) && (
-            <div className="apd-balanca" role="img" aria-label={tx('Entrou {0} e gastou {1}', fmtValor(a.entrou), fmtValor(a.gastou))}>
-              <i className="entra" style={{ flexGrow: a.entrou }} />
-              <i className="sai" style={{ flexGrow: a.gastou }} />
+          {a.serie.length > 1 && a.gastou > 0 && <Ritmo key={chave} a={a} data={data} />}
+
+          {(topo.length > 0 || a.anterior) && (
+            <div className="apd-par">
+              {topo.length > 0 && (
+                <div className="apd-cats">
+                  <h4>{tx('Para onde foi')}</h4>
+                  <div className="apd-cats-corpo">
+                    <Rosca key={chave} a={a} />
+                    <div className="apd-cats-lista">
+                      {topo.map((k, i) => (
+                        <div key={k.id} className="apd-cat" style={{ '--c': k.cor || SEM_CATEGORIA.cor, '--p': maiorCat ? k.total / maiorCat : 0, '--i': i } as CSSProperties}>
+                          <span className="apd-cat-nome"><i className="apd-cat-ponto" />{k.id === 'sem' ? SEM_CATEGORIA.nome : k.nome}</span>
+                          <span className="apd-cat-valor">{fmtValor(k.total)}<small>{a.gastou ? pct(k.total / a.gastou) : ''}</small></span>
+                          <span className="apd-cat-barra"><i /></span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {a.anterior && <AntesEAgora key={chave} a={a} />}
             </div>
           )}
 
@@ -122,7 +161,7 @@ export function AnaliseDoPeriodo({ a, escolhendoFim, ano, hoje, limites, cairo, 
               <h4>{tx('O que o Kairo viu')}</h4>
               <ul>
                 {achados.map((x, i) => (
-                  <li key={x.id} className={x.tom ?? ''} style={{ animationDelay: `${i * 45}ms` }}>
+                  <li key={x.id} className={x.tom ?? ''} style={{ animationDelay: `${300 + i * 60}ms` }}>
                     <span className="apd-achado-ic"><Icone nome={x.icone} tamanho={15} /></span>
                     <span>{x.texto}</span>
                   </li>
@@ -131,21 +170,165 @@ export function AnaliseDoPeriodo({ a, escolhendoFim, ano, hoje, limites, cairo, 
             </div>
           )}
 
-          {topo.length > 0 && (
-            <div className="apd-cats">
-              <h4>{tx('Para onde foi')}</h4>
-              {topo.map((k) => (
-                <div key={k.id} className="apd-cat" style={{ '--c': k.cor || SEM_CATEGORIA.cor, '--p': maiorCat ? k.total / maiorCat : 0 } as CSSProperties}>
-                  <span className="apd-cat-nome">{k.id === 'sem' ? SEM_CATEGORIA.nome : k.nome}</span>
-                  <span className="apd-cat-valor">{fmtValor(k.total)}<small>{a.gastou ? pct(k.total / a.gastou) : ''}</small></span>
-                  <span className="apd-cat-barra"><i /></span>
-                </div>
-              ))}
-            </div>
-          )}
         </>
       )}
     </section>
+  )
+}
+
+/**
+ * A balança: o que entrou num prato (moedas verdes), o que foi gasto no outro (vermelhas). O braço pende para o lado mais
+ * pesado, balançando um pouco antes de parar; as moedas caem uma a uma. Desenho só: os números estão ao lado.
+ */
+function Balanca({ entrou, gastou }: { entrou: number; gastou: number }) {
+  const maior = Math.max(entrou, gastou, 0.01)
+  // até 14 graus, positivo quando o lado do gasto desce; a diferença é ampliada (17% já inclina uns 7 graus) e qualquer
+  // diferença de verdade (1% ou mais) inclina pelo menos 3, para se ver de longe para que lado pendeu
+  const dif = (gastou - entrou) / maior
+  const ang = Math.abs(dif) < 0.01 ? 0 : Math.sign(dif) * Math.max(3, Math.min(14, Math.abs(dif) * 40))
+  const BRACO = 74
+  const dy = Math.sin((ang * Math.PI) / 180) * BRACO
+  const moedas = (v: number) => (v <= 0 ? 0 : Math.max(1, Math.round((v / maior) * 6)))
+  const pilha = (n: number, cx: number, lado: 'entra' | 'sai') => Array.from({ length: n }, (_, k) => (
+    <ellipse key={k} className={`apd-moeda ${lado}`} cx={cx + (k % 2 ? 2 : -2)} cy={-6 - k * 6} rx="15" ry="5" style={{ '--k': k } as CSSProperties} />
+  ))
+  return (
+    <svg className="apd-balanca-desenho" viewBox="0 0 220 168" role="img" aria-label={tx('Entrou {0} e gastou {1}', fmtValor(entrou), fmtValor(gastou))}
+      style={{ '--ang': `${ang}deg`, '--dy': `${dy}px`, '--dy-esq': `${-dy}px` } as CSSProperties}>
+      {/* o pé e a coluna */}
+      <path className="apd-bal-pe" d="M78 160 Q110 146 142 160 Z" />
+      <rect className="apd-bal-coluna" x="106" y="40" width="8" height="114" rx="4" />
+      {/* o braço, que gira no topo da coluna */}
+      <g className="apd-bal-braco">
+        <rect x={110 - BRACO - 4} y="36" width={BRACO * 2 + 8} height="7" rx="3.5" />
+      </g>
+      <circle className="apd-bal-pino" cx="110" cy="39" r="7" />
+      {/* os pratos ficam de pé: só sobem e descem com a ponta do braço */}
+      <g className="apd-bal-prato esq">
+        <path className="apd-bal-fio" d={`M${110 - BRACO} 40 L${110 - BRACO - 22} 96 M${110 - BRACO} 40 L${110 - BRACO + 22} 96`} />
+        <g transform={`translate(${110 - BRACO} 100)`}>
+          {pilha(moedas(entrou), 0, 'entra')}
+          <path className="apd-bal-bacia entra" d="M-30 -4 H30 Q26 10 0 10 Q-26 10 -30 -4 Z" />
+        </g>
+      </g>
+      <g className="apd-bal-prato dir">
+        <path className="apd-bal-fio" d={`M${110 + BRACO} 40 L${110 + BRACO - 22} 96 M${110 + BRACO} 40 L${110 + BRACO + 22} 96`} />
+        <g transform={`translate(${110 + BRACO} 100)`}>
+          {pilha(moedas(gastou), 0, 'sai')}
+          <path className="apd-bal-bacia sai" d="M-30 -4 H30 Q26 10 0 10 Q-26 10 -30 -4 Z" />
+        </g>
+      </g>
+    </svg>
+  )
+}
+
+/** As datas curtas do eixo ("3 dez"). */
+const curta = (iso: string) => fmtDataCurta(iso)
+
+/**
+ * O ritmo dos dias: uma barra por dia (ou por mês, num período longo) com o que foi gasto; o dia mais caro em destaque, a
+ * linha da média e um pontinho verde nos dias em que entrou dinheiro. As barras crescem da esquerda para a direita.
+ */
+function Ritmo({ a, data }: { a: AnaliseDoPeriodo; data: (iso: string) => string }) {
+  const porMes = a.serie.length > 62
+  const barras = porMes
+    ? [...a.serie.reduce((m, d) => {
+      const k = d.data.slice(0, 7)
+      const x = m.get(k) ?? { data: `${k}-01`, entrou: 0, gastou: 0 }
+      x.entrou += d.entrou; x.gastou += d.gastou
+      return m.set(k, x)
+    }, new Map<string, { data: string; entrou: number; gastou: number }>()).values()]
+    : a.serie
+  const max = Math.max(...barras.map((b) => b.gastou), 0.01)
+  const pico = barras.reduce((p, b, i) => (b.gastou > barras[p].gastou ? i : p), 0)
+  const media = porMes ? 0 : a.mediaPorDia
+  const nome = (iso: string) => (porMes ? `${MESES_NOME[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : data(iso))
+  const passo = Math.max(1, Math.ceil(barras.length / 40))
+  const rotulos = barras.length <= 7 ? barras.map((_, i) => i) : [0, Math.floor((barras.length - 1) / 2), barras.length - 1]
+  return (
+    <div className="apd-ritmo">
+      <div className="apd-ritmo-cab">
+        <h4>{porMes ? tx('Gasto de cada mês') : tx('Gasto de cada dia')}</h4>
+        {!porMes && <span className="apd-ritmo-media"><i /> {tx('Média: {0} por dia', fmtValor(media))}</span>}
+        {!porMes && a.diasSemGasto > 0 && <span className="apd-ritmo-zero"><i /> {tx('Dia sem gasto')}</span>}
+      </div>
+      <div className="apd-ritmo-area" role="img" aria-label={tx('O mais caro: {0}, {1}', nome(barras[pico].data), fmtValor(barras[pico].gastou))}
+        style={{ '--n': barras.length, '--media': media / max } as CSSProperties}>
+        {media > 0 && <span className="apd-ritmo-linha" />}
+        {barras.map((b, i) => (
+          <span key={b.data} className={`apd-ritmo-col ${i === pico ? 'pico' : ''} ${b.gastou === 0 ? 'zero' : ''}`} title={`${nome(b.data)}: ${fmtValor(b.gastou)}`}
+            style={{ '--h': b.gastou / max, '--i': Math.floor(i / passo) } as CSSProperties}>
+            {i === pico && <b className="apd-ritmo-pico">{fmtValor(b.gastou)}</b>}
+            <i className="apd-ritmo-barra" />
+            {b.entrou > 0 && <i className="apd-ritmo-entrou" title={`${tx('Entrou')}: ${fmtValor(b.entrou)}`} />}
+          </span>
+        ))}
+      </div>
+      <div className="apd-ritmo-eixo" style={{ '--n': barras.length } as CSSProperties}>
+        {rotulos.map((i) => <span key={i} style={{ gridColumn: `${i + 1} / span 1` } as CSSProperties}>{porMes ? MESES_NOME[Number(barras[i].data.slice(5, 7)) - 1].slice(0, 3) : curta(barras[i].data)}</span>)}
+      </div>
+    </div>
+  )
+}
+
+/** Para onde foi, em rosca: as maiores categorias e o resto em "Outros"; no meio, o total gasto. As fatias se desenham em volta. */
+function Rosca({ a }: { a: AnaliseDoPeriodo }) {
+  const R = 42, C = 2 * Math.PI * R
+  const topo = a.categorias.slice(0, 5)
+  const resto = a.categorias.slice(5).reduce((s, k) => s + k.total, 0)
+  const fatias = [...topo.map((k) => ({ id: k.id, cor: k.cor || SEM_CATEGORIA.cor, total: k.total })), ...(resto > 0 ? [{ id: 'outros', cor: 'var(--texto-3)', total: resto }] : [])]
+  const soma = fatias.reduce((s, f) => s + f.total, 0) || 1
+  const folga = fatias.length > 1 ? 2.5 : 0
+  let ini = 0
+  return (
+    <div className="apd-rosca">
+      <svg viewBox="0 0 110 110" aria-hidden="true">
+        <circle cx="55" cy="55" r={R} className="apd-rosca-fundo" />
+        {fatias.map((f, i) => {
+          const len = Math.max(0.5, (f.total / soma) * C - folga)
+          const el = (
+            <circle key={f.id} cx="55" cy="55" r={R} className="apd-rosca-fatia"
+              style={{ stroke: f.cor, strokeDasharray: `${len} ${C}`, strokeDashoffset: -ini, '--len': len, '--C': C, '--i': i } as CSSProperties} />
+          )
+          ini += (f.total / soma) * C
+          return el
+        })}
+      </svg>
+      <span className="apd-rosca-meio">
+        <b>{fmtValor(a.gastou)}</b>
+        <small>{tx('gasto no total')}</small>
+      </span>
+    </div>
+  )
+}
+
+/** Os mesmos dias logo antes: duas barras de gasto lado a lado e quanto mudou. */
+function AntesEAgora({ a }: { a: AnaliseDoPeriodo }) {
+  const ant = a.anterior!
+  const n = diasNoPeriodo(ant.de, ant.ate)
+  const max = Math.max(ant.gastou, a.gastou, ant.entrou, a.entrou, 0.01)
+  const dif = ant.gastou > 0 ? a.gastou / ant.gastou - 1 : null
+  const tom = dif === null || Math.abs(dif) < 0.05 ? 'igual' : dif > 0 ? 'ruim' : 'bom'
+  const linha = (rotulo: string, entrou: number, gastou: number, agora: boolean) => (
+    <div className={`apd-aa-linha ${agora ? 'agora' : ''}`}>
+      <span className="apd-aa-rotulo">{rotulo}</span>
+      <span className="apd-aa-barras">
+        <span className="apd-aa-barra entra" style={{ '--p': entrou / max } as CSSProperties}><i /><small>{fmtValor(entrou)}</small></span>
+        <span className="apd-aa-barra sai" style={{ '--p': gastou / max } as CSSProperties}><i /><small>{fmtValor(gastou)}</small></span>
+      </span>
+    </div>
+  )
+  return (
+    <div className="apd-aa">
+      <h4>{tx('Comparado com os {0} dias antes', n)}</h4>
+      <span className={`apd-aa-selo ${tom}`}>
+        <Icone nome={tom === 'ruim' ? 'sobe' : tom === 'bom' ? 'desce' : 'balanca'} tamanho={15} />
+        {dif === null || tom === 'igual' ? tx('Gasto quase igual') : dif > 0 ? tx('Gasto {0} maior', pct(dif)) : tx('Gasto {0} menor', pct(-dif))}
+      </span>
+      {linha(tx('Antes'), ant.entrou, ant.gastou, false)}
+      {linha(tx('Agora'), a.entrou, a.gastou, true)}
+      <span className="apd-aa-legenda"><i className="entra" /> {tx('Entrou')} <i className="sai" /> {tx('Gastou')}</span>
+    </div>
   )
 }
 
