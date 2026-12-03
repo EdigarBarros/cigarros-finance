@@ -64,6 +64,10 @@ e a conta paga fica como "paga", travada (computador e celular).
 
 ## O Kairo redesenhando o Consultor
 
+`node scripts/app-de-demonstracao/testar-kairo-arrancavel.cjs`: o Kairo do topo do Consultor vivo (cumprimenta, desconfia,
+cócegas, irritado), arrancado (estica, "Plop!", furioso, bracinhos, a seta nossa), tonto de balançar e se recuperando, "Ai!" na
+borda, foge quando fica parado e não foge quando puxado, cai até o fim da página com a tela junto, se esborracha, escala de
+volta com curativo, volta aliviado solto perto de casa, Esc; no celular, com o dedo; com animações reduzidas não sai do lugar.
 `node scripts/app-de-demonstracao/testar-obra-do-kairo.cjs`: com algo mudado desde a última visita, o Kairo redesenha a
 tela depois da abertura do app, sempre dentro da janela (1440 px e 390 px, sem rolagem de lado; no celular a tela rola até a
 obra); sem mudança, nada anima; o Atualizar diz "Tudo em dia!" e, com um lançamento posto direto no banco falso ("outro

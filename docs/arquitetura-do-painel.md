@@ -777,6 +777,26 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   em volta) e comemorando (`^^` com pulinhos). Troca por transição, então a cara muda aos poucos. `vivo` liga o "diretor"
   (`useVida`): pisca, olha para os lados e faz uma careta que combina com o humor de tempos em tempos. `segue`: os olhos
   acompanham o ponteiro. Com Animações reduzidas ele fica parado, com a cara do humor.
+  Desde 03/12/2026 ele também tem caretas de desenho animado, que só aparecem no Kairo arrancável (abaixo): sobrancelhas,
+  boca (sorriso, riso, O, grito, franzida, ondulada, dentes cerrados, bico), bochechas coradas, gota de suor, veia de raiva,
+  vermelho de raiva e olhos novos (X, espiral, `> <`, bola com pupila, meio fechado). São irritado, furioso, emburrado,
+  esforço, tonto, zonzo, atordoado, assustado, gritando, curioso, desconfiado, cócegas, envergonhado, dormindo, aliviado,
+  sacudindo e oi. As caretas antigas não mudaram.
+- **O Kairo arrancável** (`components/KairoArrancavel.tsx`, `kairo-arrancavel.css`; desde 03/12/2026), no topo do Consultor
+  (computador) e na faixa do Consultor do celular. Em casa: ao entrar na aba ele cumprimenta (aceno, pulo ou se espreguiça,
+  "Oi!"); com o ponteiro em cima, desconfia e, se o ponteiro fica, cora; clique faz cócegas, cliques demais irritam e, mais
+  ainda, ele fica vermelho soltando fumaça; 45 s sem ninguém mexer, cochila (Zzz) e acorda num susto; de volta à aba depois de
+  um tempo fora, dá oi. **Arrancado** (ponteiro ou dedo): puxar estica ele agarrado no lugar (`>_<`); puxando mais, sai com
+  "Plop!" e fica furioso, deixando o lugar vazio tracejado. Preso, balança como pêndulo embaixo da seta e, com bracinhos,
+  empurra a seta para se soltar: a seta é nossa (o ponteiro de verdade some, `html.ka-segurando`) e a argola em volta dela
+  mostra quanto falta para ele fugir. Parado, ele vai se soltando; puxar e mexer segura. Se conseguir, empurra a seta, volta
+  voando bravo e chega emburrado, de braços cruzados e soltando fumaça. Balançar deixa tonto (espiral e estrelas); parou,
+  cambaleia e sacode a cabeça. Batido forte na borda da janela, amassa, vê estrelas, diz "Ai!" e ganha um galo. Solto no ar,
+  cai gritando com a tela acompanhando, quica nas paredes e se esborracha no fim da página (acima da barra de abas do
+  celular); levanta atordoado, fica zonzo, sacode a cabeça, anda até embaixo do lugar e escala a página de volta (a tela
+  sobe junto), chegando com um curativo. Solto perto de casa, volta aliviado ("Ufa!"). Esc solta. A física corre só com ele
+  fora de casa; parado, tudo é CSS. A obra do Consultor (`travado`) manda ele para casa e não deixa arrancar. Com Animações
+  reduzidas ele não sai do lugar.
 - **O humor** (`lib/kairo.ts`, puro): `humorDe` fica preocupado com atraso, urgência ou tom ruim, feliz com tudo em ordem e,
   no resto, calmo. `humorDoTom` dá a cara de uma fala só.
 - **O que ele diz em cada tela** (`falasDoKairo` e `falasDaTela`): junta o plano de ação, o conselheiro e os sinais que não

@@ -1,0 +1,208 @@
+/* O Kairo que se arranca do topo (components/KairoArrancavel.tsx): braços, efeitos de desenho animado e as cenas. */
+.ka-casa { position: relative; display: inline-block; flex: none; width: var(--k); height: var(--k); line-height: 0; vertical-align: middle; }
+.ka-corpo { position: relative; display: block; width: 100%; height: 100%; --k2: var(--k); }
+.ka-giro { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 50%; }
+.ka-anima {
+  position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 85%;
+  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.ka-anima:active { cursor: grabbing; }
+.ka-bola { display: block; width: 100%; height: 100%; }
+
+/* ---------- os bracinhos ---------- */
+.ka-bracos { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; transition: opacity .15s; }
+.ka-corpo[data-pose='nenhum'] .ka-bracos { opacity: 0; }
+.ka-braco-contorno, .ka-braco { fill: none; stroke-linecap: round; }
+.ka-braco-contorno { stroke: #17228f; stroke-width: calc(var(--k) * .13); }
+.ka-braco { stroke: #4f74ff; stroke-width: calc(var(--k) * .075); }
+.ka-mao { fill: #eef3ff; stroke: #17228f; stroke-width: calc(var(--k) * .028); }
+.ka-corpo[data-pose='aceno'] .ka-braco-dir { transform-box: fill-box; transform-origin: 0% 100%; animation: ka-acena .32s ease-in-out infinite alternate; }
+.ka-corpo[data-pose='aceno'] .ka-bracos, .ka-corpo[data-pose='cruzados'] .ka-bracos { animation: ka-brota .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes ka-acena { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
+@keyframes ka-brota { from { opacity: 0; transform: scale(.6); } }
+
+/* ---------- o lugar vazio quando ele sai ---------- */
+.ka-buraco {
+  position: absolute; inset: 6%; border-radius: 50%; border: 2px dashed color-mix(in srgb, #4f74ff 45%, transparent);
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, #2a45e3 16%, transparent), transparent 70%);
+  animation: ka-buraco 1.6s ease-in-out infinite alternate;
+}
+@keyframes ka-buraco { from { transform: scale(.92); opacity: .55; } to { transform: scale(1); opacity: 1; } }
+.ka-plop { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ka-plop i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #6ea0ff; animation: ka-onda .6s ease-out both; }
+.ka-plop b {
+  position: absolute; left: 50%; top: -10%; translate: -50% 0; font-size: 15px; line-height: 1; font-weight: 900; color: #4f74ff; white-space: nowrap;
+  text-shadow: 0 2px 0 var(--fundo, #fff); animation: ka-plop .65s cubic-bezier(.3, 1.5, .5, 1) both;
+}
+@keyframes ka-onda { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes ka-plop { 0% { transform: translateY(6px) scale(.4); opacity: 0; } 40% { opacity: 1; transform: translateY(-14px) scale(1.15); } 100% { transform: translateY(-26px) scale(1); opacity: 0; } }
+
+/* ---------- solto pela página ---------- */
+.ka-ator { position: fixed; left: 0; top: 0; z-index: 9999; width: var(--k); height: var(--k); pointer-events: none; will-change: transform; }
+.ka-ator .ka-anima { pointer-events: auto; }
+.ka-ator .ka-giro { will-change: transform; }
+/* bateu na parede (ou no chão): amassa do lado que bateu */
+.ka-corpo.ka-amassa { animation: ka-amassa-x .34s cubic-bezier(.3, 1.4, .5, 1); }
+.ka-corpo.ka-amassa[data-lado='esq'] { transform-origin: 0% 50%; }
+.ka-corpo.ka-amassa[data-lado='dir'] { transform-origin: 100% 50%; }
+.ka-corpo.ka-amassa[data-lado='cima'] { transform-origin: 50% 0%; animation-name: ka-amassa-y; }
+.ka-corpo.ka-amassa[data-lado='baixo'] { transform-origin: 50% 100%; animation-name: ka-amassa-y; }
+@keyframes ka-amassa-x { 0% { transform: scale(.55, 1.28); } 55% { transform: scale(1.1, .92); } 100% { transform: none; } }
+@keyframes ka-amassa-y { 0% { transform: scale(1.32, .58); } 55% { transform: scale(.92, 1.1); } 100% { transform: none; } }
+
+/* a seta que ele empurra (a nossa, no lugar do ponteiro) e a argola de quanto falta para ele fugir */
+html.ka-segurando, html.ka-segurando * { cursor: none !important; }
+html.ka-arrastando, html.ka-arrastando * { -webkit-user-select: none !important; user-select: none !important; }
+.ka-mira { position: fixed; left: 0; top: 0; z-index: 10000; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.ka-seta { position: absolute; left: -1.3px; top: -1.3px; width: 20px; height: 27px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.ka-seta path { fill: #fff; stroke: #0b0f1e; stroke-width: 1.3; stroke-linejoin: round; }
+.ka-anel { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; overflow: visible; opacity: 0; transition: opacity .2s; transform: rotate(-90deg); }
+.ka-mira.dedo .ka-anel { left: -40px; top: -40px; width: 80px; height: 80px; }
+.ka-anel circle { fill: none; stroke-width: 4; }
+.ka-anel-fundo { stroke: color-mix(in srgb, var(--texto, #0b1020) 14%, transparent); }
+.ka-anel-forca { stroke: hsl(140 85% 55%); stroke-linecap: round; stroke-dasharray: 138.2; stroke-dashoffset: 138.2; }
+.ka-mira.voa > * { animation: ka-seta-voa .42s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes ka-seta-voa { to { transform: translate(var(--vx), var(--vy)) rotate(55deg) scale(.7); opacity: 0; } }
+.ka-dica {
+  position: absolute; left: 22px; top: 26px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; line-height: 1.2;
+  font-size: 12.5px; font-weight: 700; color: #fff; background: #10162a; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .6);
+  animation: ka-fala .35s cubic-bezier(.3, 1.5, .5, 1) both;
+}
+.ka-mira.dedo .ka-dica { left: -60px; top: 46px; }
+
+/* ---------- o balão do que ele diz ---------- */
+.ka-fala {
+  position: absolute; left: 50%; bottom: calc(100% + 12px); z-index: 3; translate: -50% 0; padding: 6px 11px; border-radius: 12px;
+  font-size: 13px; line-height: 1.2; font-weight: 800; white-space: nowrap; pointer-events: none;
+  color: var(--texto, #0b1020); background: var(--superficie-forte, #fff); box-shadow: var(--sombra-alta, 0 10px 24px -10px rgba(0, 0, 0, .4)), inset 0 0 0 1px var(--borda-forte, rgba(0, 0, 0, .1));
+  animation: ka-fala .4s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 130%;
+}
+.ka-fala::after {
+  content: ''; position: absolute; left: 50%; top: 100%; width: 10px; height: 10px; translate: -50% -5px; rotate: 45deg;
+  background: inherit; box-shadow: inset -1px -1px 0 var(--borda-forte, rgba(0, 0, 0, .1));
+}
+@keyframes ka-fala { from { opacity: 0; transform: translateY(8px) scale(.5); } }
+.ka-fala.por-cima { position: fixed; bottom: auto; z-index: 9997; translate: -50% calc(-100% - 12px); }
+
+/* ---------- os efeitos ---------- */
+.ka-efeitos { position: absolute; inset: 0; pointer-events: none; }
+.ka-efeitos > span { position: absolute; inset: 0; }
+
+/* estrelinhas girando em volta da cabeça */
+.ka-estrelas i {
+  position: absolute; left: calc(50% - var(--k) * .1); top: calc(var(--k) * -.12); width: calc(var(--k) * .2); height: calc(var(--k) * .2);
+  background: #ffd84d; filter: drop-shadow(0 0 3px rgba(255, 200, 40, .8));
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: ka-orbita 1.2s linear infinite;
+}
+.ka-estrelas i:nth-child(2) { animation-delay: -.4s; }
+.ka-estrelas i:nth-child(3) { animation-delay: -.8s; }
+@keyframes ka-orbita {
+  0% { transform: translate(calc(var(--k) * .55), 0) scale(1); z-index: 2; }
+  12.5% { transform: translate(calc(var(--k) * .39), calc(var(--k) * .1)) scale(1.1); }
+  25% { transform: translate(0, calc(var(--k) * .14)) scale(1.2); }
+  37.5% { transform: translate(calc(var(--k) * -.39), calc(var(--k) * .1)) scale(1.1); }
+  50% { transform: translate(calc(var(--k) * -.55), 0) scale(.9); }
+  62.5% { transform: translate(calc(var(--k) * -.39), calc(var(--k) * -.1)) scale(.7); opacity: .7; }
+  75% { transform: translate(0, calc(var(--k) * -.14)) scale(.6); opacity: .6; }
+  87.5% { transform: translate(calc(var(--k) * .39), calc(var(--k) * -.1)) scale(.7); opacity: .7; }
+  100% { transform: translate(calc(var(--k) * .55), 0) scale(.9); }
+}
+
+/* fumaça de raiva saindo de cima */
+.ka-vapor i {
+  position: absolute; top: 2%; width: calc(var(--k) * .24); height: calc(var(--k) * .24); border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #d8deea 70%); opacity: 0; animation: ka-vapor .9s ease-out infinite;
+}
+.ka-vapor i:nth-child(odd) { left: 4%; --lado: -1; }
+.ka-vapor i:nth-child(even) { right: 4%; --lado: 1; }
+.ka-vapor i:nth-child(3), .ka-vapor i:nth-child(4) { animation-delay: .45s; }
+@keyframes ka-vapor {
+  0% { transform: translate(0, 0) scale(.3); opacity: 0; }
+  20% { opacity: .95; }
+  100% { transform: translate(calc(var(--lado) * var(--k) * .3), calc(var(--k) * -.55)) scale(1.3); opacity: 0; }
+}
+
+/* Zzz do cochilo */
+.ka-zzz i {
+  position: absolute; left: 78%; top: 6%; font-style: normal; font-weight: 900; line-height: 1; color: #7f95ff;
+  font-size: calc(var(--k) * .22); opacity: 0; animation: ka-zzz 2.4s ease-in-out infinite;
+}
+.ka-zzz i:nth-child(2) { animation-delay: .8s; font-size: calc(var(--k) * .28); }
+.ka-zzz i:nth-child(3) { animation-delay: 1.6s; font-size: calc(var(--k) * .34); }
+@keyframes ka-zzz { 0% { transform: translate(0, 0) rotate(-10deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(calc(var(--k) * .35), calc(var(--k) * -.6)) rotate(12deg); opacity: 0; } }
+
+/* a poeira do tombo */
+.ka-poeira i {
+  position: absolute; bottom: -4%; left: 50%; width: calc(var(--k) * .26); height: calc(var(--k) * .26); margin-left: calc(var(--k) * -.13); border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--texto-2, #667) 30%, #fff), color-mix(in srgb, var(--texto-2, #667) 45%, transparent));
+  animation: ka-poeira .8s ease-out both;
+}
+.ka-poeira i:nth-child(1) { --dx: -1.1; --dy: -.2; }
+.ka-poeira i:nth-child(2) { --dx: 1.1; --dy: -.2; }
+.ka-poeira i:nth-child(3) { --dx: -.6; --dy: -.45; animation-delay: .05s; }
+.ka-poeira i:nth-child(4) { --dx: .6; --dy: -.45; animation-delay: .05s; }
+.ka-poeira i:nth-child(5) { --dx: 0; --dy: -.6; animation-delay: .1s; }
+@keyframes ka-poeira { from { transform: scale(.3); opacity: .9; } to { transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k))) scale(1.4); opacity: 0; } }
+
+/* o "pow" da batida: raios amarelos saindo do corpo */
+.ka-pow i {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--k) * .07); height: calc(var(--k) * .28); margin: calc(var(--k) * -.14) 0 0 calc(var(--k) * -.035);
+  border-radius: 99px; background: #ffd84d; transform-origin: 50% 50%; animation: ka-pow .45s ease-out both;
+}
+.ka-pow i:nth-child(1) { --a: 0deg; } .ka-pow i:nth-child(2) { --a: 60deg; } .ka-pow i:nth-child(3) { --a: 120deg; }
+.ka-pow i:nth-child(4) { --a: 180deg; } .ka-pow i:nth-child(5) { --a: 240deg; } .ka-pow i:nth-child(6) { --a: 300deg; }
+@keyframes ka-pow {
+  from { transform: rotate(var(--a)) translateY(calc(var(--k) * -.45)) scaleY(.3); opacity: 1; }
+  to { transform: rotate(var(--a)) translateY(calc(var(--k) * -.85)) scaleY(1); opacity: 0; }
+}
+
+/* o galo da batida e, depois, o curativo */
+.ka-galo {
+  position: absolute; left: 12%; top: -6%; width: 30%; height: 26%; border-radius: 50% 50% 45% 45%; pointer-events: none;
+  background: radial-gradient(circle at 40% 35%, #a9c0ff, #4d6cf2 55%, #2a45e3); box-shadow: 0 0 6px rgba(84, 110, 255, .5);
+  animation: ka-galo .45s cubic-bezier(.3, 1.8, .5, 1) both;
+}
+@keyframes ka-galo { from { transform: scale(0) translateY(40%); } }
+.ka-curativo {
+  position: absolute; left: 6%; top: 4%; width: 36%; height: 13%; border-radius: 99px; pointer-events: none; rotate: -32deg;
+  background: radial-gradient(circle, #d9a477 0 1.2px, transparent 1.6px) 50% 50% / 25% 100% repeat-x, #f6cfa6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25); animation: ka-galo .4s cubic-bezier(.3, 1.8, .5, 1) both;
+}
+.ka-curativo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; rotate: 90deg; scale: .9 1; }
+
+/* ---------- as cenas (no corpo) ---------- */
+.ka-quica { animation: ka-quica .5s cubic-bezier(.3, 0, .4, 1) 2; }
+.ka-pulo { animation: ka-pulo .95s cubic-bezier(.3, 0, .4, 1); }
+.ka-espreguica { animation: ka-espreguica 1.25s ease-in-out; }
+.ka-ri { animation: ka-ri .13s ease-in-out 7 alternate; }
+.ka-treme { animation: ka-treme .06s linear 14 alternate; }
+.ka-bufa { animation: ka-bufa .5s ease-in-out 3; }
+.ka-susto { animation: ka-susto .55s cubic-bezier(.3, 1.6, .5, 1); }
+.ka-boing { animation: ka-boing .6s cubic-bezier(.3, 1.4, .5, 1); }
+.ka-esborracha { animation: ka-esborracha .14s ease-in both; transform-origin: 50% 100%; }
+.ka-levanta { animation: ka-levanta .45s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 100%; }
+.ka-cambaleia { animation: ka-cambaleia .75s ease-in-out infinite; transform-origin: 50% 100%; }
+.ka-sacode { animation: ka-sacode .065s linear infinite alternate; transform-origin: 50% 70%; }
+
+@keyframes ka-quica { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-16%) scale(.97, 1.04); } 85% { transform: translateY(0) scale(1.08, .93); } }
+@keyframes ka-pulo {
+  0% { transform: scale(1.15, .82); } 18% { transform: translateY(-5%) scale(.9, 1.12); } 45% { transform: translateY(-48%) scale(.96, 1.04) rotate(-8deg); }
+  70% { transform: translateY(0) scale(1.2, .8); } 85% { transform: scale(.95, 1.06); } 100% { transform: none; }
+}
+@keyframes ka-espreguica {
+  0% { transform: none; } 35% { transform: scale(.88, 1.24) translateY(-6%); } 55% { transform: scale(.9, 1.2) rotate(-6deg) translateY(-6%); }
+  70% { transform: scale(.9, 1.2) rotate(6deg) translateY(-6%); } 85% { transform: scale(1.12, .9); } 100% { transform: none; }
+}
+@keyframes ka-ri { from { transform: rotate(-9deg) scale(1.04, .96); } to { transform: rotate(9deg) scale(.97, 1.03); } }
+@keyframes ka-treme { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes ka-bufa { 0%, 100% { transform: none; } 40% { transform: scale(1.12, .92); } }
+@keyframes ka-susto { 0% { transform: none; } 30% { transform: translateY(-38%) scale(.86, 1.18); } 70% { transform: translateY(0) scale(1.1, .9); } 100% { transform: none; } }
+@keyframes ka-boing { 0% { transform: scale(1.3, .72); } 40% { transform: scale(.88, 1.14); } 70% { transform: scale(1.05, .96); } 100% { transform: none; } }
+@keyframes ka-esborracha { to { transform: translateY(8%) scale(1.75, .34); } }
+@keyframes ka-levanta { 0% { transform: translateY(8%) scale(1.75, .34); } 55% { transform: scale(.82, 1.25); } 100% { transform: none; } }
+@keyframes ka-cambaleia { 0%, 100% { transform: rotate(-13deg) translateX(-6%); } 50% { transform: rotate(13deg) translateX(6%); } }
+@keyframes ka-sacode { from { transform: rotate(-19deg); } to { transform: rotate(19deg); } }
+
+/* "Animações reduzidas": sem cenas, só a troca de cara */
+html[data-movimento='reduzido'] :is(.ka-anima, .ka-bracos, .ka-braco-dir, .ka-buraco, .ka-fala, .ka-efeitos *, .ka-galo, .ka-curativo, .ka-plop *) { animation: none !important; }
