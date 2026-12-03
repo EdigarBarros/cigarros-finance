@@ -116,3 +116,62 @@ export function LenteDe({ caixa, seletor, chave, className, alvos }: {
   const l = useLente(caixa, seletor, chave, alvos)
   return l ? createElement('span', { className, 'aria-hidden': true, style: estiloLente(l) }) : null
 }
+
+/** Ponto de uma curva cubic-bezier(x1, y1, x2, y2) no tempo t (0 a 1): acha o parâmetro pela coordenada x e devolve y. */
+function curva(x1: number, y1: number, x2: number, y2: number) {
+  const b = (a1: number, a2: number, s: number) => 3 * a1 * s * (1 - s) ** 2 + 3 * a2 * s * s * (1 - s) + s ** 3
+  return (t: number) => {
+    let lo = 0, hi = 1, s = t
+    for (let i = 0; i < 24; i++) { s = (lo + hi) / 2; if (b(x1, x2, s) < t) lo = s; else hi = s }
+    return b(y1, y2, s)
+  }
+}
+const frente = curva(.215, .61, .355, 1) // .36 s
+const tras = curva(.645, .045, .355, 1) // .55 s
+const DURACAO = 550
+
+/**
+ * A mesma lente elástica, mas animada só com `transform` (na placa de vídeo). A comum anima largura e altura por variáveis
+ * de CSS, que dependem do processador: numa janela que desenha muita coisa ao trocar de seção (as Configurações), ela
+ * parava no meio do caminho. Esta anda lisa mesmo com a tela nova sendo montada. Caixa em `position: relative`.
+ */
+export function LenteComposta({ caixa, seletor, chave, className, alvos }: {
+  caixa: RefObject<HTMLElement | null>; seletor: string; chave: unknown; className: string; alvos?: string
+}) {
+  const l = useLente(caixa, seletor, chave, alvos)
+  const el = useRef<HTMLSpanElement | null>(null)
+  const ultima = useRef<Lente | null>(null)
+  useLayoutEffect(() => {
+    const e = el.current, c = caixa.current
+    const antes = ultima.current
+    ultima.current = l
+    if (!e || !c || !l || !antes) return
+    // de onde a lente está agora na tela (pode estar no meio de uma ida anterior)
+    const re = e.getBoundingClientRect(), rc = c.getBoundingClientRect()
+    const anim = e.getAnimations()
+    const de = anim.length
+      ? { x: re.left - rc.left - c.clientLeft + c.scrollLeft, y: re.top - rc.top - c.clientTop + c.scrollTop, w: re.width, h: re.height }
+      : { x: antes.x, y: antes.y, w: antes.w, h: antes.h }
+    anim.forEach((a) => a.cancel())
+    if (document.documentElement.dataset.movimento === 'reduzido' || typeof e.animate !== 'function') return
+    if (de.x === l.x && de.y === l.y && de.w === l.w && de.h === l.h) return
+    // indo para baixo (ou para a direita), a borda de baixo (direita) vai na frente e a de cima (esquerda) vem atrás
+    const quadros: Keyframe[] = []
+    for (let i = 0; i <= 20; i++) {
+      const ms = (i / 20) * DURACAO
+      const f = frente(Math.min(1, ms / 360)), t = tras(ms / DURACAO)
+      let x0 = de.x + (l.x - de.x) * (l.x > de.x ? t : f), x1 = de.x + de.w + (l.x + l.w - de.x - de.w) * (l.x < de.x ? t : f)
+      let y0 = de.y + (l.y - de.y) * (l.y > de.y ? t : f), y1 = de.y + de.h + (l.y + l.h - de.y - de.h) * (l.y < de.y ? t : f)
+      // estica no máximo 1,5 vez: mais que isso, a borda e o canto arredondado esticados junto ficavam grossos
+      const maxH = 1.5 * Math.max(de.h, l.h), maxW = 1.5 * Math.max(de.w, l.w)
+      if (y1 - y0 > maxH) { if (l.y > de.y) y0 = y1 - maxH; else y1 = y0 + maxH }
+      if (x1 - x0 > maxW) { if (l.x > de.x) x0 = x1 - maxW; else x1 = x0 + maxW }
+      quadros.push({ transform: `translate(${x0 - l.x}px, ${y0 - l.y}px) scale(${(x1 - x0) / l.w}, ${(y1 - y0) / l.h})` })
+    }
+    e.animate(quadros, { duration: DURACAO, easing: 'linear' })
+  }, [l, caixa])
+  return l ? createElement('span', {
+    ref: el, className, 'aria-hidden': true,
+    style: { transform: 'none', left: l.x, top: l.y, width: l.w, height: l.h, transformOrigin: '0 0', transition: 'none' },
+  }) : null
+}
