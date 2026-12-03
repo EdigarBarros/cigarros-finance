@@ -62,10 +62,14 @@ const num=(t)=>Number((t||'').replace(/[^\d,-]/g,'').replace(',','.'))
     // o estilingue: puxar o prato para baixo e soltar faz as moedas pularem e voltarem empilhadas ao mesmo lugar
     { const pega=p.locator('.apd-bal-pega').nth(1); await pega.scrollIntoViewIfNeeded(); const b=await pega.boundingBox()
       const topo=()=>p.locator('.apd-bal-prato.dir .apd-moeda').last().evaluate(e=>e.getBoundingClientRect().y)
-      const y0=await topo(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down()
+      const outro=()=>p.locator('.apd-bal-prato.esq .apd-bal-bacia').evaluate(e=>e.getBoundingClientRect().y)
+      const giro=()=>p.locator('.apd-bal-braco').evaluate(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.atan2(m.b,m.a)*180/Math.PI})
+      const y0=await topo(), o0=await outro(), g0=await giro(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down()
       for (let i=1;i<=8;i++){ await p.mouse.move(b.x+b.width/2,b.y+b.height/2+i*12); await p.waitForTimeout(16) }
-      const yP=await topo(); await p.mouse.up(); await p.waitForTimeout(250); const yV=await topo(); await p.waitForTimeout(1500); const yF=await topo()
-      ok(yP>y0+10 && yV<y0-20 && Math.abs(yF-y0)<0.5, `${tela.nome}: estilingue: o prato desce ao puxar (${Math.round(yP-y0)}), as moedas pulam (${Math.round(y0-yV)}) e voltam ao lugar`) }
+      const yP=await topo(), oP=await outro(), gP=await giro(); await p.mouse.up(); await p.waitForTimeout(250); const yV=await topo(); await p.waitForTimeout(1500)
+      const yF=await topo(), oF=await outro(), gF=await giro()
+      ok(yP>y0+10 && yV<y0-20 && Math.abs(yF-y0)<0.5, `${tela.nome}: estilingue: o prato desce ao puxar (${Math.round(yP-y0)}), as moedas pulam (${Math.round(y0-yV)}) e voltam ao lugar`)
+      ok(gP>g0+5 && oP<o0-10 && Math.abs(gF-g0)<0.1 && Math.abs(oF-o0)<0.5, `${tela.nome}: estilingue: o braço gira (${g0.toFixed(1)}° → ${gP.toFixed(1)}°), o outro prato sobe (${Math.round(o0-oP)}) e tudo volta ao ângulo do resultado`) }
     ok(des.titulo==='Dia a dia' && des.cols===36 && des.escolhido===1, `${tela.nome}: médio (36 dias): o gráfico dia a dia, uma coluna por dia (${des.cols})`)
     ok(des.fatias>=2 && des.kairo, `${tela.nome}: a rosca de "Para onde foi" (${des.fatias} fatias) e o Kairo no topo`)
     ok(des.normal && des.semana && !des.meses, `${tela.nome}: médio: comparado com o seu normal e os dias da semana (sem o mês a mês)`)

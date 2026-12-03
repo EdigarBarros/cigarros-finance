@@ -197,12 +197,30 @@ function Balanca({ entrou, gastou }: { entrou: number; gastou: number }) {
   // diferença de verdade (1% ou mais) inclina pelo menos 3, para se ver de longe para que lado pendeu
   const dif = (gastou - entrou) / maior
   const ang = Math.abs(dif) < 0.01 ? 0 : Math.sign(dif) * Math.max(3, Math.min(14, Math.abs(dif) * 40))
-  const BRACO = 74
-  const dy = Math.sin((ang * Math.PI) / 180) * BRACO
   const moedas = (v: number) => (v <= 0 ? 0 : Math.max(1, Math.round((v / maior) * 6)))
+  // puxar um prato gira o braço no pino (o outro prato sobe); ao soltar, o braço balança e volta ao ângulo do resultado
+  const desenho = useRef<SVGSVGElement>(null)
+  const [extra, setExtra] = useState(0)
+  const angulo = (e: number) => Math.max(-INCLINA_MAXIMA, Math.min(INCLINA_MAXIMA, ang + e))
+  const extraDe = (lado: 'entra' | 'sai', p: number) => (lado === 'sai' ? 1 : -1) * (p / PUXAO_MAXIMO) * INCLINA_DO_PUXAO
+  const agora = angulo(extra)
+  const dy = descida(agora)
+  const puxar = (lado: 'entra' | 'sai') => (p: number) => setExtra(extraDe(lado, p))
+  const soltar = (lado: 'entra' | 'sai') => (p: number) => {
+    const de = angulo(extraDe(lado, p))
+    setExtra(0)
+    if (Math.abs(de - ang) < 0.5) return
+    // passa do lugar para o outro lado e vai assentando, como balança de verdade
+    const angs = [1, -0.55, 0.28, -0.12, 0.04, 0].map((f) => ang + (de - ang) * f)
+    const quadro = { duration: 1100, easing: 'linear' }
+    const el = desenho.current
+    el?.querySelector('.apd-bal-braco')?.animate(angs.map((a) => ({ transform: `rotate(${a}deg)`, easing: 'ease-in-out' })), quadro)
+    el?.querySelector('.apd-bal-prato.dir')?.animate(angs.map((a) => ({ transform: `translateY(${descida(a)}px)`, easing: 'ease-in-out' })), quadro)
+    el?.querySelector('.apd-bal-prato.esq')?.animate(angs.map((a) => ({ transform: `translateY(${-descida(a)}px)`, easing: 'ease-in-out' })), quadro)
+  }
   return (
-    <svg className="apd-balanca-desenho" viewBox="0 0 220 168" role="img" aria-label={tx('Entrou {0} e gastou {1}', fmtValor(entrou), fmtValor(gastou))}
-      style={{ '--ang': `${ang}deg`, '--dy': `${dy}px`, '--dy-esq': `${-dy}px` } as CSSProperties}>
+    <svg ref={desenho} className="apd-balanca-desenho" viewBox="0 0 220 168" role="img" aria-label={tx('Entrou {0} e gastou {1}', fmtValor(entrou), fmtValor(gastou))}
+      style={{ '--ang': `${agora}deg`, '--dy': `${dy}px`, '--dy-esq': `${-dy}px` } as CSSProperties}>
       {/* o pé e a coluna */}
       <path className="apd-bal-pe" d="M78 160 Q110 146 142 160 Z" />
       <rect className="apd-bal-coluna" x="106" y="40" width="8" height="114" rx="4" />
@@ -212,23 +230,34 @@ function Balanca({ entrou, gastou }: { entrou: number; gastou: number }) {
       </g>
       <circle className="apd-bal-pino" cx="110" cy="39" r="7" />
       {/* os pratos ficam de pé: só sobem e descem com a ponta do braço */}
-      <Prato x={110 - BRACO} lado="entra" moedas={moedas(entrou)} />
-      <Prato x={110 + BRACO} lado="sai" moedas={moedas(gastou)} />
+      <Prato x={110 - BRACO} lado="entra" moedas={moedas(entrou)} aoPuxar={puxar('entra')} aoSoltar={soltar('entra')} />
+      <Prato x={110 + BRACO} lado="sai" moedas={moedas(gastou)} aoPuxar={puxar('sai')} aoSoltar={soltar('sai')} />
     </svg>
   )
 }
 
+/** Meio comprimento do braço da balança (do pino à ponta, onde pendura o prato). */
+const BRACO = 74
+/** Quanto a ponta do braço desce (positivo) ou sobe, com o braço girado em `a` graus. */
+const descida = (a: number) => Math.sin((a * Math.PI) / 180) * BRACO
+/** O quanto o puxão máximo gira o braço, e o limite do giro somado ao do resultado. */
+const INCLINA_DO_PUXAO = 18
+const INCLINA_MAXIMA = 26
 /** Quanto o prato desce, no máximo, quando é puxado (em unidades do desenho). */
 const PUXAO_MAXIMO = 26
+/** Quanto do puxão estica os fios (o resto vira giro do braço). */
+const ESTICA = 0.4
 /** Comprimento dos fios, da ponta do braço até o prato. */
 const FIO = 56
 
 /**
- * Um prato da balança, que funciona como estilingue: puxado para baixo (mouse ou dedo), os fios esticam e as moedas se
- * apertam; ao soltar, o prato volta com mola e as moedas pulam (mais alto quanto mais puxado) e caem de volta empilhadas,
+ * Um prato da balança, que funciona como estilingue: puxado para baixo (mouse ou dedo), gira o braço (a `Balanca` cuida
+ * disso: o outro prato sobe), os fios esticam um pouco e as moedas se apertam; ao soltar, o prato volta com mola e as moedas pulam (mais alto quanto mais puxado) e caem de volta empilhadas,
  * a de baixo primeiro. Com animações reduzidas, o prato não se mexe.
  */
-function Prato({ x, lado, moedas }: { x: number; lado: 'entra' | 'sai'; moedas: number }) {
+function Prato({ x, lado, moedas, aoPuxar, aoSoltar }: {
+  x: number; lado: 'entra' | 'sai'; moedas: number; aoPuxar: (puxao: number) => void; aoSoltar: (puxao: number) => void
+}) {
   const [puxao, setPuxao] = useState(0)
   const parado = useMovimento() === 'reduzido'
   const mola = useRef<SVGGElement>(null)
@@ -261,6 +290,7 @@ function Prato({ x, lado, moedas }: { x: number; lado: 'entra' | 'sai'; moedas: 
     // como um elástico: cede fácil no começo e endurece perto do máximo
     a.puxao = PUXAO_MAXIMO * (1 - Math.exp(-d / PUXAO_MAXIMO))
     setPuxao(a.puxao)
+    aoPuxar(a.puxao)
   }
   const soltar = () => {
     const a = arrasto.current
@@ -268,9 +298,10 @@ function Prato({ x, lado, moedas }: { x: number; lado: 'entra' | 'sai'; moedas: 
     arrasto.current = null
     const p = a.puxao
     setPuxao(0)
+    aoSoltar(p)
     if (p < 2) return
     // o prato passa do lugar para cima e volta, como mola; os fios acompanham
-    const mol = [p, -p * 0.45, p * 0.18, -p * 0.06, 0]
+    const mol = [p, -p * 0.45, p * 0.18, -p * 0.06, 0].map((v) => v * ESTICA)
     mola.current?.animate(mol.map((v) => ({ transform: `translateY(${v}px)` })), { duration: 650, easing: 'ease-out' })
     fios.current?.animate(mol.map((v) => ({ transform: `scaleY(${(FIO + v) / FIO})` })), { duration: 650, easing: 'ease-out' })
     const forca = p / PUXAO_MAXIMO
@@ -291,9 +322,9 @@ function Prato({ x, lado, moedas }: { x: number; lado: 'entra' | 'sai'; moedas: 
   return (
     <g className={`apd-bal-prato ${lado === 'entra' ? 'esq' : 'dir'}`}>
       <path ref={fios} className="apd-bal-fio" d={`M${x} 40 L${x - 22} 96 M${x} 40 L${x + 22} 96`}
-        style={{ transformOrigin: `${x}px 40px`, transform: puxao ? `scaleY(${(FIO + puxao) / FIO})` : undefined }} />
+        style={{ transformOrigin: `${x}px 40px`, transform: puxao ? `scaleY(${(FIO + puxao * ESTICA) / FIO})` : undefined }} />
       <g transform={`translate(${x} 100)`}>
-        <g ref={mola} className="apd-bal-mola" style={{ transform: puxao ? `translateY(${puxao}px)` : undefined, '--aperto': `${puxao * 0.09}px` } as CSSProperties}>
+        <g ref={mola} className="apd-bal-mola" style={{ transform: puxao ? `translateY(${puxao * ESTICA}px)` : undefined, '--aperto': `${puxao * 0.09}px` } as CSSProperties}>
           <g ref={pilha}>
             {Array.from({ length: moedas }, (_, k) => (
               <ellipse key={k} className={`apd-moeda ${lado}`} cx={k % 2 ? 2 : -2} cy={-6 - k * 6} rx="15" ry="5" style={{ '--k': k } as CSSProperties} />
