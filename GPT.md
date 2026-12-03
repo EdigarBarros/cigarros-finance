@@ -2819,3 +2819,23 @@ colunas. `periodo.css` refeito (container queries: o painel do computador tem ~7
 contagem dos números). Fotos no computador (claro e escuro) e no celular 390 sem rolagem de lado. Animações reduzidas: braço
 já inclinado, moedas visíveis, fatias desenhadas, números finais. O app Android não recebe isso sozinho (precisa de versão
 nova).
+
+### 03/12/2026 — Claude — Análise do período: Faltou em âmbar, entrou × saiu no gráfico e análise pelo tamanho do período
+
+**Pedido do dono.** O Faltou com a mesma cor do Gastou; no gráfico, quanto entrou e quanto saiu (na ideia do resumo do ano);
+trocar "Comparado com 3 dias antes" por algo mais útil sem encher a tela; "O que o Kairo viu" diferente para período curto,
+médio e longo, minucioso sobre aqueles dias (o resumo do ano já dá a visão geral).
+
+**Mudança.** `lib/periodo.ts`: `tamanho`, `movimentos` (cada lançamento contado, com categoria, cartão, parcelas e `fixa`),
+`normal` (os até 90 dias antes, por dia, sem as contas fixas), `semana`, `pequenos`, `repetidos`, `gastouVariavel`; contas
+fixas = mesma descrição em 2+ meses do histórico, no máximo uma por mês, nunca no cartão. `AnaliseDoPeriodo.tsx`:
+`GraficoDoPeriodo` (barras entrou/saiu + linha do "Sobrou até aqui" + `PainelDoPonto` com os lançamentos do dia),
+`ComOSeuNormal` (curto e médio), `DiasDaSemana` (médio de 14+ dias e longo), `MesAMes` (longo); `AntesEAgora` e `Ritmo`
+saíram. Achados por tamanho (contas fixas à parte, múltiplos do normal, "Sem {maior gasto}…", gastos novos, média/melhor/pior
+mês, categoria que cresceu, fim de semana, repetidos, pequenos). ~50 textos com `en`/`es`; os que não se usam mais, removidos.
+
+**Validação.** tsc, lint, build. Painel 72/72 (casos novos: tamanho, movimentos, normal, dia da semana, pequenos, repetidos e
+contas fixas). `testar-periodo.cjs` 28/28 no computador e 29/29 no celular (novos: 36 colunas no médio com painel no dia mais
+caro, toque e seta trocam o dia, contas fixas à parte, curto com 4 colunas e o normal, Faltou âmbar ≠ Gastou, "x o seu
+normal" e "Sem Notebook", ano com 12 colunas, meses e média por mês). Fotos curto/médio/longo/faltou, claro e escuro,
+computador e celular 390 sem rolagem de lado. O app Android não recebe isso sozinho.

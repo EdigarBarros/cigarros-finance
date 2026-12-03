@@ -48,25 +48,46 @@ const num=(t)=>Number((t||'').replace(/[^\d,-]/g,'').replace(',','.'))
     ok(nAch>=3, `${tela.nome}: "O que o Kairo viu" com ${nAch} achados`)
     console.log('       '+(await p.locator('.apd-achados li').allTextContents()).join('\n       '))
     ok(await p.locator('.apd-cat').count()>=2, `${tela.nome}: "Para onde foi" com as categorias`)
-    // os desenhos: a balança pende para o lado mais pesado, uma barra por dia, a rosca e o antes e agora
+    // os desenhos: a balança pende para o lado mais pesado, o gráfico dia a dia com o painel, a rosca e o Kairo
     const des=await p.evaluate(()=>{
       const bal=document.querySelector('.apd-balanca-desenho')
       const ang=parseFloat(bal?.style.getPropertyValue('--ang'))
-      const fatias=[...document.querySelectorAll('.apd-rosca-fatia')]
-      return { bal:!!bal, ang, moedas:document.querySelectorAll('.apd-moeda').length, dias:document.querySelectorAll('.apd-ritmo-col').length,
-        pico:document.querySelectorAll('.apd-ritmo-col.pico').length, fatias:fatias.length, aa:!!document.querySelector('.apd-aa'), kairo:!!document.querySelector('.apd-icone .kairo') }
+      return { bal:!!bal, ang, moedas:document.querySelectorAll('.apd-moeda').length, cols:document.querySelectorAll('.apd-graf-col').length,
+        escolhido:document.querySelectorAll('.apd-graf-col.escolhido').length, titulo:document.querySelector('.apd-graf-cab h4')?.textContent,
+        fatias:document.querySelectorAll('.apd-rosca-fatia').length, kairo:!!document.querySelector('.apd-icone .kairo'),
+        normal:!!document.querySelector('.apd-normal'), semana:!!document.querySelector('.apd-semana'), meses:!!document.querySelector('.apd-meses') }
     })
     const [vE,vG]=[num(vals[0]),num(vals[1])]
     ok(des.bal && des.moedas>=2 && Math.sign(des.ang)===Math.sign(vG-vE), `${tela.nome}: a balança pende para o lado mais pesado (${des.ang}°, ${des.moedas} moedas)`)
-    ok(des.dias===36 && des.pico===1, `${tela.nome}: uma barra por dia, com o dia mais caro em destaque (${des.dias})`)
+    ok(des.titulo==='Dia a dia' && des.cols===36 && des.escolhido===1, `${tela.nome}: médio (36 dias): o gráfico dia a dia, uma coluna por dia (${des.cols})`)
     ok(des.fatias>=2 && des.kairo, `${tela.nome}: a rosca de "Para onde foi" (${des.fatias} fatias) e o Kairo no topo`)
-    ok(des.aa, `${tela.nome}: o "Comparado com os dias antes"`)
+    ok(des.normal && des.semana && !des.meses, `${tela.nome}: médio: comparado com o seu normal e os dias da semana (sem o mês a mês)`)
+    // o painel começa no dia em que mais se gastou e mostra cada lançamento dele; tocar noutro dia troca
+    const painel1=await p.locator('.apd-graf-painel strong').textContent()
+    ok(painel1==='5 de outubro' && await p.locator('.apd-gp-lista li').count()>=1, `${tela.nome}: o painel começa no dia mais caro, com os lançamentos (${painel1})`)
+    await p.locator('.apd-graf-col').nth(1).click(); await p.waitForTimeout(250)
+    ok(await p.locator('.apd-graf-painel strong').textContent()==='16 de setembro', `${tela.nome}: tocar numa coluna troca o dia do painel`)
+    await p.locator('.apd-gp-nav').nth(1).click(); await p.waitForTimeout(250)
+    ok(await p.locator('.apd-graf-painel strong').textContent()==='17 de setembro', `${tela.nome}: a seta anda um dia`)
+    ok((await p.locator('.apd-achados li').allTextContents()).some((x)=>/contas? fixas?/.test(x)), `${tela.nome}: as contas fixas aparecem à parte`)
+    // curto (3 dias): sem os dias da semana; faltou em âmbar, não em vermelho
+    await p.locator('.apd-atalho', {hasText:'Este ano'}).click(); await p.waitForTimeout(200)
+    await p.locator('.apd-datas input').nth(0).fill('2026-06-13'); await p.waitForTimeout(150)
+    await p.locator('.apd-datas input').nth(1).fill('2026-06-16'); await p.waitForTimeout(1600)
+    const curto=await p.evaluate(()=>({ cols:document.querySelectorAll('.apd-graf-col').length, semana:!!document.querySelector('.apd-semana'), normal:!!document.querySelector('.apd-normal'),
+      falta:document.querySelector('.apd-resultado')?.classList.contains('falta'), cor:getComputedStyle(document.querySelector('.apd-resultado b')).color, gasto:getComputedStyle(document.querySelector('.apd-num.sai b')).color }))
+    ok(curto.cols===4 && !curto.semana && curto.normal, `${tela.nome}: curto (4 dias): 4 colunas e o normal, sem os dias da semana`)
+    ok(curto.falta && curto.cor!==curto.gasto, `${tela.nome}: o Faltou tem cor própria (${curto.cor}), diferente do Gastou (${curto.gasto})`)
+    const achCurto=(await p.locator('.apd-achados li').allTextContents()).join(' | ')
+    ok(/x o seu normal/.test(achCurto) && /Sem Notebook/.test(achCurto), `${tela.nome}: curto: quanto fugiu do normal e quanto fica sem o maior gasto`)
     await p.locator('.apd').scrollIntoViewIfNeeded(); await foto(p,`${tela.nome}-periodo`)
     // atalho
     await p.locator('.apd-atalho', {hasText:'Este ano'}).click(); await p.waitForTimeout(400)
     ok(await p.locator('.apd-atalho.ativo').textContent()==='Este ano', `${tela.nome}: atalho "Este ano" escolhido`)
-    const meses=await p.locator('.apd-ritmo-col').count()
-    ok(meses>=10 && meses<=12 && await p.locator('.apd-ritmo h4').textContent()==='Gasto de cada mês', `${tela.nome}: no ano, uma barra por mês (${meses})`)
+    const meses=await p.locator('.apd-graf-col').count()
+    ok(meses>=10 && meses<=12 && await p.locator('.apd-graf-cab h4').textContent()==='Mês a mês', `${tela.nome}: longo (o ano): uma coluna por mês (${meses})`)
+    ok(await p.locator('.apd-meses').count()===1 && await p.locator('.apd-normal').count()===0, `${tela.nome}: longo: como cada mês terminou, sem o normal`)
+    ok((await p.locator('.apd-achados li').allTextContents()).some((x)=>/Por mês, em média/.test(x)), `${tela.nome}: longo: a média por mês`)
     if (tela.toque) ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth), `${tela.nome}: sem rolagem de lado`)
     await p.locator('.apd .icone-btn').click(); await p.waitForTimeout(300)
     ok(await p.locator('.apd').count()===0 && await botao.count()===1, `${tela.nome}: fechar volta ao calendário normal`)
