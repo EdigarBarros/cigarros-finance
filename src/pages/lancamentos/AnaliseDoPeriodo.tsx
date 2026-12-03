@@ -7,7 +7,7 @@
  *
  * As contas saem de `lib/periodo.ts` (com a regra de cada lançamento do Cairo). Aqui só se escreve.
  */
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as EventoDoPonteiro } from 'react'
 import { Icone } from '../../components/Icone'
 import { Kairo } from '../../components/Kairo'
 import { Numero } from '../../components/Numero'
@@ -15,6 +15,7 @@ import { fmtDataCurta, fmtDataLonga, fmtValor, LOCAL_DAS_DATAS, MESES_NOME } fro
 import { GASTO_PEQUENO, diasNoPeriodo, somarDias, type AnaliseDoPeriodo, type MovimentoDoPeriodo } from '../../lib/periodo'
 import { SEM_CATEGORIA } from '../../lib/categorias'
 import { tx } from '../../lib/textos'
+import { useMovimento } from '../../lib/tema'
 import type { LeituraDoCairo } from '../../cairo'
 import type { Humor } from '../../lib/kairo'
 import './periodo.css'
@@ -199,9 +200,6 @@ function Balanca({ entrou, gastou }: { entrou: number; gastou: number }) {
   const BRACO = 74
   const dy = Math.sin((ang * Math.PI) / 180) * BRACO
   const moedas = (v: number) => (v <= 0 ? 0 : Math.max(1, Math.round((v / maior) * 6)))
-  const pilha = (n: number, cx: number, lado: 'entra' | 'sai') => Array.from({ length: n }, (_, k) => (
-    <ellipse key={k} className={`apd-moeda ${lado}`} cx={cx + (k % 2 ? 2 : -2)} cy={-6 - k * 6} rx="15" ry="5" style={{ '--k': k } as CSSProperties} />
-  ))
   return (
     <svg className="apd-balanca-desenho" viewBox="0 0 220 168" role="img" aria-label={tx('Entrou {0} e gastou {1}', fmtValor(entrou), fmtValor(gastou))}
       style={{ '--ang': `${ang}deg`, '--dy': `${dy}px`, '--dy-esq': `${-dy}px` } as CSSProperties}>
@@ -214,21 +212,102 @@ function Balanca({ entrou, gastou }: { entrou: number; gastou: number }) {
       </g>
       <circle className="apd-bal-pino" cx="110" cy="39" r="7" />
       {/* os pratos ficam de pé: só sobem e descem com a ponta do braço */}
-      <g className="apd-bal-prato esq">
-        <path className="apd-bal-fio" d={`M${110 - BRACO} 40 L${110 - BRACO - 22} 96 M${110 - BRACO} 40 L${110 - BRACO + 22} 96`} />
-        <g transform={`translate(${110 - BRACO} 100)`}>
-          {pilha(moedas(entrou), 0, 'entra')}
-          <path className="apd-bal-bacia entra" d="M-30 -4 H30 Q26 10 0 10 Q-26 10 -30 -4 Z" />
-        </g>
-      </g>
-      <g className="apd-bal-prato dir">
-        <path className="apd-bal-fio" d={`M${110 + BRACO} 40 L${110 + BRACO - 22} 96 M${110 + BRACO} 40 L${110 + BRACO + 22} 96`} />
-        <g transform={`translate(${110 + BRACO} 100)`}>
-          {pilha(moedas(gastou), 0, 'sai')}
-          <path className="apd-bal-bacia sai" d="M-30 -4 H30 Q26 10 0 10 Q-26 10 -30 -4 Z" />
-        </g>
-      </g>
+      <Prato x={110 - BRACO} lado="entra" moedas={moedas(entrou)} />
+      <Prato x={110 + BRACO} lado="sai" moedas={moedas(gastou)} />
     </svg>
+  )
+}
+
+/** Quanto o prato desce, no máximo, quando é puxado (em unidades do desenho). */
+const PUXAO_MAXIMO = 26
+/** Comprimento dos fios, da ponta do braço até o prato. */
+const FIO = 56
+
+/**
+ * Um prato da balança, que funciona como estilingue: puxado para baixo (mouse ou dedo), os fios esticam e as moedas se
+ * apertam; ao soltar, o prato volta com mola e as moedas pulam (mais alto quanto mais puxado) e caem de volta empilhadas,
+ * a de baixo primeiro. Com animações reduzidas, o prato não se mexe.
+ */
+function Prato({ x, lado, moedas }: { x: number; lado: 'entra' | 'sai'; moedas: number }) {
+  const [puxao, setPuxao] = useState(0)
+  const parado = useMovimento() === 'reduzido'
+  const mola = useRef<SVGGElement>(null)
+  const fios = useRef<SVGPathElement>(null)
+  const pilha = useRef<SVGGElement>(null)
+  const arrasto = useRef<{ y0: number; escala: number; puxao: number } | null>(null)
+  const pega = useRef<SVGRectElement>(null)
+  // no celular, o dedo no prato não rola a página (o touch-action não vale dentro de um SVG no Chrome)
+  useEffect(() => {
+    const el = pega.current
+    if (!el) return
+    const segurar = (e: TouchEvent) => e.preventDefault()
+    el.addEventListener('touchstart', segurar, { passive: false })
+    return () => el.removeEventListener('touchstart', segurar)
+  }, [parado])
+
+  const pegar = (e: EventoDoPonteiro<SVGRectElement>) => {
+    if (parado || e.button > 0) return
+    const svg = e.currentTarget.ownerSVGElement
+    if (!svg) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    // o desenho tem 168 de altura: quantos pixels da tela valem uma unidade dele
+    arrasto.current = { y0: e.clientY, escala: svg.getBoundingClientRect().height / 168 || 1, puxao: 0 }
+  }
+  const puxar = (e: EventoDoPonteiro<SVGRectElement>) => {
+    const a = arrasto.current
+    if (!a) return
+    const d = Math.max(0, (e.clientY - a.y0) / a.escala)
+    // como um elástico: cede fácil no começo e endurece perto do máximo
+    a.puxao = PUXAO_MAXIMO * (1 - Math.exp(-d / PUXAO_MAXIMO))
+    setPuxao(a.puxao)
+  }
+  const soltar = () => {
+    const a = arrasto.current
+    if (!a) return
+    arrasto.current = null
+    const p = a.puxao
+    setPuxao(0)
+    if (p < 2) return
+    // o prato passa do lugar para cima e volta, como mola; os fios acompanham
+    const mol = [p, -p * 0.45, p * 0.18, -p * 0.06, 0]
+    mola.current?.animate(mol.map((v) => ({ transform: `translateY(${v}px)` })), { duration: 650, easing: 'ease-out' })
+    fios.current?.animate(mol.map((v) => ({ transform: `scaleY(${(FIO + v) / FIO})` })), { duration: 650, easing: 'ease-out' })
+    const forca = p / PUXAO_MAXIMO
+    pilha.current?.querySelectorAll('ellipse').forEach((m, i) => {
+      // a de cima voa mais alto e sai um pouco depois: caem na ordem, de baixo para cima, e a pilha se refaz
+      const h = (24 + 76 * forca) * (1 + i * 0.12)
+      const giro = (i % 2 ? 1 : -1) * (6 + 14 * forca)
+      m.animate([
+        { transform: 'translateY(0) rotate(0deg)', easing: 'cubic-bezier(.15, .75, .4, 1)' },
+        { transform: `translateY(${-h}px) rotate(${giro}deg)`, offset: 0.45, easing: 'cubic-bezier(.6, 0, .85, .45)' },
+        { transform: 'translateY(0) rotate(0deg)', offset: 0.86 },
+        { transform: 'translateY(0) scale(1.12, .72)', offset: 0.93 },
+        { transform: 'translateY(0) scale(1)' },
+      ], { duration: 460 + Math.sqrt(h) * 40, delay: i * 35 })
+    })
+  }
+
+  return (
+    <g className={`apd-bal-prato ${lado === 'entra' ? 'esq' : 'dir'}`}>
+      <path ref={fios} className="apd-bal-fio" d={`M${x} 40 L${x - 22} 96 M${x} 40 L${x + 22} 96`}
+        style={{ transformOrigin: `${x}px 40px`, transform: puxao ? `scaleY(${(FIO + puxao) / FIO})` : undefined }} />
+      <g transform={`translate(${x} 100)`}>
+        <g ref={mola} className="apd-bal-mola" style={{ transform: puxao ? `translateY(${puxao}px)` : undefined, '--aperto': `${puxao * 0.09}px` } as CSSProperties}>
+          <g ref={pilha}>
+            {Array.from({ length: moedas }, (_, k) => (
+              <ellipse key={k} className={`apd-moeda ${lado}`} cx={k % 2 ? 2 : -2} cy={-6 - k * 6} rx="15" ry="5" style={{ '--k': k } as CSSProperties} />
+            ))}
+          </g>
+          <path className={`apd-bal-bacia ${lado}`} d="M-30 -4 H30 Q26 10 0 10 Q-26 10 -30 -4 Z" />
+          {/* a área de pegar: a bacia e a pilha, com folga para o dedo */}
+          {!parado && (
+            <rect ref={pega} className="apd-bal-pega" x="-34" y={-14 - moedas * 6} width="68" height={30 + moedas * 6}
+              onPointerDown={pegar} onPointerMove={puxar} onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar} />
+          )}
+        </g>
+      </g>
+    </g>
   )
 }
 

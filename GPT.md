@@ -2839,3 +2839,20 @@ contas fixas). `testar-periodo.cjs` 28/28 no computador e 29/29 no celular (novo
 caro, toque e seta trocam o dia, contas fixas à parte, curto com 4 colunas e o normal, Faltou âmbar ≠ Gastou, "x o seu
 normal" e "Sem Notebook", ano com 12 colunas, meses e média por mês). Fotos curto/médio/longo/faltou, claro e escuro,
 computador e celular 390 sem rolagem de lado. O app Android não recebe isso sozinho.
+
+### 03/12/2026 — Claude — Balança da análise do período: estilingue nos pratos
+
+**Pedido do dono.** Poder puxar com o mouse a base embaixo das moedas, como um estilingue, e ao soltar as moedas pularem e
+caírem de volta empilhadas no lugar.
+
+**Mudança.** `AnaliseDoPeriodo.tsx`: cada prato virou `Prato`, com uma área de pegar (bacia + pilha). Puxar: o prato desce
+(até 26, com resistência de elástico), os fios esticam (`scaleY` a partir da ponta do braço) e as moedas se apertam (`--aperto`
+no `translate`). Soltar: o prato volta com mola e cada moeda pula com Web Animations (altura conforme o puxão, a de cima mais
+alto e um pouco depois, gira um pouco e amassa ao pousar). No celular, `touchstart` com `preventDefault` só no prato (o
+`touch-action: none` não vale dentro do SVG no Chrome: a página rolava 81 px junto). Com animações reduzidas (`useMovimento`),
+não há área de pegar.
+
+**Validação.** tsc, lint, build. `testar-periodo.cjs` 59 OK (novo, no computador e no celular: o prato desce ao puxar, as
+moedas pulam e voltam exatamente ao lugar). Toque simulado (CDP) no celular 390: a página não rola, moedas voltam ao lugar.
+Animações reduzidas: pratos sem área de pegar. O app Android não recebe isso sozinho.
+

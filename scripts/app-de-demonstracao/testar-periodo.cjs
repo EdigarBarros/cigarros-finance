@@ -59,6 +59,13 @@ const num=(t)=>Number((t||'').replace(/[^\d,-]/g,'').replace(',','.'))
     })
     const [vE,vG]=[num(vals[0]),num(vals[1])]
     ok(des.bal && des.moedas>=2 && Math.sign(des.ang)===Math.sign(vG-vE), `${tela.nome}: a balança pende para o lado mais pesado (${des.ang}°, ${des.moedas} moedas)`)
+    // o estilingue: puxar o prato para baixo e soltar faz as moedas pularem e voltarem empilhadas ao mesmo lugar
+    { const pega=p.locator('.apd-bal-pega').nth(1); await pega.scrollIntoViewIfNeeded(); const b=await pega.boundingBox()
+      const topo=()=>p.locator('.apd-bal-prato.dir .apd-moeda').last().evaluate(e=>e.getBoundingClientRect().y)
+      const y0=await topo(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down()
+      for (let i=1;i<=8;i++){ await p.mouse.move(b.x+b.width/2,b.y+b.height/2+i*12); await p.waitForTimeout(16) }
+      const yP=await topo(); await p.mouse.up(); await p.waitForTimeout(250); const yV=await topo(); await p.waitForTimeout(1500); const yF=await topo()
+      ok(yP>y0+10 && yV<y0-20 && Math.abs(yF-y0)<0.5, `${tela.nome}: estilingue: o prato desce ao puxar (${Math.round(yP-y0)}), as moedas pulam (${Math.round(y0-yV)}) e voltam ao lugar`) }
     ok(des.titulo==='Dia a dia' && des.cols===36 && des.escolhido===1, `${tela.nome}: médio (36 dias): o gráfico dia a dia, uma coluna por dia (${des.cols})`)
     ok(des.fatias>=2 && des.kairo, `${tela.nome}: a rosca de "Para onde foi" (${des.fatias} fatias) e o Kairo no topo`)
     ok(des.normal && des.semana && !des.meses, `${tela.nome}: médio: comparado com o seu normal e os dias da semana (sem o mês a mês)`)

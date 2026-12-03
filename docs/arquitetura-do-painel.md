@@ -264,6 +264,11 @@ dias antes" saiu. A análise muda com o tamanho (`tamanhoDoPeriodo`: até 7 dias
 - **Longo** (2 meses ou mais): como cada mês terminou (sobrou/faltou), média por mês, melhor e pior mês, a categoria que mais
   cresceu (primeira metade × segunda).
 - Todos: o que se repetiu (sem as fixas, até 5), gastos pequenos (até R$ 30, `GASTO_PEQUENO`), dias sem gasto.
+Estilingue (03/12/2026): os pratos da balança (`Prato`) podem ser puxados para baixo com o mouse ou o dedo (até 26 unidades,
+endurecendo como elástico; os fios esticam e a pilha se aperta). Ao soltar, o prato volta com mola e as moedas pulam, mais alto
+quanto mais puxado, e caem de volta empilhadas, a de baixo primeiro (Web Animations, nada muda nos valores). O toque no prato
+não rola a página (`touchstart` não passivo: o `touch-action` não vale dentro do SVG no Chrome). Com animações reduzidas, não
+há o que puxar.
 
 **Comparado com o mês anterior** (`lib/comparacao.ts`, `components/ComparacaoMes.tsx`, equilibrado e detalhado): no mês
 de hoje, do dia 1 até hoje contra o mesmo intervalo do mês anterior (num mês mais curto, até o último dia dele); num mês que
