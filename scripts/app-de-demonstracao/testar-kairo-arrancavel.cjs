@@ -5,7 +5,8 @@
 // "Ai!" e estrelas; parado no ponteiro, ele se solta, empurra a seta e volta voando emburrado; puxado sem parar, não foge;
 // solto no ar, cai (a tela acompanha), se esborracha no fim da página e volta para cima de um de cinco jeitos (escalada,
 // portal, helicóptero, balão, foguete; em cinco tombos, os cinco); cinco jeitos de segurar (pelo lugar onde pega; a rodinha
-// troca) e cinco lutas para se soltar (em rodízio), sempre com as mãos na seta;
+// troca) e cinco lutas para se soltar (em rodízio), sempre com as mãos na seta; cutucado demais, às vezes apita e chama o
+// pato, que leva o cursor no bico por 5 s (sem cliques) e devolve onde o mouse estiver (Esc devolve antes);
 // solto perto de casa, volta aliviado; Esc solta; no celular, dá para arrancar com o dedo; com "Animações reduzidas" não
 // sai do lugar. Nada dá erro na página e o ponteiro de verdade volta no fim.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-kairo-arrancavel.cjs
@@ -76,6 +77,8 @@ async function arrancar(p, para = { dx: 160, dy: 220 }) {
   const p = t.page
   const erros = []
   p.on('pageerror', (e) => erros.push(e.message))
+  // o sorteio fixo num número alto: nas cutucadas, sem o pato (que tem a parte dele, mais adiante)
+  await p.addInitScript(() => { Math.random = () => 0.9 })
   await p.goto(`${t.url}#/analise`)
   await p.waitForSelector('.ka-casa .kairo', { timeout: 20000 })
   // espera a abertura e a obra (se houver) acabarem
@@ -116,7 +119,8 @@ async function arrancar(p, para = { dx: 160, dy: 220 }) {
   for (let i = 0; i < 4; i++) { await p.mouse.click(c.x, c.y + 20); await esperar(p, 90) }
   const irr = await ate(p, (x, k) => k === 'irritado' || x.fala === 'Para com isso!', 1000)
   ok(!irr.esgotou, 'cutucadas demais irritam ("Para com isso!")')
-  for (let i = 0; i < 7; i++) { await p.mouse.click(c.x, c.y + 20); await esperar(p, 110) }
+  // cada cutucada empurra o corpo (alguns cliques rápidos caem no vazio): cutuca até ele virar de costas
+  for (let i = 0; i < 14 && (await estado(p)).ro > 0.5; i++) { await p.mouse.click(c.x, c.y + 20); await esperar(p, 160) }
   await p.mouse.move(c.x + 300, c.y + 300)
   const costas = await ate(p, (x) => x.ro < 0.2, 2500)
   ok(!costas.esgotou, 'cutucado demais, vira de costas (o rosto some)')
@@ -196,7 +200,8 @@ async function arrancar(p, para = { dx: 160, dy: 220 }) {
   const caiu = await ate(p, (x) => x.fase === 'chao', 12000, vistoQueda)
   ok(!caiu.esgotou, 'solto, ele cai e se esborracha no chão')
   ok(caiu.e.scroll > antes + 200 && caiu.e.scroll >= caiu.e.max - 5, `a tela acompanhou até o fim da página (${antes} → ${Math.round(caiu.e.scroll)} de ${caiu.e.max})`)
-  ok(vistoQueda.caras.has('gritando') || vistoQueda.caras.has('tonto'), 'caiu gritando (ou tonto)')
+  // (três batidas seguidas na parede, logo antes, fazem ele cair chorando)
+  ok(['gritando', 'tonto', 'chorando'].some((c) => vistoQueda.caras.has(c)), `caiu gritando (ou tonto, ou chorando): ${[...vistoQueda.caras].join(', ')}`)
   ok(caiu.e.a && caiu.e.a.y > 0 && caiu.e.a.y < 900, 'ele aparece na tela durante o tombo')
   await foto(p, '09-esborrachado')
   const tonto2 = await ate(p, (_, k) => k === 'sacudindo', 9000, vistoQueda)
@@ -351,6 +356,61 @@ async function arrancar(p, para = { dx: 160, dy: 220 }) {
   await esperar(p, 1500)
   const sobrou = await p.locator('.ka-pela-pagina [data-k], .ka-arma, .ka-balao, .ka-foguete').count()
   ok(sobrou === 0, `depois das subidas, nada sobra pela página (${sobrou})`)
+
+  // 9g. cutucado demais, às vezes ele apita e chama o pato, que rouba o cursor por 5 s e devolve onde o mouse estiver
+  await p.addInitScript(() => { Math.random = () => 0.1 }) // "às vezes" vira "sempre" no teste
+  const cenaDoPato = async (comEsc) => {
+    await recarregar()
+    const cp = await centroDeCasa(p)
+    for (let i = 0; i < 10 && !(await p.locator('.ka-apito').count()); i++) { await p.mouse.click(cp.x, cp.y + 20); await esperar(p, 150) }
+    ok((await p.locator('.ka-apito').count()) === 1, `${comEsc ? '(Esc) ' : ''}cutucado demais, ele saca o apito`)
+    await p.mouse.move(700, 450, { steps: 5 })
+    const t0 = Date.now()
+    let roubou = false
+    while (Date.now() - t0 < 9000) {
+      if (await p.evaluate(() => document.documentElement.classList.contains('ka-sem-ponteiro') && !!document.querySelector('.ka-pato.com-seta') && !!document.querySelector('.ka-bloqueio'))) { roubou = true; break }
+      await esperar(p, 50)
+    }
+    ok(roubou, `${comEsc ? '(Esc) ' : ''}o pato vem e leva o cursor no bico (o ponteiro some e os cliques param)`)
+    const roubouEm = Date.now()
+    if (!comEsc) {
+      const antes = await p.evaluate(() => location.hash)
+      await esperar(p, 1200)
+      await p.mouse.click(120, 300)
+      ok((await p.evaluate(() => location.hash)) === antes, 'sem o cursor, o clique não faz nada')
+      await p.mouse.move(520, 620, { steps: 4 })
+    } else {
+      await esperar(p, 900)
+      await p.keyboard.press('Escape')
+    }
+    // anota onde o pato está no instante em que o cursor volta
+    await p.evaluate(() => {
+      window.__soltou = null
+      new MutationObserver((_, ob) => {
+        if (document.documentElement.classList.contains('ka-sem-ponteiro')) return
+        const r = document.querySelector('[data-k="pato"]')?.getBoundingClientRect()
+        window.__soltou = r ? [r.left, r.top] : null
+        ob.disconnect()
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    })
+    let voltou = false, onde = null
+    while (Date.now() - roubouEm < 9000) {
+      const e = await p.evaluate(() => ({ sem: document.documentElement.classList.contains('ka-sem-ponteiro'), bloq: !!document.querySelector('.ka-bloqueio'), pato: (() => { const r = document.querySelector('[data-k="pato"]')?.getBoundingClientRect(); return r && [r.left, r.top] })() }))
+      if (!e.sem && !e.bloq) { voltou = true; onde = await p.evaluate(() => window.__soltou); break }
+      await esperar(p, 40)
+    }
+    const durou = (Date.now() - roubouEm) / 1000
+    if (comEsc) ok(voltou && durou < 4, `Esc: o pato devolve antes do tempo (${durou.toFixed(1)} s)`)
+    else {
+      ok(voltou && durou > 4.5 && durou < 7.5, `o pato devolve o cursor depois de uns 5 s (${durou.toFixed(1)} s)`)
+      ok(onde && Math.hypot(onde[0] - 520, onde[1] - 620) < 12, `e solta a seta onde o mouse está (${onde && onde.map(Math.round)})`)
+    }
+    let sumiu = false
+    for (let i = 0; i < 60; i++) { if (!(await p.locator('[data-k="pato"]').count())) { sumiu = true; break } await esperar(p, 100) }
+    ok(sumiu, `${comEsc ? '(Esc) ' : ''}depois, o pato vai embora`)
+  }
+  await cenaDoPato(false)
+  await cenaDoPato(true)
 
   // 10. "Animações reduzidas": não sai do lugar
   await p.evaluate(() => { document.documentElement.dataset.movimento = 'reduzido' })
