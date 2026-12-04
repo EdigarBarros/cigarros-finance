@@ -802,7 +802,14 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   com você."), espiando por cima do ombro; carinho (mouse de um lado para o outro por cima dele, ou o dedo parado) com
   corações, encostando no ponteiro e ronronando, que desvira o emburrado e, longo, faz ele dormir; bravo demais, ele recusa
   o carinho com um tapa; ponteiro vindo rápido: se encolhe ("Opa!"); ponteiro rodando em volta: fica tonto ("Para de
-  rodar!"); rolar a página rápido: se segura nas bordas ("Calma!"); clique duplo: pulo com uma volta ("Iupi!"); parado:
+  rodar!"); rolar a página rápido: se segura nas bordas ("Calma!"); **o pato**: cutucado demais (40% das vezes no lugar do
+  tapa; 50% se já estiver de costas; no máximo uma vez a cada 90 s; só com mouse e sem animações reduzidas), ele saca um
+  apito ("Ah, é? Então toma.", "PRIIIII!") e chama o pato, um personagem nosso (verde-menta de vidro, como o Kairo; não é
+  cópia de nenhum outro), que entra pelo lado mais perto do cursor, rebolando e deixando pegadas de pé de pato que somem,
+  persegue o cursor (acelera se a pessoa foge), pega a seta com o bico (o ponteiro de verdade some e uma camada
+  transparente, `.ka-bloqueio`, segura os cliques; o teclado continua) e sai da tela enquanto o Kairo zomba ("Bem feito!",
+  "Quem mandou me encher o saco?", "Agora eu cuido de você."); depois de 5 s (`PATO_SEGURA`; Esc encurta) o pato volta e
+  solta a seta exatamente onde o mouse está, e o ponteiro de verdade reaparece ali ("Toma de volta. E se comporta!"); clique duplo: pulo com uma volta ("Iupi!"); parado:
   cochila (Zzz) e acorda num susto; de tempos em tempos olha em volta, se espreguiça, coça a cabeça, lê o título ou acena.
   **Arrancado** (ponteiro ou dedo): estica agarrado no lugar e sai com "Plop!". **Segurado** de cinco jeitos, pelo lugar
   onde a pessoa pegou (`pegaPorLugar`; a rodinha do mouse troca): pelas duas mãos (meio), por uma mão com a outra dando soco
