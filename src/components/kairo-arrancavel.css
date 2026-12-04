@@ -39,13 +39,13 @@
 @keyframes ka-plop { 0% { transform: translateY(6px) scale(.4); opacity: 0; } 40% { opacity: 1; transform: translateY(-14px) scale(1.15); } 100% { transform: translateY(-26px) scale(1); opacity: 0; } }
 
 /* ---------- solto pela página ---------- */
-.ka-ator { position: fixed; left: 0; top: 0; z-index: 9999; width: var(--k); height: var(--k); pointer-events: none; will-change: transform; }
+.ka-ator { position: fixed; left: 0; top: 0; z-index: 9999; transform-origin: 50% 50%; width: var(--k); height: var(--k); pointer-events: none; will-change: transform; }
 .ka-ator .ka-anima { pointer-events: auto; }
 .ka-ator .ka-giro { will-change: transform; }
 /* a seta que ele empurra (a nossa, no lugar do ponteiro) e a argola de quanto falta para ele fugir */
 html.ka-segurando, html.ka-segurando * { cursor: none !important; }
 html.ka-arrastando, html.ka-arrastando * { -webkit-user-select: none !important; user-select: none !important; }
-.ka-mira { position: fixed; left: 0; top: 0; z-index: 10000; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.ka-mira { position: fixed; left: 0; top: 0; z-index: 9998; width: 0; height: 0; pointer-events: none; will-change: transform; }
 .ka-seta { position: absolute; left: -1.3px; top: -1.3px; width: 20px; height: 27px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
 .ka-seta path { fill: #fff; stroke: #0b0f1e; stroke-width: 1.3; stroke-linejoin: round; }
 .ka-anel { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; overflow: visible; opacity: 0; transition: opacity .2s; transform: rotate(-90deg); }
@@ -201,3 +201,64 @@ html.ka-arrastando, html.ka-arrastando * { -webkit-user-select: none !important;
 
 /* "Animações reduzidas": sem cenas, só a troca de cara */
 html[data-movimento='reduzido'] :is(.ka-anima, .ka-buraco, .ka-fala, .ka-efeitos *, .ka-galo, .ka-curativo, .ka-plop *) { animation: none !important; }
+
+/* ---------- os jeitos de voltar para cima: adereços nele e coisas soltas pela página ---------- */
+/* a arma de portal, na mão direita */
+.ka-arma {
+  position: absolute; z-index: 3; left: calc(50% + var(--hx, 0px)); top: calc(50% + var(--hy, 0px)); width: calc(var(--k) * .46); height: calc(var(--k) * .2);
+  translate: -50% -50%; scale: var(--dir, 1) 1; border-radius: 40% 60% 60% 40%; pointer-events: none;
+  background: linear-gradient(180deg, #ffffff, #d7deea); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12), 0 2px 4px rgba(0, 0, 0, .25);
+}
+.ka-arma i {
+  position: absolute; right: -14%; top: 22%; width: 34%; height: 56%; border-radius: 50%;
+  background: radial-gradient(circle, #e8fbff, #3fd6ff 60%, #1468e6); box-shadow: 0 0 calc(var(--k) * .14) #3fd6ff; animation: ka-brilha .4s ease-in-out infinite alternate;
+}
+@keyframes ka-brilha { to { filter: brightness(1.4); } }
+/* o balão, enchendo (--bal) e preso na mão por um fio */
+.ka-balao { position: absolute; z-index: 3; left: calc(50% + var(--hx, 0px)); top: calc(50% + var(--hy, 0px)); width: 0; height: 0; pointer-events: none; }
+.ka-balao i { position: absolute; left: -1px; bottom: 0; width: 2px; height: calc(var(--k) * .75 * var(--bal, 0) + 4px); background: rgba(40, 50, 90, .55); }
+.ka-balao b {
+  position: absolute; left: 0; bottom: calc(var(--k) * .75 * var(--bal, 0) + 2px); width: calc(var(--k) * .9); height: calc(var(--k) * 1.05);
+  translate: -50% 0; scale: var(--bal, 0); transform-origin: 50% 100%; border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 34% 28%, #d9fff0, #2ce39c 45%, #0c9f74); box-shadow: inset -4px -6px 10px rgba(0, 60, 40, .25), 0 0 12px rgba(44, 227, 156, .35);
+}
+.ka-balao b::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 6px; translate: -50% 0; border-radius: 2px; background: #0c9f74; }
+/* o foguete embaixo dele, com a chama (--chama) */
+.ka-foguete { position: absolute; z-index: 0; left: 50%; top: 70%; width: 0; height: 0; pointer-events: none; }
+.ka-foguete b {
+  position: absolute; left: 0; top: 0; width: calc(var(--k) * .36); height: calc(var(--k) * .48); translate: -50% 0; border-radius: 45% 45% 18% 18%;
+  background: linear-gradient(90deg, #d7deea, #ffffff 40%, #c9d2e4); box-shadow: inset 0 -5px 0 #ff5d6c;
+}
+.ka-foguete b::before, .ka-foguete b::after { content: ''; position: absolute; bottom: -2px; width: 40%; height: 45%; background: #3553ec; }
+.ka-foguete b::before { left: -32%; border-radius: 80% 0 0 20%; }
+.ka-foguete b::after { right: -32%; border-radius: 0 80% 20% 0; }
+.ka-foguete i {
+  position: absolute; left: 0; top: calc(var(--k) * .46); width: calc(var(--k) * .26); height: calc(var(--k) * .9); translate: -50% 0;
+  transform-origin: 50% 0; scale: 1 var(--chama, 0); border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  background: radial-gradient(ellipse at 50% 20%, #fff7c2, #ffd84d 35%, #ff8a3d 65%, rgba(255, 80, 40, 0) 100%);
+  filter: drop-shadow(0 0 calc(var(--k) * .12) #ff9a3d); animation: ka-chama .08s linear infinite alternate;
+}
+@keyframes ka-chama { to { scale: 1.1 calc(var(--chama, 0) * .88); } }
+
+/* as coisas soltas pela página: portais, o tiro e o helicóptero (posicionados pela física) */
+.ka-pela-pagina { position: fixed; inset: 0; z-index: 9997; pointer-events: none; }
+.ka-pela-pagina > * { position: fixed; left: 0; top: 0; will-change: transform; }
+.ka-portal { width: 96px; height: 28px; margin: -14px 0 0 -48px; border-radius: 50%; }
+.ka-portal::before { content: ''; position: absolute; inset: 0; border-radius: 50%; animation: ka-portal 1s linear infinite; }
+.ka-portal.azul { background: radial-gradient(ellipse, #06264a 30%, #0b5fa8 60%, #3fd6ff 72%, transparent 76%); box-shadow: 0 0 22px 6px rgba(63, 214, 255, .7); }
+.ka-portal.azul::before { border: 3px dashed rgba(220, 250, 255, .8); }
+.ka-portal.laranja { background: radial-gradient(ellipse, #4a2306 30%, #b8600b 60%, #ffa23f 72%, transparent 76%); box-shadow: 0 0 22px 6px rgba(255, 162, 63, .7); }
+.ka-portal.laranja::before { border: 3px dashed rgba(255, 240, 220, .8); }
+@keyframes ka-portal { to { rotate: 360deg; } }
+.ka-portal.saindo { animation: ka-fecha .35s ease-in forwards; }
+@keyframes ka-fecha { to { scale: 0; opacity: 0; } }
+.ka-tiro { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #e8fbff; box-shadow: 0 0 10px 4px #3fd6ff; }
+.ka-heli { width: 0; height: 0; }
+.ka-heli-corpo { position: absolute; left: -43px; top: -50px; width: 100px; height: 60px; overflow: visible; filter: drop-shadow(0 6px 8px rgba(10, 20, 60, .35)); }
+.ka-heli-rotor { fill: #17228f; transform-box: fill-box; transform-origin: center; animation: ka-rotor .09s linear infinite alternate; }
+.ka-heli-cauda { fill: #17228f; transform-box: fill-box; transform-origin: center; animation: ka-rotor .07s linear infinite alternate; }
+@keyframes ka-rotor { to { transform: scaleX(.15); } }
+.ka-corda { position: absolute; left: -1px; top: 0; width: 2px; height: 0; background: repeating-linear-gradient(180deg, #6b5a3a 0 4px, #8f7a50 4px 8px); }
+.ka-heli.saindo { animation: ka-heli-vai 1.2s ease-in forwards; }
+@keyframes ka-heli-vai { to { translate: 60vw -60vh; opacity: 0; } }
+html[data-movimento='reduzido'] :is(.ka-arma i, .ka-foguete i, .ka-portal::before, .ka-heli-rotor, .ka-heli-cauda) { animation: none !important; }

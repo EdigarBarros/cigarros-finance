@@ -26,12 +26,12 @@ import './kairo-arrancavel.css'
  * reduzidas" ele não sai do lugar e não se mexe: só troca de cara. `travado` (a obra do Consultor) manda ele para casa.
  */
 
-type Fase = 'casa' | 'puxando' | 'preso' | 'caindo' | 'chao' | 'andando' | 'escalando' | 'voltando'
+type Fase = 'casa' | 'puxando' | 'preso' | 'caindo' | 'chao' | 'andando' | 'escalando' | 'subindo' | 'voltando'
 type Efeito = 'estrelas' | 'vapor' | 'zzz' | 'poeira' | 'pow' | 'plop' | 'coracoes'
-type Chegada = 'bravo' | 'aliviado' | 'escalou'
+type Chegada = 'bravo' | 'aliviado' | 'escalou' | 'portal' | 'heli' | 'balao' | 'foguete'
 /** O que os braços estão fazendo; a física põe as mãos no lugar a cada quadro. */
 type Pose = 'nenhum' | 'aceno' | 'cruzados' | 'agarra' | 'empurra' | 'mole' | 'abana' | 'anda' | 'escala' | 'voa' | 'voaFeliz'
-  | 'tapa' | 'segura' | 'espreguica' | 'coca' | 'carinho' | 'limpa'
+  | 'tapa' | 'segura' | 'espreguica' | 'coca' | 'carinho' | 'limpa' | 'segurado' | 'arma' | 'corda' | 'balao' | 'foguete'
 type Vetor = { x: number; y: number }
 type Mola = { x: number; v: number }
 interface BracoRefs { svg: SVGSVGElement | null; forma: SVGPathElement | null; brilho: SVGPathElement | null; grad: SVGLinearGradientElement | null }
@@ -54,6 +54,34 @@ let jaDeuADica = false
 const GRAVIDADE = 2600
 const QUEDA_MAX = 2400
 
+/** Como a pessoa segura ele (pelo lugar onde pegou; a rodinha do mouse troca) e como ele luta para se soltar. */
+type Pega = 'duasMaos' | 'umaMao' | 'cangote' | 'abracado' | 'bracoEsticado'
+type Luta = 'empurrar' | 'sentar' | 'balancar' | 'puxar' | 'morder'
+/** Como ele volta para cima depois de cair no fim da página. */
+type Subida = 'escalada' | 'portal' | 'helicoptero' | 'balao' | 'foguete'
+const PEGAS: Pega[] = ['duasMaos', 'umaMao', 'cangote', 'abracado', 'bracoEsticado']
+const LUTAS: Luta[] = ['empurrar', 'sentar', 'balancar', 'puxar', 'morder']
+const SUBIDAS: Subida[] = ['escalada', 'portal', 'helicoptero', 'balao', 'foguete']
+/** Rodízios por visita ao app: cada vez um jeito; em cinco vezes, os cinco. */
+let proximaLuta = 0
+let subidasDaVez: Subida[] = []
+const proximaSubida = (): Subida => {
+  if (!subidasDaVez.length) subidasDaVez = [...SUBIDAS].sort(() => Math.random() - 0.5)
+  return subidasDaVez.shift()!
+}
+/** Pontos da seta (px, com a ponta em 0,0) onde as mãos dele agarram de verdade. */
+const SETA = { ponta: { x: 1, y: 3 }, esq: { x: 0.5, y: 10 }, dir: { x: 8, y: 7.5 }, canto: { x: 15, y: 14 }, cabo: { x: 8.5, y: 20 }, base: { x: 0.5, y: 18 } }
+/** Onde a pessoa pegou (em raios, a partir do centro): o jeito de segurar. */
+const pegaPorLugar = (lx: number, ly: number): [Pega, number] => {
+  const lado = lx < 0 ? -1 : 1
+  if (Math.hypot(lx, ly) > 0.78) return ['bracoEsticado', lado]
+  if (ly < -0.4) return ['cangote', lado]
+  if (Math.abs(lx) > 0.42) return ['umaMao', lado]
+  if (ly > 0.4) return ['abracado', lado]
+  return ['duasMaos', lado]
+}
+interface Subindo { jeito: Subida; t: number; etapa: number; dir: number; a: Vetor; b: Vetor; de: Vetor; heli: Vetor; corda: number; bal: number; chama: number; cara: Careta; marca: number }
+
 export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }: {
   humor: Humor
   tamanho?: number
@@ -73,6 +101,11 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   const [mira, setMira] = useState<'' | 'seta' | 'dedo'>('')
   const [dica, setDica] = useState(false)
   const [marcas, setMarcas] = useState({ galos: 0, curativos: 0 })
+  /** Os adereços presos nele (arma de portal, balão, foguete) e as coisas soltas pela página (portais, helicóptero). */
+  const [aderecos, setAderecos] = useState<string[]>([])
+  const [mundo, setMundo] = useState<string[]>([])
+  const [jeitos, setJeitos] = useState<{ pega?: Pega; luta?: Luta | null; subida?: Subida }>({})
+  const mundoEl = useRef<HTMLDivElement>(null)
 
   const casa = useRef<HTMLSpanElement>(null)
   const corpoCasa = useRef<CorpoRefs>(novoCorpo())
@@ -110,6 +143,10 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     carinho: { ativo: false, desde: 0, ultimo: 0, t0: 0, dist: 0, rev: 0, dirX: 0, x: 0, y: 0, toque: false },
     circ: { ang: 0, acum: 0, falou: false }, sustoAte: 0, scrollY: 0, scrollT: 0, scrollCalmaAte: 0, proximaVariedade: 0,
     galos: 0, curativos: 0,
+    // os jeitos de segurar, de lutar e de subir
+    pega: 'duasMaos' as Pega, pegaLado: 1, pegouLocal: { x: 0, y: 0 } as Vetor, luta: null as Luta | null, lutaDesde: 0, quicouEm: 0, agradecido: false,
+    maoMundoE: null as Vetor | null, maoMundoD: null as Vetor | null, alcance: 1.8, alcanceSeg: 1.9, rodaEm: 0,
+    sub: null as Subindo | null, escala: 1,
   })
 
   // ---------- pequenos ajudantes ----------
@@ -135,6 +172,19 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   const limpar = () => { m.current.timers.forEach((t) => window.clearTimeout(t)); m.current.timers = [] }
   /** Um tranco de gelatina: `a` > 0 estica, < 0 amassa, na direção `ang` (graus). */
   const tranco = (a: number, ang: number) => { const s = m.current; s.gelAng = ang; s.gel.v += a * 30; acordarMotor() }
+  const poeAderecos = (k: string, sim: boolean) => setAderecos((xs) => (sim ? (xs.includes(k) ? xs : [...xs, k]) : xs.filter((x) => x !== k)))
+  const poeMundo = (k: string, sim: boolean) => setMundo((xs) => (sim ? (xs.includes(k) ? xs : [...xs, k]) : xs.filter((x) => x !== k)))
+  /** Põe uma coisa solta (portal, helicóptero) num ponto da página, com escala. */
+  const poe = (k: string, x: number, y: number, escala = 1) => {
+    const el = mundoEl.current?.querySelector<HTMLElement>(`[data-k="${k}"]`)
+    if (el) el.style.transform = `translate3d(${(x - scrollX).toFixed(1)}px, ${(y - scrollY).toFixed(1)}px, 0) scale(${limite(escala, 0, 2).toFixed(3)})`
+  }
+  /** Uma coisa solta sai de cena com animação (o portal fecha, o helicóptero vai embora) e depois some. */
+  const despedir = (k: string, ms = 500) => {
+    mundoEl.current?.querySelector(`[data-k="${k}"]`)?.classList.add('saindo')
+    sempre(ms, () => poeMundo(k, false))
+  }
+  const falaDaLuta = (l: Luta) => ({ empurrar: tx('Me solta!'), sentar: tx('Toma!'), balancar: tx('Um... dois...'), puxar: tx('Hnnngh!'), morder: tx('Nhac!') })[l]
   const raio = () => (m.current.fase === 'casa' || m.current.fase === 'puxando' ? R0 : R)
   const solto = () => m.current.fase !== 'casa' && m.current.fase !== 'puxando'
   const mudar = (k: keyof typeof m.current.sente, d: number) => { const se = m.current.sente; se[k] = limite(se[k] + d, 0, k === 'tontura' ? 1.6 : 1) }
@@ -239,10 +289,17 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     switch (s.fase) {
       case 'preso': {
         if (s.desistiu) return 'cansado'
-        if (s.fuga > 0.5) return 'esforco'
+        // mordendo: abre e fecha a boca (dentes, boca aberta)
+        if (s.luta === 'morder') return Math.floor(agora / 140) % 2 ? 'furioso' : 'gritando'
+        if (s.luta === 'sentar') return 'irritado'
+        if (s.luta) return 'esforco'
         if (velPonteiro(agora) > 1500) return 'assustado'
+        if (s.pega === 'cangote') return 'emburrado'
+        if (s.pega === 'abracado') return s.agradecido ? 'aliviado' : 'assustado'
+        if (s.pega === 'umaMao') return 'furioso'
         return se.raiva > 0.7 || agora - s.pegouEm < 1500 ? 'furioso' : 'irritado'
       }
+      case 'subindo': return s.sub?.cara ?? 'feliz'
       case 'caindo': return s.noChao ? 'atordoado' : 'gritando'
       case 'chao': case 'andando': case 'escalando': return se.cansaco > 0.5 ? 'cansado' : 'irritado'
       case 'voltando': return s.voo?.chegada === 'bravo' ? 'furioso' : 'aliviado'
@@ -294,6 +351,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       case 'chao': quadroChao(dt); break
       case 'andando': quadroAndando(dt); break
       case 'escalando': quadroEscalando(dt); break
+      case 'subindo': quadroSubindo(dt, agora); break
       case 'voltando': quadroVoltando(dt); break
     }
     molas(dt, agora)
@@ -403,7 +461,11 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   }
 
   // ---------- preso no ponteiro ----------
-  /** Preso: pendura embaixo da seta como um pêndulo, luta para se soltar, fica tonto se balançado e cansa. */
+  /**
+   * Preso: as mãos dele agarram a seta de verdade (pontos da seta), do jeito que a pessoa pegou (`pega`). Parado, ele
+   * luta para se soltar, cada vez de um jeito (`luta`: empurrar, sentar e quicar, balançar, cabo de guerra, morder).
+   * Balançar deixa tonto; cansado, desiste.
+   */
   const quadroPreso = (dt: number, agora: number) => {
     const s = m.current, se = s.sente
     const sx = scrollX, sy = scrollY, iw = document.documentElement.clientWidth, ih = innerHeight
@@ -413,24 +475,93 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     else if (s.ponteiro.y < borda) window.scrollBy({ top: -(borda - s.ponteiro.y) * dt * 14, behavior: 'instant' })
 
     const vel = velPonteiro(agora)
-    // a luta: parado, ele vai se soltando (mais rápido bravo, mais devagar cansado); puxado e mexido, perde força
-    const forca = 0.34 * (1 + se.raiva * 0.6) * (1 - se.cansaco * 0.55)
+    // a força para fugir: parado, ele vai se soltando (mais rápido bravo, mais devagar cansado); puxado e mexido, perde força
+    const forca = 0.28 * (1 + se.raiva * 0.6) * (1 - se.cansaco * 0.55)
     if (s.recuperando || s.tonto || s.desistiu) s.fuga = Math.max(0, s.fuga - dt * 0.6)
     else if (agora - s.pegouEm < 900) { /* o susto de ter saído: ainda não luta */ }
     else if (vel < 260) { s.fuga = Math.min(1, s.fuga + dt * forca); mudar('cansaco', dt * 0.05) }
     else s.fuga = Math.max(0, s.fuga - dt * Math.min(1.3, vel / 700))
-    // cansou de lutar: desiste, mole ("tá bom, você venceu")
     if (!s.desistiu && se.cansaco > 0.75 && agora - s.pegouEm > 6000) { s.desistiu = true; falar(tx('Tá bom, você venceu...'), 1800) }
+    // começa a lutar (cada luta, um jeito novo, em rodízio) e para quando a pessoa puxa
+    if (!s.luta && s.fuga > 0.35 && !s.tonto && !s.desistiu && !s.recuperando) {
+      s.luta = LUTAS[proximaLuta++ % LUTAS.length]
+      s.lutaDesde = agora
+      setJeitos((j) => ({ ...j, luta: s.luta }))
+      falar(falaDaLuta(s.luta), 1300)
+    }
+    if (s.luta && (s.fuga < 0.12 || s.tonto || s.desistiu)) { s.luta = null; setJeitos((j) => ({ ...j, luta: null })) }
 
+    const f = s.fuga, lado = s.pegaLado, t = (agora - s.lutaDesde) / 1000
     const ponta = { x: s.ponteiro.x + sx, y: s.ponteiro.y + sy }
-    const dx0 = ponta.x - s.p.x, dy0 = ponta.y - s.p.y, L0 = Math.hypot(dx0, dy0) || 1
-    const tremor = Math.sin(agora / 32) * s.fuga * 5
-    s.empurrao = { x: (dx0 / L0) * s.fuga * 22 + (-dy0 / L0) * tremor, y: (dy0 / L0) * s.fuga * 22 + (dx0 / L0) * tremor }
-    const seta = { x: ponta.x + s.empurrao.x, y: ponta.y + s.empurrao.y }
-
-    // a mola até embaixo da seta (pouco amortecida: ele balança); os bracinhos esticados para cima, segurando
-    const alvo = { x: seta.x, y: seta.y + R * (s.desistiu ? 1.6 : 1.4) + s.fuga * 10 }
-    const k = 300, c = 13
+    // a seta se mexe com a luta (empurrada, amassada, sacudida, puxada, mordida)
+    const tremor = Math.sin(agora / 32) * f * 4
+    let emp: Vetor = { x: 0, y: 0 }
+    if (s.luta === 'empurrar') {
+      const dx0 = ponta.x - s.p.x, dy0 = ponta.y - s.p.y, L0 = Math.hypot(dx0, dy0) || 1
+      emp = { x: (dx0 / L0) * f * 22 + (-dy0 / L0) * tremor, y: (dy0 / L0) * f * 22 + (dx0 / L0) * tremor }
+    } else if (s.luta === 'sentar') emp = { x: tremor * 0.5, y: f * 14 * (1 - Math.abs(Math.sin(t * 8))) }
+    else if (s.luta === 'balancar') emp = { x: Math.sin(t * 4.2) * f * 16, y: 0 }
+    else if (s.luta === 'puxar') emp = { x: lado * f * 9, y: f * 16 }
+    else if (s.luta === 'morder') emp = { x: Math.sin(agora / 23) * f * 4, y: Math.cos(agora / 31) * f * 3 }
+    s.empurrao = emp
+    const seta = { x: ponta.x + emp.x, y: ponta.y + emp.y }
+    const esc = s.tipo === 'mouse' ? 1 : 0.7
+    /** Um ponto da seta (as mãos vão exatamente nele). */
+    const P = (k: keyof typeof SETA, dx = 0, dy = 0): Vetor => ({ x: seta.x + SETA[k].x * esc + dx, y: seta.y + SETA[k].y * esc + dy })
+    /** A mão livre (a que não está na seta), perto do corpo. */
+    const livre = (lx: number, ly: number): Vetor => ({ x: s.p.x + lx * R, y: s.p.y + ly * R })
+    let alvo: Vetor, mE: Vetor | null, mD: Vetor | null, pitch = 0.4, yaw = 0, alcance = 1.9, k = 300, c = 13
+    let frente = 0.15
+    if (s.tonto || s.desistiu) {
+      // mole, pendurado por uma mão
+      alvo = { x: seta.x + 4, y: seta.y + R * 1.6 }
+      mE = P('esq', 0, 2); mD = livre(0.9, 1.05 + Math.sin(agora / 160) * 0.06); pitch = -0.2
+    } else if (s.luta === 'empurrar') {
+      alvo = { x: seta.x + 5, y: seta.y + R * 1.3 + f * 10 }
+      mE = P('esq'); mD = P('dir'); pitch = 0.5; yaw = Math.sin(agora / 70) * f * 0.35
+    } else if (s.luta === 'sentar') {
+      // sentado em cima da seta, quicando para amassá-la
+      const pulo = Math.abs(Math.sin(t * 8))
+      alvo = { x: seta.x + 7, y: seta.y - R * 0.95 - pulo * R * 0.45 }
+      mE = P('base', -3, 0); mD = P('canto', 2, 0); pitch = -0.4; k = 520; c = 26
+      if (pulo < 0.1 && agora - s.quicouEm > 180) { s.quicouEm = agora; tranco(-0.28, 90) }
+    } else if (s.luta === 'balancar') {
+      // pendurado pelas duas mãos, balançando o corpo cada vez mais alto
+      const w = t * 4.2, amp = R * 1.5 * Math.min(1, 0.4 + f)
+      alvo = { x: seta.x + 4 + Math.sin(w) * amp, y: seta.y + R * 1.45 - Math.abs(Math.sin(w)) * R * 0.35 }
+      mE = P('esq'); mD = P('dir'); pitch = 0.45; yaw = Math.cos(w) * 0.3
+    } else if (s.luta === 'puxar') {
+      // cabo de guerra: as duas mãos no cabo da seta, o corpo puxando para trás
+      alvo = { x: seta.x + lado * R * 1.2, y: seta.y + R * 1.95 + f * 14 }
+      mE = P('cabo'); mD = P('base'); alcance = 2.8; pitch = 0.25; yaw = -lado * 0.3
+    } else if (s.luta === 'morder') {
+      // morde a ponta da seta
+      alvo = { x: seta.x + 4, y: seta.y + R * 0.98 }
+      mE = P('esq', 0, 3); mD = P('dir', 1, 4); pitch = 0.7
+      if (agora - s.quicouEm > 900) { s.quicouEm = agora; falar(tx('Nhac!'), 600); tranco(0.2, 90) }
+    } else if (s.pega === 'umaMao') {
+      // por uma mão, com a outra dando soco no ar
+      alvo = { x: seta.x + lado * R * 0.6 + 4, y: seta.y + R * 1.6 }
+      const segura = P('ponta', 1, 4), punho = livre(-lado * 1.15, -0.25 + Math.sin(agora / 55) * 0.1)
+      if (lado > 0) { mE = segura; mD = punho } else { mE = punho; mD = segura }
+      pitch = 0.3; yaw = lado * 0.3
+    } else if (s.pega === 'cangote') {
+      // pego pelo cangote: a seta na cabeça dele, os braços moles
+      alvo = { x: seta.x + 2, y: seta.y + R * 0.9 }
+      mE = livre(-0.85, 1.05 + Math.sin(agora / 170) * 0.05); mD = livre(0.85, 1.05 + Math.cos(agora / 170) * 0.05); pitch = -0.15
+    } else if (s.pega === 'abracado') {
+      // abraçado na seta, de lado, como um coala
+      alvo = { x: seta.x - lado * R * 0.85 + 6, y: seta.y + R * 0.6 }
+      mE = P('cabo', -1, -2); mD = P('esq', 1, 3); yaw = lado * 0.65; pitch = 0.1; frente = 0.55
+    } else if (s.pega === 'bracoEsticado') {
+      // segurando a seta com um braço só, esticado como gelatina, o corpo lá embaixo
+      alvo = { x: seta.x + 3, y: seta.y + R * 2.7 }
+      mE = P('ponta', 1, 5); mD = livre(0.9, 0.85); alcance = 3.4; pitch = 0.5
+    } else {
+      // pendurado pelas duas mãos
+      alvo = { x: seta.x + 5, y: seta.y + R * 1.45 }
+      mE = P('esq'); mD = P('dir'); pitch = 0.45; yaw = limite(((seta.x - s.p.x) / R) * 0.35, -0.5, 0.5)
+    }
     s.v.x += (k * (alvo.x - s.p.x) - c * s.v.x) * dt
     s.v.y += (k * (alvo.y - s.p.y) - c * s.v.y) * dt
     s.p.x += s.v.x * dt
@@ -440,25 +571,30 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     // balançar deixa tonto: cada vez que ele troca de lado, um pouco mais
     const sgX = Math.abs(s.v.x) > 260 ? Math.sign(s.v.x) : 0
     const sgY = Math.abs(s.v.y) > 320 ? Math.sign(s.v.y) : 0
-    if (sgX && s.sinalX && sgX !== s.sinalX) mudar('tontura', 0.1 + Math.min(0.16, Math.abs(s.v.x) / 7000))
-    if (sgY && s.sinalY && sgY !== s.sinalY) mudar('tontura', 0.06)
+    if (s.luta !== 'balancar' && s.luta !== 'sentar') {
+      if (sgX && s.sinalX && sgX !== s.sinalX) mudar('tontura', 0.1 + Math.min(0.16, Math.abs(s.v.x) / 7000))
+      if (sgY && s.sinalY && sgY !== s.sinalY) mudar('tontura', 0.06)
+    }
     if (sgX) s.sinalX = sgX
     if (sgY) s.sinalY = sgY
 
-    // o giro: o pêndulo (com atraso de mola, por isso balança), e a luta sacudindo
-    const corda = (-Math.atan2(s.p.x - seta.x, s.p.y - seta.y) * 180) / Math.PI * 0.85
-    mola(s.roll, corda + Math.sin(agora / 45) * s.fuga * 9, 160, 9, dt)
-    // em 3D: olha para cima (para a seta), vira para o lado dela e se contorce lutando
-    s.alvoPitch = s.desistiu ? -0.2 : 0.5
-    s.alvoYaw = limite((seta.x - s.p.x) / R * 0.35, -0.5, 0.5) + Math.sin(agora / 70) * s.fuga * 0.35
-    s.pose = s.tonto || s.desistiu ? 'mole' : 'empurra'
+    // o giro: só o quanto ele saiu de onde fica pendurado (o balanço), com atraso de mola; a luta sacode
+    let da = Math.atan2(s.p.x - seta.x, s.p.y - seta.y) - Math.atan2(alvo.x - seta.x, alvo.y - seta.y)
+    if (da > Math.PI) da -= Math.PI * 2
+    if (da < -Math.PI) da += Math.PI * 2
+    mola(s.roll, ((-da * 180) / Math.PI) * 0.85 + Math.sin(agora / 45) * f * 9, 160, 9, dt)
+    s.alvoPitch = pitch
+    s.alvoYaw = yaw
+    s.frente = frente
+    s.pose = 'segurado'
+    s.maoMundoE = mE
+    s.maoMundoD = mD
+    s.alcanceSeg = alcance
 
-    if (s.fuga > 0.5 && !s.falouSolta) { s.falouSolta = true; falar(tx('Me solta!'), 1500) }
-    if (s.fuga < 0.2) s.falouSolta = false
     if (s.fuga > 0.3 && !jaDeuADica) { jaDeuADica = true; setDica(true); sempre(3200, () => setDica(false)) }
     if (s.fuga >= 1) fugir()
 
-    // a seta (nossa) e a argola da força
+    // a seta (nossa, embaixo das mãos dele) e a argola da força
     if (miraEl.current) miraEl.current.style.transform = `translate3d(${(seta.x - sx).toFixed(1)}px, ${(seta.y - sy).toFixed(1)}px, 0)`
     if (anel.current) {
       anel.current.style.strokeDashoffset = String((1 - s.fuga) * 138)
@@ -600,14 +736,27 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     depois(ms, () => { m.current.irAgendado = false; irParaCasa() })
   }
 
-  /** De volta para casa a pé: anda pelo chão (de perfil) até embaixo do lugar e escala a página (de costas). */
+  /**
+   * De volta para cima, de um dos cinco jeitos (em rodízio): escalando (anda de perfil e escala de costas), pela arma de
+   * portal, de helicóptero, de balão ou de foguete.
+   */
   const irParaCasa = () => {
     const s = m.current
     if (s.fase !== 'chao' || s.tonto) return
-    s.alvoX = centroDeCasa().x
     s.fase2 = 0
     if (s.sente.cansaco > 0.5) falar(tx('Ufa... ufa...'), 1400)
-    setFase(Math.abs(s.alvoX - s.p.x) > 24 ? 'andando' : 'escalando')
+    const jeito = proximaSubida()
+    setJeitos((j) => ({ ...j, subida: jeito }))
+    if (jeito === 'escalada') {
+      s.alvoX = centroDeCasa().x
+      setFase(Math.abs(s.alvoX - s.p.x) > 24 ? 'andando' : 'escalando')
+      return
+    }
+    // o lado com mais espaço (para o portal no chão)
+    const dir = innerWidth / 2 - (s.p.x - scrollX) >= 0 ? 1 : -1
+    s.sub = { jeito, t: 0, etapa: 0, dir, a: { x: 0, y: 0 }, b: { x: 0, y: 0 }, de: { x: 0, y: 0 }, heli: { x: 0, y: 0 }, corda: 0, bal: 0, chama: 0, cara: 'feliz', marca: 0 }
+    s.v = { x: 0, y: 0 }
+    setFase('subindo')
   }
 
   const quadroAndando = (dt: number) => {
@@ -689,6 +838,227 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     if (v.t >= 1) chegar(v.chegada)
   }
 
+  // ---------- os outros jeitos de subir ----------
+  const quadroSubindo = (dt: number, agora: number) => {
+    const s = m.current, u = s.sub
+    if (!u) return
+    u.t += dt
+    const casa = centroDeCasa()
+    s.alvoPitch = 0
+    if (u.jeito === 'portal') subirDePortal(dt, u, casa)
+    else if (u.jeito === 'helicoptero') subirDeHelicoptero(dt, u, casa)
+    else if (u.jeito === 'balao') subirDeBalao(dt, u, casa, agora)
+    else subirDeFoguete(dt, u, casa, agora)
+  }
+  const suave = (x: number) => { const k = limite(x, 0, 1); return 1 - (1 - k) * (1 - k) }
+
+  /** Arma de portal: atira no chão, pula no portal azul e cai do portal laranja em cima de casa (a câmera vai junto, de uma vez). */
+  const subirDePortal = (dt: number, u: Subindo, casa: Vetor) => {
+    const s = m.current
+    if (u.etapa === 0) {
+      u.etapa = 1
+      poeAderecos('arma', true)
+      u.cara = 'piscadela'
+      // o portal no chão, um pouco à frente dele (acima da borda de baixo, para aparecer)
+      u.a = { x: s.p.x + u.dir * R * 2.6, y: s.chao + R * 0.6 }
+      s.pose = 'arma'
+      corpoSolto.current.raiz?.style.setProperty('--dir', String(u.dir))
+    }
+    if (u.etapa <= 2) { s.alvoYaw = u.dir * 0.7; camera(s.p.y, dt, 0.62) }
+    if (u.etapa === 1 && u.t > 0.55) {
+      u.etapa = 2
+      u.de = { x: s.p.x + u.dir * R * 1.4, y: s.p.y }
+      falar(tx('Pew!'), 700)
+      tranco(0.15, 0)
+      poeMundo('tiro', true)
+      poeMundo('portalA', true)
+    }
+    if (u.etapa === 2) {
+      const k = limite((u.t - 0.55) / 0.25, 0, 1)
+      poe('tiro', u.de.x + (u.a.x - u.de.x) * k, u.de.y + (u.a.y - u.de.y) * k)
+      poe('portalA', u.a.x, u.a.y, suave((u.t - 0.8) / 0.3))
+      if (u.t > 0.8) poeMundo('tiro', false)
+      if (u.t > 1.15) { u.etapa = 3; poeAderecos('arma', false); u.de = { ...s.p }; s.pose = 'voaFeliz'; falar(tx('Até já!'), 900) }
+    }
+    if (u.etapa === 3) {
+      // um pulinho para dentro do portal, encolhendo
+      const k = limite((u.t - 1.15) / 0.5, 0, 1)
+      s.p = { x: u.de.x + (u.a.x - u.de.x) * k, y: u.de.y + (u.a.y - R * 0.2 - u.de.y) * k - Math.sin(k * Math.PI) * R * 1.6 }
+      s.escala = 1 - k * 0.92
+      s.alvoYaw = 0
+      poe('portalA', u.a.x, u.a.y, 1)
+      if (k >= 1) {
+        u.etapa = 4
+        u.marca = u.t
+        s.escala = 0
+        u.b = { x: casa.x, y: casa.y - R * 2.6 }
+        // a câmera vai lá para cima de uma vez
+        window.scrollTo({ top: Math.max(0, casa.y - innerHeight * 0.38), behavior: 'instant' })
+        poeMundo('portalB', true)
+        s.p = { ...u.b }
+        s.v = { x: 0, y: 0 }
+      }
+    }
+    if (u.etapa >= 4) poe('portalA', u.a.x, u.a.y, 1 - suave((u.t - u.marca) / 0.3))
+    if (u.etapa === 4) {
+      poe('portalB', u.b.x, u.b.y, suave((u.t - u.marca) / 0.3))
+      s.p = { ...u.b }
+      if (u.t - u.marca > 0.32) { u.etapa = 5; s.escala = 0.3; poeMundo('portalA', false) }
+    }
+    if (u.etapa === 5) {
+      // cai do portal laranja direto no lugar dele
+      poe('portalB', u.b.x, u.b.y, 1)
+      s.escala = Math.min(1, s.escala + dt * 5)
+      s.v.y += GRAVIDADE * 0.8 * dt
+      s.p.y += s.v.y * dt
+      s.p.x += (casa.x - s.p.x) * Math.min(1, dt * 8)
+      if (s.p.y >= casa.y) { s.p = { ...casa }; s.escala = 1; despedir('portalB', 400); chegar('portal') }
+    }
+  }
+
+  /** Helicóptero: chama um táxi, o helicóptero desce a corda, ele agarra e é levado até em cima (a câmera acompanha). */
+  const subirDeHelicoptero = (dt: number, u: Subindo, casa: Vetor) => {
+    const s = m.current
+    const ponta = () => ({ x: u.heli.x, y: u.heli.y + u.corda })
+    if (u.etapa === 0) {
+      u.etapa = 1
+      u.heli = { x: s.p.x + R * 0.4, y: scrollY - 90 }
+      poeMundo('heli', true)
+      falar(tx('Táxi!'), 1000)
+      u.cara = 'oi'
+      s.pose = 'aceno'
+    }
+    if (u.etapa === 1) {
+      camera(s.p.y, dt, 0.62)
+      if (u.t > 0.6) u.etapa = 2
+    }
+    if (u.etapa === 2) {
+      // desce até em cima dele e solta a corda
+      const hx = s.p.x + R * 0.2, hy = s.p.y - R * 3.4
+      u.heli.x += (hx - u.heli.x) * Math.min(1, dt * 3)
+      u.heli.y += (hy - u.heli.y) * Math.min(1, dt * 3)
+      u.corda = Math.min(R * 2.1, u.corda + dt * R * 3)
+      s.alvoPitch = 0.4
+      camera(s.p.y, dt, 0.62)
+      if (Math.abs(hy - u.heli.y) < 8 && u.corda >= R * 2.1) { u.etapa = 3; u.marca = u.t; s.pose = 'corda'; u.cara = 'feliz' }
+    }
+    if (u.etapa === 3) {
+      s.alvoPitch = 0.4
+      camera(s.p.y, dt, 0.62)
+      if (u.t - u.marca > 0.35) u.etapa = 4
+    }
+    if (u.etapa === 4 || u.etapa === 5) {
+      // sobe pendurado na corda (balançando), até em cima de casa
+      const hx = casa.x + R * 0.2, hy = casa.y - R * 3.4
+      const dx = hx - u.heli.x, dy = hy - u.heli.y, dist = Math.hypot(dx, dy) || 1
+      const vel = Math.min(dist / dt, limite(dist / 2.2, 700, 1700))
+      u.heli.x += (dx / dist) * vel * dt
+      u.heli.y += (dy / dist) * vel * dt
+      if (u.etapa === 5) u.corda = Math.min((casa.y - u.heli.y) - R * 1.1, u.corda + dt * R * 2.2)
+      const pt = ponta()
+      const alvo = { x: pt.x, y: pt.y + R * 1.15 }
+      s.v.x += (120 * (alvo.x - s.p.x) - 8 * s.v.x) * dt
+      s.v.y += (220 * (alvo.y - s.p.y) - 18 * s.v.y) * dt
+      s.p.x += s.v.x * dt
+      s.p.y += s.v.y * dt
+      mola(s.roll, limite(-s.v.x * 0.03, -25, 25), 120, 10, dt)
+      // ele mais embaixo na tela, para o helicóptero caber em cima
+      camera(s.p.y, dt, 0.72, 10)
+      if (u.etapa === 4 && dist < 6) u.etapa = 5
+      if (u.etapa === 5 && Math.hypot(s.p.x - casa.x, s.p.y - casa.y) < 8) {
+        s.p = { ...casa }
+        despedir('heli', 1300)
+        chegar('heli')
+        return
+      }
+    }
+    poe('heli', u.heli.x, u.heli.y)
+    const corda = mundoEl.current?.querySelector<HTMLElement>('[data-k="corda"]')
+    if (corda) corda.style.height = `${u.corda.toFixed(1)}px`
+  }
+
+  /** Balão: enche o balão em três sopros, flutua até em cima de casa e o balão estoura. */
+  const subirDeBalao = (dt: number, u: Subindo, casa: Vetor, agora: number) => {
+    const s = m.current
+    if (u.etapa === 0) {
+      u.etapa = 1
+      poeAderecos('balao', true)
+      s.pose = 'balao'
+      u.cara = 'esforco'
+      falar(tx('Fuuu!'), 1200)
+    }
+    if (u.etapa === 1) {
+      // três sopros
+      const sopro = u.t / 0.45, n = Math.floor(sopro)
+      if (n > u.marca && n < 3) { u.marca = n; tranco(0.12, 90) }
+      u.bal = Math.min(1, (Math.min(n, 3) + suave(sopro - n)) / 3)
+      camera(s.p.y, dt, 0.62)
+      if (u.t > 1.4) { u.etapa = 2; u.bal = 1; u.cara = 'feliz'; s.v = { x: 0, y: 0 } }
+    }
+    if (u.etapa === 2) {
+      // sobe flutuando (mais rápido quando a página é comprida)
+      s.v.y = Math.max(-Math.max(850, (s.p.y - casa.y) / 3.5), s.v.y - dt * 900)
+      s.p.y += s.v.y * dt
+      s.p.x += (casa.x - s.p.x) * Math.min(1, dt * 1.2) + Math.sin(agora / 420) * 0.6
+      mola(s.roll, Math.sin(agora / 500) * 8, 80, 8, dt)
+      camera(s.p.y, dt, 0.5, 8)
+      if (s.p.y <= casa.y - R * 1.3) {
+        // pop!
+        u.etapa = 3
+        poeAderecos('balao', false)
+        efeito('pow', 500)
+        falar(tx('Pop!'), 800)
+        u.cara = 'surpreso'
+        s.pose = 'abana'
+        s.v = { x: 0, y: 0 }
+      }
+    }
+    if (u.etapa === 3) {
+      s.v.y += GRAVIDADE * dt
+      s.p.y += s.v.y * dt
+      s.p.x += (casa.x - s.p.x) * Math.min(1, dt * 8)
+      if (s.p.y >= casa.y) { s.p = { ...casa }; chegar('balao'); return }
+    }
+    corpoSolto.current.raiz?.style.setProperty('--bal', u.bal.toFixed(3))
+  }
+
+  /** Foguete: contagem regressiva, decola com fogo (a câmera sobe junto), o motor apaga em cima e ele cai em casa. */
+  const subirDeFoguete = (dt: number, u: Subindo, casa: Vetor, agora: number) => {
+    const s = m.current
+    const conta = [tx('3...'), tx('2...'), tx('1...')]
+    if (u.etapa === 0) {
+      u.etapa = 1
+      poeAderecos('foguete', true)
+      s.pose = 'foguete'
+      u.cara = 'piscadela'
+      falar(conta[0], 450)
+      tranco(0.1, 90)
+    }
+    if (u.etapa >= 1 && u.etapa <= 3) {
+      u.chama = 0.25 + Math.sin(agora / 30) * 0.05
+      camera(s.p.y, dt, 0.62)
+      if (u.etapa < 3 && u.t > 0.45 * u.etapa) { falar(conta[u.etapa], 450); u.etapa++; tranco(0.1, 90) }
+      if (u.etapa === 3 && u.t > 1.35) { u.etapa = 4; falar(tx('Decolar!'), 900); u.cara = 'cocegas'; efeito('poeira', 800); tranco(-0.3, 90) }
+    }
+    if (u.etapa === 4) {
+      s.v.y = Math.max(-2600, s.v.y - 3400 * dt)
+      s.p.y += s.v.y * dt
+      s.p.x += (casa.x - s.p.x) * Math.min(1, dt * 2.5)
+      u.chama = 1 + Math.sin(agora / 25) * 0.15
+      mola(s.roll, Math.sin(agora / 60) * 4, 200, 14, dt)
+      camera(s.p.y, dt, 0.6, 12)
+      if (s.p.y < casa.y - R * 1.8) { u.etapa = 5; u.chama = 0; s.v.y = Math.max(s.v.y, -500); falar(tx('Opa...'), 900); u.cara = 'assustado' }
+    }
+    if (u.etapa === 5) {
+      s.v.y += GRAVIDADE * dt
+      s.p.y += s.v.y * dt
+      if (s.p.y < R * 0.6) { s.p.y = R * 0.6; s.v.y = Math.max(0, s.v.y) }
+      s.p.x += (casa.x - s.p.x) * Math.min(1, dt * 8)
+      if (s.v.y > 0 && s.p.y >= casa.y) { s.p = { ...casa }; poeAderecos('foguete', false); chegar('foguete'); return }
+    }
+    corpoSolto.current.raiz?.style.setProperty('--chama', u.chama.toFixed(3))
+  }
+
   // ---------- os braços ----------
   /** Onde as mãos querem estar (perto do corpo, em px, sem o giro do corpo), conforme o que ele está fazendo. */
   const maos = (agora: number) => {
@@ -716,6 +1086,19 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       case 'espreguica': e = { x: -r * 0.45, y: -r * 1.65 }; d = { x: r * 0.45, y: -r * 1.65 }; break
       case 'coca': d = { x: r * 0.15 + Math.sin(agora / 50) * r * 0.08, y: -r * 1.02 }; s.frente = 0.3; break
       case 'limpa': d = { x: r * 0.15 + Math.sin(agora / 60) * r * 0.35, y: r * 0.35 }; s.frente = 0.6; break
+      case 'segurado':
+        // as mãos exatamente nos pontos da seta (ou soltas, perto do corpo)
+        e = s.maoMundoE ? local(s.maoMundoE, s.p) : null
+        d = s.maoMundoD ? local(s.maoMundoD, s.p) : null
+        break
+      case 'arma': d = { x: (s.sub?.dir ?? 1) * r * 1.3, y: -r * 0.05 }; s.frente = 0.5; break
+      case 'corda': {
+        const u = s.sub
+        if (u) { const l = local({ x: u.heli.x, y: u.heli.y + u.corda }, s.p); e = { x: l.x - 3, y: l.y }; d = { x: l.x + 3, y: l.y + 7 } }
+        break
+      }
+      case 'balao': d = { x: r * 0.3, y: -r * 1.3 }; break
+      case 'foguete': e = { x: -r * 0.95, y: r * 0.8 }; d = { x: r * 0.95, y: r * 0.8 }; break
       case 'tapa': case 'carinho': {
         const o = s.fase === 'casa' ? centroNaTela() : { x: s.p.x - scrollX, y: s.p.y - scrollY }
         const alvo = ate(local({ x: s.ponteiro.x, y: s.ponteiro.y }, o), r * 1.6)
@@ -727,6 +1110,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     }
     s.maoE = e
     s.maoD = d
+    s.alcance = s.pose === 'segurado' ? s.alcanceSeg : 1.8
   }
 
   /** Desenha os dois braços: ombro na esfera girada em 3D, na frente ou atrás do corpo, a mão onde ele quer. */
@@ -745,7 +1129,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       if (ext < 0.02 || !alvo) { b.svg.style.opacity = '0'; return }
       const S = { x: o.x * r * 0.86, y: o.y * r * 0.86 }
       let H = { x: S.x + (alvo.x - S.x) * ext, y: S.y + (alvo.y - S.y) * ext }
-      const dx = H.x - S.x, dy = H.y - S.y, L = Math.hypot(dx, dy) || 1, max = r * 1.8
+      const dx = H.x - S.x, dy = H.y - S.y, L = Math.hypot(dx, dy) || 1, max = r * s.alcance
       if (L > max) H = { x: S.x + (dx / L) * max, y: S.y + (dy / L) * max }
       // o cotovelo puxa para fora do corpo
       const n = { x: -dy / L, y: dx / L }, meio = { x: (S.x + H.x) / 2, y: (S.y + H.y) / 2 }
@@ -760,6 +1144,8 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
         b.grad.setAttribute('x2', (S.x + (dx / L) * Lf).toFixed(1)); b.grad.setAttribute('y2', (S.y + (dy / L) * Lf).toFixed(1))
       }
       b.svg.style.zIndex = o.z >= -0.05 ? '2' : '0'
+      // a mão direita segura os adereços (arma de portal, balão)
+      if (i === 1 && c.raiz) { c.raiz.style.setProperty('--hx', `${H.x.toFixed(1)}px`); c.raiz.style.setProperty('--hy', `${H.y.toFixed(1)}px`) }
       b.svg.style.opacity = String(Math.min(1, ext * 3))
     })
   }
@@ -775,7 +1161,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const gelT = `rotate(${s.gelAng}deg) scale(${(1 + g).toFixed(3)}, ${(1 - g * 0.85).toFixed(3)}) rotate(${-s.gelAng}deg)`
     if (fora) {
       const ator = c.raiz?.parentElement
-      if (ator) ator.style.transform = `translate3d(${(s.p.x - scrollX - R).toFixed(1)}px, ${(s.p.y - scrollY - R).toFixed(1)}px, 0)`
+      if (ator) ator.style.transform = `translate3d(${(s.p.x - scrollX - R).toFixed(1)}px, ${(s.p.y - scrollY - R).toFixed(1)}px, 0) scale(${s.escala.toFixed(3)})`
       const vel = Math.hypot(s.v.x, s.v.y)
       const estica = s.fase === 'chao' || s.noChao ? 0 : Math.min(0.22, vel / 5000)
       const ang = (Math.atan2(s.v.y, s.v.x) * 180) / Math.PI
@@ -814,16 +1200,25 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     s.v = { x: (dx / L) * 900, y: (dy / L) * 900 }
     if (corpoCasa.current.giro) corpoCasa.current.giro.style.transform = ''
     mudar('raiva', 0.3)
-    pegar()
+    const [pega, lado] = pegaPorLugar(s.pegouLocal.x, s.pegouLocal.y)
+    pegar(pega, lado)
     efeito('plop', 700)
     falar(tx('Ei!'), 900)
     tranco(0.35, (Math.atan2(dy, dx) * 180) / Math.PI)
   }
 
   /** Começa a segurar (vindo de casa ou pegando ele de novo no ar, no chão, andando ou escalando). */
-  const pegar = () => {
+  const pegar = (pega: Pega = 'duasMaos', lado = 1) => {
     const s = m.current
     limpar()
+    s.pega = pega
+    s.pegaLado = lado
+    s.luta = null
+    s.agradecido = false
+    s.escala = 1
+    // o que estava acontecendo para: adereços somem, portais fecham, o helicóptero vai embora
+    if (s.sub) { s.sub = null; setAderecos([]); for (const k of ['portalA', 'portalB', 'tiro', 'heli']) despedir(k, 500) }
+    setJeitos((j) => ({ ...j, pega, luta: null }))
     s.irAgendado = false
     s.pegouEm = performance.now()
     s.fuga = 0
@@ -848,6 +1243,8 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   const soltar = () => {
     const s = m.current
     soltarMira(false)
+    s.luta = null
+    setJeitos((j) => ({ ...j, luta: null }))
     const h = centroDeCasa()
     // levou ele (ou a seta) até o lugar dele: volta para casa
     const seta = { x: s.ponteiro.x + scrollX, y: s.ponteiro.y + scrollY }
@@ -868,8 +1265,16 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   const fugir = () => {
     const s = m.current
     const dx = s.ponteiro.x + scrollX - s.p.x, dy = s.ponteiro.y + scrollY - s.p.y, L = Math.hypot(dx, dy) || 1
-    soltarMira(true, { x: (dx / L) * 70, y: (dy / L) * 70 })
-    s.v = { x: (-dx / L) * 650, y: (-dy / L) * 650 }
+    const lado = s.pegaLado
+    switch (s.luta) {
+      case 'sentar': soltarMira(true, { x: 0, y: 90 }); s.v = { x: 0, y: -1000 }; break // amassou a seta e pulou
+      case 'balancar': soltarMira(true, { x: -Math.sign(s.v.x || 1) * 50, y: -30 }); s.v = { x: s.v.x * 1.6, y: Math.min(s.v.y, 0) - 500 }; break // soltou no alto do balanço
+      case 'puxar': soltarMira(true, { x: -lado * 60, y: -60 }); s.v = { x: lado * 500, y: 700 }; s.roll.v = lado * 700; break // a seta escapou da mão dele
+      case 'morder': soltarMira(true, { x: (dx / L) * 90, y: (dy / L) * 90 }); s.v = { x: lado * 350, y: -550 }; break // a seta largou de dor
+      default: soltarMira(true, { x: (dx / L) * 70, y: (dy / L) * 70 }); s.v = { x: (-dx / L) * 650, y: (-dy / L) * 650 }
+    }
+    s.luta = null
+    setJeitos((j) => ({ ...j, luta: null }))
     mudar('cansaco', 0.15)
     mudar('raiva', 0.15)
     efeito('vapor')
@@ -905,7 +1310,11 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     setFase('casa')
     tirar('pow')
     tranco(-0.3, 90)
-    if (como === 'escalou' && s.galos > 0) {
+    const subiu = como !== 'bravo' && como !== 'aliviado'
+    s.escala = 1
+    s.sub = null
+    setAderecos([])
+    if (subiu && s.galos > 0) {
       // o galo vira curativo
       s.curativos = Math.min(3, s.curativos + s.galos)
       s.galos = 0
@@ -918,6 +1327,10 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       falar(tx('Ufa!'), 1300)
       return
     }
+    if (como === 'portal') { mostrar('piscadela', 1200); falar(tx('Prontinho!'), 1300); return }
+    if (como === 'heli') { mostrar('feliz', 1200); falar(tx('Valeu!'), 1300); return }
+    if (como === 'balao') { mostrar('surpreso', 500); falar(tx('Ops!'), 1000); depois(500, () => mostrar('aliviado', 900)); return }
+    if (como === 'foguete') { tranco(-0.42, 90); efeito('poeira', 800); mostrar('atordoado', 700); falar(tx('Pouso perfeito!'), 1400); return }
     // emburrado, de braços cruzados, virado para o outro lado (o do ponteiro, não)
     const o = centroNaTela()
     s.alvoYaw = (s.ponteiro.x > o.x ? -1 : 1) * 0.65
@@ -941,6 +1354,10 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     s.noChao = false
     s.irAgendado = false
     s.pose = 'nenhum'
+    s.sub = null
+    s.escala = 1
+    setAderecos([])
+    setMundo([])
     if (corpoCasa.current.giro) corpoCasa.current.giro.style.transform = ''
     setMira('')
     setDica(false)
@@ -1185,16 +1602,22 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     if (foraDeCasa) {
       if (parado()) return
       // pegou de novo: a reação depende do que ele estava fazendo
-      const antes = s.fase, chegada = s.voo?.chegada
-      pegar()
-      if (antes === 'caindo' && !s.noChao) { falar(tx('Ufa, me pegou!'), 1300); mudar('raiva', -0.15); mudar('afeto', 0.1); mostrar('aliviado', 700) }
+      const antes = s.fase, chegada = s.voo?.chegada, caindo = antes === 'caindo' && !s.noChao
+      const [pega, lado] = caindo ? ['abracado' as Pega, 1] : antes === 'voltando' && chegada === 'bravo' ? ['bracoEsticado' as Pega, 1]
+        : pegaPorLugar((e.clientX + scrollX - s.p.x) / R, (e.clientY + scrollY - s.p.y) / R)
+      pegar(pega, lado)
+      if (caindo) { s.agradecido = true; falar(tx('Ufa, me pegou!'), 1300); mudar('raiva', -0.15); mudar('afeto', 0.1); mostrar('aliviado', 700) }
       else if (antes === 'escalando' || antes === 'andando') { falar(tx('Ei! Eu tava quase lá!'), 1400); mudar('raiva', 0.2); mostrar('furioso', 900) }
+      else if (antes === 'subindo') { falar(tx('Ei! Eu tava indo!'), 1400); mudar('raiva', 0.2); mostrar('furioso', 900) }
       else if (antes === 'voltando' && chegada === 'bravo') { falar(tx('ME SOLTA!'), 1300); mudar('raiva', 0.3); mostrar('furioso', 900) }
       else if (antes === 'chao') { falar(tx('Me deixa levantar!'), 1300); mudar('raiva', 0.15); mostrar('irritado', 900) }
       else { falar(sorteia([tx('Ei!'), tx('De novo não!'), tx('Me solta!')]), 1100); mostrar('furioso', 700) }
       return
     }
     if (s.dormindo) acordar()
+    // onde pegou decide o jeito de segurar, se ele sair do lugar
+    const o = centroNaTela()
+    s.pegouLocal = { x: (e.clientX - o.x - s.offX.x) / R0, y: (e.clientY - o.y - s.offY.x) / R0 }
     // segurou sem arrastar: primeiro desconfia, depois relaxa (carinho de quem segura)
     depois(500, () => { const t = m.current; if (t.segurando && t.fase === 'casa') mostrar('desconfiado', 700) })
     depois(1100, () => { const t = m.current; if (t.segurando && t.fase === 'casa') iniciarCarinho(true) })
@@ -1268,12 +1691,29 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       tranco(0.25, 90)
       cena([{ em: 0, cara: 'assustado', pose: 'segura', fala: tx('Calma!') }, { em: 1100, cara: 'aliviado', caraMs: 500 }], 1600)
     }
+    /** A rodinha do mouse, segurando ele: troca o jeito de segurar. */
+    const roda = (e: WheelEvent) => {
+      const s = m.current
+      if (s.fase !== 'preso' || !s.segurando) return
+      e.preventDefault()
+      const agora = performance.now()
+      if (agora - s.rodaEm < 280) return
+      s.rodaEm = agora
+      const i = PEGAS.indexOf(s.pega)
+      s.pega = PEGAS[(i + (e.deltaY > 0 ? 1 : PEGAS.length - 1)) % PEGAS.length]
+      s.luta = null
+      s.fuga = Math.max(0, s.fuga - 0.2)
+      tranco(0.25, 90)
+      setJeitos((j) => ({ ...j, pega: s.pega, luta: null }))
+    }
+    window.addEventListener('wheel', roda, { passive: false })
     window.addEventListener('pointermove', mexeu, { passive: false })
     window.addEventListener('pointerup', largou)
     window.addEventListener('pointercancel', largou)
     window.addEventListener('keydown', tecla)
     window.addEventListener('scroll', rolou, { passive: true })
     return () => {
+      window.removeEventListener('wheel', roda)
       window.removeEventListener('pointermove', mexeu)
       window.removeEventListener('pointerup', largou)
       window.removeEventListener('pointercancel', largou)
@@ -1381,18 +1821,38 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   const fora = fase !== 'casa' && fase !== 'puxando'
   const corpo = (refs: CorpoRefs, raioDoCorpo: number, soltoAgora: boolean) => (
     <Corpo refs={refs} raio={raioDoCorpo} humor={humor} careta={cara} anima={soltoAgora || fase === 'casa' ? anima : ''} efeitos={efeitos}
-      marcas={marcas} fala={fala} solto={soltoAgora} rotulo={soltoAgora ? undefined : rotulo}
+      marcas={marcas} aderecos={soltoAgora ? aderecos : []} fala={fala} solto={soltoAgora} rotulo={soltoAgora ? undefined : rotulo}
       aoApertar={(e) => apertou(e, soltoAgora)} aoMexer={passouPorCima} aoPular={pular}
       aoEntrar={() => { const s = m.current; s.sobre = true; s.sobreDesde = performance.now(); acordarMotor() }}
       aoSair={() => { m.current.sobre = false }} />
   )
 
   return (
-    <span ref={casa} className={`ka-casa ${fora ? 'vazia' : ''}`} data-fase={fase} style={{ '--k': `${tamanho}px` } as CSSProperties}>
+    <span ref={casa} className={`ka-casa ${fora ? 'vazia' : ''}`} data-fase={fase} data-pega={jeitos.pega} data-luta={jeitos.luta ?? ''} data-subida={jeitos.subida} style={{ '--k': `${tamanho}px` } as CSSProperties}>
       {fora ? <span className="ka-buraco" aria-hidden="true" /> : corpo(corpoCasa.current, R0, false)}
       {efeitos.includes('plop') && <span className="ka-plop" aria-hidden="true"><i /><b>{tx('Plop!')}</b></span>}
       {fora && createPortal(
         <div className="ka-ator" style={{ '--k': `${tamSolto}px` } as CSSProperties}>{corpo(corpoSolto.current, R, true)}</div>, document.body)}
+      {mundo.length > 0 && createPortal(
+        <div ref={mundoEl} className="ka-pela-pagina" aria-hidden="true">
+          {mundo.includes('portalA') && <i data-k="portalA" className="ka-portal azul" />}
+          {mundo.includes('portalB') && <i data-k="portalB" className="ka-portal laranja" />}
+          {mundo.includes('tiro') && <i data-k="tiro" className="ka-tiro" />}
+          {mundo.includes('heli') && (
+            <span data-k="heli" className="ka-heli">
+              <i data-k="corda" className="ka-corda" />
+              <svg viewBox="0 0 100 60" className="ka-heli-corpo">
+                <rect className="ka-heli-rotor" x="8" y="2" width="70" height="4" rx="2" />
+                <rect x="40" y="5" width="6" height="8" rx="2" fill="#17228f" />
+                <path d="M62 30 L95 26 L95 31 L62 38Z" fill="#2a45e3" />
+                <rect className="ka-heli-cauda" x="90" y="16" width="4" height="22" rx="2" />
+                <ellipse cx="43" cy="30" rx="26" ry="17" fill="#3553ec" />
+                <ellipse cx="34" cy="27" rx="12" ry="9" fill="#bfe9ff" opacity=".9" />
+                <path d="M22 50 H62 M30 46 V50 M54 46 V50" stroke="#17228f" strokeWidth="3" strokeLinecap="round" fill="none" />
+              </svg>
+            </span>
+          )}
+        </div>, document.body)}
       {mira && createPortal(
         <div ref={miraEl} className={`ka-mira ${mira}`} aria-hidden="true">
           <svg className="ka-anel" viewBox="-26 -26 52 52"><circle r="22" className="ka-anel-fundo" /><circle ref={anel} r="22" className="ka-anel-forca" /></svg>
@@ -1406,7 +1866,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
 }
 
 /** O Kairo com braços, marcas, efeitos e balão: o mesmo desenho em casa e solto pela página. */
-function Corpo({ refs, raio, humor, careta, anima, efeitos, marcas, fala, solto, rotulo, aoApertar, aoMexer, aoPular, aoEntrar, aoSair }: {
+function Corpo({ refs, raio, humor, careta, anima, efeitos, marcas, aderecos, fala, solto, rotulo, aoApertar, aoMexer, aoPular, aoEntrar, aoSair }: {
   refs: CorpoRefs
   raio: number
   humor: Humor
@@ -1414,6 +1874,7 @@ function Corpo({ refs, raio, humor, careta, anima, efeitos, marcas, fala, solto,
   anima: string
   efeitos: Efeito[]
   marcas: { galos: number; curativos: number }
+  aderecos: string[]
   fala: { t: string; k: number } | null
   solto: boolean
   rotulo?: string
@@ -1465,6 +1926,9 @@ function Corpo({ refs, raio, humor, careta, anima, efeitos, marcas, fala, solto,
             <Kairo humor={humor} careta={careta} tamanho={r * 2} vivo flutua={!solto} sombra={!solto} segue={!solto} rotulo={rotulo} />
           </span>
           {umBraco('dir')}
+          {aderecos.includes('arma') && <span className="ka-arma" aria-hidden="true"><i /></span>}
+          {aderecos.includes('balao') && <span className="ka-balao" aria-hidden="true"><i /><b /></span>}
+          {aderecos.includes('foguete') && <span className="ka-foguete" aria-hidden="true"><b /><i /></span>}
           {Array.from({ length: marcas.galos }, (_, i) => <span key={`g${i}`} className="ka-galo" data-i={i} aria-hidden="true" />)}
           {Array.from({ length: marcas.curativos }, (_, i) => <span key={`c${i}`} className="ka-curativo" data-i={i} aria-hidden="true" />)}
         </span>

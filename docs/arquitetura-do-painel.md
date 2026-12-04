@@ -804,12 +804,24 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   o carinho com um tapa; ponteiro vindo rápido: se encolhe ("Opa!"); ponteiro rodando em volta: fica tonto ("Para de
   rodar!"); rolar a página rápido: se segura nas bordas ("Calma!"); clique duplo: pulo com uma volta ("Iupi!"); parado:
   cochila (Zzz) e acorda num susto; de tempos em tempos olha em volta, se espreguiça, coça a cabeça, lê o título ou acena.
-  **Arrancado** (ponteiro ou dedo): estica agarrado no lugar e sai com "Plop!"; preso, balança, olha para cima e empurra a
-  seta (nossa; o ponteiro de verdade some) para fugir, com a argola da força; parado, ele foge e volta emburrado; batido na
+  **Arrancado** (ponteiro ou dedo): estica agarrado no lugar e sai com "Plop!". **Segurado** de cinco jeitos, pelo lugar
+  onde a pessoa pegou (`pegaPorLugar`; a rodinha do mouse troca): pelas duas mãos (meio), por uma mão com a outra dando soco
+  no ar (lado), pelo cangote com os braços moles (cabeça), abraçado na seta como um coala (embaixo) e pelo braço esticado como
+  gelatina (borda); pego caindo, abraça a seta, agradecido. As mãos agarram pontos exatos da seta (`SETA`: ponta, bordas,
+  cabo), desenhada embaixo delas (o ponteiro de verdade some). **Luta** para se soltar quando a pessoa deixa o ponteiro
+  parado, cada vez de um jeito, em rodízio: empurrar a seta ("Me solta!"), sentar em cima dela e quicar ("Toma!"),
+  balançar pendurado cada vez mais alto ("Um... dois..."), cabo de guerra com os braços esticados ("Hnnngh!") e morder a
+  ponta ("Nhac!"); a argola em volta da seta mostra a força; puxar e mexer o ponteiro faz ele desistir daquela luta. Se
+  conseguir, cada luta termina do seu jeito (pula da seta amassada, solta no alto do balanço, a seta escapa da mão, a seta
+  larga de dor) e ele volta voando emburrado; batido na
   borda, amassa, "Ai!", estrelas e galo (três batidas seguidas e ele chora); solto, cai abanando os braços com a tela junto,
-  quica, rola, se esborracha, fica zonzo, sacode a cabeça, se limpa, anda de perfil e escala de costas (a tela sobe junto);
-  o galo vira curativo. Pode ser pego de novo a qualquer hora, com a reação do momento ("Ufa, me pegou!" caindo, "Ei! Eu
-  tava quase lá!" escalando, "ME SOLTA!" voando bravo). Levado (ou a seta) até o lugar dele e solto, volta do jeito que
+  quica, rola, se esborracha, fica zonzo, sacode a cabeça e se limpa. **Volta para cima** de um de cinco jeitos (rodízio por
+  visita: em cinco tombos, os cinco): escalando (anda de perfil e escala de costas, a tela sobe junto); pela arma de portal
+  ("Pew!": portal azul no chão, pula dentro, a câmera vai para cima de uma vez e ele cai do portal laranja em casa); de
+  helicóptero ("Táxi!": desce a corda, ele agarra e sobe pendurado); de balão (enche em três sopros, flutua e estoura em
+  cima de casa, "Pop!"); de foguete ("3... 2... 1... Decolar!", o motor apaga em cima e ele cai em casa). O galo vira
+  curativo. Os portais e o helicóptero ficam numa camada solta pela página (`.ka-pela-pagina`). Pode ser pego de novo a qualquer hora, com a reação do momento ("Ufa, me pegou!" caindo, "Ei! Eu
+  tava quase lá!" escalando, "Ei! Eu tava indo!" subindo de outro jeito, que some com os adereços, "ME SOLTA!" voando bravo). Levado (ou a seta) até o lugar dele e solto, volta do jeito que
   estava. A física roda só enquanto algo se mexe. A obra do Consultor (`travado`) manda ele para casa e não deixa arrancar.
   Com Animações reduzidas ele não sai do lugar nem se mexe: só troca de cara.
 - **O humor** (`lib/kairo.ts`, puro): `humorDe` fica preocupado com atraso, urgência ou tom ruim, feliz com tudo em ordem e,

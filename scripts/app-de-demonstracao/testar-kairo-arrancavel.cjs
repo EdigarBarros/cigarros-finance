@@ -3,7 +3,9 @@
 // de costas depois de muitas, e o carinho desvira; carinho (mouse de um lado para o outro) com corações; puxado, estica e sai com "plop" furioso, com bracinhos e a seta nossa
 // no lugar do ponteiro; balançado, fica tonto (espiral e estrelas) e, parado, cambaleia e sacode a cabeça; batido na borda,
 // "Ai!" e estrelas; parado no ponteiro, ele se solta, empurra a seta e volta voando emburrado; puxado sem parar, não foge;
-// solto no ar, cai (a tela acompanha), se esborracha no fim da página, levanta e escala de volta (a tela acompanha);
+// solto no ar, cai (a tela acompanha), se esborracha no fim da página e volta para cima de um de cinco jeitos (escalada,
+// portal, helicóptero, balão, foguete; em cinco tombos, os cinco); cinco jeitos de segurar (pelo lugar onde pega; a rodinha
+// troca) e cinco lutas para se soltar (em rodízio), sempre com as mãos na seta;
 // solto perto de casa, volta aliviado; Esc solta; no celular, dá para arrancar com o dedo; com "Animações reduzidas" não
 // sai do lugar. Nada dá erro na página e o ponteiro de verdade volta no fim.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-kairo-arrancavel.cjs
@@ -25,7 +27,17 @@ const cara = (p) => p.evaluate(() => {
 const estado = (p) => p.evaluate(() => {
   const a = document.querySelector('.ka-ator')?.getBoundingClientRect()
   return {
-    solto: !!a, fase: document.querySelector('.ka-casa')?.dataset.fase, a: a && { x: a.left + a.width / 2, y: a.top + a.height / 2 }, scroll: scrollY, max: document.documentElement.scrollHeight - innerHeight,
+    solto: !!a, fase: document.querySelector('.ka-casa')?.dataset.fase, subida: document.querySelector('.ka-casa')?.dataset.subida,
+    pega: document.querySelector('.ka-casa')?.dataset.pega, luta: document.querySelector('.ka-casa')?.dataset.luta,
+    // as mãos tocam a seta: algum braço passa por cima do desenho da seta
+    tocaSeta: (() => {
+      const st = document.querySelector('.ka-seta path')?.getBoundingClientRect()
+      if (!st) return false
+      return [...document.querySelectorAll('.ka-ator .ka-braco')].some((b) => {
+        const r = b.getBoundingClientRect()
+        return Number(getComputedStyle(b.closest('svg')).opacity) > 0.5 && r.right > st.left && r.left < st.right && r.bottom > st.top && r.top < st.bottom
+      })
+    })(), a: a && { x: a.left + a.width / 2, y: a.top + a.height / 2 }, scroll: scrollY, max: document.documentElement.scrollHeight - innerHeight,
     efeitos: [...document.querySelectorAll('.ka-efeitos > span, .ka-galo, .ka-curativo')].map((e) => e.className),
     fala: document.querySelector('.ka-fala')?.textContent ?? null, seta: !!document.querySelector('.ka-seta'),
     semPonteiro: document.documentElement.classList.contains('ka-segurando'), anima: document.querySelector('.ka-anima')?.className,
@@ -189,11 +201,11 @@ async function arrancar(p, para = { dx: 160, dy: 220 }) {
   await foto(p, '09-esborrachado')
   const tonto2 = await ate(p, (_, k) => k === 'sacudindo', 9000, vistoQueda)
   ok(vistoQueda.caras.has('atordoado') && vistoQueda.caras.has('zonzo') && !tonto2.esgotou, 'levanta atordoado (X), fica zonzo e sacode a cabeça')
-  const subindo = await ate(p, (x) => x.fase === 'escalando' && x.scroll < caiu.e.scroll - 100, 12000)
-  ok(!subindo.esgotou, 'escala de volta e a tela sobe junto')
-  ok(subindo.e.ro < 0.2, 'escala de costas (o rosto some)')
-  ok(subindo.e.a && subindo.e.a.y > 0 && subindo.e.a.y < 900, 'ele continua à vista enquanto escala')
-  await foto(p, '10-escalando')
+  const subindo = await ate(p, (x) => (x.fase === 'escalando' || x.fase === 'subindo') && x.scroll < caiu.e.scroll - 100, 15000)
+  ok(!subindo.esgotou, `volta para cima (${subindo.e.subida}) e a tela sobe junto`)
+  if (subindo.e.subida === 'escalada') ok(subindo.e.ro < 0.2, 'escala de costas (o rosto some)')
+  ok(subindo.e.a && subindo.e.a.y > 0 && subindo.e.a.y < 900, 'ele continua à vista enquanto sobe')
+  await foto(p, '10-subindo')
   const voltou = await ate(p, (x) => !x.solto, 15000)
   ok(!voltou.esgotou, 'chegou de volta em casa')
   await esperar(p, 400)
@@ -236,23 +248,109 @@ async function arrancar(p, para = { dx: 160, dy: 220 }) {
   const passou = await ate(p, (x) => !x.estrelas, 10000)
   ok(!passou.esgotou && passou.visto.caras.has('sacudindo'), 'em casa, ele se recupera sozinho (sacode a cabeça)')
 
-  // 9c. pegar escalando: "Eu tava quase lá!"
+  // 9c. pegar no meio da volta para cima: reclama
   await esperar(p, 2000)
   const c5 = await centroDeCasa(p)
   await arrancar(p, { dx: 200, dy: 220 })
   await ate(p, (x) => x.solto, 1000)
   await p.mouse.move(640, 420, { steps: 8 }); await esperar(p, 800)
   await p.mouse.up()
-  const escala = await ate(p, (x) => x.fase === 'escalando', 25000)
+  const escala = await ate(p, (x) => x.fase === 'escalando' || x.fase === 'andando' || x.fase === 'subindo', 25000)
   await esperar(p, 400)
   const ea = (await estado(p)).a
   if (!escala.esgotou && ea) {
     await p.mouse.move(ea.x, ea.y); await p.mouse.down()
-    const quase = await ate(p, (x) => x.fala === 'Ei! Eu tava quase lá!', 1200)
-    ok(!quase.esgotou, 'pego no meio da escalada, reclama ("Eu tava quase lá!")')
+    const quase = await ate(p, (x) => x.fala === 'Ei! Eu tava quase lá!' || x.fala === 'Ei! Eu tava indo!', 1200)
+    ok(!quase.esgotou, `pego no meio da volta (${escala.e.subida}), reclama ("${quase.e.fala}")`)
+    await esperar(p, 700)
+    const sobras = await p.locator('.ka-pela-pagina [data-k], .ka-arma, .ka-balao, .ka-foguete').count()
+    ok((await estado(p)).fase === 'preso' && sobras === 0, `pego, os adereços e o resto somem (${sobras} sobrando)`)
     await p.mouse.move(c5.x, c5.y + 6, { steps: 10 }); await p.mouse.up()
-  } else ok(false, 'chegou a escalar para ser pego')
+  } else ok(false, 'chegou a voltar para cima para ser pego')
   await ate(p, (x) => !x.solto, 30000)
+
+  // 9d. os cinco jeitos de segurar (pelo lugar onde pega), com as mãos na seta
+  const lugares = { cangote: [0, -0.7], umaMao: [0.6, 0], abracado: [0, 0.65], duasMaos: [0, 0.05], bracoEsticado: [-0.85, 0.3] }
+  for (const [nome, [lx, ly]] of Object.entries(lugares)) {
+    await p.evaluate(() => scrollTo(0, 0)); await esperar(p, 1500)
+    const cc = await p.evaluate(() => { const b = document.querySelector('.ka-casa').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 } })
+    const gx = cc.x + lx * cc.r, gy = cc.y + ly * cc.r
+    await p.mouse.move(gx, gy); await p.mouse.down()
+    for (let i = 1; i <= 12; i++) await p.mouse.move(gx + i * 14, gy + i * 24, { steps: 2 })
+    await esperar(p, 650)
+    const e = await estado(p)
+    ok(e.pega === nome, `pegando ${nome === 'cangote' ? 'pela cabeça' : nome === 'umaMao' ? 'pelo lado' : nome === 'abracado' ? 'por baixo' : nome === 'duasMaos' ? 'pelo meio' : 'pela borda'}: segura de "${e.pega}"`)
+    if (nome !== 'cangote') ok(e.tocaSeta, `  ${nome}: a mão dele toca a seta`)
+    await p.mouse.move(cc.x, cc.y + 4, { steps: 10 }); await p.mouse.up()
+    await ate(p, (x) => !x.solto, 6000)
+  }
+  // a rodinha troca o jeito de segurar
+  await esperar(p, 1500)
+  const c6 = await centroDeCasa(p)
+  await arrancar(p, { dx: 140, dy: 240 })
+  await ate(p, (x) => x.solto, 1000)
+  const antesRoda = (await estado(p)).pega
+  await p.mouse.wheel(0, 120); await esperar(p, 300)
+  ok((await estado(p)).pega !== antesRoda, `a rodinha troca o jeito de segurar (${antesRoda} → ${(await estado(p)).pega})`)
+  await p.mouse.move(c6.x, c6.y + 4, { steps: 10 }); await p.mouse.up()
+  await ate(p, (x) => !x.solto, 6000)
+
+  // 9e. as cinco lutas para se soltar, em rodízio, sempre com a mão na seta (página recarregada: o rodízio recomeça)
+  const recarregar = async () => {
+    await p.reload()
+    await p.waitForSelector('.ka-casa .kairo', { timeout: 20000 })
+    for (let i = 0; i < 80 && (await p.locator('.abertura, .obra').count()); i++) await esperar(p, 250)
+    await esperar(p, 3500)
+  }
+  await recarregar()
+  const c7 = await centroDeCasa(p)
+  await p.mouse.move(c7.x, c7.y); await p.mouse.down()
+  for (let i = 1; i <= 12; i++) await p.mouse.move(c7.x + i * 14, c7.y + i * 24, { steps: 2 })
+  const lutas = new Set(), naSeta = new Set()
+  const lx0 = c7.x + 168, ly0 = c7.y + 288
+  for (let v = 0; v < 14 && lutas.size < 5; v++) {
+    // se ele fugiu, pega de novo
+    if ((await estado(p)).fase !== 'preso') {
+      await p.mouse.up()
+      await ate(p, (x) => !x.solto, 8000)
+      await esperar(p, 800)
+      await p.mouse.move(c7.x, c7.y); await p.mouse.down()
+      for (let i = 1; i <= 12; i++) await p.mouse.move(c7.x + i * 14, c7.y + i * 24, { steps: 2 })
+    }
+    await ate(p, (x) => !!x.luta, 9000)
+    await esperar(p, 500)
+    const e = await estado(p)
+    if (e.luta) { lutas.add(e.luta); if (e.tocaSeta) naSeta.add(e.luta) }
+    // um puxão comprido para um lado só (sacudir deixaria ele tonto) e volta devagar
+    const ida = v % 2 ? -1 : 1
+    for (let i = 1; i <= 10; i++) { await p.mouse.move(lx0 + ida * i * 30, ly0, { steps: 1 }); await esperar(p, 25) }
+    await ate(p, (x) => !x.luta, 3000)
+    await p.mouse.move(lx0, ly0, { steps: 20 })
+  }
+  ok(lutas.size === 5, `luta de cinco jeitos diferentes (${[...lutas].join(', ')})`)
+  ok(naSeta.size === lutas.size, `em todas, as mãos tocam a seta (${[...naSeta].join(', ')})`)
+  await p.mouse.move(c7.x, c7.y + 4, { steps: 10 }); await p.mouse.up()
+  await ate(p, (x) => !x.solto, 6000)
+
+  // 9f. os cinco jeitos de voltar para cima (em cinco tombos, os cinco), todos chegando em casa
+  await recarregar()
+  const subidas = new Set()
+  for (let n = 0; n < 5; n++) {
+    await p.evaluate(() => scrollTo(0, 0)); await esperar(p, 2500)
+    await arrancar(p, { dx: 200, dy: 220 })
+    await ate(p, (x) => x.solto, 1000)
+    await p.mouse.move(640, 420, { steps: 8 }); await esperar(p, 300)
+    await p.mouse.up()
+    const sub = await ate(p, (x) => x.fase === 'subindo' || x.fase === 'andando' || x.fase === 'escalando', 25000)
+    const jeito = sub.e.subida
+    const volta = await ate(p, (x) => !x.solto && x.fase === 'casa', 40000)
+    ok(!volta.esgotou, `  tombo ${n + 1}: voltou para cima de ${jeito}`)
+    if (jeito) subidas.add(jeito)
+  }
+  ok(subidas.size === 5, `em cinco tombos, os cinco jeitos de subir (${[...subidas].join(', ')})`)
+  await esperar(p, 1500)
+  const sobrou = await p.locator('.ka-pela-pagina [data-k], .ka-arma, .ka-balao, .ka-foguete').count()
+  ok(sobrou === 0, `depois das subidas, nada sobra pela página (${sobrou})`)
 
   // 10. "Animações reduzidas": não sai do lugar
   await p.evaluate(() => { document.documentElement.dataset.movimento = 'reduzido' })
