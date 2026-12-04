@@ -39,6 +39,83 @@
 .kairo.c-preocupado .k-esq { transform: translateY(3px) rotate(16deg) scale(.9, .72); }
 .kairo.c-preocupado .k-dir { transform: translateY(3px) rotate(-16deg) scale(.9, .72); }
 
+/* ---------- as caretas de desenho animado (KairoArrancavel) ---------- */
+/* os olhos extras (X, espiral, > <, bola) ficam escondidos até a careta pedir; o tracinho some quando um deles aparece */
+.kairo .k-extra { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.2); transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .12s; }
+.kairo .k-xis, .kairo .k-espiral, .kairo .k-chevron { fill: none; stroke: #fff; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.kairo .k-espiral { stroke-width: 2.4; }
+.kairo .k-olho[data-jeito='xis'] .k-xis, .kairo .k-olho[data-jeito='espiral'] .k-espiral,
+.kairo .k-olho[data-jeito='maior'] .k-chevron, .kairo .k-olho[data-jeito='menor'] .k-chevron,
+.kairo .k-olho[data-jeito='bola'] .k-bola, .kairo .k-olho[data-jeito='coracao'] .k-coracao { opacity: 1; transform: scale(1); }
+.kairo .k-olho:is([data-jeito='xis'], [data-jeito='espiral'], [data-jeito='maior'], [data-jeito='menor'], [data-jeito='bola'], [data-jeito='coracao']) .k-traco { transform: scale(1, 0); opacity: 0; }
+.kairo .k-olho[data-jeito='espiral'] .k-espiral { animation: k-gira 1.1s linear infinite; }
+.kairo .k-dir[data-jeito='espiral'] .k-espiral { animation-direction: reverse; }
+.kairo .k-olho[data-jeito='bola'] .k-pupila { animation: k-treme .18s steps(2) infinite; }
+/* meio fechado: a pálpebra de quem está desconfiado ou emburrado */
+.kairo .k-olho[data-jeito='meio'] .k-traco { transform: translateY(3px) scale(1.15, .48); }
+@keyframes k-gira { to { transform: rotate(360deg); } }
+.kairo .k-coracao { fill: #ff6b9a; stroke: #fff; stroke-width: 1.4; }
+.kairo .k-olho[data-jeito='coracao'] .k-coracao { animation: k-bate .5s ease-in-out infinite alternate; }
+@keyframes k-bate { to { transform: scale(1.18); } }
+
+/* o rosto em 3D (KairoArrancavel): anda pela esfera quando ele gira, achata no giro e some de costas */
+.kairo .k-rosto {
+  transform-box: view-box; transform-origin: 50px 50px; opacity: var(--ro, 1);
+  transform: translate(calc(var(--yx, 0) * 1px), calc(var(--yy, 0) * 1px)) scale(var(--ys, 1), var(--ps, 1));
+}
+.kairo .k-reflexo { transform-box: view-box; translate: calc(var(--yx, 0) * -.3px) calc(var(--yy, 0) * -.3px); }
+/* lágrimas escorrendo e o verde de enjoo */
+.kairo .k-lagrimas path { fill: none; stroke: #9fdcff; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 30; stroke-dashoffset: 30; opacity: 0; }
+.kairo .k-lagrimas[data-on] path { opacity: .95; animation: k-chora .7s ease-in infinite; }
+.kairo .k-lagrimas[data-on] path:last-child { animation-delay: .35s; }
+@keyframes k-chora { 0% { stroke-dashoffset: 30; } 60% { stroke-dashoffset: 0; opacity: .95; } 100% { stroke-dashoffset: -30; opacity: 0; } }
+.kairo .k-enjoo { opacity: 0; transition: opacity .6s; }
+.kairo .k-enjoo[data-on] { opacity: .7; }
+@keyframes k-treme { 50% { transform: translate(.6px, -.4px); } }
+
+/* sobrancelhas: só nas caretas que precisam (brava, triste, alta, desconfiada) */
+.kairo .k-sobr { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), opacity .15s; }
+.kairo .k-sobrs:not([data-s='nenhuma']) .k-sobr { opacity: 1; }
+.kairo .k-sobrs[data-s='brava'] .k-sobr-esq { transform: translate(1px, 4px) rotate(22deg); }
+.kairo .k-sobrs[data-s='brava'] .k-sobr-dir { transform: translate(-1px, 4px) rotate(-22deg); }
+.kairo .k-sobrs[data-s='furiosa'] .k-sobr-esq { transform: translate(2px, 6px) rotate(32deg) scale(1.1, 1.2); }
+.kairo .k-sobrs[data-s='furiosa'] .k-sobr-dir { transform: translate(-2px, 6px) rotate(-32deg) scale(1.1, 1.2); }
+.kairo .k-sobrs[data-s='triste'] .k-sobr-esq { transform: translate(0, 1px) rotate(-18deg); }
+.kairo .k-sobrs[data-s='triste'] .k-sobr-dir { transform: translate(0, 1px) rotate(18deg); }
+.kairo .k-sobrs[data-s='alta'] .k-sobr { transform: translateY(-5px) scale(.9, 1); }
+.kairo .k-sobrs[data-s='reta'] .k-sobr { transform: translateY(6px) scale(1.05, 1); }
+.kairo .k-sobrs[data-s='desconfiada'] .k-sobr-esq { transform: translateY(6px) rotate(8deg); }
+.kairo .k-sobrs[data-s='desconfiada'] .k-sobr-dir { transform: translateY(-4px) rotate(-10deg); }
+/* com a sobrancelha brava, os olhos ficam mais baixos e achatados */
+.kairo.c-irritado .k-olho[data-jeito='aberto'] .k-traco, .kairo.c-furioso .k-olho[data-jeito='aberto'] .k-traco { transform: translateY(2px) scale(1.05, .72); }
+
+/* a boca */
+.kairo .k-boca > * { opacity: 0; fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; transform: scale(.3); transition: transform .26s cubic-bezier(.3, 1.6, .5, 1), opacity .12s; }
+.kairo .k-boca .k-cheia { fill: #0d1652; stroke: #fff; stroke-width: 2.2; }
+.kairo .k-boca[data-boca='sorriso'] [data-b='sorriso'], .kairo .k-boca[data-boca='riso'] [data-b='riso'], .kairo .k-boca[data-boca='o'] [data-b='o'],
+.kairo .k-boca[data-boca='grito'] [data-b='grito'], .kairo .k-boca[data-boca='franze'] [data-b='franze'], .kairo .k-boca[data-boca='zigue'] [data-b='zigue'],
+.kairo .k-boca[data-boca='dentes'] [data-b='dentes'], .kairo .k-boca[data-boca='bico'] [data-b='bico'] { opacity: 1; transform: none; }
+.kairo .k-boca[data-boca='grito'] [data-b='grito'] { animation: k-grita .22s ease-in-out infinite alternate; }
+.kairo .k-boca[data-boca='riso'] [data-b='riso'] { animation: k-ri .2s ease-in-out infinite alternate; }
+.kairo.c-dormindo .k-boca [data-b='o'] { animation: k-ronca 2.4s ease-in-out infinite; }
+@keyframes k-grita { to { transform: scale(1.08, .86); } }
+@keyframes k-ri { to { transform: scale(1, .8); } }
+@keyframes k-ronca { 50% { transform: scale(1.3); } }
+
+/* bochechas coradas, a gota de suor, a veia de raiva e o vermelho que sobe */
+.kairo .k-bochechas { fill: #ff7aa8; opacity: 0; transition: opacity .3s; }
+.kairo .k-bochechas[data-on] { opacity: .6; }
+.kairo .k-gota { fill: #e6f6ff; stroke: #8fd0ff; stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: top; transform: translateY(-4px) scale(.3); transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.kairo .k-gota[data-on] { opacity: .95; transform: none; animation: k-pinga 1.6s ease-in .3s infinite; }
+@keyframes k-pinga { 0%, 55% { transform: none; } 100% { transform: translateY(5px); opacity: .5; } }
+.kairo .k-veia path { fill: none; stroke: #ff3b5c; stroke-width: 3.2; stroke-linecap: round; }
+.kairo .k-veia { opacity: 0; transition: opacity .15s; }
+.kairo .k-veia[data-on] { opacity: 1; }
+.kairo .k-veia[data-on] path { transform-box: fill-box; transform-origin: center; animation: k-pulsa .5s ease-in-out infinite alternate; }
+@keyframes k-pulsa { to { transform: scale(1.25); } }
+.kairo .k-raiva { opacity: 0; transition: opacity .5s; }
+.kairo .k-raiva[data-on] { opacity: .85; }
+
 /* ---------- o corpo ---------- */
 .kairo.flutua .k-mola { animation: k-flutua 3.8s ease-in-out infinite; }
 .kairo.flutua.c-preocupado .k-mola { animation: k-balanca 4.6s ease-in-out infinite; }
@@ -60,6 +137,7 @@
 /* "Animações reduzidas": parado, com a cara do humor */
 html[data-movimento='reduzido'] .kairo, html[data-movimento='reduzido'] .kairo .k-mola, html[data-movimento='reduzido'] .kairo::after { animation: none !important; }
 html[data-movimento='reduzido'] .kairo .k-olhos { transform: none; }
+html[data-movimento='reduzido'] .kairo .k-olhos *, html[data-movimento='reduzido'] .kairo .k-gota { animation: none !important; }
 
 /* o nome: "Kairo" com o pingo do i em bolinha */
 .kairo-marca { display: inline-grid; gap: 1px; line-height: 1; }

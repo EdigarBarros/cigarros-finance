@@ -5,6 +5,7 @@ import { fmtDataCurta } from '../lib/format'
 import { useMovimento } from '../lib/tema'
 import { Icone } from '../components/Icone'
 import { Kairo, KairoMarca } from '../components/Kairo'
+import { KairoArrancavel } from '../components/KairoArrancavel'
 import { KairoApresentacao } from '../components/KairoApresentacao'
 import { falasDoKairo, humorDe } from '../lib/kairo'
 import { Interruptor } from '../components/ui'
@@ -65,7 +66,7 @@ export function Analise(c: Ctx) {
     <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} ${movimento === 'reduzido' ? 'parado' : ''}`}>
       {obra.camada}
       <header className="pagina-topo an-cabecalho">
-        <CabecalhoDoKairo humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor}
+        <CabecalhoDoKairo humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor} travado={obra.fase !== 'parada' && obra.fase !== 'pronta'}
           sub={nivel === 'simples' ? tx('O que importa hoje, num olhar.') : tx('Uma tela montada para você, refeita a cada lançamento.')} />
         <BotaoAtualizar obra={obra} />
       </header>
@@ -356,10 +357,11 @@ export function useHumorDoKairo(c: Pick<Ctx, 'analise' | 'conselhos'>) {
 }
 
 /** O topo da aba: o Kairo em pessoa, com o humor do dinheiro, o nome e a frase do jeito de ver. */
-export function CabecalhoDoKairo({ humor, sub, semBola }: { humor: ReturnType<typeof humorDe>; sub: string; semBola?: boolean }) {
+export function CabecalhoDoKairo({ humor, sub, semBola, travado }: { humor: ReturnType<typeof humorDe>; sub: string; semBola?: boolean; travado?: boolean }) {
   return (
     <div className="an-kairo-cab">
-      {!semBola && <Kairo humor={humor} tamanho={58} vivo flutua sombra segue rotulo={tx('Kairo, seu consultor financeiro')} />}
+      {/* ele reage a tudo e dá para arrancá-lo do lugar (components/KairoArrancavel.tsx) */}
+      {!semBola && <KairoArrancavel humor={humor} tamanho={58} travado={travado} rotulo={tx('Kairo, seu consultor financeiro')} />}
       <div>
         <h1><KairoMarca /></h1>
         <p className="sub">{sub}</p>

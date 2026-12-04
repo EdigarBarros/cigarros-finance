@@ -13,7 +13,8 @@ import { Interruptor } from '../../components/ui'
 import { semMovimento, useMovimento } from '../../lib/tema'
 import { tx } from '../../lib/textos'
 import { BLOCOS_DO_CONSULTOR_MOVEL, BotaoAtualizar, InterruptorDoKairo, OQueMudou, PlanoDeAcao, useDesdeAUltimaVisita, useHumorDoKairo, usePlanejarAoAbrir, useRedesenho } from '../../pages/Analise'
-import { Kairo, KairoMarca } from '../../components/Kairo'
+import { KairoMarca } from '../../components/Kairo'
+import { KairoArrancavel } from '../../components/KairoArrancavel'
 import { KairoApresentacao } from '../../components/KairoApresentacao'
 import { Agora, JeitoDeFalar, Objetivo, ProximoPasso, SeuPerfil } from '../../pages/AnaliseTopo'
 import { Faixas, Manchete, useTelaViva } from '../../pages/AnaliseTela'
@@ -77,7 +78,8 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
       <HeroDeslizante paginas={paginas} aoMudar={(p) => aoMudarTom(p.tom)} />
       <BotoesDeAcao acoes={acoes} />
       {!c.contaNova && <div className="an-kairo-faixa">
-        <Kairo humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor} tamanho={46} vivo flutua />
+        {/* ele reage a tudo e dá para arrancá-lo da faixa com o dedo (components/KairoArrancavel.tsx) */}
+        <KairoArrancavel humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor} tamanho={46} travado={obra.fase !== 'parada' && obra.fase !== 'pronta'} />
         <span>
           <KairoMarca sub={false} />
           <small>{c.contaNova ? tx('Ele começa a pensar no primeiro lançamento.') : a.resumo[0] ?? tx('Estou de olho nos seus números.')}</small>

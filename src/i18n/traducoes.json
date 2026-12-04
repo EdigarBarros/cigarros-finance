@@ -20278,5 +20278,253 @@
   "Fora as contas fixas, você não gastou nada nesses {0} dias.": {
     "en": "Apart from the fixed bills, you spent nothing in these {0} days.",
     "es": "Aparte de las cuentas fijas, no gastaste nada en estos {0} días."
+  },
+  "Ai!": {
+    "en": "Ouch!",
+    "es": "¡Ay!"
+  },
+  "Chega!": {
+    "en": "Enough!",
+    "es": "¡Basta!"
+  },
+  "De novo não!": {
+    "en": "Not again!",
+    "es": "¡Otra vez no!"
+  },
+  "Ei!": {
+    "en": "Hey!",
+    "es": "¡Ey!"
+  },
+  "Hihi!": {
+    "en": "Hehe!",
+    "es": "¡Jiji!"
+  },
+  "Hmpf!": {
+    "en": "Hmph!",
+    "es": "¡Hmpf!"
+  },
+  "Hã?!": {
+    "en": "Huh?!",
+    "es": "¿Eh?!"
+  },
+  "Me solta!": {
+    "en": "Let me go!",
+    "es": "¡Suéltame!"
+  },
+  "Oi!": {
+    "en": "Hi!",
+    "es": "¡Hola!"
+  },
+  "Para com isso!": {
+    "en": "Stop that!",
+    "es": "¡Ya basta!"
+  },
+  "Plop!": {
+    "en": "Plop!",
+    "es": "¡Plop!"
+  },
+  "Puxe pra ele não fugir!": {
+    "en": "Pull so he can’t escape!",
+    "es": "¡Tira para que no se escape!"
+  },
+  "Socorrooo!": {
+    "en": "Heeelp!",
+    "es": "¡Socorrooo!"
+  },
+  "Tô tonto...": {
+    "en": "So dizzy...",
+    "es": "Estoy mareado..."
+  },
+  "Ufa!": {
+    "en": "Phew!",
+    "es": "¡Uf!"
+  },
+  "Ui!": {
+    "en": "Ow!",
+    "es": "¡Uy!"
+  },
+  "Você voltou!": {
+    "en": "You’re back!",
+    "es": "¡Volviste!"
+  },
+  "...tá bom.": {
+    "en": "...fine.",
+    "es": "...está bien."
+  },
+  "Acho que vou passar mal...": {
+    "en": "I think I’m gonna be sick...",
+    "es": "Creo que me voy a marear..."
+  },
+  "Ai! Bem no galo!": {
+    "en": "Ouch! Right on the bump!",
+    "es": "¡Ay! ¡Justo en el chichón!"
+  },
+  "Ai, meu olho!": {
+    "en": "Ow, my eye!",
+    "es": "¡Ay, mi ojo!"
+  },
+  "Boop!": {
+    "en": "Boop!",
+    "es": "¡Bup!"
+  },
+  "Buááá!": {
+    "en": "Waaah!",
+    "es": "¡Buaaa!"
+  },
+  "Calma!": {
+    "en": "Easy!",
+    "es": "¡Calma!"
+  },
+  "Ei! Eu tava quase lá!": {
+    "en": "Hey! I was almost there!",
+    "es": "¡Ey! ¡Ya casi llegaba!"
+  },
+  "Hahaha, para!": {
+    "en": "Hahaha, stop!",
+    "es": "¡Jajaja, para!"
+  },
+  "Hm?": {
+    "en": "Hm?",
+    "es": "¿Mm?"
+  },
+  "Hmm...": {
+    "en": "Hmm...",
+    "es": "Mmm..."
+  },
+  "Iupi!": {
+    "en": "Wheee!",
+    "es": "¡Yupi!"
+  },
+  "ME SOLTA!": {
+    "en": "LET ME GO!",
+    "es": "¡SUÉLTAME!"
+  },
+  "Mais!": {
+    "en": "More!",
+    "es": "¡Más!"
+  },
+  "Me deixa levantar!": {
+    "en": "Let me get up!",
+    "es": "¡Déjame levantarme!"
+  },
+  "Não falo mais com você.": {
+    "en": "I’m not talking to you anymore.",
+    "es": "Ya no te hablo."
+  },
+  "Não me toca!": {
+    "en": "Don’t touch me!",
+    "es": "¡No me toques!"
+  },
+  "Opa!": {
+    "en": "Whoa!",
+    "es": "¡Epa!"
+  },
+  "Para de rodar!": {
+    "en": "Stop circling!",
+    "es": "¡Deja de dar vueltas!"
+  },
+  "Plim!": {
+    "en": "Boing!",
+    "es": "¡Plin!"
+  },
+  "Sai!": {
+    "en": "Shoo!",
+    "es": "¡Fuera!"
+  },
+  "Tá bom, você venceu...": {
+    "en": "Fine, you win...",
+    "es": "Está bien, ganaste..."
+  },
+  "Ufa, me pegou!": {
+    "en": "Phew, you caught me!",
+    "es": "¡Uf, me atrapaste!"
+  },
+  "Ufa... ufa...": {
+    "en": "Huff... puff...",
+    "es": "Uf... uf..."
+  },
+  "Uééé!": {
+    "en": "Wheeew!",
+    "es": "¡Uiii!"
+  },
+  "Zzz...": {
+    "en": "Zzz...",
+    "es": "Zzz..."
+  },
+  "1...": {
+    "en": "1...",
+    "es": "1..."
+  },
+  "2...": {
+    "en": "2...",
+    "es": "2..."
+  },
+  "3...": {
+    "en": "3...",
+    "es": "3..."
+  },
+  "Até já!": {
+    "en": "See you up there!",
+    "es": "¡Ya vuelvo!"
+  },
+  "Decolar!": {
+    "en": "Liftoff!",
+    "es": "¡Despegue!"
+  },
+  "Ei! Eu tava indo!": {
+    "en": "Hey! I was on my way!",
+    "es": "¡Ey! ¡Ya iba!"
+  },
+  "Fuuu!": {
+    "en": "Fwoo!",
+    "es": "¡Fuuu!"
+  },
+  "Hnnngh!": {
+    "en": "Hnnngh!",
+    "es": "¡Hnnngh!"
+  },
+  "Nhac!": {
+    "en": "Chomp!",
+    "es": "¡Ñam!"
+  },
+  "Opa...": {
+    "en": "Uh-oh...",
+    "es": "Ups..."
+  },
+  "Ops!": {
+    "en": "Oops!",
+    "es": "¡Ups!"
+  },
+  "Pew!": {
+    "en": "Pew!",
+    "es": "¡Piu!"
+  },
+  "Pop!": {
+    "en": "Pop!",
+    "es": "¡Pop!"
+  },
+  "Pouso perfeito!": {
+    "en": "Perfect landing!",
+    "es": "¡Aterrizaje perfecto!"
+  },
+  "Prontinho!": {
+    "en": "All set!",
+    "es": "¡Listo!"
+  },
+  "Toma!": {
+    "en": "Take that!",
+    "es": "¡Toma!"
+  },
+  "Táxi!": {
+    "en": "Taxi!",
+    "es": "¡Taxi!"
+  },
+  "Um... dois...": {
+    "en": "One... two...",
+    "es": "Uno... dos..."
+  },
+  "Valeu!": {
+    "en": "Thanks!",
+    "es": "¡Gracias!"
   }
 }
