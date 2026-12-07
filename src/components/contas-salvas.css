@@ -32,3 +32,4 @@
 .lista-folha .cs-lista > .cs-adicionar svg { color: var(--texto-2); }
 
 .lista-folha .cs-titulo { padding-left: 4px; }
+.cs-lista > a.cs-adicionar { text-decoration: none; color: inherit; }

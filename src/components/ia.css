@@ -1,0 +1,31 @@
+/* Tela de conectar o OpusCash a uma IA (components/ConsentimentoIA.tsx): o mesmo cartão do login, com uma coluna só. */
+.ia-tela { place-items: center; min-height: 100dvh; }
+.ia-cartao { width: min(460px, 100%); gap: 16px; }
+.ia-cartao h1 { font-size: 26px; overflow-wrap: anywhere; }
+.ia-girando { align-self: center; border-color: color-mix(in srgb, var(--texto) 20%, transparent); border-top-color: var(--marca-2); }
+.ia-pode { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 12px; }
+.ia-pode li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; color: var(--texto); font-size: 14.5px; line-height: 1.45; }
+.ia-pode svg { color: var(--marca-2); margin-top: 1px; }
+.ia-volta { margin: 0; color: var(--texto-2); font-size: 13px; overflow-wrap: anywhere; }
+.en-botao.ia-link, a.en-botao { text-decoration: none; }
+.ia-recusar {
+  align-self: center; padding: 10px 16px; border: 0; border-radius: 12px; background: transparent; color: var(--texto-2);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.ia-recusar:hover:not(:disabled) { color: var(--texto); background: color-mix(in srgb, var(--texto) 7%, transparent); }
+.ia-recusar:disabled { opacity: .5; cursor: default; }
+.ia-endereco {
+  display: block; padding: 11px 13px; border-radius: 12px; font-size: 13.5px; user-select: all; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto);
+}
+.ia-vazio { margin: 0; color: var(--texto-2); font-size: 14px; }
+.ia-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--texto) 10%, transparent); }
+.ia-linha span { display: grid; gap: 2px; min-width: 0; }
+.ia-linha b { color: var(--texto); overflow-wrap: anywhere; }
+.ia-linha small { color: var(--texto-2); font-size: 12.5px; }
+.ia-codigo { display: flex; flex-direction: column; gap: 16px; }
+.ia-campo {
+  padding: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--texto) 16%, transparent); background: var(--fundo);
+  color: var(--texto); font: inherit; font-size: 26px; letter-spacing: .4em; text-align: center;
+}
+.ia-campo:focus { outline: 2px solid var(--marca-2); outline-offset: 1px; }

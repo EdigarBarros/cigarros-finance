@@ -6,6 +6,8 @@ import { BotaoTema } from './components/BotaoTema'
 import { Carregando } from './components/Carregando'
 import { temSessaoSalva } from './lib/abertura'
 import { Configuracao, Login, NovaSenha } from './components/Entrada'
+import { ConsentimentoIA } from './components/ConsentimentoIA'
+import { naTelaDaIA } from './lib/ia'
 import { TelaAssinatura } from './components/Assinatura'
 import { TelaSemInternet } from './components/SemInternet'
 import { PaginaLegal } from './components/Legal'
@@ -124,6 +126,8 @@ export default function App() {
     return comIdioma(<Login inicial="entrar" aoVoltar={noAppAndroid ? undefined : () => abrirLogin('apresentacao')} />)
   }
 
+  // conectar uma IA (OAuth do MCP) ou ver as IAs conectadas: vale com qualquer situação do acesso (a IA avisa se acabou)
+  if (naTelaDaIA()) return comIdioma(<ConsentimentoIA />)
   return <ComAcesso key={sessao.user.id} userId={sessao.user.id} email={sessao.user.email ?? ''} nome={sessao.user.user_metadata?.nome} />
 }
 

@@ -20526,5 +20526,97 @@
   "Valeu!": {
     "en": "Thanks!",
     "es": "¡Gracias!"
+  },
+  "App de IA": {
+    "en": "AI app",
+    "es": "App de IA"
+  },
+  "Não foi possível ver as IAs conectadas agora. Tente de novo.": {
+    "en": "Couldn't load your connected AIs right now. Try again.",
+    "es": "No se pudieron ver las IA conectadas ahora. Inténtalo de nuevo."
+  },
+  "Este pedido de conexão venceu ou não existe. Volte à IA e conecte de novo.": {
+    "en": "This connection request expired or doesn't exist. Go back to the AI and connect again.",
+    "es": "Esta solicitud de conexión venció o no existe. Vuelve a la IA y conecta de nuevo."
+  },
+  "Código errado ou vencido. Veja o código novo no app e tente de novo.": {
+    "en": "Wrong or expired code. Check the new code in the app and try again.",
+    "es": "Código incorrecto o vencido. Mira el código nuevo en la app e inténtalo de nuevo."
+  },
+  "Não foi possível desconectar agora. Tente de novo.": {
+    "en": "Couldn't disconnect right now. Try again.",
+    "es": "No se pudo desconectar ahora. Inténtalo de nuevo."
+  },
+  "Conectar com IA": {
+    "en": "Connect with AI",
+    "es": "Conectar con IA"
+  },
+  "Ir para o OpusCash": {
+    "en": "Go to OpusCash",
+    "es": "Ir a OpusCash"
+  },
+  "Conectar {0} ao seu OpusCash?": {
+    "en": "Connect {0} to your OpusCash?",
+    "es": "¿Conectar {0} a tu OpusCash?"
+  },
+  "Ver seus lançamentos, contas fixas, cartões, dívidas e metas": {
+    "en": "See your transactions, recurring bills, cards, debts and goals",
+    "es": "Ver tus movimientos, cuentas fijas, tarjetas, deudas y metas"
+  },
+  "Registrar, mudar e apagar lançamentos quando você pedir": {
+    "en": "Add, change and delete transactions when you ask",
+    "es": "Registrar, cambiar y borrar movimientos cuando lo pidas"
+  },
+  "Nunca vê sua senha. Você pode desconectar quando quiser no menu da conta.": {
+    "en": "It never sees your password. You can disconnect anytime from the account menu.",
+    "es": "Nunca ve tu contraseña. Puedes desconectar cuando quieras desde el menú de la cuenta."
+  },
+  "Depois de aprovar, você volta para {0}.": {
+    "en": "After you approve, you'll go back to {0}.",
+    "es": "Después de aprobar, vuelves a {0}."
+  },
+  "Conectar": {
+    "en": "Connect",
+    "es": "Conectar"
+  },
+  "Recusar": {
+    "en": "Decline",
+    "es": "Rechazar"
+  },
+  "IAs conectadas": {
+    "en": "Connected AIs",
+    "es": "IA conectadas"
+  },
+  "Apps de IA que podem usar sua conta. Para conectar uma, adicione o endereço abaixo como conector (MCP) no app de IA.": {
+    "en": "AI apps that can use your account. To connect one, add the address below as a connector (MCP) in the AI app.",
+    "es": "Apps de IA que pueden usar tu cuenta. Para conectar una, agrega la dirección de abajo como conector (MCP) en la app de IA."
+  },
+  "Nenhuma IA conectada.": {
+    "en": "No AI connected.",
+    "es": "Ninguna IA conectada."
+  },
+  "Desconectar": {
+    "en": "Disconnect",
+    "es": "Desconectar"
+  },
+  "Voltar ao OpusCash": {
+    "en": "Back to OpusCash",
+    "es": "Volver a OpusCash"
+  },
+  "Digite o código do celular": {
+    "en": "Enter the code from your phone",
+    "es": "Escribe el código del celular"
+  },
+  "Sua conta usa código de confirmação. Abra o app autenticador e digite os 6 números.": {
+    "en": "Your account uses a confirmation code. Open your authenticator app and enter the 6 digits.",
+    "es": "Tu cuenta usa código de confirmación. Abre la app autenticadora y escribe los 6 números."
+  },
+  "Código": {
+    "en": "Code",
+    "es": "Código"
+  },
+  "Confirmar código": {
+    "en": "Confirm code",
+    "es": "Confirmar código"
   }
 }
