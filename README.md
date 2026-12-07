@@ -259,6 +259,33 @@ Tudo grátis: o site fica na **Vercel** e os dados no **Supabase** (Postgres), p
 - **Passwords:** ligue "Prevent use of leaked passwords" (plano Pro) e deixe o mínimo em 8 caracteres ou mais.
 - Erros do app aparecem em `select * from erros_app order by criado_em desc limit 50;`.
 
+### 2d. Conectar IAs (MCP)
+
+O OpusCash tem um servidor MCP: qualquer IA que aceite conectores MCP (Claude, ChatGPT e outras) usa a conta de quem a
+conectou. Endereço para colar no app de IA: **`https://www.opuscash.com.br/mcp`** (a Vercel repassa para a função
+`supabase/functions/mcp`).
+
+- **Cada pessoa conecta a própria conta.** A IA abre o login do Supabase (OAuth 2.1), que manda para a tela
+  `/oauth/consent` do site (`components/ConsentimentoIA.tsx`): a pessoa entra e aprova. O token que a IA recebe é dela, e o
+  MCP lê tudo com esse token, então o banco (RLS + `tem_acesso`) só entrega o que é dela. Em `/ia` (menu da conta →
+  "Conectar com IA") ela vê e desconecta as IAs.
+- **Ferramentas da conta:** minha conta, resumo do mês, lançamentos (listar, registrar, editar e apagar só os avulsos:
+  cartão, dívida, conta fixa e dinheiro guardado continuam no app), categorias e bancos, dívidas, metas, contas fixas e cartões.
+- **Ferramentas do painel** (só aparecem para quem está em `adm_admins`): passam pela função `admin` do Painel com o mesmo
+  token. Ela exige o código do celular (quem tem código digita na tela de aprovar), grava `via_ia` no registro e só deixa a
+  IA ler, responder o suporte, anotar, marcar erros, mandar e-mails de senha/confirmação e liberar até 31 dias ou estender o
+  teste. Excluir conta, Stripe, bloquear, vitalício, tirar acesso e novidades ficam só no painel (a IA lê textos escritos por
+  pessoas e pode ser enganada por eles).
+
+Para ligar (uma vez, no Supabase → Authentication):
+
+1. **OAuth Server**: ligue o servidor OAuth 2.1, ponha **Authorization Path** = `/oauth/consent` e ligue **Dynamic client
+   registration** (as IAs se cadastram sozinhas).
+2. **URL Configuration**: o **Site URL** precisa ser `https://www.opuscash.com.br`.
+3. Função: publique `supabase/functions/mcp` **sem** verificação de JWT (ela confere o token sozinha; a IA precisa receber o
+   401 que diz onde fazer login). Testes: `deno test --allow-all supabase/functions/mcp/`; no app de demonstração,
+   `testar-ia.cjs`.
+
 ### 3. Primeiro acesso
 
 1. Abra o site → **Novo no OpusCash? Criar conta** → confirme pelo e-mail.

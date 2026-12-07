@@ -14,7 +14,26 @@
       "continue": true
     },
     {
+      "src": "/mcp/?",
+      "dest": "https://jyadqrepdueiiyskexmq.supabase.co/functions/v1/mcp",
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "src": "/\\.well-known/oauth-protected-resource(/mcp)?",
+      "dest": "https://jyadqrepdueiiyskexmq.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource"
+    },
+    {
+      "src": "/\\.well-known/oauth-authorization-server(/mcp)?",
+      "dest": "https://jyadqrepdueiiyskexmq.supabase.co/.well-known/oauth-authorization-server/auth/v1"
+    },
+    {
       "handle": "filesystem"
+    },
+    {
+      "src": "/(oauth/consent|ia)/?",
+      "dest": "/index.html"
     },
     {
       "src": "/assets/(.*)",

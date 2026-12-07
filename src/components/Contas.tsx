@@ -1,5 +1,6 @@
 import { iniciaisDe, nomeDe } from '../lib/abrirConta'
 import { abrirContaConectada, adicionarConta, contaConectada, MAX_CONTAS, useContasSalvas, type ContaSalva } from '../lib/contas'
+import { noAppNativo } from '../lib/appAndroid'
 import { tx } from '../lib/textos'
 import { Icone } from './Icone'
 import './contas-salvas.css'
@@ -47,6 +48,8 @@ export function ContasNoMenu({ userId }: { userId: string }) {
           <Icone nome="mais" /> {tx('Adicionar outra conta')}
         </button>
       )}
+      {/* conectar uma IA é pelo site (a tela de aprovação abre no navegador, vinda do app de IA) */}
+      {!noAppNativo && <a className="cs-adicionar" href="/ia"><Icone nome="ideia" /> {tx('Conectar com IA')}</a>}
     </div>
   )
 }
