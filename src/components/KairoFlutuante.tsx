@@ -5,13 +5,19 @@ import { falasDaTela, falasDoKairo, humorDe, humorDoTom, type FalaDoKairo } from
 import { tx } from '../lib/textos'
 import type { Pagina } from '../pages/contexto'
 import { Icone } from './Icone'
-import { Kairo, KairoMarca, type Careta } from './Kairo'
+import { KairoMarca, type Careta } from './Kairo'
+import { KairoArrancavel } from './KairoArrancavel'
 
 /** As telas que ele já visitou voando nesta visita ao app: em cada uma, o passeio acontece uma vez só. */
 const visitadas = new Set<string>()
 /** O que ele já disse sozinho nesta visita: não repete o mesmo assunto de tela em tela. */
 const jaFalou = new Set<string>()
 let apresentou = false
+/** Para não incomodar: no máximo {MAX_PASSEIOS} passeios por visita e um intervalo mínimo entre eles. */
+const MAX_PASSEIOS = 3
+const INTERVALO_ENTRE_PASSEIOS = 3 * 60 * 1000
+let passeios = 0
+let ultimoPasseio = 0
 
 /** Quanto tempo ele fica pousado falando antes de voltar para o canto (com o ponteiro em cima, espera). */
 const TEMPO_POUSADO = 4200
@@ -25,8 +31,9 @@ interface Dito { titulo: string; sub: string; f: FalaDoKairo | null; tom: string
  * do vídeo de referência:
  * - Fica no canto numa pílula ("Kairo"), boiando, com o humor do dinheiro e um número quando a tela aberta tem algo
  *   importante. Passando o ponteiro, ele sorri.
- * - Na primeira vez que a pessoa abre uma tela (em cada visita ao app), ele sai do canto voando (esticado na direção do
- *   voo), pousa em cima do primeiro cartão da tela (amassa ao pousar e solta uma ondinha), olha em volta lendo e diz o
+ * - Só quando a tela tem algo importante (ou para se apresentar, na primeira vez), no máximo 3 vezes por visita e com
+ *   intervalo de 3 minutos, ele sai do canto voando (esticado na direção do
+ *   voo), pousa logo acima do canto, sem cobrir a tela (amassa ao pousar e solta uma ondinha), olha em volta lendo e diz o
  *   que viu num balãozinho: o mais importante da tela, ou que está tudo certo. Na primeira tela, se apresenta. Depois
  *   volta encolhendo para o canto. Tocar nele pousado abre o painel; tocar fora ou rolar a tela o manda de volta.
  * - Tocado no canto, abre o painel: ele grande no topo ("Oi, Marina. Eu sou o Kairo."), a nota e o que ele tem a dizer
@@ -84,10 +91,10 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
 
   // o que dizer ao pousar nesta tela
   const primeira = daqui.find((f) => (f.tom === 'urgente' || f.tom === 'atencao') && !jaFalou.has(f.id))
-  const oQueDizer = (): Dito => {
+  const oQueDizer = (): Dito | null => {
     if (!apresentou) return { titulo: nome ? tx('Oi, {0}! Eu sou o Kairo.', nome) : tx('Oi! Eu sou o Kairo.'), sub: tx('Seu consultor. Estou de olho nos seus números.'), f: null, tom: 'bom', careta: 'feliz' }
     if (primeira) return { titulo: primeira.titulo, sub: tx('Toque em mim para ver o que fazer'), f: primeira, tom: primeira.tom, careta: humorDoTom(primeira.tom) }
-    return { titulo: tx('Dei uma olhada aqui. Nada pedindo atenção.'), sub: '', f: null, tom: 'bom', careta: 'feliz' }
+    return null
   }
 
   useEffect(() => {
@@ -98,7 +105,12 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
       if (document.querySelector('.abertura')) { t = window.setTimeout(tentar, 400); return }
       if (visitadas.has(pagina)) return
       visitadas.add(pagina)
+      // menos invasivo: só passeia se tem algo importante (ou para se apresentar), respeitando o limite e o intervalo.
+      // O resto do tempo ele fica quieto no canto, com o número no ponto.
       const dito = oQueDizer()
+      if (!dito) return
+      if (apresentou && (passeios >= MAX_PASSEIOS || Date.now() - ultimoPasseio < INTERVALO_ENTRE_PASSEIOS)) return
+      passeios++; ultimoPasseio = Date.now()
       if (dito.f) jaFalou.add(dito.f.id)
       if (document.documentElement.dataset.movimento === 'reduzido') {
         // sem voo: o balão parado no canto, só para se apresentar ou quando a tela tem algo importante
@@ -106,8 +118,8 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
         return
       }
       apresentou = true
-      const alvo = alvoDaTela()
       const inicio = centroDaDoca()
+      const alvo = alvoDaTela(inicio)
       setDe(inicio); setPos(inicio); setFase('indo'); setCareta('surpreso')
       requestAnimationFrame(() => requestAnimationFrame(() => setPos(alvo)))
       // pousa, olha em volta lendo e fala com a cara do que achou
@@ -194,7 +206,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
         <div className="kairo-painel" ref={painel} tabIndex={-1} role="dialog" aria-label={tx('Kairo, seu consultor financeiro')}>
           <button className="kairo-painel-fechar" onClick={() => setAberto(false)} aria-label={tx('Fechar')}><Icone nome="fechar" tamanho={16} /></button>
           <header className="kairo-painel-cab">
-            <Kairo humor={humorBase} tamanho={76} vivo flutua sombra segue />
+            <KairoArrancavel humor={humorBase} tamanho={76} travado />
             <strong>{nome ? tx('Oi, {0}. Eu sou o Kairo.', nome) : tx('Oi! Eu sou o Kairo.')}</strong>
             <KairoMarca sub={false} />
             <span className="kairo-painel-nota">
@@ -229,7 +241,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
         onPointerEnter={() => setSobre(true)} onPointerLeave={() => setSobre(false)}
         aria-label={importantes ? (importantes === 1 ? tx('Kairo: 1 coisa para ver nesta tela') : tx('Kairo: {0} coisas para ver nesta tela', importantes)) : tx('Falar com o Kairo, seu consultor')}
         title={tx('Kairo, seu consultor')}>
-        <Kairo humor={humorDaDoca} careta={sobre || aberto ? 'feliz' : null} tamanho={34} vivo={!voando} segue />
+        <KairoArrancavel humor={humorDaDoca} careta={sobre || aberto ? 'feliz' : null} tamanho={34} travado />
         <span className="kairo-doca-nome">Kairo</span>
         {importantes > 0 && !aberto && <b className="kairo-ponto" aria-hidden="true">{importantes}</b>}
       </button>
@@ -240,7 +252,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
           onPointerEnter={() => { sobreOVoador.current = true }}
           onPointerLeave={() => { sobreOVoador.current = false }}>
           <button className="kairo-voador-bola" onClick={abrir} aria-label={tx('Falar com o Kairo, seu consultor')}>
-            <span className="kairo-voador-estica"><Kairo humor={fala ? (fala.f ? humorDoTom(fala.f.tom) : 'feliz') : humorBase} careta={careta} tamanho={grande} vivo={fase === 'pousado'} sombra={fase === 'pousado'} /></span>
+            <span className="kairo-voador-estica"><KairoArrancavel humor={fala ? (fala.f ? humorDoTom(fala.f.tom) : 'feliz') : humorBase} careta={careta} tamanho={grande} travado /></span>
             {fase === 'pousado' && <span className="kairo-onda" aria-hidden="true" />}
           </button>
           {fala && fase === 'pousado' && (
@@ -255,16 +267,10 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
   )
 }
 
-/** Onde ele pousa: perto do alto do primeiro cartão grande que aparece na tela (ou no meio da área da tela). */
-function alvoDaTela(): Ponto {
+/** Onde ele pousa: logo acima do canto onde mora, sem cobrir o conteúdo da tela. */
+function alvoDaTela(doca: Ponto): Ponto {
   const largura = innerWidth, altura = innerHeight
-  const celular = largura < 601
-  const cartoes = [...document.querySelectorAll<HTMLElement>('.conteudo .cartao, .conteudo section')]
-  const r = cartoes.map((c) => c.getBoundingClientRect()).find((x) => x.width > 220 && x.height > 90 && x.top > 70 && x.top < altura * 0.55)
-  const x = r ? (celular ? largura / 2 : r.left + r.width * 0.6) : largura * 0.55
-  const y = r ? r.top + Math.min(r.height / 2, 96) : altura * 0.42
-  // longe das bordas, para o balão de cima caber
-  return { x: Math.max(150, Math.min(largura - 150, x)), y: Math.max(170, Math.min(altura - 150, y)) }
+  return { x: Math.max(150, Math.min(largura - 150, doca.x)), y: Math.max(170, Math.min(altura - 150, doca.y - 90)) }
 }
 
 function Fala({ f, i, aoIr, aoDispensar, aqui }: { f: FalaDoKairo; i: number; aoIr: (f: FalaDoKairo) => void; aoDispensar: (id: string) => void; aqui?: boolean }) {
