@@ -46,6 +46,8 @@ const esperar = (p, ms = 700) => p.waitForTimeout(ms)
     const p = t.page
     const erros = []
     p.on('pageerror', (e) => erros.push(e.message))
+    // a pergunta fala do mês passado: fixa o relógio em novembro, senão o teste muda de resposta a cada mês
+    await p.clock.install({ time: new Date('2026-11-16T10:00:00') })
     try {
       await p.setViewportSize({ width: largura, height: largura > 500 ? 900 : 844 })
       await p.goto(t.url + '#/analise'); await esperar(p, 2800)
@@ -71,6 +73,7 @@ const esperar = (p, ms = 700) => p.waitForTimeout(ms)
     dados.lancamentos = dados.lancamentos.filter((l) => !(l.ano === 2026 && l.mes === 10 && l.tipo === 'saida' && deixou++ >= 2))
     const t = await iniciar({ perfil: demo.perfil, dados, porta: 5300 + Math.floor(Math.random() * 60), dpr: 1 })
     const p = t.page
+    await p.clock.install({ time: new Date('2026-11-16T10:00:00') })
     try {
       await p.setViewportSize({ width: 1280, height: 900 })
       await p.goto(t.url + '#/analise'); await esperar(p, 2800)

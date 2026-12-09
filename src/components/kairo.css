@@ -208,7 +208,7 @@ html[data-movimento='reduzido'] .kairo .k-olhos *, html[data-movimento='reduzido
 
 /* a fala de quando ele pousa: a pílula em cima dele ("I'm Sage, your dashboard AI") */
 .kairo-voador-fala {
-  position: absolute; left: 50%; bottom: calc(var(--g) / 2 + 14px); translate: -50% 0; width: max-content; max-width: min(300px, calc(100vw - 32px));
+  position: absolute; left: 50%; bottom: calc(var(--g) / 2 + 14px); translate: calc(-50% + var(--dx, 0px)) 0; width: max-content; max-width: min(300px, calc(100vw - 32px));
   display: grid; gap: 3px; padding: 10px 14px; border: 0; border-radius: 16px; text-align: center; cursor: pointer;
   font: inherit; color: var(--texto); background: var(--superficie-forte); box-shadow: var(--sombra-alta), inset 0 0 0 1px var(--borda-forte);
   animation: kairo-fala .45s cubic-bezier(.3, 1.5, .5, 1) both; transform-origin: 50% 120%;

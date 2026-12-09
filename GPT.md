@@ -2952,3 +2952,17 @@ fora do formulário segue com o aviso do Kairo como antes. Sem migração.
 anterior as 4 falham (reproduz o relato). App Android 3.1.1 (código 43): `npm run app`, `./gradlew bundleRelease`, assinado
 com a chave de upload (do Drive do dono só para assinar, apagada em seguida), `jarsigner -verify` ("jar verified"), impressão
 A7:07:94:…:5D:9D, `efeito-kairo` dentro do pacote. Entregue ao dono; falta enviar no Play Console.
+
+### 09/12/2026 — Claude — Dois testes que falhavam por tempo e data: `testar-movel` a 320 px e `testar-cairo`
+
+**Causas.** (1) `testar-cairo.cjs`: a "pergunta do mês" fala do mês passado, então o teste (que espera "outubro") quebrava
+fora de novembro; agora os dois blocos fixam o relógio em 16/11/2026 (`p.clock.install`). (2) Balão do Kairo voador a 320 px
+("kairo-voador-fala" fora da tela, pendência de 29/11): o relógio falso do teste adianta os timers do app, mas o voo (1 s de CSS)
+corre em tempo real, então o balão aparecia com o Kairo ainda no meio do caminho; o resultado dependia do tempo de carga.
+`testar-movel.cjs` agora espera o voo acabar antes de medir; e `KairoFlutuante.tsx` passou a deslizar o balão para dentro da
+tela (`--dx`, margem de 8 px), medindo onde o Kairo está de verdade e refazendo no `transitionend`, o que também protege
+telas estreitas de verdade.
+
+**Validação.** tsc, lint (sem erro), build, `testar.mjs` 81/81. `testar-cairo` 0 falhas em 3 rodadas (antes 1 falha fixa no
+bloco "desfazer" e 7 na pergunta). `testar-movel` 379/379 em 2 rodadas seguidas e 3ª sem falha; antes falhava em 1 de 2.
+Resolvidas as pendências "balão do Kairo a 320 px" e "testar-cairo depende da data de hoje".
