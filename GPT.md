@@ -2927,3 +2927,9 @@ teste pega ou não conforme o tempo de carga. Pendente, sem relação com esta e
 
 **Pendências.** Rodar `supabase/migracao-51-revisao.sql` no Supabase (sem ela, a revisão fica só no aparelho). Notificação de
 verdade (lembrete com horário) pede um plugin novo no app Android ou Web Push com servidor: não feito.
+
+**Publicação.** PR #351 (squash `b282b17`), Vercel `READY`, `versao.json` = `b282b1768534`. Segunda rodada de
+`testar-movel.cjs` sem falha nenhuma (confirma que o aviso do Kairo a 320 px é de tempo de carga).
+App Android 3.1.0 (código 42): `npm run app`, `./gradlew bundleRelease` (Android SDK 36 baixado no scratchpad), assinado com a
+chave de upload (chave e senha do Drive do dono só para assinar, apagadas em seguida). `jarsigner -verify` ("jar verified"),
+impressão A7:07:94:…:5D:9D, "Revisão concluída" dentro do pacote. Entregue ao dono; falta enviar no Play Console.
