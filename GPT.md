@@ -2952,3 +2952,16 @@ fora do formulário segue com o aviso do Kairo como antes. Sem migração.
 anterior as 4 falham (reproduz o relato). App Android 3.1.1 (código 43): `npm run app`, `./gradlew bundleRelease`, assinado
 com a chave de upload (do Drive do dono só para assinar, apagada em seguida), `jarsigner -verify` ("jar verified"), impressão
 A7:07:94:…:5D:9D, `efeito-kairo` dentro do pacote. Entregue ao dono; falta enviar no Play Console.
+
+### 09/12/2026 — Claude — Migrações 52 e 47 escritas (não aplicadas); PR #319 fechado
+
+**Pedido do dono.** Planejar as migrações 47–49 do Cairo e resolver as pendências do plano (`docs/cairo/plano-migracoes-47-49.md`).
+
+**O que mudou.** Só SQL e documentos, nenhum código do app: `supabase/migracao-52-declaracoes-do-planejador.sql`
+(`categorias.essencial`, `dividas.juros_conhecido`, `credor_tipo`, `antecipacao`, todos nulos por padrão) e
+`supabase/migracao-47-versao-por-linha.sql` (`versao`/`alterado_em` por linha, gatilho e `historico_de_linhas` com 18 meses).
+PR #319 (proposta de motor em `src/lib/motor/`) foi fechado sem merge: o que ele pedia já virou `src/cairo/`.
+
+**Estado.** Nenhuma das duas foi aplicada no Supabase e nenhuma foi testada num banco (sem acesso aqui). Antes de rodar a 47:
+testar o tempo de uma importação grande de extrato. **Pendências:** formulários e contrato para usar as colunas da 52;
+48 (eventos da pessoa) e 49 (registro de decisões, com texto legal atualizado) ainda por escrever.
