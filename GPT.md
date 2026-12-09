@@ -2933,3 +2933,5 @@ verdade (lembrete com horário) pede um plugin novo no app Android ou Web Push c
 App Android 3.1.0 (código 42): `npm run app`, `./gradlew bundleRelease` (Android SDK 36 baixado no scratchpad), assinado com a
 chave de upload (chave e senha do Drive do dono só para assinar, apagadas em seguida). `jarsigner -verify` ("jar verified"),
 impressão A7:07:94:…:5D:9D, "Revisão concluída" dentro do pacote. Entregue ao dono; falta enviar no Play Console.
+Migração 51 aplicada no Supabase de produção em 09/12/2026 (pelo conector do Supabase, a pedido do dono); conferido que
+`perfis.revisao` existe (`jsonb`, aceita vazio). Pendência da migração resolvida.
