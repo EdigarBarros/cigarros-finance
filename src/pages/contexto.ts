@@ -23,6 +23,7 @@ import type { Categoria, Detalhe, Lancamento, Modulo, Perfil, Tipo } from '../li
 import type { Invest } from '../lib/useInvest'
 import type { Operacao } from '../lib/invest/tipos'
 import type { Celular } from '../lib/widgets'
+import type { EstadoDaRevisao, Revisao } from '../lib/revisao'
 
 export type Pagina = 'inicio' | 'lancamentos' | 'analise' | 'invest' | 'contas' | 'cartoes' | 'dividas' | 'metas' | 'patrimonio' | 'ano'
 
@@ -101,6 +102,12 @@ export interface Ctx {
   analise: Analise
   /** O saldo que passa de um mês para o outro (lib/saldoCorrido.ts): o de cada mês do ano aberto e o ponto de partida. */
   saldoCorrido: SaldoCorrido
+  /** A revisão rápida (lib/revisao.ts): a última, o convite e como abrir ou mudar. */
+  revisao: { dados: Revisao; estado: EstadoDaRevisao }
+  /** Abre a revisão rápida no mês de hoje. */
+  revisar: () => void
+  /** Muda a revisão guardada (frequência do convite, "Agora não"). */
+  mudarRevisao: (patch: Partial<Revisao>) => void
   /** O que o consultor aprendeu com a pessoa: o objetivo e os passos acompanhados (lib/memoria.ts). */
   memoria: MemoriaConsultor
   /** O que a tela do Consultor aprendeu com o uso (lib/gosto.ts): desenhos e assuntos preferidos, favoritos e escondidos. */

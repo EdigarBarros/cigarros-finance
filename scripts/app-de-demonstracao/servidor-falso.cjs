@@ -6,7 +6,7 @@ const root=path.join(__dirname,'..','..','dist')
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.webmanifest':'application/json','.mjs':'text/javascript'}
 const uid='11111111-1111-4111-8111-111111111111'
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url')
-const jwt=`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:uid,role:'authenticated',exp:4102444800})}.x`
+const jwt=`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:uid,role:'authenticated',exp:4102444800})}.YXNzaW5hdHVyYQ`
 const user={id:uid,aud:'authenticated',role:'authenticated',email:'teste@exemplo.com',user_metadata:{nome:'Teste'},app_metadata:{},created_at:'2026-01-01T00:00:00Z'}
 const sessao={access_token:jwt,refresh_token:'r',token_type:'bearer',expires_in:99999,expires_at:4102444800,user}
 const body0=r=>{try{return r.postDataJSON()}catch{return null}}

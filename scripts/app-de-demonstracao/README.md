@@ -138,3 +138,10 @@ Depois do build com Supabase fictício: `node scripts/app-de-demonstracao/testar
 fenda, o cartão saindo com animação, as cinco abas e as setas, trocar de cartão mantendo a aba, Esc e "Guardar na carteira",
 a faixa de atraso, a aba lembrada, 1000 px sem rolagem de lado, o jeito simples com 2 abas e Animações: Reduzidas sem voo).
 Com `FOTOS=pasta`, salva capturas.
+
+## Revisão rápida
+
+`node scripts/app-de-demonstracao/testar-revisao.cjs [pasta-para-fotos]`: o convite na Início (os dados de demonstração param
+semanas antes de hoje, então ele é o do recomeço), os três passos da revisão, os atalhos "de sempre" no formulário, "Revisão
+concluída" com a previsão, o que sai até a próxima entrada e o convite da próxima (gravado em `perfis.revisao`), o efeito
+depois de lançar com "Corrigir", "Agora não", sem a migração 51 (`semColunas: { perfis: ['revisao'] }`) e o celular.

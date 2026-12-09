@@ -1964,3 +1964,56 @@ Testes: `node scripts/painel/testar.mjs` (grade, modelos e arrumação) e `node 
 (3 jeitos × 320/360/390/430 × escuro/claro, fonte 150% e 200%, toques de 44 px, fim da tela acima das abas, deslizar o
 topo, folhas, tutorial, adicionar/tirar/subir com e sem a migração 35, de volta depois de recarregar e em outro
 aparelho, e o computador sem nada do celular).
+
+### 4.26 Revisão rápida e o efeito de cada lançamento (`lib/revisao.ts`, `components/Revisao.tsx`, migração 51)
+
+Sem Open Finance, o app só sabe o que a pessoa lança. A revisão transforma o lançar num ritual curto, cuja recompensa é
+uma informação útil (quanto deve sobrar, o que vence, o que sai até a próxima entrada), sem adivinhar o que falta.
+
+- **Faixa na Início** (`FaixaDaRevisao`, computador e celular, logo abaixo das ações; nunca na conta nova): uma linha discreta
+  com o estado das informações, "Revisado hoje às 9:40 · último lançamento ontem" (ou "Ainda sem revisão"), "Revisar" e o
+  ícone para ajustar o convite. O último lançamento é o `created_at` mais novo (o momento em que foi gravado, não a data).
+  No dia do convite, a linha vira um cartão: "Quer pôr o mês em dia?" com "Revisar agora", "Agora não" (adia para amanhã)
+  e "Ajustar convite". Quem volta depois de 14 dias ou mais (sem revisar ou sem lançar) recebe "Que bom ver você por aqui"
+  e "Recomeçar de hoje": não precisa recuperar o que passou. Nada de sequência que zera, contagem de dias seguidos ou culpa.
+- **O convite** é só dentro do app (o OpusCash não tem notificações: nem push na web nem notificação local no Android). A
+  pessoa escolhe "Todo dia", "A cada 3 dias" (padrão), "Toda semana" ou "Não convidar", na faixa ou no fim da revisão.
+- **A revisão** (`RevisaoRapida`, sempre no mês de hoje: abrir troca o mês), em três passos:
+  1. **O que mudou**: os lançamentos gravados depois da última revisão (sem revisão, os com data nos últimos 7 dias; a compra
+     parcelada aparece uma vez). Tocar abre para corrigir ou excluir; "Completar" marca os sem descrição ou em "Outros".
+     "Gasto" e "Entrada" lançam dali (o formulário abre por cima e a lista se atualiza). A pergunta "Ficou faltando lançar
+     alguma coisa?" separa **sem movimentações** ("Não, está tudo aqui", guardado em `confirmouTudo`) de **sem informações**
+     ("Pode faltar, lanço depois", ou sem resposta: o app não supõe nada). Quem volta depois de muito tempo tem também
+     "Recomeçar de hoje" (`recomeco`).
+  2. **O que vem por aí**: contas, faturas e parcelas atrasadas e dos próximos 7 dias (`tarefasDoMes`, a mesma lista da
+     Início). "Já paguei" abre a conferência já preenchida (conta), o pagamento da fatura ou o da parcela: confirma sem
+     digitar de novo. O resto do mês vira uma linha ("Mais 3 contas até o fim de dezembro").
+  3. **Revisão concluída**: "Atualizado hoje. Tudo anotado: pode fechar o app."; a previsão do fim do mês (Deve sobrar /
+     Pode faltar no dia N, com a conta escrita e quanto mudou com o que foi atualizado agora); **até a próxima entrada**
+     (`ateAProximaEntrada`: da lista do que ainda vem no mês, quanto sai até o dia da próxima entrada prevista, contando o
+     que já venceu; sem entrada no mês, até o fim do mês); o recebimento que já devia ter caído (a previsão conta com ele);
+     o resultado até hoje ("Isso não é o saldo do banco") e, com o saldo de partida informado (4.15.1), o saldo calculado.
+     No **crítico**, o selo e o motivo do estado do mês (`situacaoDoMes`) com "Decidir o que pagar primeiro" (abre o
+     Planejamento); na **atenção** com conta atrasada, "Ver contas atrasadas"; no **favorável**, só "o mês fecha no azul"
+     (nunca elogio quando o número aperta). Depois: quantos lançamentos e contas foram resolvidos nesta revisão, o que a
+     pessoa respondeu sobre o que falta, "De onde vêm esses números" (recolhido) e o convite da próxima.
+- **O efeito de cada lançamento** (`EfeitoDaAtualizacao`): ao fechar o formulário depois de lançar, corrigir ou excluir (a
+  compra no cartão também), um cartão no canto (no celular, acima das abas) diz o que mudou no mês aberto: "Lançado: Mercado
+  R$ 120", "Deve sobrar no dia 31 R$ 1.200", "R$ 120 a menos do que antes", o que sai até a próxima entrada e "Previsão com o
+  que está no app". Lançamento de outro mês: "Ficou em jan de 2027. Os números de dezembro não mudam." com "Ver". "Corrigir"
+  abre o lançamento. Os salvos com "Salvar e lançar outro" somam no mesmo cartão (o "antes" é o de antes do primeiro). Não
+  aparece por cima da revisão (lá o resumo já mostra a mudança). A foto do mês vem de `useFotoDoMes` (as contas da Início).
+- **Um aviso só depois de lançar.** A reanálise do Kairo ("Analisei a mudança", `AvisoReanalise`) causada pelo formulário de
+  lançamento (aberto, gravando ou com o efeito na tela) ou pela revisão rápida não abre o aviso à parte: vira a última linha
+  do efeito, "Kairo: nota 62 (+3)" (ou "sem mudança"; sem nota, o que mais mudou) com "Ver análise". Só entra a reanálise
+  mais nova que a de quando o formulário abriu, e só com os avisos da análise ligados. Mudança feita fora do formulário
+  (pagar conta, dívida, cartão) continua com o aviso do Kairo como antes. O "O que mudou" do Consultor segue igual.
+- **Os de sempre** (`lib/deSempre.ts`, no formulário de lançamento novo): até 6 descrições repetidas (2 vezes ou mais nos
+  últimos 120 dias, do mesmo tipo, sem compra no cartão nem pagamento de dívida), as mais usadas primeiro, com o último
+  valor. Tocar preenche a descrição (e com ela categoria, forma e banco da última vez) e o valor, se o campo estiver vazio.
+  Somem quando a descrição tem texto. O formulário diz "Só o valor é obrigatório. O resto você completa agora ou depois."
+- **Gravação**: `perfis.revisao` (`{ v, em, confirmouTudo, recomeco, frequencia, adiadoAte, mudou }`), sempre também no
+  aparelho; vale a cópia mais recente (`mudou`). Sem a migração 51 tudo funciona e fica só no aparelho. Não guarda valores.
+- Testes: `node scripts/painel/testar.mjs` (casos "revisão" e "os de sempre") e
+  `node scripts/app-de-demonstracao/testar-revisao.cjs [pasta]` (convite de recomeço, os três passos, atalhos, efeito com
+  "Corrigir", a nota do Kairo no efeito sem o aviso à parte, "Agora não", sem a migração, depois de recarregar e no celular).

@@ -1,0 +1,152 @@
+/* A revisão rápida (components/Revisao.tsx): a faixa da Início, o ritual e o efeito depois de lançar. */
+
+/* ---------- faixa da Início ---------- */
+.revisao-linha {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; margin: 14px 0 4px; padding: 10px 14px;
+  border: 1px solid var(--borda); border-radius: var(--raio-m); background: var(--superficie); color: var(--texto-2); font-size: 14px;
+}
+.revisao-linha > svg { color: var(--entrada); flex: none; }
+.revisao-linha > span:not(.revisao-linha-acoes) { min-width: 0; line-height: 1.4; }
+.revisao-linha-acoes { display: flex; align-items: center; gap: 4px; }
+.revisao-linha b { color: var(--texto); font-weight: 600; }
+.revisao-linha small { display: block; color: var(--texto-3); font-size: 12.5px; margin-top: 2px; }
+.revisao-linha .link { min-height: 36px; }
+.revisao-linha-ajustar { color: var(--texto-3); min-width: 36px; justify-content: center; }
+
+.revisao-convite {
+  display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: start; margin: 14px 0 4px; padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--entrada) 30%, var(--borda)); border-radius: var(--raio);
+  background: color-mix(in srgb, var(--entrada) 7%, var(--superficie));
+}
+.revisao-convite-icone {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: var(--entrada);
+  background: color-mix(in srgb, var(--entrada) 16%, transparent);
+}
+.revisao-convite-texto b { display: block; font-size: 16px; color: var(--texto); }
+.revisao-convite-texto p { margin: 4px 0 6px; color: var(--texto-2); line-height: 1.45; }
+.revisao-convite-texto small { color: var(--texto-3); }
+.revisao-convite-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.revisao-convite-acoes .btn { min-height: 44px; }
+.revisao-convite-acoes .link { min-height: 44px; }
+@media (min-width: 861px) {
+  .revisao-convite { grid-template-columns: auto 1fr auto; align-items: center; }
+  .revisao-convite-acoes { grid-column: auto; justify-content: flex-end; }
+}
+
+/* ---------- o ritual ---------- */
+.revisao { display: grid; gap: 14px; max-width: 560px; }
+.revisao h3 { margin: 0 0 2px; font-size: 17px; }
+.revisao-sub { margin: 0; color: var(--texto-2); font-size: 14px; line-height: 1.45; }
+.revisao-passos { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--texto-3); }
+.revisao-passos li { flex: 1; display: flex; align-items: center; gap: 6px; padding-top: 8px; border-top: 3px solid var(--separador); }
+.revisao-passos li span {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-weight: 700; font-size: 11px;
+  background: var(--superficie-2); color: var(--texto-2); flex: none;
+}
+.revisao-passos li.atual { color: var(--texto); font-weight: 600; border-top-color: var(--destaque); }
+.revisao-passos li.atual span { background: var(--destaque); color: var(--destaque-texto); }
+.revisao-passos li.feito { border-top-color: var(--entrada); }
+.revisao-passos li.feito span { background: var(--entrada); color: #fff; }
+.revisao section { display: grid; gap: 12px; }
+
+.revisao-dica {
+  display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--raio-p); font-size: 14px; line-height: 1.45;
+  background: var(--destaque-suave); color: var(--texto);
+}
+.revisao-dica svg { flex: none; margin-top: 2px; }
+.revisao-lista { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.revisao-lista > li > button:not(.link), .revisao-conta {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; text-align: left;
+  border: 1px solid var(--borda); border-radius: var(--raio-p); background: var(--superficie); color: var(--texto);
+}
+.revisao-lista > li > button:not(.link):hover { border-color: var(--borda-forte); }
+.revisao-lista > li.atrasada .revisao-conta { border-color: color-mix(in srgb, var(--divida) 45%, var(--borda)); }
+.revisao-lista > li > button.link { min-height: 44px; }
+.revisao-lista svg { flex: none; color: var(--texto-3); }
+.revisao-item { flex: 1; min-width: 0; display: grid; }
+.revisao-item b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.revisao-item small { color: var(--texto-3); font-size: 12.5px; }
+.revisao-valor { font-family: var(--fonte-numeros); font-weight: 600; white-space: nowrap; }
+.revisao-valor.entrada { color: var(--entrada); }
+.revisao-valor.saida { color: var(--saida); }
+.revisao-completar {
+  flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  color: var(--aviso-texto); background: color-mix(in srgb, var(--divida) 16%, transparent);
+}
+.revisao-conta .btn { flex: none; min-height: 40px; padding-inline: 12px; }
+.revisao-vazio { margin: 0; padding: 14px; border: 1px dashed var(--borda-forte); border-radius: var(--raio-p); color: var(--texto-2); text-align: center; }
+.revisao-lancar { display: flex; gap: 8px; }
+.revisao-lancar .btn { flex: 1; min-height: 44px; justify-content: center; }
+.revisao-pergunta { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.revisao-pergunta legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+.revisao-pergunta .chip { min-height: 40px; }
+.revisao-pergunta small { color: var(--texto-3); line-height: 1.4; }
+@media (max-width: 520px) {
+  .revisao-conta { flex-wrap: wrap; }
+  .revisao-conta .btn { width: 100%; justify-content: center; }
+}
+
+.revisao-feito { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--entrada); }
+.revisao-fim {
+  display: grid; gap: 2px; padding: 16px; border-radius: var(--raio);
+  background: color-mix(in srgb, var(--entrada) 9%, var(--superficie)); border: 1px solid color-mix(in srgb, var(--entrada) 25%, var(--borda));
+}
+.revisao-fim > span { color: var(--texto-2); font-size: 14px; }
+.revisao-fim > b { font-family: var(--fonte-numeros); font-size: 30px; color: var(--entrada); }
+.revisao-fim.neg { background: color-mix(in srgb, var(--divida) 10%, var(--superficie)); border-color: color-mix(in srgb, var(--divida) 30%, var(--borda)); }
+.revisao-fim.neg > b { color: var(--divida); }
+.revisao-fim small { color: var(--texto-3); line-height: 1.4; }
+.revisao-resumo { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.revisao-resumo li { display: flex; gap: 10px; line-height: 1.45; font-size: 14.5px; }
+.revisao-resumo svg { flex: none; margin-top: 2px; color: var(--texto-3); }
+.revisao-situacao { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border-radius: var(--raio-p); border-left: 4px solid var(--divida); background: var(--superficie-2); }
+.revisao-situacao.critico { border-left-color: var(--saida); }
+.revisao-situacao p { margin: 0; color: var(--texto-2); line-height: 1.45; }
+.revisao-limites summary { cursor: pointer; color: var(--link); font-weight: 600; min-height: 32px; }
+.revisao-limites p { margin: 6px 0 0; color: var(--texto-2); font-size: 14px; line-height: 1.5; }
+.revisao-convite-ajuste { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--separador); }
+.revisao-convite-ajuste small, .revisao-frequencia small { color: var(--texto-3); line-height: 1.4; }
+.revisao-frequencia { display: grid; gap: 8px; }
+.revisao-frequencia .chip { min-height: 40px; }
+.revisao-ajustar { display: grid; gap: 12px; }
+.revisao-ajustar p { margin: 0; }
+
+/* ---------- o efeito depois de lançar ---------- */
+.efeito {
+  position: fixed; z-index: 45; right: 24px; bottom: 24px; width: min(380px, calc(100vw - 32px)); display: grid; gap: 6px;
+  padding: 14px 16px; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--superficie-forte, var(--superficie));
+  box-shadow: var(--sombra-alta); color: var(--texto); font-size: 14px; animation: efeito-entra .35s var(--mola);
+}
+.app.movel .efeito { right: 16px; left: 16px; width: auto; bottom: calc(92px + env(safe-area-inset-bottom)); }
+.efeito header { display: flex; align-items: center; gap: 8px; }
+.efeito header b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.efeito-icone { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none; color: var(--entrada); background: color-mix(in srgb, var(--entrada) 16%, transparent); }
+.efeito-valor { font-family: var(--fonte-numeros); font-weight: 600; }
+.efeito-valor.entrada { color: var(--entrada); }
+.efeito-valor.saida { color: var(--saida); }
+.efeito p { margin: 0; color: var(--texto-2); line-height: 1.45; }
+.efeito .efeito-numero { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--texto); }
+.efeito .efeito-numero b { font-family: var(--fonte-numeros); font-size: 20px; color: var(--entrada); }
+.efeito .efeito-numero b.neg { color: var(--divida); }
+.efeito .efeito-mudanca { font-size: 13px; color: var(--texto-3); }
+.efeito small { color: var(--texto-3); font-size: 12.5px; }
+.efeito-acoes { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.efeito-acoes:empty { display: none; }
+.efeito-acoes .link { min-height: 36px; }
+@keyframes efeito-entra { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .efeito { animation: none; } }
+
+/* os atalhos "de sempre" no formulário de lançamento */
+.lf-sempre { display: grid; gap: 6px; }
+.lf-sempre-rotulo { font-size: 13px; color: var(--texto-3); }
+.lf-sempre .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.lf-sempre .chip { flex: none; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+.lf-sempre .chip small { color: var(--texto-3); font-family: var(--fonte-numeros); }
+.lf-minimo { margin: 0; font-size: 12.5px; color: var(--texto-3); }
+
+/* a nota do Kairo dentro do efeito (no lugar do aviso "Analisei a mudança" à parte) */
+.efeito-kairo { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--borda); font-size: 13px; }
+.efeito-kairo > span:nth-child(2) { flex: 1; min-width: 0; color: var(--texto-2); }
+.efeito-kairo > span.bom { color: var(--entrada); }
+.efeito-kairo > span.ruim { color: var(--saida); }
+.efeito-kairo .link { flex: none; }

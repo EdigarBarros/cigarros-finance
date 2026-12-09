@@ -20554,5 +20554,485 @@
   "Toma de volta. E se comporta!": {
     "en": "Here, have it back. And behave!",
     "es": "Toma, te lo devuelvo. ¡Y pórtate bien!"
+  },
+  "App de IA": {
+    "en": "AI app",
+    "es": "App de IA"
+  },
+  "Não foi possível ver as IAs conectadas agora. Tente de novo.": {
+    "en": "Couldn't load your connected AIs right now. Try again.",
+    "es": "No se pudieron ver las IA conectadas ahora. Inténtalo de nuevo."
+  },
+  "Este pedido de conexão venceu ou não existe. Volte à IA e conecte de novo.": {
+    "en": "This connection request expired or doesn't exist. Go back to the AI and connect again.",
+    "es": "Esta solicitud de conexión venció o no existe. Vuelve a la IA y conecta de nuevo."
+  },
+  "Código errado ou vencido. Veja o código novo no app e tente de novo.": {
+    "en": "Wrong or expired code. Check the new code in the app and try again.",
+    "es": "Código incorrecto o vencido. Mira el código nuevo en la app e inténtalo de nuevo."
+  },
+  "Não foi possível desconectar agora. Tente de novo.": {
+    "en": "Couldn't disconnect right now. Try again.",
+    "es": "No se pudo desconectar ahora. Inténtalo de nuevo."
+  },
+  "Conectar com IA": {
+    "en": "Connect with AI",
+    "es": "Conectar con IA"
+  },
+  "Ir para o OpusCash": {
+    "en": "Go to OpusCash",
+    "es": "Ir a OpusCash"
+  },
+  "Conectar {0} ao seu OpusCash?": {
+    "en": "Connect {0} to your OpusCash?",
+    "es": "¿Conectar {0} a tu OpusCash?"
+  },
+  "Ver seus lançamentos, contas fixas, cartões, dívidas e metas": {
+    "en": "See your transactions, recurring bills, cards, debts and goals",
+    "es": "Ver tus movimientos, cuentas fijas, tarjetas, deudas y metas"
+  },
+  "Registrar, mudar e apagar lançamentos quando você pedir": {
+    "en": "Add, change and delete transactions when you ask",
+    "es": "Registrar, cambiar y borrar movimientos cuando lo pidas"
+  },
+  "Nunca vê sua senha. Você pode desconectar quando quiser no menu da conta.": {
+    "en": "It never sees your password. You can disconnect anytime from the account menu.",
+    "es": "Nunca ve tu contraseña. Puedes desconectar cuando quieras desde el menú de la cuenta."
+  },
+  "Depois de aprovar, você volta para {0}.": {
+    "en": "After you approve, you'll go back to {0}.",
+    "es": "Después de aprobar, vuelves a {0}."
+  },
+  "Conectar": {
+    "en": "Connect",
+    "es": "Conectar"
+  },
+  "Recusar": {
+    "en": "Decline",
+    "es": "Rechazar"
+  },
+  "IAs conectadas": {
+    "en": "Connected AIs",
+    "es": "IA conectadas"
+  },
+  "Apps de IA que podem usar sua conta. Para conectar uma, adicione o endereço abaixo como conector (MCP) no app de IA.": {
+    "en": "AI apps that can use your account. To connect one, add the address below as a connector (MCP) in the AI app.",
+    "es": "Apps de IA que pueden usar tu cuenta. Para conectar una, agrega la dirección de abajo como conector (MCP) en la app de IA."
+  },
+  "Nenhuma IA conectada.": {
+    "en": "No AI connected.",
+    "es": "Ninguna IA conectada."
+  },
+  "Desconectar": {
+    "en": "Disconnect",
+    "es": "Desconectar"
+  },
+  "Voltar ao OpusCash": {
+    "en": "Back to OpusCash",
+    "es": "Volver a OpusCash"
+  },
+  "Digite o código do celular": {
+    "en": "Enter the code from your phone",
+    "es": "Escribe el código del celular"
+  },
+  "Sua conta usa código de confirmação. Abra o app autenticador e digite os 6 números.": {
+    "en": "Your account uses a confirmation code. Open your authenticator app and enter the 6 digits.",
+    "es": "Tu cuenta usa código de confirmación. Abre la app autenticadora y escribe los 6 números."
+  },
+  "Código": {
+    "en": "Code",
+    "es": "Código"
+  },
+  "Confirmar código": {
+    "en": "Confirm code",
+    "es": "Confirmar código"
+  },
+  "Revisão do mês": {
+    "en": "Month review",
+    "es": "Revisión del mes"
+  },
+  "Ajustar convite": {
+    "en": "Adjust reminder",
+    "es": "Ajustar invitación"
+  },
+  "Convite para revisar": {
+    "en": "Review reminder",
+    "es": "Invitación para revisar"
+  },
+  "O convite aparece aqui na Início do app. Por enquanto o OpusCash não envia notificações para o celular.": {
+    "en": "The reminder shows up here on the app's Home. For now, OpusCash doesn't send notifications to your phone.",
+    "es": "La invitación aparece aquí, en el Inicio de la app. Por ahora OpusCash no envía notificaciones al celular."
+  },
+  "De quanto em quanto tempo você quer o convite para pôr o mês em dia?": {
+    "en": "How often do you want a reminder to bring your month up to date?",
+    "es": "¿Cada cuánto quieres la invitación para poner el mes al día?"
+  },
+  "Pode faltar em {0}": {
+    "en": "You may come up short in {0}",
+    "es": "Puede faltar en {0}"
+  },
+  "Até a próxima entrada ({0}, {1}), ainda saem {2} em {3}.": {
+    "en": "Until the next income ({0}, {1}), {2} still goes out in {3}.",
+    "es": "Hasta el próximo ingreso ({0}, {1}), aún salen {2} en {3}."
+  },
+  "Nada previsto para sair até a próxima entrada ({0}, {1}).": {
+    "en": "Nothing expected to go out before the next income ({0}, {1}).",
+    "es": "Nada previsto para salir antes del próximo ingreso ({0}, {1})."
+  },
+  "Nenhuma entrada prevista até o fim do mês. Ainda saem {0} em {1}.": {
+    "en": "No income expected until the end of the month. {0} still goes out in {1}.",
+    "es": "Ningún ingreso previsto hasta fin de mes. Aún salen {0} en {1}."
+  },
+  "Nenhuma entrada nem conta prevista até o fim do mês.": {
+    "en": "No income or bills expected until the end of the month.",
+    "es": "Ningún ingreso ni cuenta prevista hasta fin de mes."
+  },
+  "{0} a mais do que antes": {
+    "en": "{0} more than before",
+    "es": "{0} más que antes"
+  },
+  "{0} a menos do que antes": {
+    "en": "{0} less than before",
+    "es": "{0} menos que antes"
+  },
+  "{0} lançamentos salvos": {
+    "en": "{0} entries saved",
+    "es": "{0} registros guardados"
+  },
+  "{0} mudanças salvas": {
+    "en": "{0} changes saved",
+    "es": "{0} cambios guardados"
+  },
+  "Excluído: {0}": {
+    "en": "Deleted: {0}",
+    "es": "Eliminado: {0}"
+  },
+  "Corrigido: {0}": {
+    "en": "Corrected: {0}",
+    "es": "Corregido: {0}"
+  },
+  "Lançado: {0} · {1}x": {
+    "en": "Added: {0} · {1}x",
+    "es": "Registrado: {0} · {1}x"
+  },
+  "Lançado: {0}": {
+    "en": "Added: {0}",
+    "es": "Registrado: {0}"
+  },
+  "Ficou em {0}. Os números de {1} não mudam.": {
+    "en": "It went to {0}. The numbers for {1} don't change.",
+    "es": "Quedó en {0}. Los números de {1} no cambian."
+  },
+  "Previsão com o que está no app: o que não foi lançado não entra.": {
+    "en": "Forecast based on what's in the app: anything not entered isn't counted.",
+    "es": "Previsión con lo que está en la app: lo que no se registró no cuenta."
+  },
+  "Corrigir": {
+    "en": "Correct",
+    "es": "Corregir"
+  },
+  "Revisar o mês": {
+    "en": "Review the month",
+    "es": "Revisar el mes"
+  },
+  "O que vem por aí": {
+    "en": "What's coming up",
+    "es": "Lo que viene"
+  },
+  "Revisão concluída": {
+    "en": "Review complete",
+    "es": "Revisión completada"
+  },
+  "Passos da revisão": {
+    "en": "Review steps",
+    "es": "Pasos de la revisión"
+  },
+  "Desde a última revisão": {
+    "en": "Since the last review",
+    "es": "Desde la última revisión"
+  },
+  "Nos últimos 7 dias": {
+    "en": "In the last 7 days",
+    "es": "En los últimos 7 días"
+  },
+  "Ainda não há revisão anterior: aqui estão os lançamentos com data nos últimos 7 dias.": {
+    "en": "There's no previous review yet: here are the entries dated in the last 7 days.",
+    "es": "Todavía no hay una revisión anterior: aquí están los registros con fecha en los últimos 7 días."
+  },
+  "Faz {0} dias. Não precisa lançar tudo o que passou: se quiser, lance só os gastos maiores e siga daqui.": {
+    "en": "It's been {0} days. You don't need to enter everything that happened: if you like, enter just the bigger expenses and carry on from here.",
+    "es": "Han pasado {0} días. No hace falta registrar todo lo que pasó: si quieres, registra solo los gastos más grandes y sigue desde aquí."
+  },
+  "Sem descrição": {
+    "en": "No description",
+    "es": "Sin descripción"
+  },
+  "{0}x no cartão": {
+    "en": "{0}x on the card",
+    "es": "{0}x en la tarjeta"
+  },
+  "Completar": {
+    "en": "Complete",
+    "es": "Completar"
+  },
+  "Ver os {0} em Lançamentos": {
+    "en": "See all {0} in Entries",
+    "es": "Ver los {0} en Movimientos"
+  },
+  "Nenhum lançamento novo desde a última revisão.": {
+    "en": "No new entries since the last review.",
+    "es": "Ningún registro nuevo desde la última revisión."
+  },
+  "Nenhum lançamento nos últimos 7 dias.": {
+    "en": "No entries in the last 7 days.",
+    "es": "Ningún registro en los últimos 7 días."
+  },
+  "Ficou faltando lançar alguma coisa?": {
+    "en": "Is anything still missing?",
+    "es": "¿Falta registrar algo?"
+  },
+  "Não, está tudo aqui": {
+    "en": "No, it's all here",
+    "es": "No, está todo aquí"
+  },
+  "Pode faltar, lanço depois": {
+    "en": "Something may be missing, I'll add it later",
+    "es": "Puede faltar algo, lo registro después"
+  },
+  "Recomeçar de hoje": {
+    "en": "Start fresh from today",
+    "es": "Empezar de nuevo desde hoy"
+  },
+  "O app vai mostrar que não houve outras movimentações até hoje.": {
+    "en": "The app will show that there were no other transactions up to today.",
+    "es": "La app mostrará que no hubo otros movimientos hasta hoy."
+  },
+  "O que ficou para trás não entra nas contas, e tudo bem: daqui em diante o app acompanha.": {
+    "en": "What's behind you isn't counted, and that's fine: from here on the app keeps track.",
+    "es": "Lo que quedó atrás no entra en las cuentas, y está bien: de aquí en adelante la app acompaña."
+  },
+  "Sem a sua confirmação, o app não supõe que não houve gasto: só mostra o que foi lançado.": {
+    "en": "Without your confirmation, the app doesn't assume there was no spending: it only shows what was entered.",
+    "es": "Sin tu confirmación, la app no supone que no hubo gastos: solo muestra lo que se registró."
+  },
+  "Contas atrasadas e dos próximos 7 dias": {
+    "en": "Overdue bills and bills due in the next 7 days",
+    "es": "Cuentas atrasadas y de los próximos 7 días"
+  },
+  "Já recebi": {
+    "en": "Already received",
+    "es": "Ya recibí"
+  },
+  "Já paguei": {
+    "en": "Already paid",
+    "es": "Ya pagué"
+  },
+  "Nada atrasado e nada vencendo nos próximos 7 dias.": {
+    "en": "Nothing overdue and nothing due in the next 7 days.",
+    "es": "Nada atrasado y nada venciendo en los próximos 7 días."
+  },
+  "Sem contas cadastradas. Cadastre as que se repetem (aluguel, luz, internet) e o app mostra aqui antes de vencerem.": {
+    "en": "No bills set up. Add the recurring ones (rent, electricity, internet) and the app shows them here before they're due.",
+    "es": "Sin cuentas registradas. Registra las que se repiten (alquiler, luz, internet) y la app las muestra aquí antes de que venzan."
+  },
+  "Mais 1 conta até o fim de {0}.": {
+    "en": "1 more bill until the end of {0}.",
+    "es": "1 cuenta más hasta fin de {0}."
+  },
+  "Mais {0} contas até o fim de {1}.": {
+    "en": "{0} more bills until the end of {1}.",
+    "es": "{0} cuentas más hasta fin de {1}."
+  },
+  "Ligar Contas do mês": {
+    "en": "Turn on Monthly bills",
+    "es": "Activar Cuentas del mes"
+  },
+  "Concluir revisão": {
+    "en": "Finish review",
+    "es": "Terminar revisión"
+  },
+  "Atualizado hoje. Tudo anotado: pode fechar o app.": {
+    "en": "Updated today. Everything's noted: you can close the app.",
+    "es": "Actualizado hoy. Todo anotado: puedes cerrar la app."
+  },
+  "Previsão: o que entrou − o que saiu + o que vai entrar − o que vai sair em {0}.": {
+    "en": "Forecast: what came in − what went out + what will come in − what will go out in {0}.",
+    "es": "Previsión: lo que entró − lo que salió + lo que va a entrar − lo que va a salir en {0}."
+  },
+  "Com o que você atualizou agora: {0}.": {
+    "en": "With what you just updated: {0}.",
+    "es": "Con lo que actualizaste ahora: {0}."
+  },
+  "A previsão conta com {0} que já devia ter entrado. Se não entrou, marque quando cair ou mude a data.": {
+    "en": "The forecast counts on {0} that should already have come in. If it hasn't, mark it when it arrives or change the date.",
+    "es": "La previsión cuenta con {0} que ya debería haber entrado. Si no entró, márcalo cuando llegue o cambia la fecha."
+  },
+  "Até hoje em {0}: entrou {1} e saiu {2}. Isso não é o saldo do banco.": {
+    "en": "So far in {0}: {1} came in and {2} went out. This isn't your bank balance.",
+    "es": "Hasta hoy en {0}: entró {1} y salió {2}. Esto no es el saldo del banco."
+  },
+  "Saldo calculado pelo app: {0} (a partir do saldo que você informou).": {
+    "en": "Balance calculated by the app: {0} (starting from the balance you entered).",
+    "es": "Saldo calculado por la app: {0} (a partir del saldo que informaste)."
+  },
+  "Decidir o que pagar primeiro": {
+    "en": "Decide what to pay first",
+    "es": "Decidir qué pagar primero"
+  },
+  "Ver contas atrasadas": {
+    "en": "See overdue bills",
+    "es": "Ver cuentas atrasadas"
+  },
+  "Com o que está lançado e previsto, o mês fecha no azul.": {
+    "en": "With what's entered and expected, the month ends in the black.",
+    "es": "Con lo registrado y previsto, el mes cierra en positivo."
+  },
+  "1 lançamento novo nesta revisão.": {
+    "en": "1 new entry in this review.",
+    "es": "1 registro nuevo en esta revisión."
+  },
+  "{0} lançamentos novos nesta revisão.": {
+    "en": "{0} new entries in this review.",
+    "es": "{0} registros nuevos en esta revisión."
+  },
+  "1 conta resolvida nesta revisão.": {
+    "en": "1 bill settled in this review.",
+    "es": "1 cuenta resuelta en esta revisión."
+  },
+  "{0} contas resolvidas nesta revisão.": {
+    "en": "{0} bills settled in this review.",
+    "es": "{0} cuentas resueltas en esta revisión."
+  },
+  "Você confirmou que não faltava lançar nada.": {
+    "en": "You confirmed nothing was missing.",
+    "es": "Confirmaste que no faltaba registrar nada."
+  },
+  "Recomeço registrado: o app acompanha a partir de hoje.": {
+    "en": "Fresh start noted: the app keeps track from today.",
+    "es": "Nuevo comienzo anotado: la app acompaña desde hoy."
+  },
+  "O que ainda não foi lançado fica fora dessas contas.": {
+    "en": "Anything not yet entered is left out of these numbers.",
+    "es": "Lo que aún no se registró queda fuera de estas cuentas."
+  },
+  "De onde vêm esses números": {
+    "en": "Where these numbers come from",
+    "es": "De dónde salen estos números"
+  },
+  "Só do que está no app: lançamentos, contas do mês sem baixa, faturas em aberto e parcelas de dívida. O app não lê seu banco, então gastos que ainda não foram lançados não entram, e ele não sabe se falta algum.": {
+    "en": "Only from what's in the app: entries, unpaid monthly bills, open card statements and debt installments. The app doesn't read your bank, so expenses not yet entered aren't counted, and it can't tell whether any are missing.",
+    "es": "Solo de lo que está en la app: registros, cuentas del mes sin pagar, resúmenes abiertos y cuotas de deudas. La app no lee tu banco, así que los gastos aún no registrados no entran, y no sabe si falta alguno."
+  },
+  "Convite para a próxima revisão": {
+    "en": "Reminder for the next review",
+    "es": "Invitación para la próxima revisión"
+  },
+  "Próximo convite: {0}.": {
+    "en": "Next reminder: {0}.",
+    "es": "Próxima invitación: {0}."
+  },
+  "A cada 3 dias": {
+    "en": "Every 3 days",
+    "es": "Cada 3 días"
+  },
+  "Toda semana": {
+    "en": "Every week",
+    "es": "Cada semana"
+  },
+  "Não convidar": {
+    "en": "Don't remind me",
+    "es": "No invitar"
+  },
+  "Ainda sem revisão": {
+    "en": "No review yet",
+    "es": "Aún sin revisión"
+  },
+  "Revisado hoje às {0}": {
+    "en": "Reviewed today at {0}",
+    "es": "Revisado hoy a las {0}"
+  },
+  "Revisado ontem": {
+    "en": "Reviewed yesterday",
+    "es": "Revisado ayer"
+  },
+  "Revisado há {0} dias": {
+    "en": "Reviewed {0} days ago",
+    "es": "Revisado hace {0} días"
+  },
+  "último lançamento hoje": {
+    "en": "last entry today",
+    "es": "último registro hoy"
+  },
+  "último lançamento ontem": {
+    "en": "last entry yesterday",
+    "es": "último registro ayer"
+  },
+  "último lançamento há {0} dias": {
+    "en": "last entry {0} days ago",
+    "es": "último registro hace {0} días"
+  },
+  "Recomeçou do dia {0}: o que veio antes não foi conferido.": {
+    "en": "Started fresh on {0}: what came before wasn't checked.",
+    "es": "Empezó de nuevo el {0}: lo anterior no se revisó."
+  },
+  "Você confirmou que não faltava lançar nada até {0}.": {
+    "en": "You confirmed nothing was missing up to {0}.",
+    "es": "Confirmaste que no faltaba registrar nada hasta el {0}."
+  },
+  "Que bom ver você por aqui": {
+    "en": "Good to see you here",
+    "es": "Qué bueno verte por aquí"
+  },
+  "Faz {0} dias desde a última atualização. Não precisa recuperar tudo: comece pelo que vem pela frente e, se quiser, lance só os gastos maiores.": {
+    "en": "It's been {0} days since the last update. You don't need to catch up on everything: start with what's ahead and, if you like, enter just the bigger expenses.",
+    "es": "Han pasado {0} días desde la última actualización. No hace falta recuperar todo: empieza por lo que viene y, si quieres, registra solo los gastos más grandes."
+  },
+  "Revise seu mês em poucos minutos": {
+    "en": "Review your month in a few minutes",
+    "es": "Revisa tu mes en pocos minutos"
+  },
+  "Confira o que entrou e saiu, veja as contas que vêm aí e quanto deve sobrar no fim do mês.": {
+    "en": "Check what came in and went out, see the bills coming up and how much should be left at the end of the month.",
+    "es": "Revisa lo que entró y salió, mira las cuentas que vienen y cuánto debería sobrar a fin de mes."
+  },
+  "Revisar agora": {
+    "en": "Review now",
+    "es": "Revisar ahora"
+  },
+  "Quer pôr o mês em dia?": {
+    "en": "Want to bring your month up to date?",
+    "es": "¿Quieres poner el mes al día?"
+  },
+  "Sua última revisão foi ontem. Confira o que mudou e o que vence nos próximos dias.": {
+    "en": "Your last review was yesterday. Check what changed and what's due in the next few days.",
+    "es": "Tu última revisión fue ayer. Mira qué cambió y qué vence en los próximos días."
+  },
+  "Sua última revisão foi {0}. Confira o que mudou e o que vence nos próximos dias.": {
+    "en": "Your last review was {0}. Check what changed and what's due in the next few days.",
+    "es": "Tu última revisión fue {0}. Mira qué cambió y qué vence en los próximos días."
+  },
+  "Os de sempre: toque para repetir": {
+    "en": "The usual ones: tap to repeat",
+    "es": "Los de siempre: toca para repetir"
+  },
+  "Valor da última vez: {0}": {
+    "en": "Last time's amount: {0}",
+    "es": "Valor de la última vez: {0}"
+  },
+  "Só o valor é obrigatório. O resto você completa agora ou depois.": {
+    "en": "Only the amount is required. You can fill in the rest now or later.",
+    "es": "Solo el valor es obligatorio. El resto lo completas ahora o después."
+  },
+  "Kairo: nota {0} ({1})": {
+    "en": "Kairo: score {0} ({1})",
+    "es": "Kairo: nota {0} ({1})"
+  },
+  "Kairo: nota {0}, sem mudança": {
+    "en": "Kairo: score {0}, no change",
+    "es": "Kairo: nota {0}, sin cambios"
+  },
+  "Kairo: {0}": {
+    "en": "Kairo: {0}",
+    "es": "Kairo: {0}"
   }
 }

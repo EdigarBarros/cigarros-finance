@@ -13,6 +13,7 @@ import { EntenderMes } from './EntenderMes'
 import { FormBaixa } from './FormBaixa'
 import { Icone } from './Icone'
 import { PilulaDoJeito } from './InicioEquilibrado'
+import { FaixaDaRevisao } from './Revisao'
 import type { SituacaoConta } from '../lib/contasFixas'
 import { fmtValor, LOCAL_DAS_DATAS } from '../lib/format'
 import { Numero } from './Numero'
@@ -100,6 +101,7 @@ export function InicioPC({ c }: { c: Ctx }) {
         </div>
       </section>
 
+      <FaixaDaRevisao c={c} />
       <CarrosselDeDicas dicas={dicas} />
 
       <div className="inicio-pc-cartoes">

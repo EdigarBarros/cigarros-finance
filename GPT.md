@@ -2889,3 +2889,66 @@ grava a moeda de cima e o braço a cada quadro: maior passo 13 px e 2,5°; no fi
 versão anterior o mesmo item falha (salto de 100,6 px e 15,5°). Toque simulado no celular: página não rola. Reduzidas: sem
 área de pegar. Painel 72/72.
 
+
+### 09/12/2026 — Claude — Revisão rápida: o hábito de manter o app em dia (migração 51)
+
+**Pedido do dono.** Sem Open Finance, tudo depende de lançar à mão. Fazer do lançar um ritual curto e recompensador, em que a
+recompensa é informação útil (quanto resta, o que vence, a previsão até a próxima entrada), sem inventar pendências, sem
+culpa, sem sequência que zera, e com um fim claro.
+
+**O que havia.** O formulário já aprendia categoria, forma e banco pela descrição; a Início já tinha previsão, estado do mês
+e contas. Faltava: um jeito de repetir o de sempre em um toque, mostrar o efeito de cada lançamento, um ritual com começo e
+fim e o estado das informações (quando foram revisadas e o último lançamento). **Não há infraestrutura de notificações**
+(nem push na web nem plugin de notificação local no Android): o convite é só dentro do app, e a tela diz isso.
+
+**Mudança** (seção 4.26 de `docs/arquitetura-do-painel.md`):
+- `lib/revisao.ts` (puro): estado da revisão (revisado quando, último `created_at`, convite pela frequência, "Agora não",
+  retorno depois de 14 dias), frases do convite, `novosDesde`, `ateAProximaEntrada`, `mudancaNoFim`; `lib/deSempre.ts`
+  (puro): os lançamentos repetidos para o formulário; `lib/useFotoDoMes.ts`: a foto do mês para o antes e depois.
+- `components/Revisao.tsx` + `revisao.css`: `FaixaDaRevisao` (Início do computador e do celular), `RevisaoRapida` (o que mudou
+  → o que vem por aí → revisão concluída) e `EfeitoDaAtualizacao` (o cartão depois de lançar, corrigir ou excluir).
+- `Painel.tsx`: `abrirForm` (cada abertura do formulário começa um efeito novo), o antes de cada gravação (lançamento,
+  compra no cartão, exclusão) e as janelas; `Ctx` ganhou `revisao`, `revisar` e `mudarRevisao`.
+- `Formularios.tsx`: "Os de sempre: toque para repetir" e "Só o valor é obrigatório…" no lançamento novo.
+- `useDados.ts`: `revisao`/`salvarRevisao` em `perfis.revisao` (migração 51) com a cópia do aparelho; sem a coluna, só no
+  aparelho e sem erro na tela. `salvarPerfil` não envia `revisao`.
+- Traduções en/es de todos os textos novos.
+
+**Cuidado registrado.** `extrair.cjs --limpar $(grep -rl "tx(" src …)` também *extrai* textos de todos os arquivos passados
+(envolveu seletores CSS e colunas do Supabase em `tx(`). Desfeito à mão; para textos novos, rode o script só nos arquivos
+mexidos e confira o diff.
+
+**Validação.** `npx tsc -b`, `npm run lint` (sem aviso novo), build. `node scripts/painel/testar.mjs` 81/81 (9 casos novos:
+convite e frequência, "Agora não", recomeço, sem movimentações × sem informações, banco × aparelho, o que mudou, até a
+próxima entrada, efeito, os de sempre). `testar-revisao.cjs` 37 OK (computador, sem a migração, celular), sem erro na página.
+`testar-adiantada.cjs` OK. `testar-movel.cjs`: um aviso, "lancamentos escuro 320px … kairo-voador-fala": medido com a sonda,
+o balão do Kairo passa da borda (329 px numa tela de 320) durante a animação de entrada **também no código anterior**; o
+teste pega ou não conforme o tempo de carga. Pendente, sem relação com esta entrega.
+
+**Pendências.** Rodar `supabase/migracao-51-revisao.sql` no Supabase (sem ela, a revisão fica só no aparelho). Notificação de
+verdade (lembrete com horário) pede um plugin novo no app Android ou Web Push com servidor: não feito.
+
+**Publicação.** PR #351 (squash `b282b17`), Vercel `READY`, `versao.json` = `b282b1768534`. Segunda rodada de
+`testar-movel.cjs` sem falha nenhuma (confirma que o aviso do Kairo a 320 px é de tempo de carga).
+App Android 3.1.0 (código 42): `npm run app`, `./gradlew bundleRelease` (Android SDK 36 baixado no scratchpad), assinado com a
+chave de upload (chave e senha do Drive do dono só para assinar, apagadas em seguida). `jarsigner -verify` ("jar verified"),
+impressão A7:07:94:…:5D:9D, "Revisão concluída" dentro do pacote. Entregue ao dono; falta enviar no Play Console.
+Migração 51 aplicada no Supabase de produção em 09/12/2026 (pelo conector do Supabase, a pedido do dono); conferido que
+`perfis.revisao` existe (`jsonb`, aceita vazio). Pendência da migração resolvida.
+
+### 09/12/2026 — Claude — Um aviso só depois de lançar: a nota do Kairo entra no cartão do efeito
+
+**Relato do dono.** Ao lançar, aparecia o cartão do efeito (o que mudou) e, ao fechar, o aviso "Analisei a mudança" do Kairo:
+dois avisos para a mesma coisa.
+
+**Mudança.** `Painel.tsx`: a reanálise causada pelo formulário de lançamento (aberto, gravando — contador `salvandoDoForm` —
+ou com o efeito na tela) ou pela revisão rápida não liga mais `avisoReanalise`; `EfeitoDaAtualizacao` recebe `kairo` e mostra
+"Kairo: nota N (+d)" / "sem mudança" (sem nota: a primeira mudança) com "Ver análise" (`LinhaDoKairo`, `Revisao.tsx`). Só entra
+a reanálise mais nova que a de quando o formulário abriu (`Efeito.desde`) e só com os avisos da análise ligados. Mudança feita
+fora do formulário segue com o aviso do Kairo como antes. Sem migração.
+
+**Validação.** tsc, lint (sem aviso novo), build, `testar.mjs` 81/81. `testar-revisao.cjs` 41 OK, com 4 verificações novas
+(aviso do Kairo não abre junto, nota dentro do efeito, "Ver análise", fechar o efeito não abre o aviso depois); no código
+anterior as 4 falham (reproduz o relato). App Android 3.1.1 (código 43): `npm run app`, `./gradlew bundleRelease`, assinado
+com a chave de upload (do Drive do dono só para assinar, apagada em seguida), `jarsigner -verify` ("jar verified"), impressão
+A7:07:94:…:5D:9D, `efeito-kairo` dentro do pacote. Entregue ao dono; falta enviar no Play Console.
