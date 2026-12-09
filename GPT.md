@@ -2935,3 +2935,20 @@ chave de upload (chave e senha do Drive do dono só para assinar, apagadas em se
 impressão A7:07:94:…:5D:9D, "Revisão concluída" dentro do pacote. Entregue ao dono; falta enviar no Play Console.
 Migração 51 aplicada no Supabase de produção em 09/12/2026 (pelo conector do Supabase, a pedido do dono); conferido que
 `perfis.revisao` existe (`jsonb`, aceita vazio). Pendência da migração resolvida.
+
+### 09/12/2026 — Claude — Um aviso só depois de lançar: a nota do Kairo entra no cartão do efeito
+
+**Relato do dono.** Ao lançar, aparecia o cartão do efeito (o que mudou) e, ao fechar, o aviso "Analisei a mudança" do Kairo:
+dois avisos para a mesma coisa.
+
+**Mudança.** `Painel.tsx`: a reanálise causada pelo formulário de lançamento (aberto, gravando — contador `salvandoDoForm` —
+ou com o efeito na tela) ou pela revisão rápida não liga mais `avisoReanalise`; `EfeitoDaAtualizacao` recebe `kairo` e mostra
+"Kairo: nota N (+d)" / "sem mudança" (sem nota: a primeira mudança) com "Ver análise" (`LinhaDoKairo`, `Revisao.tsx`). Só entra
+a reanálise mais nova que a de quando o formulário abriu (`Efeito.desde`) e só com os avisos da análise ligados. Mudança feita
+fora do formulário segue com o aviso do Kairo como antes. Sem migração.
+
+**Validação.** tsc, lint (sem aviso novo), build, `testar.mjs` 81/81. `testar-revisao.cjs` 41 OK, com 4 verificações novas
+(aviso do Kairo não abre junto, nota dentro do efeito, "Ver análise", fechar o efeito não abre o aviso depois); no código
+anterior as 4 falham (reproduz o relato). App Android 3.1.1 (código 43): `npm run app`, `./gradlew bundleRelease`, assinado
+com a chave de upload (do Drive do dono só para assinar, apagada em seguida), `jarsigner -verify` ("jar verified"), impressão
+A7:07:94:…:5D:9D, `efeito-kairo` dentro do pacote. Entregue ao dono; falta enviar no Play Console.

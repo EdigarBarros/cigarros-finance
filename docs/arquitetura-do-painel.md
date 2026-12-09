@@ -1996,6 +1996,11 @@ uma informação útil (quanto deve sobrar, o que vence, o que sai até a próxi
   que está no app". Lançamento de outro mês: "Ficou em jan de 2027. Os números de dezembro não mudam." com "Ver". "Corrigir"
   abre o lançamento. Os salvos com "Salvar e lançar outro" somam no mesmo cartão (o "antes" é o de antes do primeiro). Não
   aparece por cima da revisão (lá o resumo já mostra a mudança). A foto do mês vem de `useFotoDoMes` (as contas da Início).
+- **Um aviso só depois de lançar.** A reanálise do Kairo ("Analisei a mudança", `AvisoReanalise`) causada pelo formulário de
+  lançamento (aberto, gravando ou com o efeito na tela) ou pela revisão rápida não abre o aviso à parte: vira a última linha
+  do efeito, "Kairo: nota 62 (+3)" (ou "sem mudança"; sem nota, o que mais mudou) com "Ver análise". Só entra a reanálise
+  mais nova que a de quando o formulário abriu, e só com os avisos da análise ligados. Mudança feita fora do formulário
+  (pagar conta, dívida, cartão) continua com o aviso do Kairo como antes. O "O que mudou" do Consultor segue igual.
 - **Os de sempre** (`lib/deSempre.ts`, no formulário de lançamento novo): até 6 descrições repetidas (2 vezes ou mais nos
   últimos 120 dias, do mesmo tipo, sem compra no cartão nem pagamento de dívida), as mais usadas primeiro, com o último
   valor. Tocar preenche a descrição (e com ela categoria, forma e banco da última vez) e o valor, se o campo estiver vazio.
@@ -2004,4 +2009,4 @@ uma informação útil (quanto deve sobrar, o que vence, o que sai até a próxi
   aparelho; vale a cópia mais recente (`mudou`). Sem a migração 51 tudo funciona e fica só no aparelho. Não guarda valores.
 - Testes: `node scripts/painel/testar.mjs` (casos "revisão" e "os de sempre") e
   `node scripts/app-de-demonstracao/testar-revisao.cjs [pasta]` (convite de recomeço, os três passos, atalhos, efeito com
-  "Corrigir", "Agora não", sem a migração, depois de recarregar e no celular).
+  "Corrigir", a nota do Kairo no efeito sem o aviso à parte, "Agora não", sem a migração, depois de recarregar e no celular).

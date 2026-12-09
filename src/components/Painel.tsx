@@ -214,14 +214,19 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
   const [efeito, setEfeito] = useState<Efeito | null>(null)
   /** Cada abertura do formulário: o que for salvo com "Salvar e lançar outro" soma no mesmo efeito. */
   const sessaoDoForm = useRef(0)
+  /** A reanálise do Kairo que já existia quando o formulário abriu: só uma mais nova entra no efeito. */
+  const formAbertoEm = useRef(0)
+  /** Gravações do formulário ainda em andamento (a reanálise que elas causam também é do efeito). */
+  const salvandoDoForm = useRef(0)
   /** Abre o formulário de lançamento: começa um efeito novo (o de antes some). */
   const abrirForm = (f: NonNullable<typeof form>) => {
     sessaoDoForm.current += 1
+    formAbertoEm.current = reanalise?.em.getTime() ?? 0
     setEfeito(null)
     setForm(f)
   }
   const anotarEfeito = (antes: FotoDoMes, item: ItemDoEfeito) =>
-    setEfeito((e) => (e && e.sessao === sessaoDoForm.current ? { ...e, itens: [...e.itens, item] } : { antes, itens: [item], sessao: sessaoDoForm.current }))
+    setEfeito((e) => (e && e.sessao === sessaoDoForm.current ? { ...e, itens: [...e.itens, item] } : { antes, itens: [item], sessao: sessaoDoForm.current, desde: formAbertoEm.current }))
   const [menu, setMenu] = useState(false)
   const [mais, setMais] = useState(false)
   const [bancoAberto, setBancoAberto] = useState<string | null>(null)
@@ -674,8 +679,11 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     if (!mudancas.length) return
     // o aviso vem do que a pessoa acabou de fazer: só aqui, depois da mudança nos dados, o estado é atualizado
     setReanalise({ em: new Date(), mudancas, nota: r.nota, notaAntes: antes.r.nota })
-    setAvisoReanalise(true)
-  }, [analise, chaveDaBase, d.carregando, noPainel])
+    // mudança feita pelo formulário de lançamento ou na revisão rápida: a nota vai numa linha do cartão do efeito
+    // (components/Revisao.tsx), para não abrir dois avisos sobre a mesma coisa
+    const doEfeito = Boolean(form) || Boolean(efeito) || revisando || salvandoDoForm.current > 0
+    if (!doEfeito) setAvisoReanalise(true)
+  }, [analise, chaveDaBase, d.carregando, noPainel]) // eslint-disable-line react-hooks/exhaustive-deps
   const fecharAvisoReanalise = useCallback(() => setAvisoReanalise(false), [])
   // o Atualizar do Consultor: lê de novo o que pode ter mudado fora desta aba (outro aparelho, outra aba aberta)
   const atualizarDados = async () => {
@@ -1158,7 +1166,8 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
         aoFechar={() => { setRevisando(false); setEfeito(null) }} />
     )}
     {efeito && !form && !revisando && (
-      <EfeitoDaAtualizacao c={ctx} efeito={efeito} agora={fotoAgora} ateEntrada={ateEntrada} aoFechar={() => setEfeito(null)} />
+      <EfeitoDaAtualizacao c={ctx} efeito={efeito} agora={fotoAgora} ateEntrada={ateEntrada} aoFechar={() => setEfeito(null)}
+        kairo={reanalise && avisosDaAnalise && reanalise.em.getTime() > efeito.desde ? { r: reanalise, aoVer: () => { setEfeito(null); irPara('analise') } } : null} />
     )}
     {pagandoFatura && (() => {
       const alvo = faturasParaPagar.find((x) => x.chave === pagandoFatura.chave)
@@ -1198,33 +1207,42 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
         saldoDoMes={(a, m, sem) => mesEfetivo(sem ? ajustarMeses(d.meses, sem, undefined).meses : d.meses, a, m).caixa}
         aoSalvar={(l, id, adiantada) => {
           const antes = fotoAgora
+          salvandoDoForm.current += 1
           emFila(async () => {
-            const salvo = await salvarLancamento(l, id)
-            if (salvo && adiantada) marcarAdiantada(adiantada.contaId, adiantada.mes, salvo)
-            if (salvo) anotarEfeito(antes, { acao: id ? 'editado' : 'novo', tipo: salvo.tipo, descricao: salvo.descricao, valor: salvo.valor, ano: salvo.ano, mes: salvo.mes, lanc: salvo })
+            try {
+              const salvo = await salvarLancamento(l, id)
+              if (salvo && adiantada) marcarAdiantada(adiantada.contaId, adiantada.mes, salvo)
+              if (salvo) anotarEfeito(antes, { acao: id ? 'editado' : 'novo', tipo: salvo.tipo, descricao: salvo.descricao, valor: salvo.valor, ano: salvo.ano, mes: salvo.mes, lanc: salvo })
+            } finally { salvandoDoForm.current -= 1 }
           })
         }}
         aoExcluir={(id) => {
           // a parcela de cartão apagada também sai dos totais dos outros anos, que só são lidos de novo ao recarregar
           const apagado = d.lancs.find((x) => x.id === id)
           const antes = fotoAgora
+          salvandoDoForm.current += 1
           emFila(async () => {
-            const apagou = await d.delLanc(id)
-            if (apagou && apagado) await ajustarSaldos(apagado, undefined)
-            if (!apagado || apagado.cartao_id) await cartoes.recarregar()
-            if (apagou && apagado) anotarEfeito(antes, { acao: 'excluido', tipo: apagado.tipo, descricao: apagado.descricao, valor: apagado.valor, ano: apagado.ano, mes: apagado.mes })
+            try {
+              const apagou = await d.delLanc(id)
+              if (apagou && apagado) await ajustarSaldos(apagado, undefined)
+              if (!apagado || apagado.cartao_id) await cartoes.recarregar()
+              if (apagou && apagado) anotarEfeito(antes, { acao: 'excluido', tipo: apagado.tipo, descricao: apagado.descricao, valor: apagado.valor, ano: apagado.ano, mes: apagado.mes })
+            } finally { salvandoDoForm.current -= 1 }
           })
         }}
         cartoes={v.cartoes && !cartoes.semTabela ? cartoes.cartoes : undefined}
         cartaoInicial={form.cartaoId}
         aoSalvarCompra={async (parcelas) => {
           const antes = fotoAgora
-          const gravou = await cartoes.addCompra(parcelas)
-          if (gravou && parcelas.length) {
-            const total = Math.round(parcelas.reduce((t, x) => t + x.valor, 0) * 100) / 100
-            anotarEfeito(antes, { acao: 'novo', tipo: 'saida', descricao: parcelas[0].descricao, valor: total, ano: parcelas[0].ano, mes: parcelas[0].mes, parcelas: parcelas.length })
-          }
-          return gravou
+          salvandoDoForm.current += 1
+          try {
+            const gravou = await cartoes.addCompra(parcelas)
+            if (gravou && parcelas.length) {
+              const total = Math.round(parcelas.reduce((t, x) => t + x.valor, 0) * 100) / 100
+              anotarEfeito(antes, { acao: 'novo', tipo: 'saida', descricao: parcelas[0].descricao, valor: total, ano: parcelas[0].ano, mes: parcelas[0].mes, parcelas: parcelas.length })
+            }
+            return gravou
+          } finally { salvandoDoForm.current -= 1 }
         }}
         semPagoPor={cartoes.semPagoPor}
         estorno={form.inicial && form.inicial.tipo === 'saida' && !semEstorno ? {

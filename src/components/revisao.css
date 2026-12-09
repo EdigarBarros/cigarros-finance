@@ -143,3 +143,10 @@
 .lf-sempre .chip { flex: none; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
 .lf-sempre .chip small { color: var(--texto-3); font-family: var(--fonte-numeros); }
 .lf-minimo { margin: 0; font-size: 12.5px; color: var(--texto-3); }
+
+/* a nota do Kairo dentro do efeito (no lugar do aviso "Analisei a mudança" à parte) */
+.efeito-kairo { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--borda); font-size: 13px; }
+.efeito-kairo > span:nth-child(2) { flex: 1; min-width: 0; color: var(--texto-2); }
+.efeito-kairo > span.bom { color: var(--entrada); }
+.efeito-kairo > span.ruim { color: var(--saida); }
+.efeito-kairo .link { flex: none; }
