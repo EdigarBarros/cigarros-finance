@@ -14,7 +14,10 @@ const demo = require(R+'/scripts/app-de-demonstracao/dados-de-demonstracao.cjs')
 const ok=(c,m)=>{console.log((c?'OK   ':'FALHA ')+m); if(!c) process.exitCode=1}
 const esperar=(p,ms=700)=>p.waitForTimeout(ms)
 
-async function abrir(p, url){ await p.goto(url); await esperar(p,2200); await p.clock.runFor(3000).catch(()=>{}); await esperar(p,400) }
+async function abrir(p, url){ await p.goto(url); await esperar(p,2200); await p.clock.runFor(3000).catch(()=>{}); await esperar(p,400)
+  // o relógio falso adianta os timers do app, mas o voo do Kairo (1 s de CSS) corre em tempo real: espera ele pousar, senão a
+  // medida cai no meio do voo e o resultado depende de quanto a página demorou para carregar
+  if (await p.locator('.kairo-voador').count()) await esperar(p,1300) }
 
 /** Medidas da tela aberta: rolagem de lado, coisas fora da tela, toques pequenos e o fim acima da barra de baixo. */
 const medir=()=>{

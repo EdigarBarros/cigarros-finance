@@ -2965,3 +2965,16 @@ PR #319 (proposta de motor em `src/lib/motor/`) foi fechado sem merge: o que ele
 **Estado.** Nenhuma das duas foi aplicada no Supabase e nenhuma foi testada num banco (sem acesso aqui). Antes de rodar a 47:
 testar o tempo de uma importação grande de extrato. **Pendências:** formulários e contrato para usar as colunas da 52;
 48 (eventos da pessoa) e 49 (registro de decisões, com texto legal atualizado) ainda por escrever.
+### 09/12/2026 — Claude — Dois testes que falhavam por tempo e data: `testar-movel` a 320 px e `testar-cairo`
+
+**Causas.** (1) `testar-cairo.cjs`: a "pergunta do mês" fala do mês passado, então o teste (que espera "outubro") quebrava
+fora de novembro; agora os dois blocos fixam o relógio em 16/11/2026 (`p.clock.install`). (2) Balão do Kairo voador a 320 px
+("kairo-voador-fala" fora da tela, pendência de 29/11): o relógio falso do teste adianta os timers do app, mas o voo (1 s de CSS)
+corre em tempo real, então o balão aparecia com o Kairo ainda no meio do caminho; o resultado dependia do tempo de carga.
+`testar-movel.cjs` agora espera o voo acabar antes de medir; e `KairoFlutuante.tsx` passou a deslizar o balão para dentro da
+tela (`--dx`, margem de 8 px), medindo onde o Kairo está de verdade e refazendo no `transitionend`, o que também protege
+telas estreitas de verdade.
+
+**Validação.** tsc, lint (sem erro), build, `testar.mjs` 81/81. `testar-cairo` 0 falhas em 3 rodadas (antes 1 falha fixa no
+bloco "desfazer" e 7 na pergunta). `testar-movel` 379/379 em 2 rodadas seguidas e 3ª sem falha; antes falhava em 1 de 2.
+Resolvidas as pendências "balão do Kairo a 320 px" e "testar-cairo depende da data de hoje".
