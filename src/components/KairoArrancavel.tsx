@@ -27,11 +27,11 @@ import './kairo-arrancavel.css'
  */
 
 type Fase = 'casa' | 'puxando' | 'preso' | 'caindo' | 'chao' | 'andando' | 'escalando' | 'subindo' | 'voltando'
-type Efeito = 'estrelas' | 'vapor' | 'zzz' | 'poeira' | 'pow' | 'plop' | 'coracoes'
+type Efeito = 'estrelas' | 'vapor' | 'zzz' | 'poeira' | 'pow' | 'plop' | 'coracoes' | 'ondas'
 type Chegada = 'bravo' | 'aliviado' | 'escalou' | 'portal' | 'heli' | 'balao' | 'foguete'
 /** O que os braços estão fazendo; a física põe as mãos no lugar a cada quadro. */
 type Pose = 'nenhum' | 'aceno' | 'cruzados' | 'agarra' | 'empurra' | 'mole' | 'abana' | 'anda' | 'escala' | 'voa' | 'voaFeliz'
-  | 'tapa' | 'segura' | 'espreguica' | 'coca' | 'carinho' | 'limpa' | 'segurado' | 'arma' | 'corda' | 'balao' | 'foguete'
+  | 'tapa' | 'segura' | 'espreguica' | 'coca' | 'carinho' | 'limpa' | 'segurado' | 'arma' | 'corda' | 'balao' | 'foguete' | 'apito'
 type Vetor = { x: number; y: number }
 type Mola = { x: number; v: number }
 interface BracoRefs { svg: SVGSVGElement | null; forma: SVGPathElement | null; brilho: SVGPathElement | null; grad: SVGLinearGradientElement | null }
@@ -80,6 +80,11 @@ const pegaPorLugar = (lx: number, ly: number): [Pega, number] => {
   if (ly > 0.4) return ['abracado', lado]
   return ['duasMaos', lado]
 }
+/** O pato que o Kairo chama no apito: vem pelo lado, pega o cursor com o bico, some com ele e depois devolve. */
+interface Pato { etapa: 'apito' | 'vem' | 'leva' | 'fora' | 'volta' | 'vai'; t: number; x: number; y: number; lado: number; dir: number; pegouEm: number; passo: number; pegada: number; pe: number }
+const PEGADAS = 14
+/** Quanto tempo o cursor fica com o pato. */
+const PATO_SEGURA = 5000
 interface Subindo { jeito: Subida; t: number; etapa: number; dir: number; a: Vetor; b: Vetor; de: Vetor; heli: Vetor; corda: number; bal: number; chama: number; cara: Careta; marca: number }
 
 export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }: {
@@ -106,6 +111,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   const [mundo, setMundo] = useState<string[]>([])
   const [jeitos, setJeitos] = useState<{ pega?: Pega; luta?: Luta | null; subida?: Subida }>({})
   const mundoEl = useRef<HTMLDivElement>(null)
+  const [bloqueio, setBloqueio] = useState(false)
 
   const casa = useRef<HTMLSpanElement>(null)
   const corpoCasa = useRef<CorpoRefs>(novoCorpo())
@@ -147,6 +153,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     pega: 'duasMaos' as Pega, pegaLado: 1, pegouLocal: { x: 0, y: 0 } as Vetor, luta: null as Luta | null, lutaDesde: 0, quicouEm: 0, agradecido: false,
     maoMundoE: null as Vetor | null, maoMundoD: null as Vetor | null, alcance: 1.8, alcanceSeg: 1.9, rodaEm: 0,
     sub: null as Subindo | null, escala: 1,
+    pato: null as Pato | null, patoEm: -Infinity,
   })
 
   // ---------- pequenos ajudantes ----------
@@ -323,7 +330,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   // ---------- o motor (um quadro por vez, só enquanto algo se mexe) ----------
   const agitado = (agora: number) => {
     const s = m.current
-    if (s.fase !== 'casa') return true
+    if (s.fase !== 'casa' || s.pato) return true
     if (parado()) return false
     if (s.pose !== 'nenhum' || s.extE.x > 0.01 || s.extD.x > 0.01 || s.tonto || s.recuperando || s.carinho.ativo || s.sobre) return true
     if (agora < s.motorAte || agora < s.deCostasAte || agora < s.giroAte) return true
@@ -344,7 +351,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     s.t = agora
     envelhecer(agora)
     switch (s.fase) {
-      case 'casa': quadroCasa(agora); break
+      case 'casa': quadroCasa(agora); if (s.pato) quadroPato(dt); break
       case 'puxando': quadroPuxando(agora); break
       case 'preso': quadroPreso(dt, agora); break
       case 'caindo': quadroCaindo(dt, agora); break
@@ -1099,6 +1106,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       }
       case 'balao': d = { x: r * 0.3, y: -r * 1.3 }; break
       case 'foguete': e = { x: -r * 0.95, y: r * 0.8 }; d = { x: r * 0.95, y: r * 0.8 }; break
+      case 'apito': d = { x: r * 0.14, y: r * 0.34 }; s.frente = 0.75; break // o apito na boca
       case 'tapa': case 'carinho': {
         const o = s.fase === 'casa' ? centroNaTela() : { x: s.p.x - scrollX, y: s.p.y - scrollY }
         const alvo = ate(local({ x: s.ponteiro.x, y: s.ponteiro.y }, o), r * 1.6)
@@ -1346,6 +1354,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   /** Volta para casa na hora, sem cena (a obra começou, Esc...). O que ele sente continua. */
   const paraCasaJa = () => {
     const s = m.current
+    if (s.pato) { s.pato = null; s.cena = false; setBloqueio(false); poeMundo('pato', false); document.documentElement.classList.remove('ka-sem-ponteiro') }
     limpar()
     cancelAnimationFrame(s.raf)
     s.raf = 0
@@ -1430,13 +1439,17 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     s.offY.v += (-ly / L) * R0 * 7
     tranco(-0.24, (Math.atan2(ly, lx) * 180) / Math.PI)
     if (parado()) { mostrar(brincando ? 'cocegas' : 'irritado', 900); return }
+    if (s.pato) return
     if (performance.now() < s.deCostasAte) {
+      // cutucado de costas: às vezes perde a paciência e chama o pato
+      if (podeChamarPato() && Math.random() < 0.5) return chamarPato()
       s.deCostasAte += 2500
       mostrar('emburrado', 800)
       falar(tx('Hmpf!'), 1000)
       return
     }
     if (n >= 10) return virarDeCostas()
+    if (n >= 7 && podeChamarPato() && Math.random() < 0.4) return chamarPato()
     if (n >= 7) return cena([{ em: 0, cara: 'furioso', anima: 'bufa', fala: tx('Chega!'), efeito: 'vapor', pose: 'tapa', poseMs: 380 }, { em: 1800, tira: 'vapor' }], 2200)
     if (se.raiva > 0.8 && n >= 3) return cena([{ em: 0, cara: 'furioso', pose: 'tapa', poseMs: 380, fala: tx('Sai!') }], 1200)
     if (n >= 4) return cena([{ em: 0, cara: 'irritado', anima: 'treme', fala: tx('Para com isso!') }], 1400)
@@ -1474,6 +1487,152 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
         return cena([{ em: 0, cara: 'curioso', yaw: lado * 0.55, giroMs: 900, fala: tx('Hm?') }], 1000)
       }
     }
+  }
+
+  // ---------- o pato ----------
+  /** Só com mouse, sem animações reduzidas e no máximo uma vez a cada minuto e meio. */
+  const podeChamarPato = () => {
+    const s = m.current
+    return !parado() && !s.pato && s.tipo === 'mouse' && performance.now() - s.patoEm > 90000 && matchMedia('(pointer: fine)').matches
+  }
+  const patoEl = () => mundoEl.current?.querySelector<HTMLElement>('[data-k="pato"]') ?? null
+  /** O "Quém!" do pato, num balãozinho em cima dele. */
+  const falaPato = (t: string) => {
+    const f = patoEl()?.querySelector<HTMLElement>('.ka-pato-fala')
+    if (!f) return
+    f.textContent = t
+    f.classList.remove('mostra')
+    void f.offsetWidth
+    f.classList.add('mostra')
+  }
+
+  /** Encheram demais o saco: ele saca um apito e chama o pato, que rouba o cursor por uns segundos. */
+  const chamarPato = () => {
+    const s = m.current
+    limpar()
+    s.cena = true
+    s.patoEm = performance.now()
+    s.cliques = []
+    s.deCostasAte = 0
+    s.giroAte = 0
+    s.alvoYaw = 0
+    s.pato = { etapa: 'apito', t: 0, x: 0, y: 0, lado: 1, dir: 1, pegouEm: 0, passo: 0, pegada: 0, pe: 1 }
+    mostrar('piscadela', 700)
+    falar(tx('Ah, é? Então toma.'), 1300)
+    setPose('apito', 1500)
+    poeAderecos('apito', true)
+    depois(700, () => { mostrar('esforco', 800); falar(tx('PRIIIII!'), 1100); efeito('ondas', 900); tranco(0.25, 0) })
+    acordarMotor()
+  }
+
+  const quadroPato = (dt: number) => {
+    const s = m.current, p = s.pato
+    if (!p) return
+    p.t += dt
+    const iw = document.documentElement.clientWidth, ih = innerHeight
+    const alvo = s.ponteiro
+    /** Anda até um ponto da tela; devolve quanto falta. O bico dele é o ponto (0,0). */
+    const andar = (vel: number, ax: number, ay: number) => {
+      const dx = ax - p.x, dy = ay - p.y, L = Math.hypot(dx, dy) || 1
+      const passo = Math.min(L, vel * dt)
+      p.x += (dx / L) * passo
+      p.y += (dy / L) * passo
+      if (Math.abs(dx) > 2) p.dir = Math.sign(dx)
+      // a cada passo, uma pegadinha no chão (pé esquerdo, pé direito)
+      p.passo += passo
+      if (p.passo > 22) { p.passo = 0; pegada(p.x - p.dir * 34, p.y + 40 + p.pe * 3, Math.atan2(dy, dx)); p.pe = -p.pe }
+      return L
+    }
+    if (p.etapa === 'apito') {
+      if (p.t > 1.5) {
+        poeAderecos('apito', false)
+        // entra pelo lado da tela mais perto do cursor
+        p.lado = alvo.x < iw / 2 ? -1 : 1
+        p.x = p.lado < 0 ? -70 : iw + 70
+        p.y = limite(alvo.y, 40, ih - 50)
+        p.dir = -p.lado
+        p.etapa = 'vem'
+        p.t = 0
+        poeMundo('pato', true)
+        sempre(60, () => falaPato(tx('Quém!')))
+        mostrar('piscadela', 2500)
+      }
+      return
+    }
+    if (p.etapa === 'vem') {
+      // persegue o cursor (se a pessoa foge, ele acelera)
+      const L = andar(p.t > 3 ? 950 : 560, alvo.x, alvo.y)
+      if (L < 14 || p.t > 9) pegarCursor()
+    } else if (p.etapa === 'leva') {
+      if (andar(760, p.lado < 0 ? -110 : iw + 110, p.y) < 4) { p.etapa = 'fora'; p.t = 0 }
+    } else if (p.etapa === 'fora') {
+      if (performance.now() - p.pegouEm > PATO_SEGURA) voltarPato()
+    } else if (p.etapa === 'volta') {
+      // traz a seta até onde o mouse de verdade está
+      if (andar(700, alvo.x, alvo.y) < 6) devolverCursor()
+    } else if (p.etapa === 'vai') {
+      if (andar(620, p.lado < 0 ? -110 : iw + 110, p.y) < 4) { s.pato = null; s.cena = false; poeMundo('pato', false) }
+    }
+    const el = patoEl()
+    if (el) {
+      el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`
+      el.style.setProperty('--vira', String(p.dir))
+    }
+  }
+
+  /** Deixa uma pegada (as pegadas são reaproveitadas em rodízio e somem sozinhas). */
+  const pegada = (x: number, y: number, ang: number) => {
+    const p = m.current.pato
+    const el = mundoEl.current?.querySelectorAll<HTMLElement>('.ka-pegada')[p ? p.pegada++ % PEGADAS : 0]
+    if (!el) return
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(ang * 180) / Math.PI + 90}deg)`
+    el.classList.remove('marca')
+    void el.offsetWidth
+    el.classList.add('marca')
+  }
+
+  /** O pato pega a seta com o bico: o cursor de verdade some e os cliques param. */
+  const pegarCursor = () => {
+    const s = m.current, p = s.pato
+    if (!p) return
+    p.etapa = 'leva'
+    p.t = 0
+    p.pegouEm = performance.now()
+    // foge pelo lado mais perto
+    p.lado = p.x < document.documentElement.clientWidth / 2 ? -1 : 1
+    document.documentElement.classList.add('ka-sem-ponteiro')
+    setBloqueio(true)
+    patoEl()?.classList.add('com-seta')
+    falaPato(tx('Quém!'))
+    mostrar('cocegas', 1700)
+    falar(tx('Bem feito!'), 1400)
+    depois(1700, () => { mostrar('piscadela', 1800); falar(tx('Quem mandou me encher o saco?'), 1800) })
+    depois(3600, () => { falar(tx('Agora eu cuido de você.'), 1500); setPose('cruzados', 1800); mostrar('piscadela', 1800) })
+  }
+
+  /** Acabou o tempo (ou Esc): o pato volta com a seta. */
+  const voltarPato = () => {
+    const s = m.current, p = s.pato
+    if (!p || p.etapa === 'volta' || p.etapa === 'vai') return
+    p.etapa = 'volta'
+    p.t = 0
+    if (p.x > -100 && p.x < document.documentElement.clientWidth + 100) return
+    falaPato(tx('Quém!'))
+  }
+
+  /** O pato solta a seta onde o mouse está: o cursor de verdade aparece ali mesmo, e o pato vai embora. */
+  const devolverCursor = () => {
+    const s = m.current, p = s.pato
+    if (!p) return
+    p.etapa = 'vai'
+    p.lado = p.x < document.documentElement.clientWidth / 2 ? -1 : 1
+    document.documentElement.classList.remove('ka-sem-ponteiro')
+    setBloqueio(false)
+    patoEl()?.classList.remove('com-seta')
+    falaPato(tx('Quém!'))
+    mudar('raiva', -0.6)
+    mostrar('emburrado', 1600)
+    falar(tx('Toma de volta. E se comporta!'), 1800)
   }
 
   /** Cutucado demais: vira de costas, de braços cruzados, e não fala mais com você (até um carinho ou o tempo). */
@@ -1529,7 +1688,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
   /** O mouse passando por cima dele, de um lado para o outro, é carinho. */
   const passouPorCima = (e: PEvent) => {
     const s = m.current, c = s.carinho
-    if (e.pointerType !== 'mouse' || e.buttons || s.fase !== 'casa') return
+    if (e.pointerType !== 'mouse' || e.buttons || s.fase !== 'casa' || s.pato) return
     const agora = performance.now()
     if (agora - c.ultimo > 450) { c.dist = 0; c.rev = 0; c.t0 = agora; c.dirX = 0; c.x = e.clientX; c.y = e.clientY }
     const dx = e.clientX - c.x, dy = e.clientY - c.y
@@ -1590,7 +1749,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
 
   const apertou = (e: PEvent, foraDeCasa: boolean) => {
     const s = m.current
-    if (e.button !== 0 || travado) return
+    if (e.button !== 0 || travado || s.pato) return
     e.preventDefault()
     s.tipo = e.pointerType
     s.idPonteiro = e.pointerId
@@ -1630,7 +1789,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
       if (s.dormindo && !s.carinho.ativo) acordar()
       if (!s.segurando) {
         s.ponteiro = { x: e.clientX, y: e.clientY }
-        if (s.fase === 'casa' && e.pointerType === 'mouse') reparar(e)
+        if (s.fase === 'casa' && e.pointerType === 'mouse' && !s.pato) reparar(e)
         return
       }
       if (e.pointerId !== s.idPonteiro) return
@@ -1675,6 +1834,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     const tecla = (e: KeyboardEvent) => {
       m.current.ultimaAtividade = Date.now()
       if (m.current.dormindo) acordar()
+      if (e.key === 'Escape' && m.current.pato) voltarPato()
       if (e.key === 'Escape' && m.current.fase === 'preso') { m.current.segurando = false; document.documentElement.classList.remove('ka-arrastando'); soltar() }
     }
     /** Rolar rápido: em casa, ele se segura nas bordas do lugar ("Calma!"). */
@@ -1815,13 +1975,13 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
     cancelAnimationFrame(s.raf)
     s.timers.forEach((x) => window.clearTimeout(x))
     s.fixos.forEach((x) => window.clearTimeout(x))
-    document.documentElement.classList.remove('ka-segurando', 'ka-arrastando')
+    document.documentElement.classList.remove('ka-segurando', 'ka-arrastando', 'ka-sem-ponteiro')
   }, [])
 
   const fora = fase !== 'casa' && fase !== 'puxando'
   const corpo = (refs: CorpoRefs, raioDoCorpo: number, soltoAgora: boolean) => (
     <Corpo refs={refs} raio={raioDoCorpo} humor={humor} careta={cara} anima={soltoAgora || fase === 'casa' ? anima : ''} efeitos={efeitos}
-      marcas={marcas} aderecos={soltoAgora ? aderecos : []} fala={fala} solto={soltoAgora} rotulo={soltoAgora ? undefined : rotulo}
+      marcas={marcas} aderecos={aderecos} fala={fala} solto={soltoAgora} rotulo={soltoAgora ? undefined : rotulo}
       aoApertar={(e) => apertou(e, soltoAgora)} aoMexer={passouPorCima} aoPular={pular}
       aoEntrar={() => { const s = m.current; s.sobre = true; s.sobreDesde = performance.now(); acordarMotor() }}
       aoSair={() => { m.current.sobre = false }} />
@@ -1838,6 +1998,31 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
           {mundo.includes('portalA') && <i data-k="portalA" className="ka-portal azul" />}
           {mundo.includes('portalB') && <i data-k="portalB" className="ka-portal laranja" />}
           {mundo.includes('tiro') && <i data-k="tiro" className="ka-tiro" />}
+          {mundo.includes('pato') && Array.from({ length: PEGADAS }, (_, i) => <i key={`pe${i}`} className="ka-pegada" />)}
+          {mundo.includes('pato') && (
+            <span data-k="pato" className="ka-pato">
+              <svg className="ka-pato-corpo" viewBox="-70 -22 76 68" width="76" height="68">
+                <defs>
+                  <radialGradient id="ka-pato-pena" cx="0.4" cy="0.3" r="0.8">
+                    <stop offset="0" stopColor="#c9ffe6" /><stop offset="0.45" stopColor="#5ff0b4" /><stop offset="1" stopColor="#12b57f" />
+                  </radialGradient>
+                </defs>
+                <g className="ka-pato-pernas">
+                  <path className="ka-pato-perna" d="M-40 28 L-42 40 L-48 41" /><path className="ka-pato-perna dois" d="M-31 28 L-29 40 L-35 41" />
+                </g>
+                <path d="M-56 12 L-67 2 L-58 20Z" fill="#12b57f" />
+                <ellipse cx="-36" cy="16" rx="23" ry="15" fill="url(#ka-pato-pena)" />
+                <ellipse className="ka-pato-asa" cx="-39" cy="15" rx="12" ry="7" fill="#22c98e" />
+                <path d="M-22 6 Q-24 -2 -18 -8" stroke="url(#ka-pato-pena)" strokeWidth="11" strokeLinecap="round" fill="none" />
+                <circle cx="-15" cy="-6" r="11" fill="url(#ka-pato-pena)" />
+                <path d="M-9 -8 Q-2 -6 0 0 Q-4 3 -10 0Z" fill="#ff9a3d" stroke="#e07a1f" strokeWidth="1" />
+                <circle cx="-14" cy="-9" r="2.4" fill="#0d1652" /><circle cx="-13.3" cy="-9.8" r=".8" fill="#fff" />
+                <ellipse cx="-17" cy="-3" rx="2.6" ry="1.6" fill="#ff7aa8" opacity=".6" />
+              </svg>
+              <svg className="ka-pato-seta" viewBox="-1 -1 16 22"><path d="M0 0 L0 17 L4.4 12.8 L7.4 19.6 L10.2 18.4 L7.3 11.8 L13 11.8 Z" /></svg>
+              <span className="ka-pato-fala" />
+            </span>
+          )}
           {mundo.includes('heli') && (
             <span data-k="heli" className="ka-heli">
               <i data-k="corda" className="ka-corda" />
@@ -1853,6 +2038,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
             </span>
           )}
         </div>, document.body)}
+      {bloqueio && createPortal(<div className="ka-bloqueio" aria-hidden="true" />, document.body)}
       {mira && createPortal(
         <div ref={miraEl} className={`ka-mira ${mira}`} aria-hidden="true">
           <svg className="ka-anel" viewBox="-26 -26 52 52"><circle r="22" className="ka-anel-fundo" /><circle ref={anel} r="22" className="ka-anel-forca" /></svg>
@@ -1927,6 +2113,7 @@ function Corpo({ refs, raio, humor, careta, anima, efeitos, marcas, aderecos, fa
           </span>
           {umBraco('dir')}
           {aderecos.includes('arma') && <span className="ka-arma" aria-hidden="true"><i /></span>}
+          {aderecos.includes('apito') && <span className="ka-apito" aria-hidden="true"><i /></span>}
           {aderecos.includes('balao') && <span className="ka-balao" aria-hidden="true"><i /><b /></span>}
           {aderecos.includes('foguete') && <span className="ka-foguete" aria-hidden="true"><b /><i /></span>}
           {Array.from({ length: marcas.galos }, (_, i) => <span key={`g${i}`} className="ka-galo" data-i={i} aria-hidden="true" />)}
@@ -1940,6 +2127,7 @@ function Corpo({ refs, raio, humor, careta, anima, efeitos, marcas, aderecos, fa
         {tem('poeira') && <span className="ka-poeira"><i /><i /><i /><i /><i /></span>}
         {tem('pow') && <span className="ka-pow"><i /><i /><i /><i /><i /><i /></span>}
         {tem('coracoes') && <span className="ka-coracoes"><i /><i /><i /></span>}
+        {tem('ondas') && <span className="ka-ondas"><i /><i /><i /></span>}
       </span>
       {/* em casa, o balão fica por cima da barra do topo (que cobriria o que sai acima dele) */}
       {fala && (solto ? <span key={fala.k} className="ka-fala" role="status">{fala.t}</span> : <FalaPorCima key={fala.k} ancora={raiz} texto={fala.t} />)}
