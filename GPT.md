@@ -2962,8 +2962,10 @@ A7:07:94:…:5D:9D, `efeito-kairo` dentro do pacote. Entregue ao dono; falta env
 `supabase/migracao-47-versao-por-linha.sql` (`versao`/`alterado_em` por linha, gatilho e `historico_de_linhas` com 18 meses).
 PR #319 (proposta de motor em `src/lib/motor/`) foi fechado sem merge: o que ele pedia já virou `src/cairo/`.
 
-**Estado.** Nenhuma das duas foi aplicada no Supabase e nenhuma foi testada num banco (sem acesso aqui). Antes de rodar a 47:
-testar o tempo de uma importação grande de extrato. **Pendências:** formulários e contrato para usar as colunas da 52;
+**Estado.** Aplicadas no Supabase (projeto `controle-financeiro`) em 09/12/2026: a 52 pelo MCP; a 47 pelo dono, no SQL Editor
+(o MCP não conseguiu a confirmação). Conferido depois: 13 gatilhos `cairo_versionar`, coluna `versao` nas 13 tabelas, 8.132
+lançamentos em versão 1. Teste desfeito (rollback): mudar só `descricao` não sobe a versão; mudar `valor` sobe e grava 1 linha
+no histórico; 2.000 linhas atualizadas em 419 ms. Nenhuma linha de teste ficou no banco. **Pendências:** formulários e contrato para usar as colunas da 52;
 48 (eventos da pessoa) e 49 (registro de decisões, com texto legal atualizado) ainda por escrever.
 ### 09/12/2026 — Claude — Dois testes que falhavam por tempo e data: `testar-movel` a 320 px e `testar-cairo`
 
