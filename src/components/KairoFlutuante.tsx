@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Analise } from '../lib/analise'
 import type { Conselho } from '../lib/conselheiro'
 import { falasDaTela, falasDoKairo, humorDe, humorDoTom, type FalaDoKairo } from '../lib/kairo'
@@ -55,6 +55,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
   const [sobre, setSobre] = useState(false)
   const painel = useRef<HTMLDivElement>(null)
   const doca = useRef<HTMLButtonElement>(null)
+  const balaoVoador = useRef<HTMLButtonElement>(null)
 
   // ---------- o passeio: voa até a tela, lê, fala e volta ----------
   const [fase, setFase] = useState<Fase>('parado')
@@ -120,6 +121,21 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
     t = window.setTimeout(tentar, 900)
     return () => window.clearTimeout(t)
   }, [pagina, aberto]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // o balão fica centrado no Kairo; perto da borda, desliza para dentro da tela. Mede onde o Kairo está de verdade agora
+  // (se o voo ainda não acabou, refaz quando acabar), então não depende de quanto o app demorou para carregar
+  useLayoutEffect(() => {
+    const el = balaoVoador.current, voador = el?.parentElement
+    if (!el || !voador) return
+    const ajustar = () => {
+      const margem = 8, w = el.offsetWidth, x = voador.getBoundingClientRect().left, esq = x - w / 2
+      const dx = Math.max(margem - esq, 0) - Math.max(esq + w - (document.documentElement.clientWidth - margem), 0)
+      el.style.setProperty('--dx', `${dx}px`)
+    }
+    ajustar()
+    voador.addEventListener('transitionend', ajustar)
+    return () => voador.removeEventListener('transitionend', ajustar)
+  }, [fala, fase])
 
   // trocar de tela, rolar ou tocar fora no meio do passeio: ele volta para o canto
   useEffect(() => () => limpar(), [])
@@ -228,7 +244,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
             {fase === 'pousado' && <span className="kairo-onda" aria-hidden="true" />}
           </button>
           {fala && fase === 'pousado' && (
-            <button className={`kairo-voador-fala ${fala.tom}`} onClick={fala.f ? abrir : voltar} role="status" aria-live="polite">
+            <button ref={balaoVoador} className={`kairo-voador-fala ${fala.tom}`} onClick={fala.f ? abrir : voltar} role="status" aria-live="polite">
               <b>{fala.titulo}</b>
               {fala.sub && <span>{fala.sub}</span>}
             </button>
