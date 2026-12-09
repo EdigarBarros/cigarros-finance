@@ -28,7 +28,10 @@ contrato (as personas de `scripts/cairo/personas.ts` passam por `lerCairo`).
 
 ## Migrações
 
-- Última migração no repositório: **46** (`migracao-46-prazo-das-sessoes.sql`).
+- Migrações 50 e 51 já existem (limite conferido, revisão). **52** (declarações do planejador, pedidos 1–3) e **47**
+  (versão por linha) estão escritas e **ainda não aplicadas** (o dono roda no Supabase depois do PR revisado). 48 e 49 seguem
+  reservadas. Plano completo: `docs/cairo/plano-migracoes-47-49.md`.
+- (Texto antigo) Última migração no repositório era a **46**.
 - Esta etapa do Cairo **não criou migração**: tudo funciona com o banco atual.
 - Próximas, reservadas para o Cairo (números em ordem de pedido; quem precisar pede aqui):
   - 47: versão por linha (`versao`, `alterado_em`) e histórico enxuto nas tabelas que o motor lê (para reproduzir decisões
