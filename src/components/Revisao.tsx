@@ -8,6 +8,9 @@
 import { useState } from 'react'
 import { FormBaixa } from './FormBaixa'
 import { Icone } from './Icone'
+import { Kairo } from './Kairo'
+import type { Humor } from '../lib/kairo'
+import type { Reanalise } from '../lib/analise'
 import { Modal } from './ui'
 import { fmtDataCurta, fmtMesAno, fmtValor, MESES_NOME, noMeioDaFrase } from '../lib/format'
 import type { SituacaoConta } from '../lib/contasFixas'
@@ -140,6 +143,8 @@ export interface Efeito {
   itens: ItemDoEfeito[]
   /** Qual abertura do formulário (os salvos com "Salvar e lançar outro" somam no mesmo efeito). */
   sessao: number
+  /** A hora da reanálise do Kairo que já existia ao abrir o formulário: uma mais nova aparece neste cartão. */
+  desde: number
 }
 
 function tituloDoEfeito(itens: ItemDoEfeito[]) {
@@ -155,8 +160,10 @@ function tituloDoEfeito(itens: ItemDoEfeito[]) {
 }
 
 /** Depois de salvar: o que mudou no mês aberto (previsão do fim do mês, antes e depois, e o que sai até a próxima entrada). */
-export function EfeitoDaAtualizacao({ c, efeito, agora, ateEntrada, aoFechar }: {
+export function EfeitoDaAtualizacao({ c, efeito, agora, ateEntrada, aoFechar, kairo }: {
   c: Ctx; efeito: Efeito; agora: FotoDoMes; ateEntrada: AteAEntrada | null; aoFechar: () => void
+  /** O que o Kairo achou da mudança (a nota do Consultor): uma linha aqui, no lugar do aviso à parte. */
+  kairo?: { r: Reanalise; aoVer: () => void } | null
 }) {
   const itens = efeito.itens
   const doMes = itens.some((i) => i.ano === agora.ano && i.mes === agora.mes)
@@ -185,12 +192,30 @@ export function EfeitoDaAtualizacao({ c, efeito, agora, ateEntrada, aoFechar }: 
           {agora.momento !== 'passado' && <small>{tx('Previsão com o que está no app: o que não foi lançado não entra.')}</small>}
         </>
       )}
+      {kairo && <LinhaDoKairo r={kairo.r} aoVer={kairo.aoVer} />}
       <div className="efeito-acoes">
         {unico?.lanc && <button className="link" onClick={() => { const l = unico.lanc!; aoFechar(); c.editarLancamento(l) }}><Icone nome="lapis" tamanho={15} />{tx('Corrigir')}</button>}
         {fora && <button className="link" onClick={() => { c.irParaAno(fora.ano); c.irParaMes(fora.mes); aoFechar() }}>{tx('Ver {0}', fmtMesAno(fora.ano, fora.mes))}</button>}
         {vermelho && <button className="link" onClick={() => { aoFechar(); c.revisar() }}>{tx('Revisar o mês')}</button>}
       </div>
     </aside>
+  )
+}
+
+/** A nota do Kairo depois da mudança (ou, sem nota, o que mais mudou na análise), com o atalho para o Consultor. */
+function LinhaDoKairo({ r, aoVer }: { r: Reanalise; aoVer: () => void }) {
+  const delta = r.nota !== null && r.notaAntes !== null ? r.nota - r.notaAntes : 0
+  const humor: Humor = delta > 0 ? 'feliz' : delta < 0 ? 'preocupado' : 'calmo'
+  const texto = r.nota !== null
+    ? (delta !== 0 ? tx('Kairo: nota {0} ({1})', r.nota, delta > 0 ? `+${delta}` : String(delta)) : tx('Kairo: nota {0}, sem mudança', r.nota))
+    : r.mudancas[0] ? tx('Kairo: {0}', r.mudancas[0].texto) : null
+  if (!texto) return null
+  return (
+    <p className="efeito-kairo">
+      <span aria-hidden="true"><Kairo humor={humor} tamanho={22} /></span>
+      <span className={delta > 0 ? 'bom' : delta < 0 ? 'ruim' : ''}>{texto}</span>
+      <button className="link" onClick={aoVer}>{tx('Ver análise')}</button>
+    </p>
   )
 }
 

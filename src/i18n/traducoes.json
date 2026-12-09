@@ -20994,5 +20994,17 @@
   "Só o valor é obrigatório. O resto você completa agora ou depois.": {
     "en": "Only the amount is required. You can fill in the rest now or later.",
     "es": "Solo el valor es obligatorio. El resto lo completas ahora o después."
+  },
+  "Kairo: nota {0} ({1})": {
+    "en": "Kairo: score {0} ({1})",
+    "es": "Kairo: nota {0} ({1})"
+  },
+  "Kairo: nota {0}, sem mudança": {
+    "en": "Kairo: score {0}, no change",
+    "es": "Kairo: nota {0}, sin cambios"
+  },
+  "Kairo: {0}": {
+    "en": "Kairo: {0}",
+    "es": "Kairo: {0}"
   }
 }
