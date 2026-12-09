@@ -14,6 +14,7 @@ import { moedaDaDivida, nativoDiv, type Calendario, type SituacaoDivida } from '
 import { pistaDaConferencia } from './jurosAprendido'
 import { tx } from './textos'
 import { normSaldoInicial } from './saldoCorrido'
+import { normRevisao, revisaoMaisRecente, REVISAO_INICIAL, type Revisao } from './revisao'
 
 const num = (v: unknown) => Number(v ?? 0)
 
@@ -59,6 +60,16 @@ const celularLocal = (userId: string): Celular | null => {
   try {
     const t = localStorage.getItem(chaveCelular(userId))
     return t ? normCelular(JSON.parse(t)) : null
+  } catch {
+    return null
+  }
+}
+/** A revisão rápida (migração 51): fica sempre no aparelho e, com a coluna, também no banco. */
+const chaveRevisao = (userId: string) => `opuscash-revisao-${userId}`
+const revisaoLocal = (userId: string): Revisao | null => {
+  try {
+    const t = localStorage.getItem(chaveRevisao(userId))
+    return t ? normRevisao(JSON.parse(t)) : null
   } catch {
     return null
   }
@@ -209,6 +220,9 @@ export function useDados(userId: string, ano: number) {
   const [celular, setCelular] = useState<Celular | null>(() => celularLocal(userId))
   const celularAgora = useRef(celular)
   const esperaCelular = useRef<number | undefined>(undefined)
+  /** A revisão rápida: a última, o convite e a frequência dele (migração 51; sem ela, só neste aparelho). */
+  const [revisao, setRevisao] = useState<Revisao | null>(() => revisaoLocal(userId))
+  const revisaoAgora = useRef(revisao)
   /** Lançamentos dos anos entre o ponto de partida e o ano aberto, só com o que a conta do saldo precisa. */
   const [lancsAntesDoAno, setLancsAntesDoAno] = useState<LancParaSaldo[]>([])
   // memória e gosto moram na mesma coluna (perfis.consultor): quem grava um leva o outro junto, sempre o mais recente
@@ -361,6 +375,13 @@ export function useDados(userId: string, ano: number) {
         // informado antes da migração: agora que a coluna existe, sobe a cópia do aparelho para valer nos outros
         const local = saldoInicialLocal(userId)
         if (local) void supabase.from('perfis').update({ saldo_inicial: local }).eq('user_id', userId).then(() => {}, () => {})
+      }
+      // a revisão: vale a mais recente entre a do banco e a deste aparelho; a do aparelho na frente sobe
+      if (pf.data && 'revisao' in pf.data) {
+        const doBanco = normRevisao((pf.data as { revisao?: unknown }).revisao)
+        const vale = revisaoMaisRecente(revisaoAgora.current, doBanco)
+        if (vale !== revisaoAgora.current) { revisaoAgora.current = vale; setRevisao(vale) }
+        else if (vale && vale.mudou !== doBanco?.mudou) void supabase.from('perfis').update({ revisao: vale }).eq('user_id', userId).then(() => {}, () => {})
       }
       // a arrumação do celular: vale a mais recente entre a do banco e a deste aparelho; a do aparelho na frente sobe
       if (pf.data && 'celular' in pf.data) {
@@ -819,7 +840,7 @@ export function useDados(userId: string, ano: number) {
     if (perfilSemTabela) return
     // a foto e a memória do consultor são gravadas à parte (sem a coluna, o perfil inteiro falharia; e uma cópia velha da
     // memória que veio junto no perfil apagaria a nova)
-    const { foto: _foto, consultor: _consultor, saldo_inicial: _saldo, celular: _celular, ...semFoto } = novo as Perfil & { consultor?: unknown; saldo_inicial?: unknown; celular?: unknown }
+    const { foto: _foto, consultor: _consultor, saldo_inicial: _saldo, celular: _celular, revisao: _revisao, ...semFoto } = novo as Perfil & { consultor?: unknown; saldo_inicial?: unknown; celular?: unknown; revisao?: unknown }
     const { error } = await supabase.from('perfis').upsert({ ...semFoto, user_id: userId, updated_at: new Date().toISOString() })
     if (error) return falhou(error.message)
     // Foto escolhida antes de o perfil existir (perguntas do primeiro acesso): só agora há uma linha para recebê-la.
@@ -853,6 +874,21 @@ export function useDados(userId: string, ano: number) {
     if (perfilSemTabela || !perfil) return
     const { error } = await supabase.from('perfis').update({ saldo_inicial: novo }).eq('user_id', userId)
     if (error && !faltaTabela(error) && !faltaColuna(error)) falhou(error.message)
+  }
+
+  /**
+   * Grava a revisão rápida (a última e o convite). Fica sempre no aparelho e, com a migração 51, também no banco. Sem a
+   * coluna, o erro é engolido: a cópia do aparelho já vale.
+   */
+  const salvarRevisao = (patch: Partial<Revisao>) => {
+    const nova: Revisao = { ...(revisaoAgora.current ?? REVISAO_INICIAL), ...patch, v: 1, mudou: new Date().toISOString() }
+    revisaoAgora.current = nova
+    setRevisao(nova)
+    try { localStorage.setItem(chaveRevisao(userId), JSON.stringify(nova)) } catch { /* sem armazenamento: vale até recarregar */ }
+    if (perfilSemTabela || !perfil) return
+    void supabase.from('perfis').update({ revisao: nova }).eq('user_id', userId).then(({ error }) => {
+      if (error && !faltaTabela(error) && !faltaColuna(error)) falhou(error.message)
+    }, () => {})
   }
 
   /**
@@ -1057,7 +1093,7 @@ export function useDados(userId: string, ano: number) {
     metas, movimentosMeta, metasSemTabela, addMeta, updMeta, delMeta, addMovimentoMeta, delMovimentoMeta,
     categorias, categoriasAntigas, addCategoria, updCategoria, delCategoria,
     perfil, perfilSemTabela, salvarPerfil, foto, salvarFoto, memoria, salvarMemoria, gosto, salvarGosto, planejamento, salvarPlanejamento,
-    saldoInicial, salvarSaldoInicial, celular, salvarCelular, lancsAntesDoAno,
+    saldoInicial, salvarSaldoInicial, celular, salvarCelular, revisao: revisao ?? REVISAO_INICIAL, salvarRevisao, lancsAntesDoAno,
     bancos, addBanco, updBanco, delBanco,
     dividasSemExtras,
     dividasSemMoeda,

@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { EntenderMes } from '../../components/EntenderMes'
 import { FormBaixa } from '../../components/FormBaixa'
+import { FaixaDaRevisao } from '../../components/Revisao'
 import { FormDivida } from '../../components/Formularios'
 import { Modal } from '../../components/ui'
 import { Icone } from '../../components/Icone'
@@ -49,6 +50,7 @@ export function InicioMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom) =>
     <div className="pagina inicio-movel">
       <HeroDeslizante paginas={paginas} aoMudar={(p) => aoMudarTom(p.tom)} />
       <BotoesDeAcao acoes={acoes} refAcoes={refAcoes} />
+      <FaixaDaRevisao c={c} />
       <CarrosselDeDicas dicas={dicas} />
 
       {c.contaNova && (

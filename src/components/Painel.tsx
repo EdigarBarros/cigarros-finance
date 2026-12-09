@@ -25,6 +25,9 @@ import { useCambio } from '../lib/moedas'
 import { inferirPerfil, PERFIL_PADRAO, visao } from '../lib/perfil'
 import type { Lancamento, Modulo, Perfil, SaldoInicial, Tipo } from '../lib/types'
 import { useMobile } from '../lib/useMobile'
+import { estadoDaRevisao, ultimoRegistro, type FotoDoMes } from '../lib/revisao'
+import { useFotoDoMes } from '../lib/useFotoDoMes'
+import type { Efeito, ItemDoEfeito } from './Revisao'
 import { useRecolherAoRolar } from '../lib/botaoMais'
 import { useBarraLateral } from '../lib/useBarraLateral'
 import { LenteDe } from '../lib/useLente'
@@ -128,7 +131,10 @@ const janelas = {
   Categorias: () => import('./Categorias'),
   VinculoConta: () => import('./VinculoConta'),
   Suporte: () => import('./Suporte'),
+  Revisao: () => import('./Revisao'),
 }
+const RevisaoRapida = lazy(() => janelas.Revisao().then((m) => ({ default: m.RevisaoRapida })))
+const EfeitoDaAtualizacao = lazy(() => janelas.Revisao().then((m) => ({ default: m.EfeitoDaAtualizacao })))
 const FormLancamento = lazy(() => janelas.Formularios().then((m) => ({ default: m.FormLancamento })))
 const Configuracoes = lazy(() => janelas.Configuracoes().then((m) => ({ default: m.Configuracoes })))
 const ExcluirContaModal = lazy(() => janelas.Configuracoes().then((m) => ({ default: m.ExcluirContaModal })))
@@ -203,6 +209,19 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
   useEffect(() => lembrarMes(ano, mes), [ano, mes])
   const [avisoFatura, setAvisoFatura] = useState<{ compraId: string; cartaoId: string; cartao: string; fechamento: number; depoisDoFechamento: boolean; ano: number; mes: number; anoCompra: number } | null>(null)
   const [form, setForm] = useState<{ inicial?: Lancamento; tipo?: Tipo; preset?: Partial<Lancamento>; cartaoId?: string } | null>(null)
+  // A revisão rápida (components/Revisao.tsx) e o que mudou no mês depois de lançar, corrigir ou excluir.
+  const [revisando, setRevisando] = useState(false)
+  const [efeito, setEfeito] = useState<Efeito | null>(null)
+  /** Cada abertura do formulário: o que for salvo com "Salvar e lançar outro" soma no mesmo efeito. */
+  const sessaoDoForm = useRef(0)
+  /** Abre o formulário de lançamento: começa um efeito novo (o de antes some). */
+  const abrirForm = (f: NonNullable<typeof form>) => {
+    sessaoDoForm.current += 1
+    setEfeito(null)
+    setForm(f)
+  }
+  const anotarEfeito = (antes: FotoDoMes, item: ItemDoEfeito) =>
+    setEfeito((e) => (e && e.sessao === sessaoDoForm.current ? { ...e, itens: [...e.itens, item] } : { antes, itens: [item], sessao: sessaoDoForm.current }))
   const [menu, setMenu] = useState(false)
   const [mais, setMais] = useState(false)
   const [bancoAberto, setBancoAberto] = useState<string | null>(null)
@@ -692,7 +711,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     // com juros de atraso estimados, o atrasado já vem com os juros
     const sugerido = valor ?? (sugeridoParaPagar(s, calendarioDe(s, diaRef)) || undefined)
     const recebe = meDevem(s.divida)
-    setForm({
+    abrirForm({
       preset: {
         tipo: recebe ? 'entrada' : 'saida', divida_id: s.divida.id,
         ...(recebe ? {} : { categoria_id: d.categorias.find((c) => c.papel === 'divida')?.id ?? null }),
@@ -875,6 +894,12 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     </>
   ) : undefined
 
+  // quando foi a última revisão e o último lançamento gravado (lib/revisao.ts)
+  const estadoRevisao = useMemo(
+    () => estadoDaRevisao({ revisao: d.revisao, ultimo: ultimoRegistro([...d.lancs, ...d.lancsRecentes]), temDados, hoje }),
+    [d.revisao, d.lancs, d.lancsRecentes, temDados, hoje],
+  )
+
   const ctx: Ctx = {
     kpisExtras,
     blocos: {
@@ -883,6 +908,13 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     },
     busca, setBusca,
     saldoCorrido,
+    revisao: { dados: d.revisao, estado: estadoRevisao },
+    revisar: () => {
+      // a revisão é sempre do mês de hoje
+      setAno(hoje.getFullYear()); setMes(hoje.getMonth() + 1)
+      setEfeito(null); setRevisando(true)
+    },
+    mudarRevisao: d.salvarRevisao,
     ano, mes, d, cartoes, faturas, lancsMes, lancsAno: lancsContados, lancsComparar, lancsMesComGuardados, lancsAnoComGuardados: lancsComGuardados, situacao, aReceber, emEspera, diaRef, mesEf, porMes, previsto, diaADia, mobile,
     celular: d.celular, salvarCelular: d.salvarCelular,
     perfil, v, taxas, sugestao,
@@ -912,9 +944,9 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     irPara,
     irParaMes: setMes,
     irParaAno: setAno,
-    novoLancamento: (tipo) => setForm({ tipo }),
-    editarLancamento: (l) => setForm({ inicial: l }),
-    novaCompraNoCartao: (cartaoId) => setForm({ tipo: 'saida', cartaoId }),
+    novoLancamento: (tipo) => abrirForm({ tipo }),
+    editarLancamento: (l) => abrirForm({ inicial: l }),
+    novaCompraNoCartao: (cartaoId) => abrirForm({ tipo: 'saida', cartaoId }),
     pagarDivida,
     contas, situacoesContas, pagarConta, desfazerBaixa,
     memoriaContas,
@@ -934,6 +966,8 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
 
   // a lista de contas deste aparelho (lib/contas.ts) mostra o nome e a foto como aqui
   const contasDoAparelho = useContasSalvas()
+  // a foto do mês aberto: o antes e o depois de cada lançamento (o efeito que aparece ao fechar o formulário)
+  const { foto: fotoAgora, ateEntrada } = useFotoDoMes(ctx, hoje)
   useEffect(() => { atualizarConta(userId, { nome: perfil.nome.trim() || undefined, foto: d.foto }) }, [userId, perfil.nome, d.foto, contasDoAparelho])
 
   // Primeiro acesso: as perguntas montam o painel antes de qualquer coisa.
@@ -999,7 +1033,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     dispensar: () => dispensarConselho(c.id),
   }))
   const dicasGenericas: Dica[] = [
-    { id: 'lancar', icone: 'mais', botao: tx('Lançar agora'), acao: () => setForm({}), titulo: tx('Lançou o que gastou hoje?') },
+    { id: 'lancar', icone: 'mais', botao: tx('Lançar agora'), acao: () => abrirForm({}), titulo: tx('Lançou o que gastou hoje?') },
     ...(d.lancs.length < 40 ? [{ id: 'importar', icone: 'relatorio', botao: tx('Importar extrato'), acao: () => setExtrato(true), titulo: tx('Tem um extrato ou planilha? Traga tudo de uma vez.') }] : []),
     ...(v.dividas && faltaDividas > 0 ? [{
       id: 'dividas', icone: 'divida', botao: tx('Ver dívidas'), acao: () => irPara('dividas'), titulo: tx('Faltam {0} nas dívidas.', fmtValor(faltaDividas)),
@@ -1118,6 +1152,14 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     <input ref={arquivo} type="file" accept=".xlsx,.xlsm,.xls" hidden onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} />
 
     <Suspense fallback={null}>
+    {revisando && (
+      <RevisaoRapida c={ctx}
+        aoConcluir={(r) => d.salvarRevisao({ em: new Date().toISOString(), confirmouTudo: r.confirmouTudo, recomeco: r.recomeco, adiadoAte: null })}
+        aoFechar={() => { setRevisando(false); setEfeito(null) }} />
+    )}
+    {efeito && !form && !revisando && (
+      <EfeitoDaAtualizacao c={ctx} efeito={efeito} agora={fotoAgora} ateEntrada={ateEntrada} aoFechar={() => setEfeito(null)} />
+    )}
     {pagandoFatura && (() => {
       const alvo = faturasParaPagar.find((x) => x.chave === pagandoFatura.chave)
       return alvo ? <FormPagarFatura c={ctx} alvo={{ cartao: alvo.cartao, f: alvo.f }} inicial={pagandoFatura.inicial}
@@ -1154,22 +1196,36 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
         aoNovoBanco={d.addBanco}
         // `sem`: o lançamento aberto, com o que ele já fez nos saldos desfeito (para a prévia do antes e depois ao editar)
         saldoDoMes={(a, m, sem) => mesEfetivo(sem ? ajustarMeses(d.meses, sem, undefined).meses : d.meses, a, m).caixa}
-        aoSalvar={(l, id, adiantada) => emFila(async () => {
-          const salvo = await salvarLancamento(l, id)
-          if (salvo && adiantada) marcarAdiantada(adiantada.contaId, adiantada.mes, salvo)
-        })}
+        aoSalvar={(l, id, adiantada) => {
+          const antes = fotoAgora
+          emFila(async () => {
+            const salvo = await salvarLancamento(l, id)
+            if (salvo && adiantada) marcarAdiantada(adiantada.contaId, adiantada.mes, salvo)
+            if (salvo) anotarEfeito(antes, { acao: id ? 'editado' : 'novo', tipo: salvo.tipo, descricao: salvo.descricao, valor: salvo.valor, ano: salvo.ano, mes: salvo.mes, lanc: salvo })
+          })
+        }}
         aoExcluir={(id) => {
           // a parcela de cartão apagada também sai dos totais dos outros anos, que só são lidos de novo ao recarregar
           const apagado = d.lancs.find((x) => x.id === id)
+          const antes = fotoAgora
           emFila(async () => {
             const apagou = await d.delLanc(id)
             if (apagou && apagado) await ajustarSaldos(apagado, undefined)
             if (!apagado || apagado.cartao_id) await cartoes.recarregar()
+            if (apagou && apagado) anotarEfeito(antes, { acao: 'excluido', tipo: apagado.tipo, descricao: apagado.descricao, valor: apagado.valor, ano: apagado.ano, mes: apagado.mes })
           })
         }}
         cartoes={v.cartoes && !cartoes.semTabela ? cartoes.cartoes : undefined}
         cartaoInicial={form.cartaoId}
-        aoSalvarCompra={cartoes.addCompra}
+        aoSalvarCompra={async (parcelas) => {
+          const antes = fotoAgora
+          const gravou = await cartoes.addCompra(parcelas)
+          if (gravou && parcelas.length) {
+            const total = Math.round(parcelas.reduce((t, x) => t + x.valor, 0) * 100) / 100
+            anotarEfeito(antes, { acao: 'novo', tipo: 'saida', descricao: parcelas[0].descricao, valor: total, ano: parcelas[0].ano, mes: parcelas[0].mes, parcelas: parcelas.length })
+          }
+          return gravou
+        }}
         semPagoPor={cartoes.semPagoPor}
         estorno={form.inicial && form.inicial.tipo === 'saida' && !semEstorno ? {
           partes: partesDoEstorno(form.inicial),
