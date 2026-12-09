@@ -29,6 +29,8 @@ import type { FalaNaHora } from '../lib/naHora'
 import { AvisoDoConsultor } from './AvisoDoConsultor'
 import { foiEstornado, totaisDoEstorno } from '../lib/estorno'
 import { crescimentoPorDias, diasEntre, temJurosDeAtraso } from '../lib/jurosAtraso'
+import { deSempre, type DeSempre } from '../lib/deSempre'
+import './revisao.css'
 
 type NovoLanc = Omit<Lancamento, 'id'>
 
@@ -470,6 +472,15 @@ export function FormLancamento(p: FormLancProps) {
   const catEscolhida = p.categorias.find((c) => c.id === categoriaId)
   // atalhos de data, calculados ao abrir
   const [[hoje, ontem]] = useState(() => { const d = new Date(); const h = hojeLocal(d); d.setDate(d.getDate() - 1); return [h, hojeLocal(d)] })
+  // "Os de sempre" (lib/deSempre.ts): o que a pessoa repete, para lançar em um toque. Só em lançamento novo e comum.
+  const comAtalhos = !p.inicial && !p.preset && !p.cartaoInicial
+  const atalhos = useMemo(() => (comAtalhos ? deSempre(p.historico, tipo, hoje) : []), [comAtalhos, p.historico, tipo, hoje])
+  const repetir = (x: DeSempre) => {
+    // a descrição traz a categoria, a forma e o banco da última vez; o valor vem só se o campo estiver vazio (e na moeda principal)
+    aoDigitarDescricao(x.descricao)
+    if (!parseNumero(valor) && moeda === principal) setValor(paraCampoMoeda(x.valor, principal))
+    setErro(null)
+  }
 
   // Palco: entrada ou saída, a categoria em destaque e o valor grande. Os campos daqui pertencem ao formulário
   // pelo atributo form (Enter no valor salva).
@@ -533,6 +544,19 @@ export function FormLancamento(p: FormLancProps) {
       aoFechar={p.aoFechar} tamanho="tela" cor={cor} palco={palco}>
       <form id={idForm} className="form" onSubmit={(e) => { e.preventDefault(); void salvar(false) }}>
         {p.estorno && p.inicial && <EstornoNoForm estorno={p.estorno} moeda={principal} aoFechar={p.aoFechar} />}
+        {atalhos.length > 0 && !descricao.trim() && (
+          <div className="lf-sempre">
+            <span className="lf-sempre-rotulo">{tx('Os de sempre: toque para repetir')}</span>
+            <div className="chips">
+              {atalhos.map((x) => (
+                <button key={x.descricao} type="button" className="chip" onClick={() => repetir(x)}
+                  title={x.varia ? tx('Valor da última vez: {0}', fmtValor(x.valor)) : undefined}>
+                  {x.descricao} <small>{fmtValor(x.valor)}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <label className="campo-ic">
           <Icone nome="lapis" tamanho={18} />
           <CampoSugestoes
@@ -543,6 +567,7 @@ export function FormLancamento(p: FormLancProps) {
             rotulo={tx('Descrição')}
           />
         </label>
+        {comAtalhos && <p className="lf-minimo">{tx('Só o valor é obrigatório. O resto você completa agora ou depois.')}</p>}
         {tipo === 'entrada' && !p.inicial && !p.preset?.divida_id && (p.aoEntradaFixa || p.aoAReceberParcelado) && (
           <div className="form-dica lf-recorrente" role="note">
             <Icone nome="calendario" tamanho={16} />

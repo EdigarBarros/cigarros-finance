@@ -50,6 +50,9 @@ sem `publicada_em`. Ele revisa e publica pelo painel.
   [`docs/cairo/decisao.md`](docs/cairo/decisao.md). Mexeu? Rode `node scripts/decisoes/testar.mjs` (e `avaliar` para o placar
   por consequências), `node scripts/cairo/integracao/testar.mjs` e, no app de demonstração, `testar-decisoes.cjs`.
   Desconto de quitar e de adiantar sai só do juro do contrato; o do atraso nunca entra nessa conta.
+- Revisão rápida e o efeito de cada lançamento (seção 4.26 do mesmo documento): `lib/revisao.ts` e `lib/deSempre.ts` (puros),
+  `components/Revisao.tsx`. Mexeu? Rode `node scripts/painel/testar.mjs` e, no app de demonstração, `testar-revisao.cjs`.
+  Sem Open Finance: nada ali pode adivinhar o que falta lançar nem contar pendências que o app não conhece.
 - Invest (seção 4.22 do mesmo documento): o motor fica em `src/lib/invest/` (puro) e tem testes próprios. Mexeu em conta
   de carteira, rentabilidade, importação ou saldo? Rode `node scripts/invest/testar.mjs` e, se mexeu na migração,
   `scripts/invest/isolamento.sh`.

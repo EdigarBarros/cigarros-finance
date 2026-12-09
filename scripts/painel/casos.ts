@@ -39,6 +39,9 @@ import { naHoraDaPromessa, naHoraDeParcelar, naHoraDePagarParte, naHoraDePular }
 import { lerPlano, type Quadro } from '../../src/lib/planejamento'
 import type { Analise } from '../../src/lib/analise'
 import type { ConferenciaDivida, PromessaDivida } from '../../src/lib/types'
+import { ateAProximaEntrada, estadoDaRevisao, fraseDoConvite, mudancaNoFim, normRevisao, novosDesde, REVISAO_INICIAL, revisaoMaisRecente, ultimoRegistro, type Revisao } from '../../src/lib/revisao'
+import { deSempre } from '../../src/lib/deSempre'
+import type { ItemPrevisto } from '../../src/lib/previsao'
 
 // ---------- dados de mentira ----------
 let seq = 0
@@ -75,6 +78,154 @@ const HOJE = new Date(2026, 10, 14) // 14 de novembro de 2026
 const base = { faturasPagas: [], comFaturas: true, taxas: {}, hoje: HOJE }
 
 export const CASOS: Caso[] = [
+
+  // ==================== revisão rápida (lib/revisao.ts) e os de sempre (lib/deSempre.ts) ====================
+  {
+    nome: 'revisão: nunca revisou, com lançamentos: convida; conta nova: não',
+    rodar() {
+      const hoje = new Date(2026, 11, 9, 10, 0)
+      const e = estadoDaRevisao({ revisao: REVISAO_INICIAL, ultimo: new Date(2026, 11, 8, 20, 0).toISOString(), temDados: true, hoje })
+      igual('dias', e.dias, null)
+      igual('convida', e.convidar, true)
+      igual('não é retorno (lançou ontem)', e.retorno, false)
+      igual('texto', e.revisado, 'Ainda sem revisão')
+      igual('registro', e.registro, 'último lançamento ontem')
+      igual('frase', fraseDoConvite(e).titulo, 'Revise seu mês em poucos minutos')
+      igual('conta nova não é convidada', estadoDaRevisao({ revisao: REVISAO_INICIAL, ultimo: null, temDados: false, hoje }).convidar, false)
+    },
+  },
+  {
+    nome: 'revisão: o convite respeita a frequência, o "Agora não" e o desligado',
+    rodar() {
+      const hoje = new Date(2026, 11, 9, 10, 0)
+      const r = (dias: number, mais: Partial<Revisao> = {}): Revisao => ({ ...REVISAO_INICIAL, em: new Date(2026, 11, 9 - dias, 21, 30).toISOString(), ...mais })
+      const conv = (x: Revisao) => estadoDaRevisao({ revisao: x, ultimo: null, temDados: true, hoje }).convidar
+      igual('a cada 3 dias, revisou há 2: não', conv(r(2)), false)
+      igual('a cada 3 dias, revisou há 3: sim', conv(r(3)), true)
+      igual('todo dia, revisou ontem (pelo calendário, mesmo com menos de 24 h): sim', conv(r(1, { frequencia: 'diaria' })), true)
+      igual('todo dia, revisou hoje: não', conv(r(0, { frequencia: 'diaria' })), false)
+      igual('toda semana, há 6 dias: não', conv(r(6, { frequencia: 'semanal' })), false)
+      igual('desligado: nunca', conv(r(30, { frequencia: 'nunca' })), false)
+      igual('agora não (hoje): não', conv(r(5, { adiadoAte: '2026-12-09' })), false)
+      igual('agora não (ontem): volta', conv(r(5, { adiadoAte: '2026-12-08' })), true)
+      const e = estadoDaRevisao({ revisao: r(2), ultimo: null, temDados: true, hoje })
+      igual('próximo convite', e.proxima, '2026-12-10')
+      igual('texto', e.revisado, 'Revisado há 2 dias')
+      igual('desligado: sem próximo convite', estadoDaRevisao({ revisao: r(2, { frequencia: 'nunca' }), ultimo: null, temDados: true, hoje }).proxima, null)
+    },
+  },
+  {
+    nome: 'revisão: quem volta depois de muito tempo recebe o recomeço, sem cobrança',
+    rodar() {
+      const hoje = new Date(2026, 11, 9, 10, 0)
+      const e = estadoDaRevisao({ revisao: { ...REVISAO_INICIAL, em: new Date(2026, 10, 20, 9, 0).toISOString() }, ultimo: null, temDados: true, hoje })
+      igual('19 dias', e.dias, 19)
+      igual('retorno', e.retorno, true)
+      igual('botão', fraseDoConvite(e).botao, 'Recomeçar de hoje')
+      certo('fala dos dias, sem culpa', fraseDoConvite(e).texto.startsWith('Faz 19 dias') && !/perdeu|atrasad|sequência/i.test(fraseDoConvite(e).texto))
+      const nunca = estadoDaRevisao({ revisao: REVISAO_INICIAL, ultimo: new Date(2026, 9, 1).toISOString(), temDados: true, hoje })
+      igual('nunca revisou e o último lançamento é antigo: retorno', nunca.retorno, true)
+    },
+  },
+  {
+    nome: 'revisão: sem movimentações (confirmado) × sem informações',
+    rodar() {
+      const hoje = new Date(2026, 11, 9, 10, 0)
+      const em = new Date(2026, 11, 8, 21, 0).toISOString()
+      const confirmou = estadoDaRevisao({ revisao: { ...REVISAO_INICIAL, em, confirmouTudo: true }, ultimo: null, temDados: true, hoje })
+      certo('confirmou: diz que não faltava nada', confirmou.nota?.includes('não faltava lançar nada'))
+      const naoConfirmou = estadoDaRevisao({ revisao: { ...REVISAO_INICIAL, em }, ultimo: null, temDados: true, hoje })
+      igual('sem confirmar: não afirma nada', naoConfirmou.nota, null)
+      const recomeco = estadoDaRevisao({ revisao: { ...REVISAO_INICIAL, em, recomeco: true }, ultimo: null, temDados: true, hoje })
+      certo('recomeço: diz que o antes não foi conferido', recomeco.nota?.includes('não foi conferido'))
+    },
+  },
+  {
+    nome: 'revisão: o banco e o aparelho ficam com a mais recente; lixo vira o padrão',
+    rodar() {
+      const a = { ...REVISAO_INICIAL, mudou: '2026-12-09T10:00:00.000Z', frequencia: 'diaria' as const }
+      const b = { ...REVISAO_INICIAL, mudou: '2026-12-09T11:00:00.000Z', frequencia: 'semanal' as const }
+      igual('banco mais novo', revisaoMaisRecente(a, b)?.frequencia, 'semanal')
+      igual('aparelho mais novo', revisaoMaisRecente(b, a)?.frequencia, 'semanal')
+      igual('sem banco', revisaoMaisRecente(a, null)?.frequencia, 'diaria')
+      const n = normRevisao({ em: 'ontem', frequencia: 'toda hora', adiadoAte: '9/12', confirmouTudo: 'sim' })
+      igual('normalizado', n, { ...REVISAO_INICIAL })
+      igual('nada', normRevisao(null), null)
+    },
+  },
+  {
+    nome: 'revisão: o que mudou desde a última (pelo momento em que foi gravado; compra parcelada uma vez)',
+    rodar() {
+      const l = (id: string, created_at: string, data: string, mais: Partial<Lancamento> = {}): Lancamento =>
+        ({ id, ano: +data.slice(0, 4), mes: +data.slice(5, 7), tipo: 'saida', descricao: id, valor: 10, data, created_at, ...mais })
+      const lancs = [
+        l('velho', '2026-12-01T10:00:00Z', '2026-12-01'),
+        l('novo-com-data-antiga', '2026-12-08T22:00:00Z', '2026-11-28'),
+        l('p1', '2026-12-08T23:00:00Z', '2027-01-10', { compra_id: 'k', parcela: 1, parcelas: 3 }),
+        l('p2', '2026-12-08T23:00:00Z', '2027-02-10', { compra_id: 'k', parcela: 2, parcelas: 3 }),
+      ]
+      igual('desde a revisão', novosDesde(lancs, '2026-12-05T12:00:00Z', '2026-12-09').map((x) => x.id), ['p1', 'novo-com-data-antiga'])
+      igual('sem revisão: data nos últimos 7 dias', novosDesde(lancs, null, '2026-12-09').map((x) => x.id), [])
+      igual('sem revisão, dia 3 (data nos 7 dias antes)', novosDesde(lancs, null, '2026-12-03').map((x) => x.id), ['novo-com-data-antiga', 'velho'])
+      igual('último registro', ultimoRegistro(lancs), '2026-12-08T23:00:00.000Z')
+      igual('sem created_at', ultimoRegistro([{}]), null)
+    },
+  },
+  {
+    nome: 'revisão: até a próxima entrada (o que vence antes dela, a fatura conta como uma conta)',
+    rodar() {
+      const i = (tipo: 'entrada' | 'saida', descricao: string, valor: number, data: string | null, mais: Partial<ItemPrevisto> = {}): ItemPrevisto =>
+        ({ origem: 'conta', tipo, descricao, valor, data, atrasado: false, ...mais })
+      const pend = [
+        i('saida', 'Luz', 120, '2026-12-05', { atrasado: true }),
+        i('saida', 'Internet', 100, '2026-12-12'),
+        i('saida', 'Compra 1', 50, '2026-12-15', { origem: 'fatura', cartaoId: 'nu' }),
+        i('saida', 'Compra 2', 30, '2026-12-15', { origem: 'fatura', cartaoId: 'nu' }),
+        i('entrada', 'Salário', 3000, '2026-12-20'),
+        i('saida', 'Aluguel', 1500, '2026-12-22'),
+        i('entrada', 'Freela', 400, '2026-12-03', { atrasado: true }),
+      ]
+      const a = ateAProximaEntrada(pend, '2026-12-09')
+      igual('próxima', a.proxima?.descricao, 'Salário')
+      perto('saem antes dela (com a atrasada, sem o aluguel)', a.saidas, 300)
+      igual('3 contas (fatura = 1)', a.quantas, 3)
+      perto('recebimento atrasado à parte', a.receberAtrasado, 400)
+      const sem = ateAProximaEntrada(pend.filter((x) => x.descricao !== 'Salário'), '2026-12-09')
+      igual('sem entrada no mês', sem.proxima, null)
+      perto('até o fim do mês', sem.saidas, 1800)
+    },
+  },
+  {
+    nome: 'revisão: o efeito de um lançamento compara o fim do mês antes e depois',
+    rodar() {
+      const f = (fim: number, mes = 12) => ({ ano: 2026, mes, momento: 'atual' as const, resultado: 0, fim, dias: 31 })
+      perto('120 a menos', mudancaNoFim(f(1320), f(1200)), -120)
+      igual('igual: sem mudança', mudancaNoFim(f(10), f(10)), null)
+      igual('outro mês: sem comparação', mudancaNoFim(f(10, 11), f(50)), null)
+    },
+  },
+  {
+    nome: 'os de sempre: repetidos nos últimos 120 dias, mais usados primeiro, com o último valor',
+    rodar() {
+      const l = (descricao: string, valor: number, data: string, mais: Partial<Lancamento> = {}): Lancamento =>
+        ({ id: `${descricao}${data}`, ano: +data.slice(0, 4), mes: +data.slice(5, 7), tipo: 'saida', descricao, valor, data, ...mais })
+      const h = [
+        l('Mercado', 200, '2026-11-01'), l('mercado ', 180, '2026-11-20'), l('Mercado', 150, '2026-12-05'),
+        l('Padaria', 12, '2026-12-01'), l('Padaria', 12, '2026-12-08'),
+        l('Cinema', 40, '2026-12-02'),
+        l('Notebook', 300, '2026-12-01', { compra_id: 'x', cartao_id: 'c' }), l('Notebook', 300, '2026-12-01', { compra_id: 'x', cartao_id: 'c' }),
+        l('Academia', 90, '2026-05-01'), l('Academia', 90, '2026-06-01'),
+        l('Salário', 3000, '2026-11-05', { tipo: 'entrada' }), l('Salário', 3000, '2026-12-05', { tipo: 'entrada' }),
+        l('Futuro', 1, '2026-12-20'), l('Futuro', 1, '2026-12-21'),
+      ]
+      const s = deSempre(h, 'saida', '2026-12-09')
+      igual('lista', s.map((x) => x.descricao), ['Mercado', 'Padaria'])
+      perto('último valor do mercado', s[0].valor, 150)
+      igual('mercado varia', s[0].varia, true)
+      igual('padaria não', s[1].varia, false)
+      igual('entradas', deSempre(h, 'entrada', '2026-12-09').map((x) => x.descricao), ['Salário'])
+    },
+  },
   // ==================== situação do mês ====================
   {
     nome: 'conta nova / mês sem nada: sem dados, sem elogio',
