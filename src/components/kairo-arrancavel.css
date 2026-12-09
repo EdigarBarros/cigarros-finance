@@ -262,3 +262,52 @@ html[data-movimento='reduzido'] :is(.ka-anima, .ka-buraco, .ka-fala, .ka-efeitos
 .ka-heli.saindo { animation: ka-heli-vai 1.2s ease-in forwards; }
 @keyframes ka-heli-vai { to { translate: 60vw -60vh; opacity: 0; } }
 html[data-movimento='reduzido'] :is(.ka-arma i, .ka-foguete i, .ka-portal::before, .ka-heli-rotor, .ka-heli-cauda) { animation: none !important; }
+
+/* ---------- o apito e o pato (chamado quando encheram demais o saco do Kairo) ---------- */
+.ka-apito {
+  position: absolute; z-index: 3; left: calc(50% + var(--hx, 0px)); top: calc(50% + var(--hy, 0px)); width: calc(var(--k) * .34); height: calc(var(--k) * .16);
+  translate: -20% -50%; border-radius: 30% 50% 50% 30%; pointer-events: none; background: linear-gradient(180deg, #ffe066, #f5b700); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15);
+}
+.ka-apito i { position: absolute; right: 18%; top: -45%; width: 36%; height: 70%; border-radius: 50% 50% 20% 20%; background: #f5b700; }
+.ka-apito::after { content: ''; position: absolute; left: -6px; top: 50%; width: 6px; height: 2px; background: #c98f00; }
+/* as ondas de som do apito */
+.ka-ondas i {
+  position: absolute; left: 70%; top: 45%; width: calc(var(--k) * .4); height: calc(var(--k) * .4); margin: calc(var(--k) * -.2) 0 0 0;
+  border: 3px solid transparent; border-right-color: #ffd84d; border-radius: 50%; opacity: 0; animation: ka-onda-som .7s ease-out infinite;
+}
+.ka-ondas i:nth-child(2) { animation-delay: .23s; }
+.ka-ondas i:nth-child(3) { animation-delay: .46s; }
+@keyframes ka-onda-som { from { transform: scale(.4); opacity: 1; } to { transform: translateX(calc(var(--k) * .5)) scale(1.6); opacity: 0; } }
+
+/* o pato: o bico é o ponto (0,0); vira para o lado em que anda (--vira); rebola e mexe as perninhas */
+.ka-pato { width: 0; height: 0; }
+.ka-pato-corpo {
+  position: absolute; left: -70px; top: -22px; overflow: visible; transform-origin: 70px 22px; scale: var(--vira, 1) 1;
+  filter: drop-shadow(0 4px 4px rgba(10, 40, 30, .3)); animation: ka-rebola .32s ease-in-out infinite alternate;
+}
+@keyframes ka-rebola { from { rotate: -7deg; translate: 0 0; } to { rotate: 7deg; translate: 0 -2px; } }
+.ka-pato-perna { fill: none; stroke: #ff9a3d; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 0; animation: ka-passo .32s ease-in-out infinite alternate; }
+.ka-pato-perna.dois { animation-direction: alternate-reverse; }
+@keyframes ka-passo { from { rotate: -22deg; } to { rotate: 22deg; } }
+.ka-pato-asa { transform-box: fill-box; transform-origin: 20% 50%; animation: ka-asa .32s ease-in-out infinite alternate; }
+@keyframes ka-asa { to { rotate: -12deg; } }
+/* a seta no bico (só depois de pegar) */
+.ka-pato-seta { position: absolute; left: -3px; top: -2px; width: 20px; height: 27px; overflow: visible; display: none; rotate: -14deg; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.ka-pato-seta path { fill: #fff; stroke: #0b0f1e; stroke-width: 1.3; stroke-linejoin: round; }
+.ka-pato.com-seta .ka-pato-seta { display: block; }
+.ka-pato-fala {
+  position: absolute; left: -24px; top: -52px; translate: -50% 0; padding: 4px 9px; border-radius: 10px; white-space: nowrap; opacity: 0;
+  font-size: 13px; font-weight: 900; line-height: 1.2; color: #0b1020; background: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .45);
+}
+.ka-pato-fala.mostra { animation: ka-pato-fala 1.1s ease-out both; }
+@keyframes ka-pato-fala { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* as pegadas que ele deixa (somem sozinhas) */
+/* pé de pato com membrana: três dedos para a frente (o lado de cima, girado na direção em que ele anda) e o calcanhar atrás */
+.ka-pegada { width: 14px; height: 15px; margin: -7px 0 0 -7px; scale: 1.15; opacity: 0; pointer-events: none; background: rgba(18, 181, 127, .5);
+  clip-path: path('M7 15 C6 12 3 8 1 3 Q0.5 1.4 2.2 1.8 L4.6 6 L6 0.9 Q7 -0.3 8 0.9 L9.4 6 L11.8 1.8 Q13.5 1.4 13 3 C11 8 8 12 7 15Z'); }
+.ka-pegada.marca { animation: ka-pegada 2.2s ease-out forwards; }
+@keyframes ka-pegada { 0% { opacity: .9; } 70% { opacity: .55; } 100% { opacity: 0; } }
+/* sem o cursor: o pato levou (os cliques param; o teclado continua) */
+html.ka-sem-ponteiro, html.ka-sem-ponteiro * { cursor: none !important; }
+.ka-bloqueio { position: fixed; inset: 0; z-index: 9996; cursor: none; }
+html[data-movimento='reduzido'] :is(.ka-pato-corpo, .ka-pato-perna, .ka-pato-asa, .ka-ondas i) { animation: none !important; }
