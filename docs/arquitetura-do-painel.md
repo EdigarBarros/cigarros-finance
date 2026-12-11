@@ -688,9 +688,24 @@ selo "Destaque de hoje" e o botão "Ver de perto".
 
 | Jeito | O que muda |
 | --- | --- |
-| Simples | 2 réguas, sem os outros traços; manchete e 2 cartões, com "Ver mais"; no fim, o convite para mudar o jeito de ver |
-| Equilibrado | 4 réguas e os outros traços em fichas; manchete e 5 cartões, com **abas por assunto** (Tudo, O mês, Gastos, Dívidas, Guardado, Como estou) |
-| Detalhado | O de cima mais o **plano de ação inteiro** em lista numerada no lugar da faixa, e todos os cartões |
+| Simples | 2 réguas, sem os outros traços; manchete e 2 cartões, com "Ver mais"; com o "Ver mais do Kairo" aberto, no fim, o convite para mudar o jeito de ver |
+| Equilibrado | 4 réguas e os outros traços em fichas; manchete e 4 cartões, com **abas por assunto** (Tudo, O mês, Gastos, Dívidas, Guardado, Como estou) |
+| Detalhado | O de cima mais o **plano de ação** em lista numerada no lugar da faixa (até 4 passos de cara, os de "Agora" sempre inteiros, e "Ver mais N passos") e 6 cartões |
+
+**Menos e melhor (desde 11/12/2026).** O Consultor chegava a 9.700 px no computador e 17.400 px no celular (15 blocos e uma
+vitrine de 14 descobertas). Agora a tela abre só com o que importa para o momento e o resto fica a um toque:
+- `frenteDoRoteiro` (`lib/jornada.ts`, puro) divide o roteiro: de cara, a abertura e os primeiros 3 (simples), 4
+  (equilibrado) ou 6 (detalhado) blocos do roteiro do capítulo. Não contam no limite a pergunta do mês e o passo quando há
+  algo urgente, que sobe para logo depois da abertura (o que não pode esperar nunca fica escondido). Perfil, objetivo e "Como
+  eu falo com você" são ajuste e nunca vêm de cara.
+- O resto fica em **"Ver mais do Kairo"** (`MaisDoKairo` em `pages/Analise.tsx`), na mesma ordem: o botão diz o que tem dentro
+  (os 3 primeiros nomes "e mais N") e vira "Mostrar menos". Aberto ou fechado vale para a visita (`useMaisDoKairo`,
+  `pages/analiseApoio.ts`). No celular, os atalhos "Plano" e "Objetivo" do topo abrem o "Ver mais" antes de rolar.
+- Dentro dos blocos: as conquistas abrem com as 3 maiores ("Ver mais N conquistas"); o "Montado para você" do Consultor, com
+  2, 4 ou 6 descobertas (`DESCOBERTAS_NA_FRENTE`; o Invest segue com o seu); o resumo da faixa do Kairo no celular, em 2
+  linhas (tocar mostra inteiro).
+- Medido no app de demonstração: Marina de 9.708 para 3.075 px no computador e de 17.426 para 4.730 px no celular; Diego de
+  5.650 para 2.592 px e de 9.011 para 3.735 px.
 
 "O que mudou" aparece como uma faixa logo abaixo do perfil (até 2 mudanças; 4 no detalhado), com setas em bolinhas coloridas.
 
@@ -845,7 +860,9 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   de uns 4 s volta encolhendo para a pílula. Rolar, trocar de tela ou tocar fora o manda de volta; tocar nele abre o painel.
   Sem animações, não voa: o balão aparece parado no canto, só para se apresentar ou com algo importante.
   **O painel**: ele grande no topo, "Oi, Marina. Eu sou o Kairo.", a nota, uma frase do humor, "Nesta tela" e "Em outras
-  telas" (cada fala com o botão que resolve e, nos conselhos, "Agora não"), "Ver a análise completa", "Planejar o mês" e
+  telas" (até 3 falas por tela, `falasDaTela`; cada fala com o botão que resolve e, nos conselhos, "Agora não"; desde
+  11/12/2026 só a primeira abre com o porquê, as outras mostram o título e abrem ao tocar nele, uma de cada vez, para o
+  painel caber sem rolar), "Ver a análise completa", "Planejar o mês" e
   "Esconder o Kairo" (grava `kairo-flutuante` em `perfil.dispensadas`; o interruptor "Mostrar o Kairo nas outras telas", no
   pé do Consultor, traz de volta). Fica escondido enquanto o aviso "Analisei a mudança" está na tela, porque ali quem fala já é ele.
 - **Onde mais ele aparece**: o topo do Consultor (ele grande, com o nome; pensando enquanto a tela se refaz; no celular, uma
@@ -882,7 +899,7 @@ nunca têm a mesma tela: os blocos, a ordem, as cores e o desenho do topo saem d
 | Conquistas | `conquistasDe` | Só o que os números mostram: a dívida que caiu desde o pico, as quitadas, o guardado que cresceu (desde o mês antes da virada), o mês que voltou a fechar, mais dinheiro nas dívidas, gasto fora das dívidas menor, renda maior sem o gasto subir junto, menos juros, meses seguidos no azul, nada atrasado, reserva. Pagar dívida a mais não conta como gastar mais |
 | Mês que vem | `proximoMesDe` | Pelos cenários do Cairo (160 sorteios: a renda que costuma entrar, contas e parcelas marcadas, o dia a dia de dias reais): entra, contas e parcelas, dia a dia, sobra e a faixa entre um mês puxado (p10) e um bom (p90). Se a renda que o Cairo conhece é bem menor que a do ritmo de agora (emprego novo), usa a do ritmo. Sem cenários, a média dos meses e as parcelas do calendário. Diz o que muda (parcela que acaba, cartão mais leve ou mais pesado) e, se a pessoa vem pondo dinheiro a mais nas dívidas, quanto fica com ela se continuar |
 | 6 meses | `seisMesesDe` | No ritmo de agora (os meses depois da virada, ou os 3 últimos): cada dívida paga a parcela dela e o extra que a pessoa vem pondo vai para as dívidas na ordem do plano (juros só nas sem parcela fixa); o que sobra se acumula sobre o guardado. O 1º mês usa a conta do "mês que vem", para os dois blocos dizerem o mesmo. Faixa de ±1,28 desvio da sobra × √meses. Marcos: quita cada dívida, sem dívidas, 1/3/6 meses de gastos guardados, a sobra que sobe, o mês que para de fechar, meta completa |
-| Roteiro | `roteiroDe` | Os blocos da tela e a ordem: o capítulo dá o esqueleto (`ESQUELETO`), o objetivo puxa para logo depois da abertura o que o aproxima dele (`DO_OBJETIVO`), só entra o bloco que tem números, a pergunta "o mês está todo lançado?" vem em 3º quando há, e no jeito simples saem história, antes × agora, perfil e jeito de falar |
+| Roteiro | `roteiroDe` | Os blocos da tela e a ordem: o capítulo dá o esqueleto (`ESQUELETO`), o objetivo puxa para logo depois da abertura o que o aproxima dele (`DO_OBJETIVO`), só entra o bloco que tem números, a pergunta "o mês está todo lançado?" vem em 3º quando há, e no jeito simples saem história, antes × agora, perfil e jeito de falar. `frenteDoRoteiro` decide o que vem de cara e o que fica em "Ver mais do Kairo" (veja "Menos e melhor" na seção 4.7) |
 
 **A tela** (`pages/Jornada.tsx`, `pages/jornada.css`; os blocos são cartões soltos na página, então o Kairo redesenha um por um
 como os outros, e o celular usa a mesma `SecoesDoConsultor` de `pages/Analise.tsx`):

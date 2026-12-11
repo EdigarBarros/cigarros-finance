@@ -21682,5 +21682,41 @@
   "Ver no Consultor": {
     "en": "See in the Advisor",
     "es": "Ver en el Consultor"
+  },
+  "Seu capítulo": {
+    "en": "Your chapter",
+    "es": "Tu capítulo"
+  },
+  "O mês que vem": {
+    "en": "Next month",
+    "es": "El mes que viene"
+  },
+  "Sua história": {
+    "en": "Your story",
+    "es": "Tu historia"
+  },
+  "A pergunta do mês": {
+    "en": "The question of the month",
+    "es": "La pregunta del mes"
+  },
+  "Sua nota e o mês": {
+    "en": "Your score and the month",
+    "es": "Tu nota y el mes"
+  },
+  "Seu objetivo": {
+    "en": "Your goal",
+    "es": "Tu objetivo"
+  },
+  "Ver mais do Kairo": {
+    "en": "See more from Kairo",
+    "es": "Ver más de Kairo"
+  },
+  "Ver mais 1 conquista": {
+    "en": "Show 1 more win",
+    "es": "Ver 1 logro más"
+  },
+  "Ver mais {0} conquistas": {
+    "en": "Show {0} more wins",
+    "es": "Ver {0} logros más"
   }
 }

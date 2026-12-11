@@ -154,5 +154,7 @@ novo para fechar o mês; em agosto, emprego novo: corta gastos, quita o cheque e
 comemorando a fase nova (uma vez: fechou, não volta depois de recarregar), a abertura diz "A virada", logo depois vêm as
 conquistas ("Você quitou 2 dívidas", o guardado que cresceu), o antes × agora, o mês que vem e os 6 meses (com "Sem
 dívidas"), o ponteiro no gráfico mostra o mês e, no celular, o topo abre com o capítulo; a Marina fica em outro capítulo,
-sem comemoração e com os blocos em outra ordem. Em 1440 px e 390 px, sem rolagem de lado e sem erro. Com `FOTOS=pasta`,
-salva capturas.
+sem comemoração e com os blocos em outra ordem. A tela não vira um paredão: de cara, a abertura, o que não pode esperar e
+poucos blocos; o resto em "Ver mais do Kairo" (diz o que tem dentro, abre e fecha); as conquistas abrem com as 3 maiores; o
+painel do Kairo mostra poucas falas, só a primeira com o porquê; no celular, o atalho "Objetivo" abre o "Ver mais" antes de
+rolar. Em 1440 px e 390 px, sem rolagem de lado e sem erro. Com `FOTOS=pasta`, salva capturas.

@@ -215,15 +215,21 @@ const TITULO_CONQUISTAS: Partial<Record<IdCapitulo, () => string>> = {
   alerta: () => tx('O que continua a seu favor'),
 }
 
+/** Quantas conquistas de cara (as maiores: vêm ordenadas pela força); o resto em "Ver mais". */
+const CONQUISTAS_NA_FRENTE = 3
+
 export function Conquistas({ j }: { j: Jornada }) {
   const [ref, vivo] = useEmVista<HTMLElement>()
+  const [todas, setTodas] = useState(false)
   const titulo = TITULO_CONQUISTAS[j.capitulo.id]?.() ?? tx('Suas conquistas')
+  const vistas = todas ? j.conquistas : j.conquistas.slice(0, CONQUISTAS_NA_FRENTE)
+  const resto = j.conquistas.length - vistas.length
   return (
     <section ref={ref} className={`cartao jn-conquistas cap-${j.capitulo.id} ${vivo ? 'vivo' : ''}`}>
       <header className="vis-cab"><h3><Icone nome="estrela" tamanho={17} /> {titulo}</h3></header>
       <ul className="jn-conq-lista">
-        {j.conquistas.map((x, i) => (
-          <li key={x.id} className={i === 0 && j.conquistas.length > 2 ? 'maior' : ''} style={{ '--i': i } as CSSProperties}>
+        {vistas.map((x, i) => (
+          <li key={x.id} className={i === 0 && vistas.length > 2 ? 'maior' : ''} style={{ '--i': i } as CSSProperties}>
             <span className="jn-conq-icone"><Icone nome={x.icone} tamanho={18} /></span>
             {/* um número que o título já diz ("Você quitou uma dívida") não se repete */}
             {/\D/.test(x.valor) && <span className="jn-conq-valor">{x.valor}</span>}
@@ -232,6 +238,11 @@ export function Conquistas({ j }: { j: Jornada }) {
           </li>
         ))}
       </ul>
+      {resto > 0 && (
+        <button className="link jn-conq-mais" onClick={() => setTodas(true)}>
+          {resto === 1 ? tx('Ver mais 1 conquista') : tx('Ver mais {0} conquistas', resto)}
+        </button>
+      )}
     </section>
   )
 }

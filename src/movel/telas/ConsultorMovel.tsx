@@ -16,6 +16,7 @@ import { KairoMarca } from '../../components/Kairo'
 import { KairoArrancavel } from '../../components/KairoArrancavel'
 import { KairoApresentacao } from '../../components/KairoApresentacao'
 import { useTelaViva } from '../../pages/AnaliseTela'
+import { useMaisDoKairo } from '../../pages/analiseApoio'
 import { useJornada } from '../../pages/Jornada'
 import type { IdCapitulo } from '../../lib/jornada'
 import type { Ctx } from '../../pages/contexto'
@@ -46,6 +47,7 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   // a tela que o Consultor monta (a mesma da aba do computador): o gosto é lido na abertura e gravado ao sair
   const tela = useTelaViva(c, a)
   const [planejando, setPlanejando] = useState(false)
+  const [resumoInteiro, setResumoInteiro] = useState(false)
   // o Kairo redesenha a tela (pages/Analise.tsx, useRedesenho): ele sai da faixa dele e, ao abrir a aba, a tela rola até a obra
   const raiz = useRef<HTMLDivElement>(null)
   const obra = useRedesenho(c, desdeAVisita, tela, { raiz, blocos: BLOCOS_DO_CONSULTOR_MOVEL, casa: '.an-kairo-faixa .kairo', ancora: '.an-kairo-faixa', pausada: planejando }) // sem-tx
@@ -57,6 +59,14 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   // o capítulo da vida financeira (lib/jornada.ts): monta a tela e abre o topo
   const j = useJornada(a)
   const festa = useFestaDaFase(c, j, obra.fase === 'parada' || obra.fase === 'pronta', planejando)
+  // o plano e o objetivo podem estar em "Ver mais do Kairo": o atalho abre antes de rolar até eles
+  const [mais, setMais] = useMaisDoKairo()
+  const irAteAbrindo = (seletor: string) => {
+    if (document.querySelector(seletor)) { irAte(seletor); return }
+    setMais(true)
+    window.setTimeout(() => irAte(seletor), 60)
+  }
+  const PLANO = '.consultor-movel .an-plano, .consultor-movel .an-passo' // sem-tx
 
   // ---------- topo: o capítulo e o veredito do próprio Consultor ----------
   const paginas: PaginaDoHero[] = [
@@ -77,7 +87,7 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
     ...(a.acoes.length ? [{
       id: 'plano', tom: 'invest' as const, rotulo: tx('Seu plano de ação'),
       valor: a.acoes.length === 1 ? tx('1 passo') : tx('{0} passos', a.acoes.length), sub: a.acoes[0].titulo,
-      pilula: { texto: tx('Ver o plano'), acao: () => irAte('.consultor-movel .an-plano, .consultor-movel .an-passo') },
+      pilula: { texto: tx('Ver o plano'), acao: () => irAteAbrindo(PLANO) },
     }] : []),
   ]
   const acoes: Acao[] = c.contaNova ? [
@@ -85,8 +95,8 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
     { id: 'importar', icone: 'relatorio', rotulo: tx('Importar'), acao: c.importarExtrato },
   ] : [
     { id: 'planejar', icone: 'calendario', rotulo: tx('Planejar'), acao: () => setPlanejando(true) },
-    { id: 'plano', icone: 'ideia', rotulo: tx('Plano'), acao: () => irAte('.consultor-movel .an-plano, .consultor-movel .an-passo') },
-    { id: 'objetivo', icone: 'meta', rotulo: tx('Objetivo'), acao: () => irAte('.consultor-movel .an-obj, .consultor-movel .an-obj-faixa') },
+    { id: 'plano', icone: 'ideia', rotulo: tx('Plano'), acao: () => irAteAbrindo(PLANO) },
+    { id: 'objetivo', icone: 'meta', rotulo: tx('Objetivo'), acao: () => irAteAbrindo('.consultor-movel .an-obj, .consultor-movel .an-obj-faixa') },
     { id: 'avisos', icone: 'sino', rotulo: c.avisosDaAnalise ? tx('Avisos ligados') : tx('Avisos desligados'), acao: () => c.mudarAvisosDaAnalise(!c.avisosDaAnalise) },
   ]
 
@@ -100,7 +110,10 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
         <KairoArrancavel humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor} tamanho={46} travado={obra.fase !== 'parada' && obra.fase !== 'pronta'} />
         <span>
           <KairoMarca sub={false} />
-          <small>{c.contaNova ? tx('Ele começa a pensar no primeiro lançamento.') : a.resumo[0] ?? tx('Estou de olho nos seus números.')}</small>
+          {/* o resumo em 2 linhas; tocar mostra inteiro */}
+          <button className={`an-kairo-resumo ${resumoInteiro ? 'inteiro' : ''}`} onClick={() => setResumoInteiro(!resumoInteiro)} aria-expanded={resumoInteiro}>
+            {a.resumo[0] ?? tx('Estou de olho nos seus números.')}
+          </button>
         </span>
         <BotaoAtualizar obra={obra} compacto />
       </div>}
@@ -115,7 +128,7 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
         <div className="consultor-movel-tela">
           {/* daqui para baixo, a tela que o Consultor montou: mesmas peças e mesma ordem do computador */}
           {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
-          <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)}
+          <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)} mais={mais} aoMais={setMais}
             depoisDaAbertura={!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />} />
           <footer className="an-rodape">
             <label className="an-avisos">

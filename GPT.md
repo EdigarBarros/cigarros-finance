@@ -3018,3 +3018,37 @@ gritando"; a seguinte passou inteira).
   aqui; o caso de teste da jornada usa o início no mês do cadastro.
 - App Android: não gerado nesta sessão (sem acesso à chave de assinatura). Precisa de `versionCode` novo e `.aab` assinado.
 - Sem migração no Supabase.
+
+### 11/12/2026 — Claude — Kairo: menos e melhor (o Consultor e o painel sem paredão de informação)
+
+**Pedido do dono.** O Kairo mostrava informação demais, no celular e no computador: "muitas e muitas e infinitas
+informações", a tela ficava poluída. Refinar o que ele mostra.
+
+**O que havia (medido no app de demonstração).** O Consultor da Marina tinha 9.708 px no computador e 17.426 px no celular
+(15 blocos e um "Montado para você" de 5.500 px / 10.300 px, com todas as descobertas no detalhado); o do Diego, 5.650 e
+9.011 px. O painel do Kairo nas outras telas abria com 4 conselhos, cada um com um parágrafo inteiro (1.109 px).
+
+**O que mudou** (nada saiu do app; mudou o que aparece de cara):
+- `lib/jornada.ts`: `frenteDoRoteiro` (puro) divide o roteiro do capítulo. De cara: a abertura e os 3 (simples), 4
+  (equilibrado) ou 6 (detalhado) primeiros blocos; a pergunta do mês e o passo urgente não contam no limite, e o passo urgente
+  sobe para logo depois da abertura. Perfil, objetivo e "Como eu falo com você" nunca vêm de cara.
+- `pages/Analise.tsx`: `SecoesDoConsultor` mostra a frente e, depois, "Ver mais do Kairo" (`MaisDoKairo`: diz os 3 primeiros
+  nomes "e mais N", vira "Mostrar menos"); o estado vale para a visita (`useMaisDoKairo` em `pages/analiseApoio.ts`). O plano
+  de ação do detalhado abre com até 4 passos (os de "Agora" sempre inteiros) e "Ver mais N passos" no fim. O "Montado para
+  você" do Consultor começa com 2/4/6 descobertas (`Faixas` ganhou `naFrente`; o Invest não mudou). O convite do simples
+  ("Quer ver todos os gráficos?") só aparece com o "Ver mais" aberto. A obra do Kairo não redesenha o botão.
+- `movel/telas/ConsultorMovel.tsx`: o mesmo no celular; os atalhos "Plano" e "Objetivo" abrem o "Ver mais" antes de rolar; o
+  resumo da faixa do Kairo fica em 2 linhas (tocar mostra inteiro).
+- `pages/Jornada.tsx`: as conquistas abrem com as 3 maiores ("Ver mais N conquistas").
+- `lib/kairo.ts` e `components/KairoFlutuante.tsx`: até 3 falas por tela (era 4); só a primeira abre com o porquê, as outras
+  abrem ao tocar no título (uma de cada vez).
+- 10 textos novos em inglês e espanhol. Doc: seção 4.7 ("Menos e melhor"), 4.7.2 (o painel) e 4.7.6 (roteiro).
+
+**Resultado.** Marina: 3.075 px no computador e 4.730 px no celular. Diego: 2.592 e 3.735 px. Painel: ~660 px, cabe sem rolar.
+
+**Validação.** `npx tsc -b`, `npm run lint` (sem erro; nenhum aviso novo: 10 avisos antes e depois nos arquivos mexidos),
+build com Supabase fictício. `node scripts/painel/testar.mjs` 89/89 (o caso da jornada "apagando incêndios" ganhou a frente
+e o "Ver mais"; o do Kairo passou a esperar 3 falas na Início). `scripts/traducao/extrair.cjs --faltando` 0.
+App de demonstração: `testar-jornada` 82 OK, sem falha (novos: poucos blocos de cara, o que fica no "Ver mais", abrir e
+fechar, 4 descobertas, 3 conquistas e "Ver mais", 3 falas no painel com só um porquê aberto, o atalho "Objetivo" no
+celular; dois casos antigos acompanham a regra nova: o passo urgente antes das conquistas, o próximo capítulo no "Ver mais").

@@ -90,6 +90,7 @@
   animation: jn-sobe .55s var(--mola) calc(var(--i) * 80ms + .1s) backwards;
 }
 .jn-conquistas:not(.vivo) .jn-conq-lista li { animation-play-state: paused; }
+.jn-conq-mais { justify-self: start; font-size: 13.5px; }
 .jn-conq-lista li.maior { grid-column: span 2; }
 .jn-conq-icone { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--an-bom); background: color-mix(in srgb, var(--an-bom) 15%, transparent); margin-bottom: 4px; }
 .jn-conq-valor { font-family: var(--fonte-numeros); font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--texto); }
