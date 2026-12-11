@@ -3097,7 +3097,7 @@ largura; nenhum valor cortado.
   o Diego vê "Em dia" e o mês positivo, "Consultor" abre o Consultor, sem erro na página.
 - `testar-jornada.cjs` 80 OK (a parte do painel passou a conferir no máximo 3 ações, a fase nova primeiro e a navegação pela
   ação, já que o painel não abre mais o porquê).
-- `testar-movel.cjs` e `testar-kairo-arrancavel.cjs`: ver o resultado abaixo.
+- `testar-movel.cjs` 380 OK e `testar-kairo-arrancavel.cjs` 76 OK, sem falha.
 
 **Pendências.**
 - App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Precisa de `versionCode` novo (hoje 43) e
