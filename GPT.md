@@ -3052,3 +3052,12 @@ e o "Ver mais"; o do Kairo passou a esperar 3 falas na Início). `scripts/traduc
 App de demonstração: `testar-jornada` 82 OK, sem falha (novos: poucos blocos de cara, o que fica no "Ver mais", abrir e
 fechar, 4 descobertas, 3 conquistas e "Ver mais", 3 falas no painel com só um porquê aberto, o atalho "Objetivo" no
 celular; dois casos antigos acompanham a regra nova: o passo urgente antes das conquistas, o próximo capítulo no "Ver mais").
+`testar-obra-do-kairo` 58 OK, `testar-decisoes` 14 OK, `testar-consultor-que-aprende` 40 OK depois de abrir o "Ver mais"
+antes de procurar o jeito de falar e as descobertas (antes do ajuste, 8 falhas só por isso). `testar-movel`: 377 OK e 2 falhas
+pelo mesmo motivo (lia as descobertas e a manchete ao abrir); ajustado para abrir o "Ver mais" e conferir que de cara aparecem
+menos descobertas.
+
+**Pendências.**
+- App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). A mudança vale para o app também: precisa
+  de `versionCode` novo (hoje 43) e `.aab` assinado; a sessão da Jornada deixou a mesma pendência.
+- Sem migração no Supabase.
