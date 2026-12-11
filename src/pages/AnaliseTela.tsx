@@ -260,12 +260,18 @@ export function Manchete({ t, aoIr, aoExplicar }: { t: Tela } & AcoesDaTela) {
 }
 
 /** As outras descobertas, em faixas de cartões de larguras diferentes, com as abas por assunto e "Ver mais". */
-export function Faixas({ t, aoIr, aoExplicar, nivel, depois }: { t: Tela; nivel: Nivel; /** Um atalho no fim da seção (o Invest põe o "desfazer a reorganização"). */ depois?: ReactNode } & AcoesDaTela) {
+export function Faixas({ t, aoIr, aoExplicar, nivel, depois, naFrente: limite }: {
+  t: Tela; nivel: Nivel
+  /** Um atalho no fim da seção (o Invest põe o "desfazer a reorganização"). */
+  depois?: ReactNode
+  /** Quantos cartões antes de "Ver mais" (sem isto, o do jeito de ver). */
+  naFrente?: number
+} & AcoesDaTela) {
   const [tema, setTema] = useState<Tema | 'tudo'>('tudo')
   const [todos, setTodos] = useState(false)
   // em "Tudo", a primeira já está no topo da aba (a manchete); num assunto, aparecem todas as dele
   const doTema = tema === 'tudo' ? t.tela.pecas.slice(1) : t.tela.pecas.filter((p) => p.achado.tema === tema)
-  const naFrente = Math.max(NA_FRENTE[nivel], t.tela.favoritos - 1)
+  const naFrente = Math.max(limite ?? NA_FRENTE[nivel], t.tela.favoritos - 1)
   const vistos = todos || tema !== 'tudo' ? doTema : doTema.slice(0, naFrente)
   // a diagramação só se refaz quando muda o que está na tela (os cartões ou o desenho de algum)
   const ehFav = (p: Peca) => t.tela.pecas.indexOf(p) < t.tela.favoritos

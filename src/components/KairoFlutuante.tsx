@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Analise } from '../lib/analise'
 import type { Conselho } from '../lib/conselheiro'
+import { MESES_NOME, valoresEstaoOcultos } from '../lib/format'
 import { falasDaTela, falasDoKairo, humorDe, humorDoTom, type FalaDoKairo } from '../lib/kairo'
 import { tx } from '../lib/textos'
+import { fmtCurto } from '../lib/visuais'
 import type { Pagina } from '../pages/contexto'
 import { Icone } from './Icone'
-import { KairoMarca, type Careta } from './Kairo'
+import { type Careta } from './Kairo'
 import { KairoArrancavel } from './KairoArrancavel'
 
 /** As telas que ele já visitou voando nesta visita ao app: em cada uma, o passeio acontece uma vez só. */
@@ -186,10 +188,12 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
   }, [aberto])
 
   const abrir = () => { if (fase !== 'parado') voltar(); setFala(null); setAberto((x) => !x) }
-  const ir = (f: FalaDoKairo) => { setAberto(false); irPara(f.destino as Pagina) }
-  const frase = humorBase === 'preocupado' ? tx('Tem coisa pedindo atenção. Vamos por partes.')
-    : humorBase === 'feliz' ? tx('Seu dinheiro está em ordem. Bom trabalho.')
-      : tx('Estou de olho nos seus números.')
+  const irA = (p: Pagina) => { setAberto(false); irPara(p) }
+  const ir = (f: FalaDoKairo) => irA(f.destino as Pagina)
+  // o que está atrasado vira mostrador (o número e a cor dizem tudo): a fala dele não se repete na lista
+  const atraso = todas.find((f) => f.id === 'plano:atrasos')
+  const mostraVitais = Boolean(a && (a.temFluxo || a.atrasoTotal > 0.009))
+  const acoes = [...fixas, ...daqui, ...outras].filter((f) => !(mostraVitais && f.id === 'plano:atrasos')).slice(0, 3)
   const voando = fase !== 'parado'
   const humorDaDoca = fala?.f ? humorDoTom(fala.f.tom) : humorBase
   // a bolinha estica na direção do voo, como uma gota
@@ -211,40 +215,33 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
       {aberto && (
         <div className="kairo-painel" ref={painel} tabIndex={-1} role="dialog" aria-label={tx('Kairo, seu consultor financeiro')}>
           <button className="kairo-painel-fechar" onClick={() => setAberto(false)} aria-label={tx('Fechar')}><Icone nome="fechar" tamanho={16} /></button>
-          <header className="kairo-painel-cab">
-            <KairoArrancavel humor={humorBase} tamanho={76} travado />
-            <strong>{nome ? tx('Oi, {0}. Eu sou o Kairo.', nome) : tx('Oi! Eu sou o Kairo.')}</strong>
-            <KairoMarca sub={false} />
-            <span className="kairo-painel-nota">
-              {a?.nota != null ? tx('Nota {0} · {1}', a.nota, a.rotulo) : tx('Ainda aprendendo com os seus lançamentos')}
-            </span>
+          {/* a nota em anel, com ele dentro: quanto mais cheio, melhor */}
+          <header className={`kairo-painel-cab tom-${a?.nota != null ? a.tom : 'nenhum'}`}>
+            <AnelDaNota nota={a?.nota ?? null}>
+              <KairoArrancavel humor={humorBase} tamanho={62} travado />
+            </AnelDaNota>
+            {a?.nota != null ? (
+              <span className="kairo-painel-nota" aria-label={tx('Nota {0} · {1}', a.nota, a.rotulo)}>
+                <span className="kairo-painel-numero"><b>{a.nota}</b><small>/100</small></span>
+                <span className="kairo-painel-rotulo">{a.rotulo}</span>
+              </span>
+            ) : <span className="kairo-painel-nota"><span className="kairo-painel-rotulo">{tx('Ainda aprendendo com os seus lançamentos')}</span></span>}
           </header>
-          <p className="kairo-painel-frase">{frase}</p>
 
-          <div className="kairo-painel-falas">
-            {/* a fase nova (fixa) vem antes de tudo, até a pessoa ver no Consultor */}
-            {fixas.length > 0 && (
-              <>
-                <h4>{tx('Novidade')}</h4>
-                <ul>{fixas.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
-              </>
-            )}
-            {pagina !== 'inicio' && <h4>{tx('Nesta tela')}</h4>}
-            {daqui.length ? (
-              <ul>{daqui.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
-            ) : <p className="kairo-painel-vazio"><Icone nome="check" tamanho={15} /> {tx('Nesta tela, nada pede atenção agora.')}</p>}
-            {outras.length > 0 && (
-              <>
-                <h4>{tx('Em outras telas')}</h4>
-                <ul>{outras.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + daqui.length + i} aoIr={ir} aoDispensar={aoDispensar} />)}</ul>
-              </>
-            )}
-          </div>
+          {a && mostraVitais && <Vitais a={a} atraso={(atraso?.destino as Pagina | undefined) ?? 'contas'} aoIr={irA} />}
+
+          {acoes.length ? (
+            <ul className="kairo-painel-falas">
+              {acoes.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} />)}
+            </ul>
+          ) : <p className="kairo-painel-vazio"><Icone nome="check" tamanho={16} /> {tx('Nesta tela, nada pede atenção agora.')}</p>}
 
           <footer className="kairo-painel-pe">
-            <button className="btn primario" onClick={() => { setAberto(false); irPara('analise') }}><Icone nome="kairo" tamanho={16} /> {tx('Ver a análise completa')}</button>
-            {a?.quadros && <button className="btn" onClick={() => { setAberto(false); aoPlanejar() }}><Icone nome="calendario" tamanho={16} /> {tx('Planejar o mês')}</button>}
-            <button className="link kairo-esconder" onClick={() => { setAberto(false); aoEsconder() }}>{tx('Esconder o Kairo')}</button>
+            <button className="btn primario" onClick={() => irA('analise')}><Icone nome="kairo" tamanho={17} /> {tx('Consultor')}</button>
+            {a?.quadros && <button className="btn" onClick={() => { setAberto(false); aoPlanejar() }}><Icone nome="calendario" tamanho={17} /> {tx('Planejar')}</button>}
+            <button className="kairo-esconder" onClick={() => { setAberto(false); aoEsconder() }} aria-label={tx('Esconder o Kairo')} title={tx('Esconder o Kairo')}>
+              <Icone nome="olho-fechado" tamanho={17} />
+            </button>
           </footer>
         </div>
       )}
@@ -286,18 +283,86 @@ function alvoDaTela(doca: Ponto): Ponto {
   return { x: Math.max(150, Math.min(largura - 150, doca.x)), y: Math.max(170, Math.min(altura - 150, doca.y - 90)) }
 }
 
-function Fala({ f, i, aoIr, aoDispensar, aqui }: { f: FalaDoKairo; i: number; aoIr: (f: FalaDoKairo) => void; aoDispensar: (id: string) => void; aqui?: boolean }) {
+/** Valor curto para os mostradores: até mil, sem centavos ("R$ 408"); acima, compacto ("R$ 2,1 mil"). */
+const curto = (n: number) => fmtCurto(Math.abs(n) < 1000 ? Math.round(n) : n)
+
+/** A nota de 0 a 100 num anel em volta do Kairo. */
+function AnelDaNota({ nota, children }: { nota: number | null; children: ReactNode }) {
+  const p = nota === null ? 0 : Math.max(0, Math.min(100, nota))
+  return (
+    <span className="kairo-anel">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle className="kairo-anel-fundo" cx="50" cy="50" r="44" />
+        {p > 0 && <circle className="kairo-anel-cheio" cx="50" cy="50" r="44" pathLength={100} strokeDasharray={`${p} 100`} transform="rotate(-90 50 50)" />}
+      </svg>
+      {children}
+    </span>
+  )
+}
+
+/**
+ * Três mostradores, num olhar e quase sem palavras: o que está atrasado (ou "Em dia"), como o mês deve fechar (entra × sai
+ * em barras e o resultado com sinal e cor) e quanto dá para gastar hoje (a barra do dia). Cada um leva até onde se resolve.
+ */
+function Vitais({ a, atraso, aoIr }: { a: Analise; atraso: Pagina; aoIr: (p: Pagina) => void }) {
+  const itens: ReactNode[] = []
+  const atrasado = a.atrasoTotal > 0.009
+  itens.push(
+    <button key="atraso" className={`kairo-vital tom-${atrasado ? 'ruim' : 'bom'}`} onClick={() => aoIr(atrasado ? atraso : 'contas')}
+      aria-label={atrasado ? `${tx('Atrasado')}: ${curto(a.atrasoTotal)}` : tx('Nada atrasado')}>
+      <span className="kairo-vital-desenho"><span className="kairo-vital-ic"><Icone nome={atrasado ? 'relogio' : 'check'} tamanho={15} /></span></span>
+      <b>{atrasado ? curto(a.atrasoTotal) : tx('Em dia')}</b>
+      <small>{atrasado ? tx('Atrasado') : tx('Contas')}</small>
+    </button>,
+  )
+  const m = a.mes
+  if (m) {
+    const sobra = m.resultadoPrevisto >= 0
+    const maior = Math.max(1, m.entradasPrevistas, m.saidasPrevistas)
+    const valor = curto(Math.abs(m.resultadoPrevisto))
+    const mes = MESES_NOME[a.hoje.mes - 1]
+    itens.push(
+      <button key="mes" className={`kairo-vital tom-${sobra ? 'bom' : 'ruim'}`} onClick={() => aoIr('analise')}
+        aria-label={`${mes}: ${sobra ? tx('Deve sobrar') : tx('Pode faltar')} ${valor}`}>
+        <span className="kairo-vital-desenho kairo-vital-barras" aria-hidden="true">
+          <i className="entra" style={{ '--w': m.entradasPrevistas / maior } as CSSProperties} />
+          <i className="sai" style={{ '--w': m.saidasPrevistas / maior } as CSSProperties} />
+        </span>
+        <b>{valoresEstaoOcultos() ? valor : `${sobra ? '+' : '−'}${valor}`}</b>
+        <small>{mes}</small>
+      </button>,
+    )
+  }
+  const h = a.plano?.hoje
+  if (h) {
+    const cheio = h.pode > 0 ? Math.min(1, h.gastou / h.pode) : 1
+    const tom = h.pode <= 0 || h.resta < 0 ? 'ruim' : cheio >= 0.8 ? 'medio' : 'bom'
+    itens.push(
+      <button key="hoje" className={`kairo-vital tom-${tom}`} onClick={() => aoIr('analise')}
+        aria-label={`${tx('Hoje você pode gastar')} ${curto(Math.max(0, h.pode))}`}>
+        <span className="kairo-vital-desenho kairo-vital-dia" aria-hidden="true"><i style={{ '--w': cheio } as CSSProperties} /></span>
+        <b>{curto(Math.max(0, h.pode))}</b>
+        <small>{tx('Hoje')}</small>
+      </button>,
+    )
+  }
+  return <div className="kairo-vitais" style={{ '--n': itens.length } as CSSProperties}>{itens}</div>
+}
+
+/** Uma ação no painel: o ícone na cor da urgência, o título curto e a seta; o toque leva até onde se resolve. */
+function Fala({ f, i, aoIr, aoDispensar }: { f: FalaDoKairo; i: number; aoIr: (f: FalaDoKairo) => void; aoDispensar: (id: string) => void }) {
   return (
     <li className={`kairo-fala ${f.tom}`} style={{ '--i': i } as CSSProperties}>
-      <span className="kairo-fala-ic" aria-hidden="true"><Icone nome={f.icone} tamanho={16} /></span>
-      <span className="kairo-fala-texto">
-        <b>{f.titulo}</b>
-        {aqui && <small>{f.texto}</small>}
-        <span className="kairo-fala-acoes">
-          <button className="link" onClick={() => aoIr(f)}>{f.botao || tx('Ver')} <Icone nome="seta" tamanho={13} /></button>
-          {f.origem === 'conselho' && <button className="link kairo-agora-nao" onClick={() => aoDispensar(f.idOrigem)}>{tx('Agora não')}</button>}
-        </span>
-      </span>
+      <button className="kairo-fala-ir" onClick={() => aoIr(f)} title={f.botao || undefined}>
+        <span className="kairo-fala-ic" aria-hidden="true"><Icone nome={f.icone} tamanho={17} /></span>
+        <b>{f.titulo.replace(/\.$/, '')}</b>
+        <Icone nome="dir" tamanho={16} />
+      </button>
+      {f.origem === 'conselho' && (
+        <button className="kairo-fala-nao" onClick={() => aoDispensar(f.idOrigem)} aria-label={tx('Agora não')} title={tx('Agora não')}>
+          <Icone nome="fechar" tamanho={13} />
+        </button>
+      )}
     </li>
   )
 }

@@ -3018,3 +3018,88 @@ gritando"; a seguinte passou inteira).
   aqui; o caso de teste da jornada usa o início no mês do cadastro.
 - App Android: não gerado nesta sessão (sem acesso à chave de assinatura). Precisa de `versionCode` novo e `.aab` assinado.
 - Sem migração no Supabase.
+
+### 11/12/2026 — Claude — Kairo: menos e melhor (o Consultor e o painel sem paredão de informação)
+
+**Pedido do dono.** O Kairo mostrava informação demais, no celular e no computador: "muitas e muitas e infinitas
+informações", a tela ficava poluída. Refinar o que ele mostra.
+
+**O que havia (medido no app de demonstração).** O Consultor da Marina tinha 9.708 px no computador e 17.426 px no celular
+(15 blocos e um "Montado para você" de 5.500 px / 10.300 px, com todas as descobertas no detalhado); o do Diego, 5.650 e
+9.011 px. O painel do Kairo nas outras telas abria com 4 conselhos, cada um com um parágrafo inteiro (1.109 px).
+
+**O que mudou** (nada saiu do app; mudou o que aparece de cara):
+- `lib/jornada.ts`: `frenteDoRoteiro` (puro) divide o roteiro do capítulo. De cara: a abertura e os 3 (simples), 4
+  (equilibrado) ou 6 (detalhado) primeiros blocos; a pergunta do mês e o passo urgente não contam no limite, e o passo urgente
+  sobe para logo depois da abertura. Perfil, objetivo e "Como eu falo com você" nunca vêm de cara.
+- `pages/Analise.tsx`: `SecoesDoConsultor` mostra a frente e, depois, "Ver mais do Kairo" (`MaisDoKairo`: diz os 3 primeiros
+  nomes "e mais N", vira "Mostrar menos"); o estado vale para a visita (`useMaisDoKairo` em `pages/analiseApoio.ts`). O plano
+  de ação do detalhado abre com até 4 passos (os de "Agora" sempre inteiros) e "Ver mais N passos" no fim. O "Montado para
+  você" do Consultor começa com 2/4/6 descobertas (`Faixas` ganhou `naFrente`; o Invest não mudou). O convite do simples
+  ("Quer ver todos os gráficos?") só aparece com o "Ver mais" aberto. A obra do Kairo não redesenha o botão.
+- `movel/telas/ConsultorMovel.tsx`: o mesmo no celular; os atalhos "Plano" e "Objetivo" abrem o "Ver mais" antes de rolar; o
+  resumo da faixa do Kairo fica em 2 linhas (tocar mostra inteiro).
+- `pages/Jornada.tsx`: as conquistas abrem com as 3 maiores ("Ver mais N conquistas").
+- `lib/kairo.ts` e `components/KairoFlutuante.tsx`: até 3 falas por tela (era 4); só a primeira abre com o porquê, as outras
+  abrem ao tocar no título (uma de cada vez).
+- 10 textos novos em inglês e espanhol. Doc: seção 4.7 ("Menos e melhor"), 4.7.2 (o painel) e 4.7.6 (roteiro).
+
+**Resultado.** Marina: 3.075 px no computador e 4.730 px no celular. Diego: 2.592 e 3.735 px. Painel: ~660 px, cabe sem rolar.
+
+**Validação.** `npx tsc -b`, `npm run lint` (sem erro; nenhum aviso novo: 10 avisos antes e depois nos arquivos mexidos),
+build com Supabase fictício. `node scripts/painel/testar.mjs` 89/89 (o caso da jornada "apagando incêndios" ganhou a frente
+e o "Ver mais"; o do Kairo passou a esperar 3 falas na Início). `scripts/traducao/extrair.cjs --faltando` 0.
+App de demonstração: `testar-jornada` 82 OK, sem falha (novos: poucos blocos de cara, o que fica no "Ver mais", abrir e
+fechar, 4 descobertas, 3 conquistas e "Ver mais", 3 falas no painel com só um porquê aberto, o atalho "Objetivo" no
+celular; dois casos antigos acompanham a regra nova: o passo urgente antes das conquistas, o próximo capítulo no "Ver mais").
+`testar-obra-do-kairo` 58 OK, `testar-decisoes` 14 OK, `testar-consultor-que-aprende` 40 OK depois de abrir o "Ver mais"
+antes de procurar o jeito de falar e as descobertas (antes do ajuste, 8 falhas só por isso). `testar-movel`: 377 OK e 2 falhas
+pelo mesmo motivo (lia as descobertas e a manchete ao abrir); ajustado para abrir o "Ver mais" e conferir que de cara aparecem
+menos descobertas.
+
+**Pendências.**
+- App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). A mudança vale para o app também: precisa
+  de `versionCode` novo (hoje 43) e `.aab` assinado; a sessão da Jornada deixou a mesma pendência.
+- Sem migração no Supabase.
+
+### 11/12/2026 — Claude — Painel do Kairo em desenhos, quase sem texto
+**Pedido do dono.** Com duas fotos do painel do Kairo no celular (o balão que abre nas outras telas: "Oi, Edigar. Eu sou o
+Kairo.", a nota e conselhos com parágrafos inteiros), pediu para redesenhar essa tela pequena: "informações rápidas e
+visuais", "o mínimo de texto possível".
+
+**O que havia.** Mesmo depois da entrada anterior (3 falas, só a primeira com o porquê), o painel tinha ~660 px e ~80 a 90
+palavras: saudação, "Nota 62 · Razoável", uma frase de humor, três conselhos (um com parágrafo), "Ver a análise completa",
+"Planejar o mês" e "Esconder o Kairo" por extenso. Antes da entrada anterior eram ~1.100 px e mais de 150 palavras.
+
+**O que mudou** (`components/KairoFlutuante.tsx` e `components/kairo.css`; sem mudança em `lib/kairo.ts`):
+- Topo: o Kairo dentro de um anel que enche até a nota (cor do tom: verde, âmbar ou vermelho), o número grande "/100" e o
+  rótulo num selo. Sem saudação e sem a frase de humor. Sem nota ainda: "Ainda aprendendo com os seus lançamentos".
+- Três quadros tocáveis com número e uma palavra: atrasado (relógio e valor; sem atraso, "Em dia" com o símbolo de certo),
+  o mês (barras de entra e sai e o resultado com sinal) e quanto ainda dá para gastar hoje (barra do dia). Os valores saem
+  curtos (`fmtCurto`: "R$ 9,2 mil") e encolhem dentro do quadro (container query) em vez de serem cortados. Só aparecem
+  com fluxo ou atraso; o atraso tocado leva para onde a fala de atraso levaria.
+- Até 3 ações, cada uma só com o ícone, o título (2 linhas no máximo) e a seta; a cor da barra à esquerda diz o tom. Nenhum
+  parágrafo de explicação (o porquê continua no Consultor). O atraso não se repete na lista quando já está no quadro. Os
+  conselhos mantêm o "Agora não" num botão × pequeno.
+- Rodapé: "Consultor" e "Planejar" (só quando há quadros) com ícone, e o olho riscado para esconder o Kairo (só ícone, com
+  nome para leitor de tela).
+- Traduções: 6 textos que só o painel antigo usava foram tirados de `i18n/traducoes.json`; os novos já existiam.
+- Doc: seção 4.7.2 ("O painel") e o README do app de demonstração.
+
+**Resultado (app de demonstração, Marina e Diego).** ~420 a 480 px e ~30 palavras, cabe sem rolar inclusive em 320 px de
+largura; nenhum valor cortado.
+
+**Validação.** `npx tsc -b`; `npm run lint` sem aviso novo nos arquivos mexidos; build com Supabase fictício;
+`node scripts/painel/testar.mjs` 89/89; `scripts/traducao/extrair.cjs --faltando` 0. App de demonstração:
+- `testar-painel-do-kairo.cjs` (novo) 66 OK: Marina e Diego em 1440 claro, 390 escuro e 320 claro. Confere anel e nota,
+  3 quadros, valor do atraso, barras, nada cortado, 1 a 3 ações, atraso sem repetir, nenhum parágrafo, no máximo 45
+  palavras, sem rolagem dentro ou de lado; o quadro do atraso navega, o "Agora não" tira o conselho, o olho esconde o Kairo,
+  o Diego vê "Em dia" e o mês positivo, "Consultor" abre o Consultor, sem erro na página.
+- `testar-jornada.cjs` 80 OK (a parte do painel passou a conferir no máximo 3 ações, a fase nova primeiro e a navegação pela
+  ação, já que o painel não abre mais o porquê).
+- `testar-movel.cjs` 380 OK e `testar-kairo-arrancavel.cjs` 76 OK, sem falha.
+
+**Pendências.**
+- App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Precisa de `versionCode` novo (hoje 43) e
+  `.aab` assinado, junto com as duas entradas anteriores do Kairo.
+- Sem migração no Supabase.

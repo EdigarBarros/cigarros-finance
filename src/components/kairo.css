@@ -245,33 +245,84 @@ html[data-movimento='reduzido'] .kairo .k-olhos *, html[data-movimento='reduzido
 }
 @keyframes kairo-painel { from { opacity: 0; transform: translateY(18px) scale(.92); } }
 .kairo-painel-fechar { position: absolute; top: 10px; right: 10px; }
-.kairo-painel-cab { display: grid; justify-items: center; gap: 6px; padding: 6px 0 2px; text-align: center; }
-.kairo-painel-cab > .kairo { margin-bottom: 12px; animation: kairo-painel-bola .7s cubic-bezier(.3, 1.6, .5, 1) .05s both; }
-@keyframes kairo-painel-bola { from { transform: scale(.3) translateY(30px); opacity: 0; } }
-.kairo-painel-cab strong { font-size: 19px; letter-spacing: -.01em; }
-.kairo-painel-cab .kairo-nome { display: none; }
-.kairo-painel-nota { font-size: 12.5px; font-weight: 600; color: var(--texto-2); }
-.kairo-painel-frase { margin: 0; padding: 10px 12px; border-radius: 14px; font-size: 14px; text-align: center; background: color-mix(in srgb, #2a45e3 9%, transparent); }
-.kairo-painel-falas { display: grid; gap: 8px; }
-.kairo-painel-falas h4 { margin: 4px 0 0; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
-.kairo-painel-falas ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.kairo-painel-vazio { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; color: var(--texto-2); }
-.kairo-painel-vazio svg { color: var(--entrada); }
-.kairo-fala { display: flex; gap: 10px; padding: 10px; border-radius: 14px; background: var(--preench-2, var(--preench-3)); animation: kairo-fala-entra .4s var(--mola) calc(.15s + var(--i, 0) * .06s) both; }
+/* o painel em desenhos, quase sem palavras: a nota em anel com ele dentro, três mostradores e até 3 ações */
+.kairo-painel .tom-bom, .kairo-painel-cab.tom-bom { --tom: var(--entrada); }
+.kairo-painel .tom-medio, .kairo-painel-cab.tom-medio { --tom: var(--divida); }
+.kairo-painel .tom-ruim, .kairo-painel-cab.tom-ruim { --tom: var(--saida); }
+.kairo-painel-cab { --tom: var(--destaque); display: flex; align-items: center; gap: 16px; padding: 2px 34px 2px 2px; }
+.kairo-anel { position: relative; display: grid; place-items: center; flex: none; width: 96px; height: 96px; }
+.kairo-anel > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kairo-anel-fundo { fill: none; stroke: var(--preench-3); stroke-width: 7; }
+.kairo-anel-cheio {
+  fill: none; stroke: var(--tom); stroke-width: 7; stroke-linecap: round;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tom) 55%, transparent)); animation: kairo-anel 1.1s var(--mola) .15s both;
+}
+@keyframes kairo-anel { from { stroke-dasharray: 0 100; } }
+.kairo-anel > .kairo { animation: kairo-painel-bola .7s cubic-bezier(.3, 1.6, .5, 1) .05s both; }
+@keyframes kairo-painel-bola { from { transform: scale(.3) translateY(20px); opacity: 0; } }
+.kairo-painel-nota { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.kairo-painel-numero { display: flex; align-items: baseline; gap: 2px; line-height: 1; }
+.kairo-painel-numero b { font-size: 42px; font-weight: 800; letter-spacing: -.03em; color: var(--tom); }
+.kairo-painel-numero small { font-size: 14px; font-weight: 700; color: var(--texto-3); }
+.kairo-painel-rotulo {
+  max-width: 100%; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; line-height: 1.3;
+  color: color-mix(in srgb, var(--tom) 80%, var(--texto)); background: color-mix(in srgb, var(--tom) 15%, transparent);
+}
+
+/* os mostradores */
+.kairo-vitais { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
+.kairo-vital {
+  --tom: var(--destaque); display: grid; justify-items: start; align-content: start; gap: 5px; min-width: 0; padding: 10px 9px 9px;
+  border: 1px solid color-mix(in srgb, var(--tom) 22%, var(--borda)); border-radius: 16px;
+  background: color-mix(in srgb, var(--tom) 7%, var(--preench-2, var(--preench-3))); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  animation: kairo-fala-entra .4s var(--mola) calc(.1s + var(--i, 0) * .06s) both; transition: transform .2s var(--mola), border-color .2s;
+}
+.kairo-vital:nth-child(2) { --i: 1; }
+.kairo-vital:nth-child(3) { --i: 2; }
+.kairo-vital:hover { border-color: var(--tom); }
+.kairo-vital:active { transform: scale(.96); }
+/* o valor encolhe com o mostrador (celular estreito) em vez de cortar: "+R$ 2,6 mil" cabe inteiro */
+.kairo-vital { container-type: inline-size; }
+.kairo-vital b { display: flex; align-items: center; max-width: 100%; min-height: 22px; font-size: clamp(12px, 17cqi, 16px); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; color: var(--tom); }
+.kairo-vital small { max-width: 100%; overflow: hidden; font-size: 11.5px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; color: var(--texto-3); }
+.kairo-vital-desenho { display: grid; align-content: center; width: 100%; height: 26px; }
+.kairo-vital-ic { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--tom); background: color-mix(in srgb, var(--tom) 18%, transparent); }
+.kairo-vital-barras { gap: 4px; }
+.kairo-vital-barras i { display: block; width: calc(var(--w) * 100%); min-width: 6px; height: 7px; border-radius: 999px; transform-origin: left; animation: kairo-cresce .8s var(--mola) .25s both; }
+.kairo-vital-barras .entra { background: var(--entrada); }
+.kairo-vital-barras .sai { background: var(--saida); }
+.kairo-vital-dia { height: 26px; }
+.kairo-vital-dia::before { content: ''; grid-area: 1 / 1; height: 8px; border-radius: 999px; background: var(--preench-3); }
+.kairo-vital-dia i { grid-area: 1 / 1; display: block; width: calc(var(--w) * 100%); min-width: 8px; height: 8px; border-radius: 999px; background: var(--tom); transform-origin: left; animation: kairo-cresce .8s var(--mola) .3s both; }
+@keyframes kairo-cresce { from { transform: scaleX(0); } }
+
+/* as ações: ícone na cor da urgência, título e seta */
+.kairo-painel-falas { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kairo-fala {
+  --tom: var(--destaque); display: flex; align-items: center; min-width: 0; border-radius: 14px; background: var(--preench-2, var(--preench-3));
+  box-shadow: inset 3px 0 0 var(--tom); animation: kairo-fala-entra .4s var(--mola) calc(.25s + var(--i, 0) * .06s) both;
+}
 @keyframes kairo-fala-entra { from { opacity: 0; transform: translateY(8px); } }
-.kairo-fala-ic { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; color: var(--destaque); background: color-mix(in srgb, var(--destaque) 14%, transparent); }
-.kairo-fala.urgente .kairo-fala-ic { color: var(--saida); background: color-mix(in srgb, var(--saida) 14%, transparent); }
-.kairo-fala.atencao .kairo-fala-ic { color: var(--divida); background: color-mix(in srgb, var(--divida) 16%, transparent); }
-.kairo-fala.bom .kairo-fala-ic { color: var(--entrada); background: color-mix(in srgb, var(--entrada) 14%, transparent); }
-.kairo-fala-texto { display: grid; gap: 3px; min-width: 0; }
-.kairo-fala-texto b { font-size: 13.5px; line-height: 1.35; }
-.kairo-fala-texto small { font-size: 12.5px; line-height: 1.45; color: var(--texto-2); }
-.kairo-fala-acoes { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; }
-.kairo-fala-acoes .link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
-.kairo-fala-acoes .kairo-agora-nao { font-weight: 500; color: var(--texto-3); }
-.kairo-painel-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; }
-.kairo-painel-pe .btn { height: 38px; font-size: 13.5px; }
-.kairo-esconder { margin-left: auto; font-size: 12.5px; color: var(--texto-3); }
+.kairo-fala.urgente { --tom: var(--saida); }
+.kairo-fala.atencao { --tom: var(--divida); }
+.kairo-fala.bom { --tom: var(--entrada); }
+.kairo-fala-ir {
+  flex: 1; display: grid; grid-template-columns: 34px minmax(0, 1fr) 16px; align-items: center; gap: 10px; min-width: 0; min-height: 52px;
+  padding: 8px 10px 8px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.kairo-fala-ir b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 13.5px; font-weight: 650; line-height: 1.3; }
+.kairo-fala-ir > svg { color: var(--texto-3); transition: transform .2s var(--mola), color .2s; }
+.kairo-fala-ir:hover > svg { color: var(--tom); transform: translateX(2px); }
+.kairo-fala-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--tom); background: color-mix(in srgb, var(--tom) 16%, transparent); }
+.kairo-fala-nao { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin-right: 4px; border: 0; border-radius: 50%; background: none; color: var(--texto-3); cursor: pointer; }
+.kairo-fala-nao:hover { color: var(--texto); background: var(--preench-3); }
+.kairo-painel-vazio { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 10px; border-radius: 14px; font-size: 13.5px; font-weight: 600; color: var(--texto-2); background: color-mix(in srgb, var(--entrada) 9%, transparent); }
+.kairo-painel-vazio svg { color: var(--entrada); }
+
+.kairo-painel-pe { display: flex; align-items: center; gap: 8px; padding-top: 2px; }
+.kairo-painel-pe .btn { flex: 1; height: 44px; font-size: 14px; }
+.kairo-esconder { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--borda); border-radius: 14px; background: none; color: var(--texto-3); cursor: pointer; }
+.kairo-esconder:hover { color: var(--texto); border-color: var(--borda-forte); }
 
 /* celular: acima da barra de abas; no canto, só ele (sem o nome) */
 @media (max-width: 600px) {
@@ -282,4 +333,5 @@ html[data-movimento='reduzido'] .kairo .k-olhos *, html[data-movimento='reduzido
   .kairo-painel { width: calc(100vw - 24px); max-height: calc(100dvh - 190px - env(safe-area-inset-bottom)); }
 }
 html[data-movimento='reduzido'] .kairo-doca, html[data-movimento='reduzido'] .kairo-balao, html[data-movimento='reduzido'] .kairo-painel,
-html[data-movimento='reduzido'] .kairo-painel-cab > .kairo, html[data-movimento='reduzido'] .kairo-fala { animation: none; }
+html[data-movimento='reduzido'] .kairo-anel > .kairo, html[data-movimento='reduzido'] .kairo-fala, html[data-movimento='reduzido'] .kairo-vital,
+html[data-movimento='reduzido'] .kairo-anel-cheio, html[data-movimento='reduzido'] .kairo-vital i { animation: none; }

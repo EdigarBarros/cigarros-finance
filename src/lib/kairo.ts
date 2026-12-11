@@ -81,9 +81,10 @@ export function falasDoKairo(a: Analise | null, conselhos: Conselho[], vistas: r
 
 /**
  * O que ele diz na tela aberta: o que leva a ela. Na Início, o mais importante de tudo. Nada para esta tela: as mais
- * importantes do resto, marcadas como "de outra tela" pela própria tela (o destino é outro).
+ * importantes do resto, marcadas como "de outra tela" pela própria tela (o destino é outro). Até 3 de cada vez: o resto
+ * continua no plano de ação do Consultor, para o painel não virar uma lista sem fim.
  */
-export function falasDaTela(pagina: string, todas: FalaDoKairo[], max = 4): { daqui: FalaDoKairo[]; deOutras: FalaDoKairo[] } {
+export function falasDaTela(pagina: string, todas: FalaDoKairo[], max = 3): { daqui: FalaDoKairo[]; deOutras: FalaDoKairo[] } {
   const fixas = todas.filter((f) => f.fixa && f.destino !== pagina)
   const resto = todas.filter((f) => !fixas.includes(f))
   if (pagina === 'inicio') return { daqui: [...fixas, ...resto].slice(0, max), deOutras: [] }

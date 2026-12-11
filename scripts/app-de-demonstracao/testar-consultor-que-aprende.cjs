@@ -1,5 +1,5 @@
 // O consultor que aprende (lib/jurosAprendido.ts, lib/sinais.ts, lib/naHora.ts): o plano do mês no topo do Consultor e
-// o atalho na Início; o jeito de falar (gentil, direto, sem filtro) muda o chamado; conferir com o banco pergunta qual
+// o atalho na Início; o jeito de falar (gentil, direto, sem filtro, no "Ver mais do Kairo") muda o chamado; conferir com o banco pergunta qual
 // número é, grava a pista (migração 44), mostra "O que aprendi com o banco" e troca a regra só com confirmação; o consultor
 // fala na hora de parcelar no cartão. No celular: o plano no topo e sem rolagem para o lado. Nada pode dar erro na página.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-consultor-que-aprende.cjs
@@ -37,13 +37,16 @@ function dados() {
       // ---------- Consultor no computador ----------
       await p.setViewportSize({ width: 1440, height: 900 })
       await p.goto(t.url + '#/analise'); await esperar(p, 2600)
+      // o plano do mês vem de cara; o jeito de falar e as descobertas ficam no "Ver mais do Kairo"
+      ok(await p.locator('.pj-cartao').count() === 1 && await p.locator('.an-firmeza').count() === 0, `${tema}: o plano do mês de cara; o jeito de falar no "Ver mais do Kairo"`)
+      await p.locator('.an-mais-kairo-botao').click(); await esperar(p, 900)
       const ordem = await p.evaluate(() => {
         const pj = document.querySelector('.pj-cartao'), m = document.querySelector('.an-manchete')
         return Boolean(pj && m && (pj.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING))
       })
       ok(ordem, `${tema}: o plano do mês vem antes da manchete do Consultor`)
       ok(await p.locator('.pj-cartao.destaque').count() === 1, `${tema}: o cartão do plano está em destaque`)
-      ok(await p.locator('.an-firmeza').count() === 1, `${tema}: "Como eu falo com você" aparece`)
+      ok(await p.locator('.an-firmeza').count() === 1, `${tema}: aberto o "Ver mais", "Como eu falo com você" aparece`)
       const chamado = async () => (await p.locator('.vis-chamado').allTextContents()).join(' | ')
       const direto = await chamado()
       ok(direto.length > 0, `${tema}: as descobertas novas trazem o chamado (${direto.slice(0, 90)}…)`)
