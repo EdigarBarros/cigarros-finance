@@ -194,7 +194,11 @@ const medir=()=>{
       await p.clock.install({ time: new Date('2026-11-16T10:00:00') })
       await p.setViewportSize({ width: largura, height: 900 })
       await abrir(p, `${t.url}#/analise`)
-      const r = await p.evaluate(()=>({ cartoes:[...document.querySelectorAll('.peca h3, .peca .peca-titulo')].map(e=>e.textContent.trim()).filter(Boolean), movel:Boolean(document.querySelector('.consultor-movel')) }))
+      // as descobertas ficam no "Ver mais do Kairo" (de cara, só o que importa para o momento)
+      const fechadas = await p.locator('.peca').count()
+      await p.locator('.an-mais-kairo-botao').click(); await esperar(p, 900)
+      const r = await p.evaluate(()=>({ fechadas: 0, cartoes:[...document.querySelectorAll('.peca h3, .peca .peca-titulo')].map(e=>e.textContent.trim()).filter(Boolean), movel:Boolean(document.querySelector('.consultor-movel')) }))
+      r.fechadas = fechadas
       return { t, p, r }
     }
     const movel = await titulos(390, true)
@@ -203,7 +207,8 @@ const medir=()=>{
     ok(movel.r.cartoes.length >= 3 && JSON.stringify(movel.r.cartoes)===JSON.stringify(computador.r.cartoes),
       `Consultor: os cartões que ele monta vêm na mesma ordem no celular e no computador (${movel.r.cartoes.length} cartões)`)
     const p=movel.p
-    ok(await p.locator('.consultor-movel .an-manchete').count()===1 && await p.locator('.fab').count()===0, 'Consultor: a manchete dele logo abaixo do topo, sem o "+"')
+    ok(movel.r.fechadas < movel.r.cartoes.length, `Consultor: de cara, menos descobertas (${movel.r.fechadas}) que com o "Ver mais do Kairo" aberto (${movel.r.cartoes.length})`)
+    ok(await p.locator('.consultor-movel .an-manchete').count()===1 && await p.locator('.fab').count()===0, 'Consultor: a manchete dele na tela que ele montou, sem o "+"')
     await p.locator('.acoes-movel button', { hasText: 'Objetivo' }).click(); await esperar(p,900)
     ok(await p.evaluate(()=>{ const el=document.querySelector('.consultor-movel .an-obj, .consultor-movel .an-obj-faixa'); if(!el) return false; const b=el.getBoundingClientRect(); return b.top>=0 && b.top<innerHeight }), '"Objetivo" leva até o objetivo')
     // Invest: as quatro abas cabem e trocam
