@@ -50,6 +50,8 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
 }) {
   const todas = useMemo(() => falasDoKairo(a, conselhos, vistas), [a, conselhos, vistas])
   const { daqui, deOutras } = useMemo(() => falasDaTela(pagina, todas), [pagina, todas])
+  const fixas = deOutras.filter((f) => f.fixa)
+  const outras = deOutras.filter((f) => !f.fixa)
   const importantes = daqui.filter((f) => f.tom === 'urgente' || f.tom === 'atencao').length
   const humorBase = humorDe(a, daqui.length ? daqui : todas)
 
@@ -208,14 +210,21 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
           <p className="kairo-painel-frase">{frase}</p>
 
           <div className="kairo-painel-falas">
+            {/* a fase nova (fixa) vem antes de tudo, até a pessoa ver no Consultor */}
+            {fixas.length > 0 && (
+              <>
+                <h4>{tx('Novidade')}</h4>
+                <ul>{fixas.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
+              </>
+            )}
             {pagina !== 'inicio' && <h4>{tx('Nesta tela')}</h4>}
             {daqui.length ? (
-              <ul>{daqui.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
+              <ul>{daqui.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
             ) : <p className="kairo-painel-vazio"><Icone nome="check" tamanho={15} /> {tx('Nesta tela, nada pede atenção agora.')}</p>}
-            {deOutras.length > 0 && (
+            {outras.length > 0 && (
               <>
                 <h4>{tx('Em outras telas')}</h4>
-                <ul>{deOutras.map((f, i) => <Fala key={f.id} f={f} i={daqui.length + i} aoIr={ir} aoDispensar={aoDispensar} aqui={f.fixa} />)}</ul>
+                <ul>{outras.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + daqui.length + i} aoIr={ir} aoDispensar={aoDispensar} />)}</ul>
               </>
             )}
           </div>
