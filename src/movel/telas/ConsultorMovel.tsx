@@ -1,30 +1,42 @@
 /**
- * Consultor no celular. A proposta do Consultor é montar a própria tela (lib/composicao.ts escolhe a ordem, o desenho e o
- * tamanho de cada descoberta; lib/gosto.ts aprende com o que a pessoa faz), então aqui o celular NÃO impõe cartões nem
- * ordem: só põe o topo colorido com o veredito do próprio Consultor (a nota e o plano de ação) e as ações, e logo abaixo
- * vem a tela que ele montou, com as mesmas peças e na mesma ordem da tela do computador (manchete, o que mudou, agora,
- * próximo passo, objetivo e as faixas, com favoritar, esconder e "outro jeito").
+ * Consultor no celular. A proposta do Consultor é montar a própria tela (lib/jornada.ts escolhe os blocos e a ordem pelo
+ * capítulo da vida financeira da pessoa; lib/composicao.ts escolhe o desenho e o tamanho de cada descoberta; lib/gosto.ts
+ * aprende com o que a pessoa faz), então aqui o celular NÃO impõe cartões nem ordem: só põe o topo colorido com o capítulo
+ * e o veredito do próprio Consultor (a nota e o plano de ação) e as ações, e logo abaixo vem a tela que ele montou, com as
+ * mesmas peças e na mesma ordem da tela do computador (pages/Analise.tsx, SecoesDoConsultor).
  */
 import { useRef, useState } from 'react'
 import { faturaDoDestino } from '../../lib/faturasAPagar'
-import { PerguntaDoMes } from '../../components/PerguntaDoMes'
-import { CartaoDoPlanejamento, Planejamento } from '../../components/Planejamento'
+import { Planejamento } from '../../components/Planejamento'
 import { Interruptor } from '../../components/ui'
 import { semMovimento, useMovimento } from '../../lib/tema'
 import { tx } from '../../lib/textos'
-import { BLOCOS_DO_CONSULTOR_MOVEL, BotaoAtualizar, InterruptorDoKairo, OQueMudou, PlanoDeAcao, useDesdeAUltimaVisita, useHumorDoKairo, usePlanejarAoAbrir, useRedesenho } from '../../pages/Analise'
+import { BLOCOS_DO_CONSULTOR_MOVEL, BotaoAtualizar, InterruptorDoKairo, OQueMudou, SecoesDoConsultor, useDesdeAUltimaVisita, useFestaDaFase, useHumorDoKairo, usePlanejarAoAbrir, useRedesenho } from '../../pages/Analise'
 import { KairoMarca } from '../../components/Kairo'
 import { KairoArrancavel } from '../../components/KairoArrancavel'
 import { KairoApresentacao } from '../../components/KairoApresentacao'
-import { Agora, JeitoDeFalar, Objetivo, ProximoPasso, SeuPerfil } from '../../pages/AnaliseTopo'
-import { Faixas, Manchete, useTelaViva } from '../../pages/AnaliseTela'
+import { useTelaViva } from '../../pages/AnaliseTela'
+import { useJornada } from '../../pages/Jornada'
+import type { IdCapitulo } from '../../lib/jornada'
 import type { Ctx } from '../../pages/contexto'
 import '../../pages/analise.css'
 import { BotoesDeAcao, HeroDeslizante, type Acao, type PaginaDoHero } from '../primitivas'
 import type { Tom } from '../tom'
 
-/** Leva a tela até uma parte do Consultor (o plano, o objetivo). */
-const irAte = (seletor: string) => document.querySelector(seletor)?.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' })
+/**
+ * Leva a tela até uma parte do Consultor (o plano, o objetivo). Os cartões fora da vista só ganham a altura de verdade quando
+ * chegam perto dela (content-visibility, movel.css): no caminho o alvo muda de lugar, então a rolagem se acerta no fim.
+ */
+const irAte = (seletor: string) => {
+  const el = document.querySelector(seletor)
+  if (!el) return
+  const suave = !semMovimento()
+  el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' })
+  window.setTimeout(() => {
+    const b = el.getBoundingClientRect()
+    if (b.top < 0 || b.top > window.innerHeight * 0.3) el.scrollIntoView({ block: 'start', behavior: 'auto' })
+  }, suave ? 600 : 50)
+}
 
 export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom, cor?: string) => void }) {
   const a = c.analise
@@ -33,7 +45,6 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   const desdeAVisita = useDesdeAUltimaVisita(c.idUsuario, a)
   // a tela que o Consultor monta (a mesma da aba do computador): o gosto é lido na abertura e gravado ao sair
   const tela = useTelaViva(c, a)
-  const ir = (x: { destino?: Parameters<Ctx['irPara']>[0] }) => x.destino && c.irPara(x.destino)
   const [planejando, setPlanejando] = useState(false)
   // o Kairo redesenha a tela (pages/Analise.tsx, useRedesenho): ele sai da faixa dele e, ao abrir a aba, a tela rola até a obra
   const raiz = useRef<HTMLDivElement>(null)
@@ -43,9 +54,16 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   usePlanejarAoAbrir(c, setPlanejando)
   const humor = useHumorDoKairo(c)
   const pl = a.planoDoMes
+  // o capítulo da vida financeira (lib/jornada.ts): monta a tela e abre o topo
+  const j = useJornada(a)
+  const festa = useFestaDaFase(c, j, obra.fase === 'parada' || obra.fase === 'pronta', planejando)
 
-  // ---------- topo: o veredito do próprio Consultor ----------
+  // ---------- topo: o capítulo e o veredito do próprio Consultor ----------
   const paginas: PaginaDoHero[] = [
+    ...(!c.contaNova ? [{
+      id: 'capitulo', tom: TOM_DO_CAPITULO[j.capitulo.id], rotulo: tx('Capítulo {0}', j.numero), valor: j.capitulo.nome, sub: j.titulo,
+      ...(j.folego !== null ? { pilula: { texto: tx('Fôlego {0}', j.folego), acao: () => irAte('.consultor-movel .jn-abertura') } } : {}),
+    }] : []),
     a.nota !== null
       ? { id: 'nota', tom: a.tom === 'bom' ? 'sobra' : a.tom === 'ruim' ? 'falta' : 'dividas', rotulo: tx('Saúde do seu dinheiro'), valor: `${a.nota}/100`, sub: a.rotulo }
       : { id: 'nota', tom: 'invest', rotulo: tx('Saúde do seu dinheiro'), valor: '—', sub: tx('Lance mais um mês e o Kairo começa a dar a nota.') },
@@ -73,7 +91,7 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   ]
 
   return (
-    <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} consultor-movel ${movimento === 'reduzido' ? 'parado' : ''}`}>
+    <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} consultor-movel capitulo-${j.capitulo.id} ${movimento === 'reduzido' ? 'parado' : ''}`}>
       {obra.camada}
       <HeroDeslizante paginas={paginas} aoMudar={(p) => aoMudarTom(p.tom)} />
       <BotoesDeAcao acoes={acoes} />
@@ -97,16 +115,8 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
         <div className="consultor-movel-tela">
           {/* daqui para baixo, a tela que o Consultor montou: mesmas peças e mesma ordem do computador */}
           {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
-          <CartaoDoPlanejamento a={a} planejamento={c.planejamento} aoAbrir={() => setPlanejando(true)} />
-          <PerguntaDoMes meses={a.cairo?.qualidade.meses} aoResponder={c.responderMes} />
-          <Manchete t={tela} aoIr={ir} />
-          <SeuPerfil a={a} nivel={nivel} />
-          {!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />}
-          <Agora a={a} nivel={nivel} />
-          {nivel === 'detalhado' ? <PlanoDeAcao a={a} aoIr={irPara} /> : <ProximoPasso a={a} aoIr={irPara} />}
-          <Objetivo a={a} memoria={c.memoria} nivel={nivel} aoEscolher={c.escolherObjetivo} />
-          <JeitoDeFalar a={a} aoEscolher={c.escolherFirmeza} />
-          <Faixas t={tela} aoIr={ir} nivel={nivel} />
+          <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)}
+            depoisDaAbertura={!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />} />
           <footer className="an-rodape">
             <label className="an-avisos">
               <Interruptor ligado={c.avisosDaAnalise} aoMudar={c.mudarAvisosDaAnalise} rotulo={tx('Avisar quando a análise mudar')} />
@@ -123,6 +133,12 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
           faturaDe={(d) => faturaDoDestino(c.faturasAPagar, d)}
           aoPagarFatura={(chave) => { setPlanejando(false); c.pagarFatura(chave, undefined, () => setPlanejando(true)) }} />
       )}
+      {festa}
     </div>
   )
+}
+
+/** A cor do topo em cada capítulo. */
+const TOM_DO_CAPITULO: Record<IdCapitulo, Tom> = {
+  'primeiros-passos': 'invest', tempestade: 'falta', alerta: 'dividas', virada: 'sobra', reconstrucao: 'dividas', base: 'guardado', crescimento: 'invest', cruzeiro: 'sobra',
 }

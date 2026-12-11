@@ -145,3 +145,14 @@ Com `FOTOS=pasta`, salva capturas.
 semanas antes de hoje, então ele é o do recomeço), os três passos da revisão, os atalhos "de sempre" no formulário, "Revisão
 concluída" com a previsão, o que sai até a próxima entrada e o convite da próxima (gravado em `perfis.revisao`), o efeito
 depois de lançar com "Corrigir", "Agora não", sem a migração 51 (`semColunas: { perfis: ['revisao'] }`) e o celular.
+
+## A jornada no Consultor
+
+`dados-da-virada.cjs`: o Diego (2026 inteiro, tudo inventado): até julho, salário curto, dívidas crescendo e empréstimo
+novo para fechar o mês; em agosto, emprego novo: corta gastos, quita o cheque especial e o empréstimo e começa a guardar.
+`node scripts/app-de-demonstracao/testar-jornada.cjs` (relógio em 11/12/2026): o Consultor do Diego abre com o Kairo
+comemorando a fase nova (uma vez: fechou, não volta depois de recarregar), a abertura diz "A virada", logo depois vêm as
+conquistas ("Você quitou 2 dívidas", o guardado que cresceu), o antes × agora, o mês que vem e os 6 meses (com "Sem
+dívidas"), o ponteiro no gráfico mostra o mês e, no celular, o topo abre com o capítulo; a Marina fica em outro capítulo,
+sem comemoração e com os blocos em outra ordem. Em 1440 px e 390 px, sem rolagem de lado e sem erro. Com `FOTOS=pasta`,
+salva capturas.

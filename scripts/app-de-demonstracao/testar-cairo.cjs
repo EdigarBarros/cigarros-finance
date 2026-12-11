@@ -53,6 +53,8 @@ const esperar = (p, ms = 700) => p.waitForTimeout(ms)
       await p.goto(t.url + '#/analise'); await esperar(p, 2800)
       const cartao = p.locator('.pergunta-mes').first()
       ok(await cartao.count() > 0, `${largura}px: o Consultor pergunta sobre o mês com poucas saídas`)
+      // a ordem dos blocos depende do capítulo (lib/jornada.ts); no celular, o que está longe da vista só se desenha perto dela
+      await cartao.scrollIntoViewIfNeeded().catch(() => {}); await esperar(p, 300)
       const texto = (await cartao.innerText()).replace(/\s+/g, ' ')
       ok(/outubro/i.test(texto), `${largura}px: a pergunta fala de outubro ("${texto.slice(0, 90)}…")`)
       await p.getByRole('button', { name: 'Está tudo lançado' }).click(); await esperar(p, 1200)

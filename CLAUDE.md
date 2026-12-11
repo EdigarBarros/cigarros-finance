@@ -53,6 +53,9 @@ sem `publicada_em`. Ele revisa e publica pelo painel.
 - Revisão rápida e o efeito de cada lançamento (seção 4.26 do mesmo documento): `lib/revisao.ts` e `lib/deSempre.ts` (puros),
   `components/Revisao.tsx`. Mexeu? Rode `node scripts/painel/testar.mjs` e, no app de demonstração, `testar-revisao.cjs`.
   Sem Open Finance: nada ali pode adivinhar o que falta lançar nem contar pendências que o app não conhece.
+- Jornada (seção 4.7.6 do mesmo documento): o capítulo da vida financeira que monta o Consultor de cada pessoa sai de
+  `lib/trajetoria.ts` e `lib/jornada.ts` (puros); a tela é `pages/Jornada.tsx`. Mexeu? Rode `node scripts/painel/testar.mjs`
+  e, no app de demonstração, `testar-jornada.cjs`.
 - Invest (seção 4.22 do mesmo documento): o motor fica em `src/lib/invest/` (puro) e tem testes próprios. Mexeu em conta
   de carteira, rentabilidade, importação ou saldo? Rode `node scripts/invest/testar.mjs` e, se mexeu na migração,
   `scripts/invest/isolamento.sh`.

@@ -863,6 +863,54 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
 
 Testes: `node scripts/painel/testar.mjs` (caso "kairo: o que ele diz em cada tela e o humor").
 
+### 4.7.6 A jornada: a tela de cada um pelo capítulo da vida financeira (desde 11/12/2026)
+
+O Kairo percebe **em que fase da vida financeira a pessoa está e quando ela mudou**, e monta o Consultor inteiro por isso.
+Quem estava afundado em dívidas, passou a ganhar mais, pagou e começou a guardar abre o Consultor e vê: "Você entrou numa
+nova fase", o que fez (dívida que caiu, dívidas quitadas, guardado que cresceu, o mês que voltou a fechar), o antes × agora,
+como deve ser o mês que vem e onde chega em 6 meses. Quem está no aperto vê primeiro o que não pode esperar. Duas pessoas
+nunca têm a mesma tela: os blocos, a ordem, as cores e o desenho do topo saem dos números de cada uma.
+
+**O motor** (tudo puro, sem React nem banco):
+
+| Peça | Arquivo | O que faz |
+| --- | --- | --- |
+| Trajetória | `lib/trajetoria.ts` | Mês a mês da janela (12 fechados + o atual): entradas, saídas, sobra, dívida total no fim do mês, quanto foi pago nas dívidas, dívida nova, dívidas quitadas, guardado (bancos + investimentos + moedas, ou as metas), conta corrente, juros pagos. Dívida antiga cadastrada depois (a 1ª parcela venceu bem antes do 1º saldo, ou o 1º saldo é menor que o contrato) vale o 1º saldo nos meses de antes e não vira "dívida nova"; a dívida cadastrada no mês em que a pessoa começou a usar o app também não. Pagamento ligado a uma dívida nunca conta como juros |
+| Fôlego | `lib/jornada.ts`, `curvaDe` | Um número de 0 a 100 por mês: quanto o mês respira. Média ponderada de sobra/entradas (30), peso da dívida em meses de renda (22), o rumo da dívida no mês (10), o que foi guardado (12), a reserva em meses de gasto (18) e os juros (8). O que a pessoa não usa sai e os pesos se refazem; quem só lança entradas e saídas tem o fôlego só pela sobra |
+| Mudança de fase | `pontoDeMudanca` | O mês em que a curva do fôlego muda de patamar e fica: o corte que mais separa as médias dos dois lados, com as medianas também longe uma da outra (um mês fora da curva não é fase nova). O mês aberto fica fora do corte (é previsão) e entra no último trecho |
+| Capítulo | `capituloDe`, `lerJornada` | Primeiros passos, Apagando incêndios, A virada, Saindo das dívidas, Construindo a base, Fazendo crescer, Em equilíbrio ou Ajustando a rota. O de hoje sai do que se sabe agora (atraso, sobra, previsão do mês, peso das dívidas, reserva); o de cada trecho da história, só dos números dele. Subiu o fôlego (12 pontos ou mais) há até 6 meses vindo de um capítulo difícil: **A virada**. Caiu 12 ou mais vindo de um capítulo bom: **Ajustando a rota**. Fica em `analise.capitulo` (para o retrato do "O que mudou" e o Kairo das outras telas) |
+| Conquistas | `conquistasDe` | Só o que os números mostram: a dívida que caiu desde o pico, as quitadas, o guardado que cresceu (desde o mês antes da virada), o mês que voltou a fechar, mais dinheiro nas dívidas, gasto fora das dívidas menor, renda maior sem o gasto subir junto, menos juros, meses seguidos no azul, nada atrasado, reserva. Pagar dívida a mais não conta como gastar mais |
+| Mês que vem | `proximoMesDe` | Pelos cenários do Cairo (160 sorteios: a renda que costuma entrar, contas e parcelas marcadas, o dia a dia de dias reais): entra, contas e parcelas, dia a dia, sobra e a faixa entre um mês puxado (p10) e um bom (p90). Se a renda que o Cairo conhece é bem menor que a do ritmo de agora (emprego novo), usa a do ritmo. Sem cenários, a média dos meses e as parcelas do calendário. Diz o que muda (parcela que acaba, cartão mais leve ou mais pesado) e, se a pessoa vem pondo dinheiro a mais nas dívidas, quanto fica com ela se continuar |
+| 6 meses | `seisMesesDe` | No ritmo de agora (os meses depois da virada, ou os 3 últimos): cada dívida paga a parcela dela e o extra que a pessoa vem pondo vai para as dívidas na ordem do plano (juros só nas sem parcela fixa); o que sobra se acumula sobre o guardado. O 1º mês usa a conta do "mês que vem", para os dois blocos dizerem o mesmo. Faixa de ±1,28 desvio da sobra × √meses. Marcos: quita cada dívida, sem dívidas, 1/3/6 meses de gastos guardados, a sobra que sobe, o mês que para de fechar, meta completa |
+| Roteiro | `roteiroDe` | Os blocos da tela e a ordem: o capítulo dá o esqueleto (`ESQUELETO`), o objetivo puxa para logo depois da abertura o que o aproxima dele (`DO_OBJETIVO`), só entra o bloco que tem números, a pergunta "o mês está todo lançado?" vem em 3º quando há, e no jeito simples saem história, antes × agora, perfil e jeito de falar |
+
+**A tela** (`pages/Jornada.tsx`, `pages/jornada.css`; os blocos são cartões soltos na página, então o Kairo redesenha um por um
+como os outros, e o celular usa a mesma `SecoesDoConsultor` de `pages/Analise.tsx`):
+
+- **Abertura do capítulo**: um desenho que sai da história da pessoa: a serra é a curva do fôlego mês a mês, o morro da frente
+  é a dívida (encolhe quando ela cai), o sol sobe com o fôlego (na virada, nasce sobre o mês da mudança, com uma bandeira), e
+  o céu, as estrelas e o relevo do fundo saem do capítulo e de uma semente da conta. Em cima, "Capítulo N · nome" e o fôlego
+  (com quanto subiu ou caiu desde antes da mudança); embaixo, o título, o que o Kairo diz e "de → para".
+- **Conquistas**, **Antes × agora** (com "Melhorou"/"Piorou" em palavra, não só em cor), **Como deve ser [mês]** (a conta e a
+  faixa), **Daqui a 6 meses** (guardado em linha cheia e dívidas tracejadas, uma escala só, faixa, nomes nas pontas, marcos,
+  dica ao passar o ponteiro ou com as setas do teclado e "Ver os números" em tabela), **O próximo capítulo** (o que falta e
+  quanto do caminho já foi feito) e **Sua história até aqui** (os capítulos em faixa, do tamanho de cada trecho).
+- **A comemoração**: quando o capítulo de hoje é bom e o fôlego subiu numa mudança dos últimos 6 meses, o Consultor abre com o
+  Kairo comemorando ("Você entrou numa nova fase", de onde saiu, as 3 maiores conquistas, onde chega no ritmo de agora). Uma
+  vez por mudança: fechou, grava `fase-vista:<capítulo>:<AAAA-MM>` em `perfil.dispensadas` (`faseVista` no contexto; troca a
+  marca anterior). Espera o redesenho do Kairo terminar e não abre com a mesa do planejamento aberta.
+- **O que mudou**: o retrato da visita guarda o capítulo; mudou, a primeira linha é "Capítulo novo: … (antes, …)".
+- **O Kairo das outras telas** (`lib/kairo.ts`, `daFaseNova`): mudança dos últimos 6 meses para melhor vira a fala "Você
+  entrou numa nova fase: …" com "Ver no Consultor", e o humor dele é comemorar (atraso e urgência vêm antes). Até a pessoa ver
+  a comemoração no Consultor (a mesma marca de `marcaDaFaseNova`), a fala é **fixa**: primeira na Início, primeira do "de
+  outras telas" e o que ele diz ao pousar numa tela sem nada urgente. Mudança para pior: "Hora de ajustar a rota", com o
+  fôlego de antes e o de agora.
+- No celular, o topo colorido abre com o capítulo (a cor muda com ele) e a pílula do fôlego leva até a abertura.
+
+Testes: `node scripts/painel/testar.mjs jornada` (ponto de mudança com um mês fora da curva, a pessoa da virada, apagando
+incêndios, ajustando a rota, dívida antiga cadastrada hoje, primeiros passos, o "O que mudou" com o capítulo, a fala fixa do
+Kairo) e, no app de demonstração, `testar-jornada.cjs` (o Diego de `dados-da-virada.cjs` e a Marina).
+
 ### 4.7.1 Planejamento do mês (`lib/planejamento.ts`, `components/Planejamento.tsx`)
 
 Um jogo de dividir o dinheiro: cada dinheiro que entra no mês vira uma **barra**, e a pessoa diz com qual dinheiro sai cada
