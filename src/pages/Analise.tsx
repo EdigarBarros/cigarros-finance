@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { faturaDoDestino } from '../lib/faturasAPagar'
 import { compararRetratos, retratoDe, type Acao, type Analise as DadosAnalise, type EtapaDoPlano, type Mudanca, type Retrato } from '../lib/analise'
 import { fmtDataCurta } from '../lib/format'
@@ -16,15 +16,20 @@ import { useObraDoKairo, type FaseDaObra } from '../components/ObraDoKairo'
 import { PerguntaDoMes } from '../components/PerguntaDoMes'
 import { CartaoDoPlanejamento, Planejamento } from '../components/Planejamento'
 import { DecisaoExplicada } from '../components/DecisaoExplicada'
+import { roteiroDe, type IdSecao, type Jornada } from '../lib/jornada'
+import { AberturaDoCapitulo, AntesEAgora, CelebracaoDaFase, Conquistas, faseParaComemorar, HistoriaEmCapitulos, ProximoCapitulo, ProximoMes, SeisMeses, useJornada } from './Jornada'
 import type { Ctx } from './contexto'
 import { tx } from '../lib/textos'
 import './analise.css'
 
 /**
  * Consultor financeiro: a análise de lib/analise.ts em forma de gráficos, refeita a cada mudança nos dados.
- * No topo, a manchete: a descoberta mais importante de hoje para esta pessoa. Depois, os blocos de sempre (perfil, agora,
- * próximo passo, objetivo) e a tela viva: as outras descobertas, com o desenho e o tamanho que o compositor escolheu
- * (pages/AnaliseTela.tsx; veja docs/arquitetura-do-painel.md, seção 4.7). O jeito de ver muda o quanto aparece:
+ * A tela é montada pelo capítulo da vida financeira em que a pessoa está (lib/jornada.ts, pages/Jornada.tsx): no topo, a
+ * abertura do capítulo com o desenho da história dela; depois, na ordem que o capítulo e o objetivo pedem, as conquistas, o
+ * antes × agora, o mês que vem, os próximos 6 meses, o próximo capítulo e os blocos de sempre (perfil, agora, próximo passo,
+ * objetivo, manchete e a tela viva, com o desenho e o tamanho que o compositor escolheu: pages/AnaliseTela.tsx; veja
+ * docs/arquitetura-do-painel.md, seções 4.7 e 4.7.6). Quando o capítulo muda para melhor, o Kairo comemora uma vez.
+ * O jeito de ver muda o quanto aparece:
  * - simples: 2 cartões depois da manchete e "Ver mais", sem abas;
  * - equilibrado: 5 cartões, abas por assunto;
  * - detalhado: todos, o plano de ação inteiro em lista.
@@ -44,6 +49,8 @@ export function Analise(c: Ctx) {
   // o atalho "Planejar o mês" de outra tela (a Início) abre a mesa assim que o Consultor monta
   usePlanejarAoAbrir(c, setPlanejando)
   const humor = useHumorDoKairo(c)
+  const j = useJornada(a)
+  const festa = useFestaDaFase(c, j, obra.fase === 'parada' || obra.fase === 'pronta', planejando)
 
   if (c.contaNova) {
     return (
@@ -63,26 +70,16 @@ export function Analise(c: Ctx) {
   }
 
   return (
-    <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} ${movimento === 'reduzido' ? 'parado' : ''}`}>
+    <div ref={raiz} className={`pagina analise obra-raiz an-${nivel} capitulo-${j.capitulo.id} ${movimento === 'reduzido' ? 'parado' : ''}`}>
       {obra.camada}
       <header className="pagina-topo an-cabecalho">
         <CabecalhoDoKairo humor={obra.fase !== 'parada' && obra.fase !== 'pronta' ? 'pensando' : humor} travado={obra.fase !== 'parada' && obra.fase !== 'pronta'}
-          sub={nivel === 'simples' ? tx('O que importa hoje, num olhar.') : tx('Uma tela montada para você, refeita a cada lançamento.')} />
+          sub={nivel === 'simples' ? tx('O que importa hoje, num olhar.') : tx('Uma tela montada para o seu momento, refeita a cada lançamento.')} />
         <BotaoAtualizar obra={obra} />
       </header>
       {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
-      {/* o plano de pagamentos que a pessoa monta vem primeiro: o Consultor segue as decisões dela */}
-      <CartaoDoPlanejamento a={a} planejamento={c.planejamento} aoAbrir={() => setPlanejando(true)} />
-      <PerguntaDoMes meses={a.cairo?.qualidade.meses} aoResponder={c.responderMes} />
-      <Manchete t={tela} aoIr={(x) => x.destino && c.irPara(x.destino)} />
-      <SeuPerfil a={a} nivel={nivel} />
-      {!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />}
-      <Agora a={a} nivel={nivel} />
-      {nivel === 'detalhado' ? <PlanoDeAcao a={a} aoIr={irPara} /> : <ProximoPasso a={a} aoIr={irPara} />}
-      <Objetivo a={a} memoria={c.memoria} nivel={nivel} aoEscolher={c.escolherObjetivo} />
-      <JeitoDeFalar a={a} aoEscolher={c.escolherFirmeza} />
-
-      <Faixas t={tela} aoIr={(x) => x.destino && c.irPara(x.destino)} nivel={nivel} />
+      <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)}
+        depoisDaAbertura={!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />} />
 
       {nivel === 'simples' && (
         <button className="vt-mais-detalhe" onClick={c.personalizar}>
@@ -104,8 +101,70 @@ export function Analise(c: Ctx) {
           faturaDe={(d) => faturaDoDestino(c.faturasAPagar, d)}
           aoPagarFatura={(chave) => { setPlanejando(false); c.pagarFatura(chave, undefined, () => setPlanejando(true)) }} />
       )}
+      {festa}
     </div>
   )
+}
+
+/**
+ * Os blocos do Consultor na ordem do roteiro (lib/jornada.ts, roteiroDe): o capítulo monta o esqueleto, o objetivo puxa para
+ * cima o que o aproxima dele e só entra o bloco que tem números. A mesma tela no computador e no celular.
+ */
+export function SecoesDoConsultor({ c, j, tela, irPara, aoPlanejar, depoisDaAbertura }: {
+  c: Ctx; j: Jornada; tela: Tela; irPara: Ctx['irPara']; aoPlanejar: () => void; depoisDaAbertura: ReactNode
+}) {
+  const a = c.analise
+  const nivel = c.perfil.detalhe
+  // a pergunta do mês só ocupa lugar quando há um mês para perguntar (o mesmo critério de components/PerguntaDoMes.tsx)
+  // (respondida, ela continua no lugar enquanto a tela está aberta, para mostrar o "Anotado")
+  const perguntaAberta = Boolean(a.cairo?.qualidade.meses.some((m) => m.pergunta && !m.declarado))
+  const [houvePergunta, setHouvePergunta] = useState(perguntaAberta)
+  if (perguntaAberta && !houvePergunta) setHouvePergunta(true)
+  const temPergunta = perguntaAberta || houvePergunta
+  const roteiro = useMemo(() => roteiroDe(j, { objetivo: c.memoria.objetivo, temPlanejamento: Boolean(a.quadros?.este), temPergunta, nivel }), [j, c.memoria.objetivo, a.quadros, temPergunta, nivel])
+  const ir = (x: { destino?: Parameters<Ctx['irPara']>[0] }) => x.destino && c.irPara(x.destino)
+  const secao = (id: IdSecao): ReactNode => {
+    switch (id) {
+      case 'abertura': return <AberturaDoCapitulo j={j} id={c.idUsuario} />
+      case 'conquistas': return <Conquistas j={j} />
+      case 'antes-agora': return <AntesEAgora j={j} />
+      case 'proximo-mes': return <ProximoMes j={j} />
+      case 'seis-meses': return <SeisMeses j={j} hoje={a.hoje} />
+      case 'proximo-capitulo': return <ProximoCapitulo j={j} />
+      case 'historia': return <HistoriaEmCapitulos j={j} />
+      // o plano de pagamentos que a pessoa monta: o Consultor segue as decisões dela
+      case 'planejamento': return <CartaoDoPlanejamento a={a} planejamento={c.planejamento} aoAbrir={aoPlanejar} />
+      case 'pergunta': return <PerguntaDoMes meses={a.cairo?.qualidade.meses} aoResponder={c.responderMes} />
+      case 'manchete': return <Manchete t={tela} aoIr={ir} />
+      case 'perfil': return <SeuPerfil a={a} nivel={nivel} />
+      case 'agora': return <Agora a={a} nivel={nivel} />
+      case 'passo': return nivel === 'detalhado' ? <PlanoDeAcao a={a} aoIr={irPara} /> : <ProximoPasso a={a} aoIr={irPara} />
+      case 'objetivo': return <Objetivo a={a} memoria={c.memoria} nivel={nivel} aoEscolher={c.escolherObjetivo} />
+      case 'firmeza': return <JeitoDeFalar a={a} aoEscolher={c.escolherFirmeza} />
+      case 'faixas': return <Faixas t={tela} aoIr={ir} nivel={nivel} />
+    }
+  }
+  return (
+    <>
+      {roteiro.map((id, i) => (
+        <Fragment key={id}>
+          {secao(id)}
+          {i === 0 && depoisDaAbertura}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
+/**
+ * A comemoração da fase nova (pages/Jornada.tsx): uma vez por mudança de capítulo para melhor, quando a tela está pronta
+ * (depois do redesenho do Kairo) e sem a mesa do planejamento aberta. Fechou, fica marcada no perfil.
+ */
+export function useFestaDaFase(c: Pick<Ctx, 'perfil' | 'faseVista' | 'contaNova'>, j: Jornada, pronta: boolean, ocupada: boolean) {
+  const marca = faseParaComemorar(j)
+  const [fechada, setFechada] = useState<string | null>(null)
+  if (!marca || c.contaNova || !pronta || ocupada || fechada === marca || c.perfil.dispensadas.includes(marca)) return null
+  return <CelebracaoDaFase j={j} aoFechar={() => { setFechada(marca); c.faseVista(marca) }} />
 }
 
 /**

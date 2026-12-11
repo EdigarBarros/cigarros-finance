@@ -2980,3 +2980,41 @@ telas estreitas de verdade.
 **Validação.** tsc, lint (sem erro), build, `testar.mjs` 81/81. `testar-cairo` 0 falhas em 3 rodadas (antes 1 falha fixa no
 bloco "desfazer" e 7 na pergunta). `testar-movel` 379/379 em 2 rodadas seguidas e 3ª sem falha; antes falhava em 1 de 2.
 Resolvidas as pendências "balão do Kairo a 320 px" e "testar-cairo depende da data de hoje".
+
+### 11/12/2026 — Claude — Jornada: o Kairo percebe a fase da vida financeira e monta a tela por ela
+
+**Pedido do dono.** Deixar o Kairo mais inteligente e reformular o Consultor para que cada pessoa tenha uma tela feita para a
+realidade dela: quem saiu de muitas dívidas, passou a ganhar mais, pagou e guardou deve ver o Kairo perceber a fase nova
+("você está numa nova fase"), o que conquistou, a projeção do mês que vem e a dos próximos 6 meses.
+
+**O que mudou.** Dois motores puros novos e a tela nova (seção 4.7.6 de `docs/arquitetura-do-painel.md`):
+- `src/lib/trajetoria.ts`: cada mês fechado da história (entrou, saiu, sobra, guardou, dívida no fim do mês, pago e tomado em
+  dívida, quitadas, juros). O mês do cadastro não conta como dívida nova; pagamento de dívida não conta como juro.
+- `src/lib/jornada.ts`: fôlego (0–100) por mês, ponto de mudança robusto (mediana dos dois lados; um mês fora da curva e o mês
+  em curso não viram mudança), 8 capítulos (`capituloDe` vai para `analise.capitulo`), conquistas, antes × agora, o mês que vem
+  (cenários do Cairo), 6 meses simulados dívida por dívida (quitações, "Sem dívidas", reserva), o próximo capítulo e a ordem
+  dos blocos por capítulo, objetivo e dados (`roteiroDe`).
+- `src/pages/Jornada.tsx` e `jornada.css`: abertura com um desenho gerado da história de cada pessoa (semente pelos números
+  dela), conquistas, antes × agora, mês que vem, gráfico dos 6 meses (com tabela), próximo capítulo, a história em capítulos e
+  a comemoração da fase nova (uma vez; marca `fase-vista:<capítulo>:<AAAA-MM>` em `perfil.dispensadas`, via `faseVista` em
+  `Painel.tsx`/`contexto.ts`). `Analise.tsx` e `ConsultorMovel.tsx` montam os blocos por `SecoesDoConsultor`; no celular o topo
+  abre com o capítulo.
+- `lib/analise.ts`: juros lançados sem os pagamentos de dívida; o retrato guarda o capítulo e o "O que mudou" diz "Capítulo
+  novo". `lib/kairo.ts`: fala "Você entrou numa nova fase", fixa nas outras telas até a pessoa ver a comemoração.
+- Demonstração: `dados-da-virada.cjs` (Diego, fictício) e `testar-jornada.cjs`; `testar-cairo.cjs` rola até a pergunta do mês
+  antes de ler (os cartões fora da tela no celular usam `content-visibility`). 162 textos novos em inglês e espanhol.
+
+**Validação.** `npx tsc -b`, `npm run lint` (sem erro; avisos já existentes), build com Supabase fictício. `testar.mjs` 89/89
+(8 casos novos da jornada); `scripts/cairo/testar.mjs` 152 certas; `scripts/decisoes/testar.mjs` 23/23;
+`scripts/cairo/integracao/testar.mjs` 9/9; `extrair.cjs --faltando` 0 de 5421. App de demonstração: `testar-jornada` 58 OK,
+`testar-movel` sem falha, `testar-cairo` 34 OK, `testar-obra-do-kairo` 58 OK, `testar-periodo` 65 OK,
+`testar-consultor-que-aprende` 38 OK, `testar-kairo-arrancavel` 76 OK (uma rodada teve 1 falha de tempo da física, "caiu
+gritando"; a seguinte passou inteira).
+
+**Pendências.**
+- A conferir: dívida cadastrada no meio do contrato com o início (1ª parcela) e o total originais, sem lançar as parcelas
+  antigas, aparece no calendário de `lib/dividas.ts` com as parcelas de antes do cadastro atrasadas (num caso de teste, 9.500
+  de atraso para 4.000 de saldo). Pode ser o uso esperado do campo, mas o atraso maior que o saldo merece olhar. Não mexido
+  aqui; o caso de teste da jornada usa o início no mês do cadastro.
+- App Android: não gerado nesta sessão (sem acesso à chave de assinatura). Precisa de `versionCode` novo e `.aab` assinado.
+- Sem migração no Supabase.

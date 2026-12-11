@@ -30,7 +30,7 @@ import { acompanharContas, partesDoPlano, quadroDoPlano, atrasoDa, comExtras, co
 import { planejar, type PagamentoPlanejado, type Plano } from '../../src/lib/planejador'
 import type { CartaoCredito, ContaFixa, Divida, FaturaParcial, Lancamento, Mes, Perfil, SaldoDivida } from '../../src/lib/types'
 import { aprenderJuros, descontoParaQuitar, pistaDaConferencia, regimeDaConferencia } from '../../src/lib/jurosAprendido'
-import { analisar } from '../../src/lib/analise'
+import { analisar, compararRetratos, retratoDe } from '../../src/lib/analise'
 import { faltamDadosParaConselhos } from '../../src/lib/conselheiro'
 import { juntarMemorias } from '../../src/lib/memoria'
 import { historicoDaDivida } from '../../src/lib/conferencias'
@@ -42,6 +42,8 @@ import type { ConferenciaDivida, PromessaDivida } from '../../src/lib/types'
 import { ateAProximaEntrada, estadoDaRevisao, fraseDoConvite, mudancaNoFim, normRevisao, novosDesde, REVISAO_INICIAL, revisaoMaisRecente, ultimoRegistro, type Revisao } from '../../src/lib/revisao'
 import { deSempre } from '../../src/lib/deSempre'
 import type { ItemPrevisto } from '../../src/lib/previsao'
+import { curvaDe, jornadaDe, pontoDeMudanca, roteiroDe } from '../../src/lib/jornada'
+import type { Pagamento } from '../../src/lib/types'
 
 // ---------- dados de mentira ----------
 let seq = 0
@@ -1867,7 +1869,215 @@ export const CASOS: Caso[] = [
       igual('uma compra', a.compras.quantas, 1)
     },
   },
+  // ==================== a jornada (lib/trajetoria.ts e lib/jornada.ts) ====================
+  {
+    nome: 'jornada: o ponto de mudança acha o mês em que o patamar mudou, e ignora um mês fora da curva',
+    rodar() {
+      const m = pontoDeMudanca([30, 28, 33, 31, 29, 30, 62, 66, 64, 70])
+      igual('a virada é o 7º ponto', m?.k, 6)
+      certo('para cima', (m?.diferenca ?? 0) > 25)
+      igual('um mês bom no meio de meses ruins não é virada', pontoDeMudanca([30, 28, 33, 80, 29, 30, 31, 29]), null)
+      igual('oscilação pequena não é virada', pontoDeMudanca([50, 55, 48, 52, 57, 51, 49, 54]), null)
+      igual('pouca história: nada', pontoDeMudanca([20, 80, 80]), null)
+    },
+  },
+  {
+    nome: 'jornada: quem estava afundado em dívidas, passou a ganhar mais, pagou e guardou está em "A virada"',
+    rodar() {
+      const r = pessoaDaVirada()
+      const a = r.a
+      igual('o capítulo', a.capitulo.id, 'virada')
+      certo('veio de um capítulo difícil', ['tempestade', 'reconstrucao', 'alerta'].includes(a.capitulo.transicao?.de ?? ''))
+      igual('a virada foi em setembro', [a.capitulo.transicao?.em.ano, a.capitulo.transicao?.em.mes], [2026, 9])
+      igual('e é recente', a.capitulo.transicao?.recente, true)
+      const j = jornadaDe(a)
+      certo('o fôlego subiu bastante', j.transicao!.folegoDepois - j.transicao!.folegoAntes >= 15)
+      const ids = j.conquistas.map((c) => c.id)
+      certo(`a dívida que caiu é conquista (${ids})`, ids.includes('divida-caiu'))
+      certo(`as quitadas também (${ids})`, ids.includes('quitou'))
+      igual('quitou o cheque especial', [...new Set(a.trajetoria.flatMap((m) => m.quitou))], ['Cheque especial'])
+      certo(`guardou (${ids})`, ids.includes('guardou') || ids.includes('guardado'))
+      const sobra = j.antesEAgora?.find((x) => x.id === 'sobra')
+      certo('antes × agora: a sobra virou positiva', sobra && sobra.antes < 0 && sobra.agora > 0)
+      certo('o mês que vem fecha no azul', (j.proximoMes?.sobra ?? -1) > 0)
+      certo('com a faixa entre um mês puxado e um bom', j.proximoMes?.faixa && j.proximoMes.faixa[0] <= j.proximoMes.sobra && j.proximoMes.faixa[1] >= j.proximoMes.sobra)
+      certo('6 meses de projeção', j.seisMeses?.pontos.length === 6)
+      certo('a dívida cai mês a mês na projeção', j.seisMeses!.pontos.every((p, i, xs) => i === 0 || (p.divida ?? 0) <= (xs[i - 1].divida ?? 0)))
+      certo('e o ritmo é o de depois da virada', j.seisMeses?.base.desdeAVirada)
+      certo('o mês sem dívidas aparece', j.seisMeses?.semDividasEm)
+      certo('a história tem dois capítulos ou mais', j.historia.length >= 2 && j.numero >= 2)
+      const r1 = roteiroDe(j, { objetivo: null, temPlanejamento: false, nivel: 'equilibrado' })
+      igual('a tela começa pelo que ela fez', r1.slice(0, 3), ['abertura', 'conquistas', 'antes-agora'])
+      certo('sem planejamento salvo, o bloco do plano do mês não entra', !r1.includes('planejamento'))
+      const r2 = roteiroDe(j, { objetivo: 'fechar-mes', temPlanejamento: true, nivel: 'simples' })
+      igual('o objetivo puxa o mês que vem para cima, sem passar o começo do capítulo', r2.slice(0, 3), ['abertura', 'conquistas', 'proximo-mes'])
+      certo('no simples, sem a história', !r2.includes('historia'))
+    },
+  },
+  {
+    nome: 'jornada: dívida crescendo, atraso e mês no vermelho é "Apagando incêndios"',
+    rodar() {
+      const lancs: Lancamento[] = []
+      const pagamentos: Pagamento[] = []
+      for (let k = 0; k < 12; k++) {
+        const { ano, mes } = mesDaJanela(k)
+        const mm = `${ano}-${String(mes).padStart(2, '0')}`
+        lancs.push(lanc(`${mm}-05`, 'entrada', 3000, { descricao: 'Salário' }))
+        for (let d = 1; d <= 20; d++) lancs.push(lanc(`${mm}-${String(d + 5).padStart(2, '0')}`, 'saida', 160, { descricao: 'Mercado' }))
+        // a cada 3 meses pega mais dinheiro emprestado
+        if (k % 3 === 2) { const l = lanc(`${mm}-20`, 'entrada', 800, { descricao: 'Empréstimo', divida_id: 'emp' }); lancs.push(l); pagamentos.push({ id: l.id, divida_id: 'emp', data: l.data, valor: 800, tipo: 'entrada' }) }
+      }
+      const emp: Divida = { id: 'emp', descricao: 'Empréstimo', sentido: 'devo', valor_parcela: 400, total_parcelas: 20, inicio: '2025-12-10', juros_mes: 6 }
+      const a = analisarJornada({ lancs, pagamentos, dividas: [emp], saldos: [{ id: 's1', divida_id: 'emp', data: '2025-12-01', saldo: 8000 }] })
+      igual('o capítulo', a.capitulo.id, 'tempestade')
+      const j = jornadaDe(a)
+      certo('o Kairo começa pelo problema', j.narrativa.length >= 2)
+      const r = roteiroDe(j, { objetivo: null, temPlanejamento: true, nivel: 'equilibrado' })
+      igual('a tela começa pelo que não pode esperar', r.slice(0, 4), ['abertura', 'planejamento', 'agora', 'passo'])
+      certo('o próximo capítulo diz o que falta', j.proximo && j.proximo.falta.length > 0)
+    },
+  },
+  {
+    nome: 'jornada: quem ia bem e passou a gastar mais do que ganha está "Ajustando a rota"',
+    rodar() {
+      const lancs: Lancamento[] = []
+      for (let k = 0; k < 12; k++) {
+        const { ano, mes } = mesDaJanela(k)
+        const mm = `${ano}-${String(mes).padStart(2, '0')}`
+        lancs.push(lanc(`${mm}-05`, 'entrada', 5000, { descricao: 'Salário' }))
+        // até agosto gasta 3.800; de setembro em diante, 5.600
+        const gasto = k >= 9 ? 280 : 190
+        for (let d = 1; d <= 20; d++) lancs.push(lanc(`${mm}-${String(d + 5).padStart(2, '0')}`, 'saida', gasto, { descricao: 'Compras' }))
+      }
+      const a = analisarJornada({ lancs })
+      igual('o capítulo', a.capitulo.id, 'alerta')
+      igual('caiu em setembro', [a.capitulo.transicao?.em.mes, a.capitulo.transicao?.recente], [9, true])
+      const j = jornadaDe(a)
+      certo('o fôlego caiu', j.transicao!.folegoDepois < j.transicao!.folegoAntes)
+      certo('a tela mostra o antes × agora logo depois da abertura', roteiroDe(j, { objetivo: null, temPlanejamento: false, nivel: 'equilibrado' })[1] === 'antes-agora')
+    },
+  },
+  {
+    nome: 'jornada: cadastrar hoje uma dívida antiga não vira "dívida nova" nem queda de fôlego',
+    rodar() {
+      const lancs: Lancamento[] = []
+      for (let k = 0; k < 12; k++) {
+        const { ano, mes } = mesDaJanela(k)
+        const mm = `${ano}-${String(mes).padStart(2, '0')}`
+        lancs.push(lanc(`${mm}-05`, 'entrada', 5000, { descricao: 'Salário' }))
+        for (let d = 1; d <= 20; d++) lancs.push(lanc(`${mm}-${String(d + 5).padStart(2, '0')}`, 'saida', 180, { descricao: 'Compras' }))
+      }
+      // financiamento de 24 × 500 que já vinha de antes, cadastrado em novembro de 2026 com o que falta (4.000); paga a de novembro
+      const fin: Divida = { id: 'fin', descricao: 'Financiamento', sentido: 'devo', valor_parcela: 500, total_parcelas: 24, inicio: '2026-11-10' }
+      const parcela = lanc('2026-11-10', 'saida', 500, { descricao: 'Parcela do financiamento', divida_id: 'fin' })
+      lancs.push(parcela)
+      const a = analisarJornada({ lancs, dividas: [fin], saldos: [{ id: 's1', divida_id: 'fin', data: '2026-11-05', saldo: 4000 }], pagamentos: [{ id: parcela.id, divida_id: 'fin', data: parcela.data, valor: 500, tipo: 'saida' }] })
+      const nov = a.trajetoria.find((m) => m.ano === 2026 && m.mes === 11)!
+      perto('novembro não teve dívida nova', nov.dividaNova, 0)
+      perto('e antes do cadastro ela já valia o primeiro saldo', a.trajetoria.find((m) => m.ano === 2026 && m.mes === 3)!.divida, 4000)
+      certo(`o capítulo não é "Ajustando a rota" (${a.capitulo.id})`, a.capitulo.id !== 'alerta' && a.capitulo.id !== 'tempestade')
+      igual('nem mudança de fase', a.capitulo.transicao, null)
+    },
+  },
+  {
+    nome: 'jornada: o "O que mudou" conta o capítulo novo primeiro',
+    rodar() {
+      const a = pessoaDaVirada().a
+      const depois = retratoDe(a)
+      const antes = { ...depois, capitulo: 'tempestade' as const }
+      const lista = compararRetratos(antes, depois)
+      certo(`a primeira mudança é o capítulo (${lista[0]?.texto})`, /Capítulo novo/.test(lista[0]?.texto ?? '') && /A virada/.test(lista[0].texto) && lista[0].tom === 'bom')
+      igual('retrato antigo (sem capítulo) não inventa mudança', compararRetratos({ ...depois, capitulo: undefined }, depois).some((m) => /Capítulo novo/.test(m.texto)), false)
+    },
+  },
+  {
+    nome: 'jornada: o Kairo conta a fase nova em qualquer tela e comemora',
+    rodar() {
+      const a = pessoaDaVirada().a
+      const todas = falasDoKairo(a, [])
+      const fase = todas.find((f) => f.id === 'sinal:fase-nova')
+      certo(`a fala existe e leva ao Consultor (${fase?.titulo})`, Boolean(fase) && fase!.destino === 'analise' && /A virada/.test(fase!.titulo) && fase!.tom === 'bom')
+      certo('fixa até a pessoa ver: primeira do que vem de outra tela, e na Início', falasDaTela('dividas', todas).deOutras[0]?.id === 'sinal:fase-nova' && falasDaTela('inicio', todas).daqui[0]?.id === 'sinal:fase-nova')
+      const vista = falasDoKairo(a, [], [`fase-vista:virada:${String(a.capitulo.transicao!.em.ano)}-${String(a.capitulo.transicao!.em.mes).padStart(2, '0')}`]).find((f) => f.id === 'sinal:fase-nova')
+      certo('depois de vista no Consultor, deixa de ser fixa (mas continua entre as falas)', Boolean(vista) && !vista!.fixa)
+      igual('o humor: com uma parcela atrasada, a preocupação vem antes', humorDe(a, todas), a.atrasoTotal > 0 ? 'preocupado' : 'comemorando')
+      igual('o humor: em dia, ele comemora', humorDe({ ...a, atrasoTotal: 0 }, todas.filter((f) => f.tom !== 'urgente')), 'comemorando')
+      const semFase = { ...a, capitulo: { ...a.capitulo, transicao: null } }
+      igual('sem mudança recente, sem a fala', falasDoKairo(semFase, []).some((f) => f.id === 'sinal:fase-nova'), false)
+    },
+  },
+  {
+    nome: 'jornada: com um mês só lançado, "Primeiros passos" e sem projeções',
+    rodar() {
+      const lancs: Lancamento[] = [lanc('2026-11-05', 'entrada', 3000, { descricao: 'Salário' }), lanc('2026-11-10', 'saida', 900, { descricao: 'Aluguel' })]
+      const a = analisarJornada({ lancs })
+      igual('o capítulo', a.capitulo.id, 'primeiros-passos')
+      const j = jornadaDe(a)
+      igual('sem projeções', [j.proximoMes, j.seisMeses], [null, null])
+      certo('o próximo passo é lançar mais meses', j.proximo?.capitulo === 'cruzeiro')
+      certo('a curva existe, mas é curta', curvaDe(a).filter((p) => p.folego !== null).length <= 2)
+    },
+  },
+
 ]
+
+// ---------- pessoas da jornada ----------
+const HOJE_DA_JORNADA = new Date(2026, 11, 11) // 11 de dezembro de 2026: a janela vai de dezembro de 2025 a novembro de 2026
+/** O k-ésimo mês fechado da janela (0 = dezembro de 2025). */
+const mesDaJanela = (k: number) => ({ ano: k === 0 ? 2025 : 2026, mes: k === 0 ? 12 : k })
+function analisarJornada(o: { lancs: Lancamento[]; dividas?: Divida[]; saldos?: SaldoDivida[]; pagamentos?: Pagamento[]; bancos?: boolean; meses?: Mes[] }) {
+  const perfil = { nome: 'T', moeda: 'BRL', moedas: [], detalhe: 'equilibrado', modulos: { dividas: true, contas: false, cartoes: false, bancos: Boolean(o.bancos), investimentos: false, moedas: false, metas: false }, dispensadas: [], onboarding_em: '2025-11-01' } as unknown as Perfil
+  return analisar({
+    hoje: HOJE_DA_JORNADA, lancs: o.lancs, compras: [], cartoes: [], faturasPagas: [], contas: [], categorias: [], categoriaDe: () => '',
+    dividas: o.dividas ?? [], saldos: o.saldos ?? [], pagamentos: o.pagamentos ?? [], taxas: {}, meses: o.meses ?? [], metas: [], movimentosMeta: [], perfil,
+  })
+}
+/**
+ * A pessoa do pedido do dono: até agosto, muitas dívidas, gastando mais do que ganhava e pegando mais emprestado. Em
+ * setembro começou a entrar mais dinheiro: pagou o cheque especial e o empréstimo, passou a guardar todo mês e ficou com
+ * pouca dívida (o cartão renegociado).
+ */
+function pessoaDaVirada() {
+  const lancs: Lancamento[] = []
+  const pagamentos: Pagamento[] = []
+  const pagar = (data: string, valor: number, divida: string, descricao: string) => {
+    const l = lanc(data, 'saida', valor, { descricao, divida_id: divida })
+    lancs.push(l)
+    pagamentos.push({ id: l.id, divida_id: divida, data, valor, tipo: 'saida' })
+  }
+  for (let k = 0; k < 13; k++) {
+    const { ano, mes } = k === 12 ? { ano: 2026, mes: 12 } : mesDaJanela(k)
+    const mm = `${ano}-${String(mes).padStart(2, '0')}`
+    const virou = k >= 9 // setembro
+    if (k === 12) { lancs.push(lanc(`${mm}-05`, 'entrada', 6000, { descricao: 'Salário' })); pagar(`${mm}-10`, 600, 'cartao', 'Parcela do cartão'); break }
+    lancs.push(lanc(`${mm}-05`, 'entrada', virou ? 6000 : 3200, { descricao: 'Salário' }))
+    for (let d = 1; d <= 20; d++) lancs.push(lanc(`${mm}-${String(d + 5).padStart(2, '0')}`, 'saida', virou ? 130 : 160, { descricao: 'Mercado e contas' }))
+    pagar(`${mm}-10`, 600, 'cartao', 'Parcela do cartão')
+    if (!virou) {
+      pagar(`${mm}-15`, 500, 'emp', 'Parcela do empréstimo')
+      // fevereiro e maio: mais dinheiro emprestado para fechar o mês
+      if (k === 2 || k === 5) { const l = lanc(`${mm}-20`, 'entrada', 1500, { descricao: 'Empréstimo novo', divida_id: 'emp' }); lancs.push(l); pagamentos.push({ id: l.id, divida_id: 'emp', data: l.data, valor: 1500, tipo: 'entrada' }) }
+    } else {
+      // de setembro em diante: guarda 700 e põe o resto do que sobra nas dívidas (o cheque especial primeiro)
+      lancs.push(lanc(`${mm}-25`, 'saida', 700, { descricao: 'Guardar na caixinha', guardado_banco_id: 'b1' }))
+    }
+    if (k === 9) { pagar(`${mm}-12`, 2100, 'cheque', 'Cheque especial'); pagar(`${mm}-15`, 500, 'emp', 'Parcela do empréstimo') }
+    if (k === 10) { pagar(`${mm}-12`, 400, 'cheque', 'Cheque especial'); pagar(`${mm}-15`, 1700, 'emp', 'Parcela do empréstimo') }
+    if (k === 11) pagar(`${mm}-15`, 2100, 'emp', 'Parcela do empréstimo')
+  }
+  const dividas: Divida[] = [
+    { id: 'cartao', descricao: 'Cartão renegociado', sentido: 'devo', valor_parcela: 600, total_parcelas: 18, inicio: '2025-12-10', juros_mes: 2 },
+    { id: 'emp', descricao: 'Empréstimo pessoal', sentido: 'devo', valor_parcela: 500, total_parcelas: 12, inicio: '2025-12-15', juros_mes: 4 },
+    { id: 'cheque', descricao: 'Cheque especial', sentido: 'devo', valor_parcela: null, juros_mes: 8 },
+  ]
+  const saldos: SaldoDivida[] = [
+    { id: 's1', divida_id: 'cartao', data: '2025-12-01', saldo: 10800 },
+    { id: 's2', divida_id: 'emp', data: '2025-12-01', saldo: 6000 },
+    { id: 's3', divida_id: 'cheque', data: '2025-12-01', saldo: 2500 },
+  ]
+  const a = analisarJornada({ lancs, pagamentos, dividas, saldos })
+  return { a, lancs }
+}
 
 export function rodar(filtro?: string): number {
   let falhas = 0

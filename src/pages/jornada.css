@@ -1,0 +1,271 @@
+/* =========================================================================
+   A jornada no Consultor (pages/Jornada.tsx, lib/jornada.ts): o capítulo da vida financeira, contado com os números.
+   Cada capítulo tem uma cor (--cap), usada nos selos, no progresso e na faixa da história; sempre com nome ou ícone junto.
+   O desenho da abertura tem cores próprias (é uma ilustração) e fica igual nos dois temas.
+   ========================================================================= */
+
+.cap-primeiros-passos { --cap: var(--an-neutro); --cap-texto: var(--texto-2); }
+.cap-tempestade { --cap: var(--an-ruim); --cap-texto: color-mix(in srgb, var(--an-ruim) 80%, var(--texto)); }
+.cap-alerta { --cap: var(--an-atencao); --cap-texto: color-mix(in srgb, var(--an-atencao) 80%, var(--texto)); }
+.cap-virada { --cap: var(--an-bom); --cap-texto: color-mix(in srgb, var(--an-bom) 75%, var(--texto)); }
+.cap-reconstrucao { --cap: var(--an-destino); --cap-texto: color-mix(in srgb, var(--an-destino) 80%, var(--texto)); }
+.cap-base { --cap: var(--an-bom); --cap-texto: color-mix(in srgb, var(--an-bom) 75%, var(--texto)); }
+.cap-crescimento { --cap: var(--violeta); --cap-texto: color-mix(in srgb, var(--violeta) 80%, var(--texto)); }
+.cap-cruzeiro { --cap: var(--an-destino); --cap-texto: color-mix(in srgb, var(--an-destino) 80%, var(--texto)); }
+
+.jn-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.jn-sub { font-size: 12.5px; color: var(--texto-3); }
+.jn-fonte { display: block; font-size: 12px; line-height: 1.45; color: var(--texto-3); }
+[class^='jn-'] .vis-cab h3, .jn-conquistas .vis-cab h3, .jn-antes .vis-cab h3, .jn-prox .vis-cab h3, .jn-seis .vis-cab h3, .jn-historia .vis-cab h3 {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.jn-conquistas .vis-cab h3 svg, .jn-antes .vis-cab h3 svg, .jn-prox .vis-cab h3 svg, .jn-seis .vis-cab h3 svg, .jn-historia .vis-cab h3 svg { color: var(--destaque); }
+
+@keyframes jn-sobe { from { opacity: 0; transform: translateY(10px); } }
+@keyframes jn-astro { from { transform: translateY(var(--sobe)); opacity: .2; } }
+@keyframes jn-brilha { 0%, 100% { opacity: .9; } 50% { opacity: .25; } }
+@keyframes jn-chove { from { transform: translate(0, -30px); opacity: 0; } 30% { opacity: .55; } to { transform: translate(-12px, 40px); opacity: 0; } }
+@keyframes jn-pulsa { 0%, 100% { r: 6; opacity: 1; } 50% { r: 9; opacity: .6; } }
+@keyframes jn-serra { from { transform: translateY(40px); } }
+@keyframes jn-desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes jn-cresce { from { transform: scaleX(0); } }
+@keyframes jn-confete { 0% { transform: translateY(-20px) rotate(0); opacity: 1; } 100% { transform: translateY(520px) rotate(var(--g)); opacity: 0; } }
+@keyframes jn-festa { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+
+/* ---------- a abertura ---------- */
+.jn-abertura { padding: 0; overflow: hidden; display: grid; }
+.jn-arte { position: relative; height: 230px; overflow: hidden; background: #0b1022; }
+.jn-paisagem { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.jn-estrelas circle { fill: #fff; animation: jn-brilha 3.6s ease-in-out var(--d) infinite; }
+.jn-astro { animation: jn-astro 1.6s var(--mola) .1s backwards; }
+.jn-serra { animation: jn-serra 1.1s var(--mola) backwards; }
+.jn-longe { opacity: .55; }
+.jn-frente { opacity: .62; animation: jn-serra 1.3s var(--mola) .15s backwards; }
+.jn-chuva line { stroke: rgba(200, 214, 255, .5); stroke-width: 1.4; stroke-linecap: round; animation: jn-chove 1.1s linear var(--d) infinite; }
+.jn-bandeira line { stroke: rgba(255, 255, 255, .85); stroke-width: 2.2; }
+.jn-bandeira { animation: jn-sobe .6s var(--mola-salto) .9s backwards; }
+.jn-agora { animation: jn-pulsa 2.4s ease-in-out infinite; }
+
+.jn-selo-cap, .jn-folego, .jn-marco-arte {
+  position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+  font-size: 12.5px; color: #fff; background: rgba(6, 10, 22, .52); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.jn-selo-cap { top: 14px; left: 14px; font-weight: 600; letter-spacing: .01em; }
+.jn-selo-cap b { font-weight: 800; }
+.jn-folego { top: 14px; right: 14px; display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 0 8px; padding: 8px 14px; border-radius: 16px; }
+.jn-folego small { grid-column: 1 / -1; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.jn-folego b { font-family: var(--fonte-numeros); font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.jn-folego em { display: inline-flex; align-items: center; gap: 2px; font-style: normal; font-size: 12.5px; font-weight: 700; }
+.jn-folego em.bom { color: #7cf0c8; }
+.jn-folego em.ruim { color: #ffb3be; }
+.jn-marco-arte { bottom: 14px; left: 14px; font-weight: 600; }
+
+.jn-abertura-texto { display: grid; gap: 8px; padding: 18px 22px 20px; }
+.jn-abertura-texto h2 { margin: 0; font-family: var(--fonte-titulo); font-size: 26px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; animation: jn-sobe .6s var(--mola) .2s backwards; }
+.jn-abertura-texto p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); max-width: 70ch; animation: jn-sobe .6s var(--mola) .3s backwards; }
+.jn-abertura-texto p:first-of-type { color: var(--texto); }
+.jn-caminho { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; color: var(--texto-3); animation: jn-sobe .6s var(--mola) .4s backwards; }
+.jn-cap-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--cap-texto); background: color-mix(in srgb, var(--cap) 13%, transparent); }
+.jn-cap-chip:not(.agora) { opacity: .7; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--cap) 50%, transparent); }
+.jn-cap-chip.agora { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cap) 50%, transparent); }
+.jn-lido { font-size: 12px; color: var(--texto-3); }
+
+/* o capítulo pinta a borda da abertura */
+.jn-abertura::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, var(--cap), transparent 75%); }
+
+@media (min-width: 1100px) {
+  .jn-arte { height: 270px; }
+  .jn-abertura-texto { padding: 22px 28px 24px; }
+  .jn-abertura-texto h2 { font-size: 30px; }
+}
+
+/* ---------- conquistas ---------- */
+.jn-conquistas { display: grid; gap: 14px; padding: 18px 20px 20px; }
+.jn-conq-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.jn-conq-lista li {
+  position: relative; display: grid; align-content: start; gap: 4px; padding: 14px 14px 14px; border-radius: var(--raio-m);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--an-bom) 9%, var(--superficie-2)), var(--superficie-2) 70%);
+  border: 1px solid color-mix(in srgb, var(--an-bom) 16%, var(--borda));
+  animation: jn-sobe .55s var(--mola) calc(var(--i) * 80ms + .1s) backwards;
+}
+.jn-conquistas:not(.vivo) .jn-conq-lista li { animation-play-state: paused; }
+.jn-conq-lista li.maior { grid-column: span 2; }
+.jn-conq-icone { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--an-bom); background: color-mix(in srgb, var(--an-bom) 15%, transparent); margin-bottom: 4px; }
+.jn-conq-valor { font-family: var(--fonte-numeros); font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--texto); }
+.jn-conq-lista li.maior .jn-conq-valor { font-size: 30px; }
+.jn-conq-lista strong { font-size: 14.5px; font-weight: 700; }
+.jn-conq-lista small { font-size: 13px; line-height: 1.4; color: var(--texto-2); }
+.jn-conquistas.cap-tempestade .jn-conq-lista li, .jn-conquistas.cap-alerta .jn-conq-lista li { background: var(--superficie-2); border-color: var(--borda); }
+@media (max-width: 560px) {
+  .jn-conq-lista { grid-template-columns: minmax(0, 1fr); }
+  .jn-conq-lista li.maior { grid-column: auto; }
+}
+
+/* ---------- antes × agora ---------- */
+.jn-antes { display: grid; gap: 10px; padding: 18px 20px 16px; }
+.jn-antes-tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.jn-antes-tabela thead th { padding: 0 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); text-align: right; }
+.jn-antes-tabela tbody tr { border-top: 1px solid var(--separador); animation: jn-sobe .5s var(--mola) calc(var(--i) * 70ms) backwards; }
+.jn-antes:not(.vivo) tbody tr { animation-play-state: paused; }
+.jn-antes-tabela th[scope='row'] { padding: 10px 8px 10px 0; text-align: left; font-weight: 600; white-space: nowrap; }
+.jn-antes-tabela th[scope='row'] svg { vertical-align: -2px; margin-right: 4px; color: var(--texto-3); }
+.jn-antes-tabela td { padding: 10px 8px; text-align: right; font-family: var(--fonte-numeros); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jn-antes-v { color: var(--texto-3); }
+.jn-agora-v { font-weight: 800; color: var(--texto); }
+.jn-antes-seta { width: 20px; color: var(--texto-3); padding-inline: 0 !important; }
+.jn-antes-veredito span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-family: var(--fonte); font-size: 12px; font-weight: 700; }
+tr.melhor .jn-antes-veredito span { color: color-mix(in srgb, var(--an-bom) 80%, var(--texto)); background: color-mix(in srgb, var(--an-bom) 13%, transparent); }
+tr.pior .jn-antes-veredito span { color: color-mix(in srgb, var(--an-ruim) 80%, var(--texto)); background: color-mix(in srgb, var(--an-ruim) 13%, transparent); }
+tr.igual .jn-antes-veredito span { color: var(--texto-3); }
+@media (max-width: 560px) {
+  .jn-antes-tabela { font-size: 13px; }
+  .jn-antes-tabela th[scope='row'] { white-space: normal; }
+  .jn-antes-tabela th[scope='row'] svg { display: none; }
+  .jn-antes-veredito, .jn-antes-tabela thead th:last-child { display: none; }
+  .jn-antes-tabela td { padding-inline: 4px; }
+  tr.melhor .jn-agora-v { color: color-mix(in srgb, var(--an-bom) 75%, var(--texto)); }
+  tr.pior .jn-agora-v { color: color-mix(in srgb, var(--an-ruim) 75%, var(--texto)); }
+}
+
+/* ---------- o mês que vem ---------- */
+.jn-prox { display: grid; gap: 14px; padding: 18px 20px 18px; }
+.jn-conta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.jn-conta > div { display: grid; gap: 2px; }
+.jn-conta small { font-size: 12px; font-weight: 600; color: var(--texto-3); }
+.jn-conta b { font-family: var(--fonte-numeros); font-size: 19px; font-weight: 700; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.jn-op { padding-bottom: 3px; font-size: 18px; font-weight: 600; color: var(--texto-3); }
+.jn-resultado { padding: 6px 12px; border-radius: 12px; }
+.jn-resultado b { font-size: 24px; font-weight: 800; }
+.jn-resultado.bom { background: color-mix(in srgb, var(--an-bom) 12%, transparent); }
+.jn-resultado.bom b { color: color-mix(in srgb, var(--an-bom) 75%, var(--texto)); }
+.jn-resultado.ruim { background: color-mix(in srgb, var(--an-ruim) 12%, transparent); }
+.jn-resultado.ruim b { color: color-mix(in srgb, var(--an-ruim) 80%, var(--texto)); }
+.jn-faixa { display: grid; gap: 6px; }
+.jn-faixa-trilho { position: relative; height: 14px; border-radius: 999px; background: var(--preench-3); }
+.jn-faixa-banda { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: color-mix(in srgb, var(--an-destino) 35%, transparent); transform-origin: left; animation: jn-cresce .8s var(--mola) .2s backwards; }
+.jn-prox:not(.vivo) .jn-faixa-banda { animation-play-state: paused; }
+.jn-faixa-zero { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--texto-3); }
+.jn-faixa-ponto { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid var(--superficie); }
+.jn-faixa-ponto.bom { background: var(--an-bom); }
+.jn-faixa-ponto.ruim { background: var(--an-ruim); }
+.jn-faixa-rotulos { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.jn-faixa-rotulos small { font-weight: 500; color: var(--texto-3); margin-right: 4px; }
+.jn-extra { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; background: var(--preench-4); }
+.jn-extra svg { flex: none; margin-top: 2px; color: var(--an-destino); }
+.jn-mudancas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.jn-mudancas li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.jn-mudancas li.bom svg { color: var(--an-bom); }
+.jn-mudancas li.medio svg { color: var(--an-atencao); }
+.jn-mudancas li.ruim svg { color: var(--an-ruim); }
+
+/* ---------- daqui a 6 meses ---------- */
+.jn-seis { display: grid; gap: 12px; padding: 18px 20px 18px; }
+.jn-seis-frase { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.jn-grafico { --c-dinheiro: var(--an-bom); --c-divida: var(--an-atencao); display: grid; gap: 8px; }
+.jn-legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--texto-2); }
+.jn-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.jn-legenda i { width: 16px; height: 0; border-top: 2.5px solid; border-radius: 2px; }
+.jn-legenda .dinheiro i { border-color: var(--c-dinheiro); }
+.jn-legenda .divida i { border-color: var(--c-divida); border-top-style: dashed; }
+.jn-grafico-caixa { position: relative; width: 100%; min-height: 200px; outline: none; border-radius: 10px; }
+.jn-grafico-caixa:focus-visible { box-shadow: 0 0 0 3px var(--foco); }
+.jn-grafico-caixa svg { display: block; overflow: visible; touch-action: pan-y; }
+.jn-g-banda { fill: color-mix(in srgb, var(--c-dinheiro) 13%, transparent); }
+.jn-g-dinheiro, .jn-g-divida { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.jn-g-dinheiro { stroke: var(--c-dinheiro); stroke-dasharray: 1; animation: jn-desenha 1.2s var(--mola) .2s backwards; }
+/* a dívida tracejada: além da cor, o traço diferencia as duas linhas */
+.jn-g-divida { stroke: var(--c-divida); stroke-dasharray: 7 5; animation: vis-surge .8s ease .3s backwards; }
+.jn-seis:not(.vivo) :is(.jn-g-dinheiro, .jn-g-divida) { animation-play-state: paused; }
+.jn-g-zero { stroke: var(--texto-3); stroke-width: 1; }
+.jn-g-marco { stroke: var(--preench-1); stroke-width: 1; stroke-dasharray: 2 4; }
+.jn-g-marco-ponto { fill: var(--destaque); stroke: var(--superficie); stroke-width: 2; }
+.jn-g-mes { font-size: 11.5px; fill: var(--texto-3); }
+.jn-g-fim { font-size: 12px; font-weight: 700; fill: var(--texto); }
+.jn-g-foco line { stroke: var(--texto-3); stroke-width: 1; }
+.jn-g-foco circle { stroke: var(--superficie); stroke-width: 2; }
+.jn-g-foco circle.dinheiro { fill: var(--c-dinheiro); }
+.jn-g-foco circle.divida { fill: var(--c-divida); }
+.jn-g-dica {
+  position: absolute; top: 4px; z-index: 2; display: grid; gap: 3px; min-width: 170px; padding: 9px 11px; border-radius: 12px; pointer-events: none;
+  font-size: 12.5px; color: var(--texto); background: var(--superficie-forte); border: 1px solid var(--borda-forte); box-shadow: var(--sombra-alta);
+  transform: translateX(12px);
+}
+.jn-g-dica.esq { transform: translateX(calc(-100% - 12px)); }
+.jn-g-dica b { font-size: 13px; }
+.jn-g-dica span { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.jn-g-dica i { width: 10px; height: 3px; border-radius: 2px; }
+.jn-g-dica i.dinheiro { background: var(--c-dinheiro); }
+.jn-g-dica i.divida { background: var(--c-divida); }
+.jn-g-dica-marco { color: var(--texto-2); }
+.jn-tabela summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--link); }
+.jn-tabela-rolo { overflow-x: auto; max-width: 100%; }
+.jn-tabela table { width: 100%; white-space: nowrap; margin-top: 8px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.jn-tabela th, .jn-tabela td { padding: 6px 8px; text-align: right; border-top: 1px solid var(--separador); }
+.jn-tabela th[scope='row'], .jn-tabela thead th:first-child { text-align: left; }
+.jn-tabela thead th { font-size: 11.5px; color: var(--texto-3); border-top: 0; }
+.jn-marcos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.jn-marcos li { display: grid; grid-template-columns: 96px 26px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; animation: jn-sobe .5s var(--mola) calc(var(--i) * 80ms + .4s) backwards; }
+.jn-seis:not(.vivo) .jn-marcos li { animation-play-state: paused; }
+.jn-marco-quando { font-size: 12px; font-weight: 600; color: var(--texto-3); }
+.jn-marco-icone { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.jn-marcos li.bom .jn-marco-icone { color: var(--an-bom); background: color-mix(in srgb, var(--an-bom) 14%, transparent); }
+.jn-marcos li.medio .jn-marco-icone { color: var(--an-atencao); background: color-mix(in srgb, var(--an-atencao) 14%, transparent); }
+
+/* ---------- o próximo capítulo ---------- */
+.jn-proximo { display: grid; gap: 8px; padding: 18px 20px; background: linear-gradient(150deg, color-mix(in srgb, var(--cap) 10%, var(--superficie)), var(--superficie) 60%); }
+.jn-proximo-rot { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--texto-3); }
+.jn-proximo h3 { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-family: var(--fonte-titulo); font-size: 21px; letter-spacing: -.02em; }
+.jn-proximo-icone { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: var(--cap-texto); background: color-mix(in srgb, var(--cap) 16%, transparent); }
+.jn-proximo p { margin: 0; font-size: 15px; font-weight: 600; }
+.jn-progresso { height: 10px; border-radius: 999px; background: var(--preench-3); overflow: hidden; }
+.jn-progresso i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--cap); transform-origin: left; animation: jn-cresce 1s var(--mola) .2s backwards; }
+.jn-proximo:not(.vivo) .jn-progresso i { animation-play-state: paused; }
+.jn-proximo-pe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; color: var(--texto-2); }
+.jn-proximo-pe span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------- a história ---------- */
+.jn-historia { display: grid; gap: 10px; padding: 18px 20px; }
+.jn-hist-curva { width: 100%; height: 56px; display: block; overflow: visible; }
+.jn-hist-curva path { fill: none; stroke: var(--destaque); stroke-width: 2; stroke-linejoin: round; animation: vis-surge 1s ease .1s backwards; }
+.jn-historia:not(.vivo) .jn-hist-curva path { animation-play-state: paused; }
+.jn-hist-faixa { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.jn-hist-faixa li {
+  flex: var(--peso) 1 0; min-width: 0; display: grid; align-content: start; gap: 2px; padding: 10px 10px 9px; border-radius: 10px;
+  border-top: 4px solid var(--cap); background: color-mix(in srgb, var(--cap) 9%, transparent);
+  animation: jn-sobe .5s var(--mola) calc(var(--i) * 100ms + .2s) backwards;
+}
+.jn-historia:not(.vivo) .jn-hist-faixa li { animation-play-state: paused; }
+.jn-hist-faixa li.agora { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cap) 45%, transparent); }
+.jn-hist-nome { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--cap-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jn-hist-nome svg { flex: none; }
+.jn-hist-faixa small { font-size: 11.5px; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) {
+  .jn-hist-faixa { flex-direction: column; }
+}
+
+/* ---------- a comemoração da fase nova ---------- */
+.jn-festa-fundo { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(4, 8, 18, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: vis-surge .3s ease both; }
+.jn-festa {
+  position: relative; width: min(460px, 100%); max-height: calc(100dvh - 40px); overflow: auto; display: grid; justify-items: center; gap: 10px;
+  padding: 30px 26px 24px; border-radius: 26px; text-align: center; background: var(--superficie); border: 1px solid var(--borda-forte); box-shadow: var(--sombra-alta);
+  animation: jn-festa .6s var(--mola-salto) both;
+}
+.jn-festa::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--cap) 18%, transparent), transparent 70%); }
+.jn-confete { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.jn-confete i { position: absolute; top: 0; border-radius: 2px; animation: jn-confete 2.6s cubic-bezier(.2, .6, .4, 1) var(--d) both; }
+.jn-festa-rot { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cap-texto); }
+.jn-festa h2 { margin: 0; font-family: var(--fonte-titulo); font-size: 25px; letter-spacing: -.025em; }
+.jn-festa p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--texto-2); }
+.jn-festa-lista { list-style: none; width: 100%; margin: 4px 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.jn-festa-lista li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; background: var(--preench-4); animation: jn-sobe .5s var(--mola) calc(var(--i) * 120ms + .5s) backwards; }
+.jn-festa-lista li svg { flex: none; color: var(--an-bom); }
+.jn-festa-lista li span { flex: 1; min-width: 0; }
+.jn-festa-lista li b { font-family: var(--fonte-numeros); font-size: 13.5px; white-space: nowrap; }
+.jn-festa-futuro { font-weight: 600; color: var(--texto) !important; }
+.jn-festa .btn { margin-top: 6px; width: 100%; height: 46px; }
+.analise.parado .jn-confete, :root[data-movimento='reduzido'] .jn-confete { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .jn-confete { display: none; }
+  .jn-abertura *, .jn-festa, .jn-festa * { animation: none !important; }
+}

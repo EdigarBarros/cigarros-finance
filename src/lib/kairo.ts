@@ -5,6 +5,9 @@
  */
 import type { Acao, Analise } from './analise'
 import type { Conselho, Destino } from './conselheiro'
+import { MESES_NOME, noMeioDaFrase } from './format'
+import { infoCapitulo, marcaDaFaseNova } from './jornada'
+import { tx } from './textos'
 
 export type Humor = 'calmo' | 'feliz' | 'preocupado' | 'pensando' | 'comemorando'
 
@@ -24,6 +27,8 @@ export interface FalaDoKairo {
   destino: Destino
   botao: string
   prioridade: number
+  /** Aparece em toda tela, antes das outras, até a pessoa ver (a fase nova ainda não vista no Consultor). */
+  fixa?: boolean
 }
 
 const PESO: Record<FalaDoKairo['tom'], number> = { urgente: 3000, atencao: 2000, bom: 1000, info: 0 }
@@ -47,7 +52,7 @@ const assunto = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
  * Tudo o que o Kairo tem para dizer, já ordenado: urgente, atenção, elogio e o resto; dentro de cada um, pela prioridade
  * do motor. Sem repetir assunto (o plano de ação fala primeiro, depois o conselheiro, depois os sinais sem passo).
  */
-export function falasDoKairo(a: Analise | null, conselhos: Conselho[]): FalaDoKairo[] {
+export function falasDoKairo(a: Analise | null, conselhos: Conselho[], vistas: readonly string[] = []): FalaDoKairo[] {
   const todas: FalaDoKairo[] = []
   const vistos = new Set<string>()
   const por = (f: FalaDoKairo) => {
@@ -56,6 +61,8 @@ export function falasDoKairo(a: Analise | null, conselhos: Conselho[]): FalaDoKa
     vistos.add(k); vistos.add(f.id)
     todas.push(f)
   }
+  const fase = a ? daFaseNova(a, vistas) : null
+  if (fase) por(fase)
   if (a) a.acoes.forEach((x) => por(deAcao(x)))
   conselhos.forEach((c) => por(deConselho(c)))
   // os sinais que não viraram passo do plano são descobertas: só os que pedem atenção ou elogiam
@@ -77,16 +84,41 @@ export function falasDoKairo(a: Analise | null, conselhos: Conselho[]): FalaDoKa
  * importantes do resto, marcadas como "de outra tela" pela própria tela (o destino é outro).
  */
 export function falasDaTela(pagina: string, todas: FalaDoKairo[], max = 4): { daqui: FalaDoKairo[]; deOutras: FalaDoKairo[] } {
-  if (pagina === 'inicio') return { daqui: todas.slice(0, max), deOutras: [] }
-  const daqui = todas.filter((f) => f.destino === pagina).slice(0, max)
-  const deOutras = todas.filter((f) => f.destino !== pagina && f.tom !== 'info').slice(0, daqui.length ? 1 : 2)
+  const fixas = todas.filter((f) => f.fixa && f.destino !== pagina)
+  const resto = todas.filter((f) => !fixas.includes(f))
+  if (pagina === 'inicio') return { daqui: [...fixas, ...resto].slice(0, max), deOutras: [] }
+  const daqui = resto.filter((f) => f.destino === pagina).slice(0, max)
+  const deOutras = [...fixas, ...resto.filter((f) => f.destino !== pagina && f.tom !== 'info').slice(0, daqui.length ? 1 : 2)]
   return { daqui, deOutras }
 }
 
-/** O humor do Kairo pelo estado do dinheiro: preocupado com atraso ou urgência, feliz com tudo em ordem. */
+/**
+ * A fase nova da jornada (lib/jornada.ts): mudou há pouco, o Kairo conta em qualquer tela e leva ao Consultor, que foi
+ * remontado para ela. Para melhor, é elogio; para pior, pede atenção.
+ */
+function daFaseNova(a: Analise, vistas: readonly string[]): FalaDoKairo | null {
+  const t = a.capitulo?.transicao
+  if (!t || !t.recente) return null
+  const marca = marcaDaFaseNova(a.capitulo)
+  const nome = infoCapitulo(a.capitulo.id).nome
+  const quando = noMeioDaFrase(MESES_NOME[t.em.mes - 1])
+  const subiu = marca !== null
+  if (!subiu && t.folegoDepois >= t.folegoAntes) return null
+  return {
+    id: 'sinal:fase-nova', origem: 'sinal', idOrigem: 'fase-nova', icone: subiu ? 'estrela' : 'bussola', destino: 'analise',
+    titulo: subiu ? tx('Você entrou numa nova fase: {0}', nome) : tx('Hora de ajustar a rota'),
+    texto: subiu
+      ? tx('Percebi a mudança nos seus números de {0} para cá. Refiz o Consultor para o seu momento: veja o que você conquistou e para onde isso leva.', quando)
+      : tx('Desde {0}, o seu fôlego caiu de {1} para {2}. Refiz o Consultor para mostrar o que mudou e como virar.', quando, t.folegoAntes, t.folegoDepois),
+    botao: tx('Ver no Consultor'), prioridade: 95, tom: subiu ? 'bom' : 'atencao', fixa: marca !== null && !vistas.includes(marca),
+  }
+}
+
+/** O humor do Kairo pelo estado do dinheiro: preocupado com atraso ou urgência, feliz com tudo em ordem, comemorando a fase nova. */
 export function humorDe(a: Analise | null, falas: FalaDoKairo[]): Humor {
   if (!a || !a.temFluxo) return falas.some((f) => f.tom === 'urgente') ? 'preocupado' : 'calmo'
   if (a.atrasoTotal > 0.009 || falas.some((f) => f.tom === 'urgente') || a.tom === 'ruim') return 'preocupado'
+  if (falas.some((f) => f.id === 'sinal:fase-nova' && f.tom === 'bom')) return 'comemorando'
   if (a.tom === 'bom' && !falas.some((f) => f.tom === 'atencao')) return 'feliz'
   return 'calmo'
 }

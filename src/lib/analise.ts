@@ -39,6 +39,8 @@ import { decisaoDe, type Decisao } from './decisoes/decisao'
 import { cenariosDaPrevisao } from './decisoes/cenarios'
 import { descontoParaQuitar } from './jurosAprendido'
 import { compromissoDe, diasSemLancar, FIRMEZA_PADRAO, sinaisDe, type Compromisso, type Firmeza, type Sinal } from './sinais'
+import { trajetoriaDe, type MesDaTrajetoria } from './trajetoria'
+import { capituloDe, direcaoDoCapitulo, infoCapitulo, type IdCapitulo, type Transicao } from './jornada'
 import type {
   Banco, CartaoCredito, Categoria, ConferenciaDivida, ContaFixa, Divida, FaturaPaga, FaturaParcial, Lancamento, Mes, Meta, MovimentoMeta, Pagamento, Perfil, SaldoDivida,
 } from './types'
@@ -558,6 +560,13 @@ export interface Analise {
   compromisso: Compromisso
   /** A leitura do Cairo (src/cairo, contrato em docs/cairo/contrato.md); null se ele falhar. */
   cairo: LeituraDoCairo | null
+  /**
+   * O dinheiro mês a mês nos 12 meses fechados e no atual: fluxo, guardado, dívida, pagamentos, quitações e juros
+   * (lib/trajetoria.ts). A jornada (lib/jornada.ts) lê daqui o capítulo da vida financeira e quando ele mudou.
+   */
+  trajetoria: MesDaTrajetoria[]
+  /** Em que capítulo da vida financeira a pessoa está e a mudança de fase recente (lib/jornada.ts; o resto da jornada sai de `jornadaDe`). */
+  capitulo: { id: IdCapitulo; transicao: Transicao | null }
 }
 
 export interface EntradaAnalise {
@@ -1197,7 +1206,8 @@ export function analisar(e: EntradaAnalise): Analise {
   const formigas = temFluxo ? gastosFormiga(naJanela, atual, renda, gastos) : []
   const lancsDeJurosDeFatura = new Set(e.faturasPagas.map((f) => f.juros_lanc_id).filter(Boolean))
   const jurosDeFatura = soma(e.faturasPagas.filter((f) => chaveMes(f.ano, f.mes) >= atual - MESES_DA_ANALISE).map((f) => f.juros ?? 0))
-  const jurosLancados = soma(naJanela.filter((l) => l.tipo === 'saida' && !lancsDeJurosDeFatura.has(l.id) && RE_JUROS.test(normal(l.descricao))).map((l) => l.valor))
+  // o que foi pago numa dívida (o cheque especial, por exemplo) é a dívida diminuindo, não juros
+  const jurosLancados = soma(naJanela.filter((l) => l.tipo === 'saida' && !l.divida_id && !lancsDeJurosDeFatura.has(l.id) && RE_JUROS.test(normal(l.descricao))).map((l) => l.valor))
   const jurosPagos = centavos(jurosDeFatura + jurosLancados)
 
   // ----- dívidas -----
@@ -2459,8 +2469,15 @@ export function analisar(e: EntradaAnalise): Analise {
   // Cairo, parte de dados (src/cairo): fatos com qualidade, o que aprendeu da pessoa, condições de custo, previsões com faixa e
   // cenários. Lido logo depois da agenda (o planejador e as dívidas usam); se ele falhar, a análise segue sem ele.
 
-  return {
-    cairo,
+  // a trajetória mês a mês (lib/trajetoria.ts): a matéria-prima da jornada
+  const trajetoria = trajetoriaDe({
+    hoje, hojeIso, serie, guardadoNoMes, naJanela, devo: v.dividas ? devo : [], saldos: e.saldos, pagamentos: e.pagamentos, taxas: e.taxas,
+    meses: e.meses, metas: e.metas, movimentosMeta: e.movimentosMeta, faturasPagas: e.faturasPagas, moeda: e.perfil.moeda,
+    comBancos: v.bancos, comInvestimentos: v.investimentos, comMoedas: v.moedas, comMetas: v.metas, comDividas: v.dividas,
+  })
+
+  const resultado: Omit<Analise, 'capitulo'> = {
+    cairo, trajetoria,
     hoje: { ano, mes }, temFluxo, mesesAnalisados: chavesComDados.length, nota, rotulo: nota === null ? tx('Sem nota ainda') : rotuloDaNota(nota),
     tom: nota === null ? 'medio' : tomDa(nota), resumo, fase, fases, porqueFase, proximoPasso, pilares,
     renda, gastos, sobra, sobraFracao, guardando, sobraAlvo, rendaVaria, variacaoRenda, principalFonte, tendenciaGastos, tendenciaRenda,
@@ -2470,6 +2487,8 @@ export function analisar(e: EntradaAnalise): Analise {
     sinais, diasSemLancar: lancamentosPorMes >= 8 ? semLancar : 0, firmeza, planoDoMes,
     compromisso: compromissoDe({ hojeIso, compras: e.compras, dividas: v.dividas ? e.dividas : [], saldos: e.saldos, pagamentos: e.pagamentos, taxas: e.taxas }),
   }
+  // o capítulo da vida financeira (lib/jornada.ts): lê a trajetória e a análise de hoje
+  return { ...resultado, capitulo: capituloDe(resultado) }
 }
 
 // ---------- o que mudou de uma análise para a outra ----------
@@ -2487,6 +2506,8 @@ export interface Retrato {
   acoes: { id: string; titulo: string }[]
   /** O dia planejado para cada pagamento (`descrição|vencimento` → dia, ou null sem dinheiro). Falta em retratos antigos. */
   pagamentos?: Record<string, string | null>
+  /** O capítulo da jornada (lib/jornada.ts). Falta em retratos antigos. */
+  capitulo?: IdCapitulo
 }
 
 export function retratoDe(a: Analise, hoje = new Date()): Retrato {
@@ -2498,6 +2519,7 @@ export function retratoDe(a: Analise, hoje = new Date()): Retrato {
     dividas: a.dividas?.total ?? 0, semDividasEm: fim ? chaveMes(fim.ano, fim.mes) : null,
     acoes: a.acoes.map(({ id, titulo }) => ({ id, titulo })),
     pagamentos: a.plano ? Object.fromEntries([...a.plano.pagamentos, ...a.plano.semDinheiro].map((p) => [`${p.descricao}|${p.vence}`, p.pagarEm])) : undefined,
+    capitulo: a.capitulo.id,
   }
 }
 
@@ -2530,6 +2552,11 @@ export function compararRetratos(antes: Retrato, depois: Retrato): Mudanca[] {
         lista.push({ texto: dia ? tx('{0} passou para {1} (antes, {2}).', nome, fmtDataCurta(dia), fmtDataCurta(era!)) : tx('{0} ficou sem dinheiro até o fim do mês que vem.', nome), tom: 'ruim' })
       }
     }
+  }
+  // o capítulo da jornada mudou: vem primeiro, é a maior notícia
+  if (antes.capitulo && depois.capitulo && antes.capitulo !== depois.capitulo) {
+    const d = direcaoDoCapitulo(antes.capitulo, depois.capitulo)
+    lista.unshift({ texto: tx('Capítulo novo: “{0}” (antes, “{1}”).', infoCapitulo(depois.capitulo).nome, infoCapitulo(antes.capitulo).nome), tom: d > 0 ? 'bom' : d < 0 ? 'ruim' : 'neutro' })
   }
   const fases = infoFases()
   const nomeFase = (f: Fase) => fases.find((x) => x.id === f)?.nome ?? f
