@@ -3,6 +3,9 @@
 //   Em outra tela, o Kairo do canto conta a fase nova primeiro e leva ao Consultor. O Consultor abre comemorando a fase
 //   nova (uma vez: fechou, não volta depois de recarregar), a abertura diz "A virada", e logo depois vêm as conquistas, o antes × agora, o mês que vem e os próximos 6 meses (com "Sem dívidas" no caminho).
 // - Marina (dados-de-demonstracao.cjs): outro capítulo, outra ordem de blocos e outro desenho, sem comemoração.
+// - A tela não vira um paredão: de cara, a abertura, o que não pode esperar e poucos blocos; o resto em "Ver mais do Kairo"
+//   (que diz o que tem dentro, abre e fecha); as conquistas abrem com as 3 maiores; o painel do Kairo mostra poucas falas,
+//   só a primeira com o porquê; no celular, o atalho "Objetivo" abre o "Ver mais" antes de rolar.
 // Em 1440 px e 390 px, sem rolagem para o lado e sem erro na página. O relógio fica em 11/12/2026.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-jornada.cjs
 // Com FOTOS=pasta, salva capturas.
@@ -42,6 +45,14 @@ async function abrir(dados, largura) {
         // antes de abrir o Consultor: em outra tela, o Kairo do canto conta a fase nova primeiro e leva até ela
         await p.goto(t.url + '#/dividas'); await esperar(p, 3000)
         await p.evaluate(() => document.querySelector('.kairo-doca')?.click()); await esperar(p, 600)
+        // o painel não vira lista sem fim: até 3 de cada vez e só a primeira com o porquê aberto
+        ok(await p.locator('.kairo-painel-falas .kairo-fala').count() <= 4, `${largura}px: o painel do Kairo mostra poucas falas (${await p.locator('.kairo-painel-falas .kairo-fala').count()})`)
+        ok(await p.locator('.kairo-painel-falas .kairo-fala small').count() === 1, `${largura}px: só a primeira fala abre com o porquê`)
+        const segunda = p.locator('.kairo-painel-falas .kairo-fala-titulo').nth(1)
+        if (await segunda.count()) {
+          await segunda.click(); await esperar(p, 300)
+          ok(await p.locator('.kairo-painel-falas .kairo-fala').nth(1).locator('small').count() === 1 && await p.locator('.kairo-painel-falas .kairo-fala small').count() === 1, `${largura}px: tocar no título de outra fala abre o porquê dela (e fecha o da primeira)`)
+        }
         const falas = (await p.locator('.kairo-painel-falas').innerText().catch(() => '')).replace(/\s+/g, ' ')
         ok(/nova fase: A virada/.test(falas) && falas.indexOf('nova fase') < 160, `${largura}px: em outra tela, o Kairo conta a fase nova primeiro ("${falas.slice(0, 100)}…")`)
         await p.locator('.kairo-painel-falas button', { hasText: 'Ver no Consultor' }).first().click(); await esperar(p, 3200)
@@ -66,8 +77,9 @@ async function abrir(dados, largura) {
       ok(await p.locator('.jn-paisagem').count() === 1, `${largura}px: com o desenho da história dele`)
       const ordem = await blocos(p)
       ordens[largura] = { diego: ordem }
-      ok(ordem[0] === 'jn-abertura' && ordem[1] === 'jn-conquistas', `${largura}px: depois da abertura, o que ele conquistou (${ordem.slice(0, 5).join(', ')})`)
-      for (const b of ['jn-antes', 'jn-prox', 'jn-seis', 'jn-proximo']) ok(ordem.includes(b), `${largura}px: tem o bloco ${b}`)
+      // o que não pode esperar (o passo urgente) vem logo depois da abertura; depois, o que ele conquistou
+      ok(ordem[0] === 'jn-abertura' && ordem.filter((b) => b !== 'an-passo')[1] === 'jn-conquistas', `${largura}px: depois da abertura (e do que não pode esperar), o que ele conquistou (${ordem.slice(0, 5).join(', ')})`)
+      for (const b of ['jn-antes', 'jn-prox', 'jn-seis']) ok(ordem.includes(b), `${largura}px: tem o bloco ${b}`)
       const conquistas = await p.locator('.jn-conquistas').innerText()
       ok(/Você quitou 2 dívidas/.test(conquistas), `${largura}px: "Você quitou 2 dívidas" nas conquistas`)
       ok(/guardado cresceu/.test(conquistas), `${largura}px: e o dinheiro guardado que cresceu`)
@@ -84,6 +96,38 @@ async function abrir(dados, largura) {
       if (largura < 500) {
         const topo = (await p.locator('.hero-movel').first().innerText()).replace(/\s+/g, ' ')
         ok(/Capítulo 2/.test(topo) && /A virada/.test(topo), `${largura}px: o topo colorido abre com o capítulo ("${topo.slice(0, 60)}…")`)
+      }
+      // de cara, só o que importa; o resto fica em "Ver mais do Kairo"
+      const mais = p.locator('.an-mais-kairo-botao')
+      ok(await mais.count() === 1, `${largura}px: o resto do Consultor fica em "Ver mais do Kairo"`)
+      const naFrente = await p.evaluate(() => {
+        const raiz = document.querySelector('.consultor-movel-tela') || document.querySelector('.analise')
+        const filhos = [...raiz.children], k = filhos.findIndex((e) => e.classList.contains('an-mais-kairo'))
+        return filhos.slice(0, k).filter((e) => e.matches('section.cartao, .an-agora-grade')).length
+      })
+      ok(naFrente <= 7, `${largura}px: de cara, poucos blocos (${naFrente}: a abertura, o que não pode esperar e mais 4)`)
+      ok(await p.locator('.an-perfil, .an-obj, .an-firmeza, .an-feed-area').count() === 0, `${largura}px: perfil, objetivo, jeito de falar e as descobertas não aparecem de cara`)
+      ok(/e mais \d|Sua história|Seu perfil/.test(await mais.innerText()), `${largura}px: o botão diz o que tem dentro ("${(await mais.innerText()).replace(/\s+/g, ' ')}")`)
+      await mais.click(); await esperar(p, 900)
+      ok(await p.locator('.an-perfil').count() === 1 && await p.locator('.an-obj, .an-obj-faixa').count() === 1, `${largura}px: aberto, o perfil e o objetivo aparecem`)
+      ok(await p.locator('.jn-proximo').count() === 1 && await p.locator('.jn-historia').count() === 1, `${largura}px: e o próximo capítulo e a história`)
+      ok(/Mostrar menos/.test(await mais.innerText()), `${largura}px: e o botão vira "Mostrar menos"`)
+      const cartoesDaVitrine = await p.locator('.an-feed-area .an-tela > .peca').count()
+      ok(cartoesDaVitrine > 0 && cartoesDaVitrine <= 4, `${largura}px: o "Montado para você" começa por poucas descobertas (${cartoesDaVitrine})`)
+      await mais.click(); await esperar(p, 400)
+      ok(await p.locator('.an-perfil').count() === 0, `${largura}px: "Mostrar menos" fecha de novo`)
+      // as conquistas: as 3 maiores de cara
+      const conq = p.locator('.jn-conquistas .jn-conq-lista > li')
+      ok(await conq.count() === 3, `${largura}px: as conquistas abrem com as 3 maiores`)
+      await p.locator('.jn-conq-mais').click(); await esperar(p, 300)
+      ok(await conq.count() > 3, `${largura}px: "Ver mais" mostra as outras (${await conq.count()})`)
+      if (largura < 500) {
+        // o atalho do topo leva até o objetivo, que estava em "Ver mais": abre antes de rolar
+        await p.evaluate(() => window.scrollTo(0, 0)); await esperar(p, 300)
+        await p.locator('.botoes-acao button, .acoes-movel button', { hasText: 'Objetivo' }).first().click(); await esperar(p, 1200)
+        const noLugar = await p.evaluate(() => { const el = document.querySelector('.consultor-movel .an-obj, .consultor-movel .an-obj-faixa'); if (!el) return false; const b = el.getBoundingClientRect(); return b.top >= 0 && b.top < innerHeight })
+        ok(noLugar, `${largura}px: o atalho "Objetivo" abre o "Ver mais" e leva até o objetivo`)
+        await p.locator('.an-mais-kairo-botao').click(); await esperar(p, 300)
       }
       const lado = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       ok(lado <= 1, `${largura}px: sem rolagem para o lado`)

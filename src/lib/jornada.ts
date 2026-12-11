@@ -987,3 +987,33 @@ export function roteiroDe(j: Jornada, o: { objetivo: Objetivo | null; temPlaneja
   if (o.nivel === 'simples') ordem = ordem.filter((s) => s !== 'historia' && s !== 'antes-agora' && s !== 'perfil' && s !== 'firmeza')
   return ordem
 }
+
+/**
+ * Quantos blocos o Kairo põe na frente, depois da abertura, em cada jeito de ver. O resto do roteiro continua lá, atrás de
+ * "Ver mais do Kairo": a tela abre com o que importa para o momento da pessoa, sem um paredão de cartões.
+ */
+export const NA_FRENTE_DO_CONSULTOR = { simples: 3, equilibrado: 4, detalhado: 6 } as const
+/** O que é sobre a pessoa e o jeito do Kairo (perfil, objetivo, jeito de falar): ajuste, nunca na frente. */
+const AJUSTES_DO_KAIRO: readonly IdSecao[] = ['perfil', 'objetivo', 'firmeza']
+
+/**
+ * Divide o roteiro em o que aparece de cara (`frente`) e o que fica em "Ver mais do Kairo" (`depois`), sem mudar a ordem
+ * de nenhum dos dois. Não contam no limite: a abertura, a pergunta do mês (some quando respondida) e o passo quando há algo
+ * urgente; esse sobe para logo depois da abertura, porque o que não pode esperar nunca fica escondido.
+ */
+export function frenteDoRoteiro(ordem: IdSecao[], o: { nivel: 'simples' | 'equilibrado' | 'detalhado'; urgente: boolean }): { frente: IdSecao[]; depois: IdSecao[] } {
+  const limite = NA_FRENTE_DO_CONSULTOR[o.nivel]
+  let candidatas = ordem.filter((s) => !AJUSTES_DO_KAIRO.includes(s))
+  if (o.urgente && candidatas.includes('passo')) {
+    const abertura = candidatas[0] === 'abertura' ? ['abertura' as const] : []
+    candidatas = [...abertura, 'passo', ...candidatas.filter((s) => s !== 'passo' && s !== 'abertura')]
+  }
+  const frente: IdSecao[] = []
+  let contados = 0
+  for (const s of candidatas) {
+    const livre = s === 'abertura' || s === 'pergunta' || (s === 'passo' && o.urgente)
+    if (livre) frente.push(s)
+    else if (contados < limite) { frente.push(s); contados++ }
+  }
+  return { frente, depois: ordem.filter((s) => !frente.includes(s)) }
+}

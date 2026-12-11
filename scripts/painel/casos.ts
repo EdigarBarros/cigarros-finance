@@ -42,7 +42,7 @@ import type { ConferenciaDivida, PromessaDivida } from '../../src/lib/types'
 import { ateAProximaEntrada, estadoDaRevisao, fraseDoConvite, mudancaNoFim, normRevisao, novosDesde, REVISAO_INICIAL, revisaoMaisRecente, ultimoRegistro, type Revisao } from '../../src/lib/revisao'
 import { deSempre } from '../../src/lib/deSempre'
 import type { ItemPrevisto } from '../../src/lib/previsao'
-import { curvaDe, jornadaDe, pontoDeMudanca, roteiroDe } from '../../src/lib/jornada'
+import { curvaDe, frenteDoRoteiro, jornadaDe, pontoDeMudanca, roteiroDe } from '../../src/lib/jornada'
 import type { Pagamento } from '../../src/lib/types'
 
 // ---------- dados de mentira ----------
@@ -1557,7 +1557,7 @@ export const CASOS: Caso[] = [
       igual('e 1 importante de outra tela', dividas.deOutras.length, 1)
       const ano = falasDaTela('ano', todas)
       certo('tela sem nada: até 2 de outras, sem sugestão', ano.daqui.length === 0 && ano.deOutras.length === 2 && ano.deOutras.every((f) => f.tom !== 'info'))
-      igual('na Início, o mais importante de tudo', falasDaTela('inicio', todas).daqui.length, 4)
+      igual('na Início, o mais importante de tudo (até 3, para o painel não virar lista sem fim)', falasDaTela('inicio', todas).daqui.length, 3)
       igual('urgente: preocupado', humorDe(a, todas), 'preocupado')
       const bom = { ...a, tom: 'bom', acoes: [], sinais: [] } as unknown as Analise
       igual('tudo em ordem: feliz', humorDe(bom, []), 'feliz')
@@ -1934,6 +1934,17 @@ export const CASOS: Caso[] = [
       certo('o Kairo começa pelo problema', j.narrativa.length >= 2)
       const r = roteiroDe(j, { objetivo: null, temPlanejamento: true, nivel: 'equilibrado' })
       igual('a tela começa pelo que não pode esperar', r.slice(0, 4), ['abertura', 'planejamento', 'agora', 'passo'])
+      // de cara, só o que importa; o resto em "Ver mais do Kairo"
+      const { frente, depois } = frenteDoRoteiro(r, { nivel: 'equilibrado', urgente: true })
+      igual('com algo urgente, o passo sobe para logo depois da abertura', frente.slice(0, 2), ['abertura', 'passo'])
+      igual('e de cara ficam a abertura, o passo e mais 4', frente.length, 6)
+      certo('perfil, objetivo e jeito de falar nunca de cara', ['perfil', 'objetivo', 'firmeza'].every((s) => depois.includes(s as never) || !r.includes(s as never)) && !frente.some((s) => ['perfil', 'objetivo', 'firmeza'].includes(s)))
+      certo('nada se perde: frente + depois = o roteiro inteiro, cada um uma vez', frente.length + depois.length === r.length && r.every((s) => frente.includes(s) !== depois.includes(s)))
+      certo('a ordem do roteiro continua nos dois lados', depois.every((s, i) => i === 0 || r.indexOf(s) > r.indexOf(depois[i - 1])))
+      igual('no simples, 3 depois da abertura (sem urgência)', frenteDoRoteiro(r, { nivel: 'simples', urgente: false }).frente.length, 4)
+      igual('no detalhado, 6', frenteDoRoteiro(r, { nivel: 'detalhado', urgente: false }).frente.length, 7)
+      const comPergunta = frenteDoRoteiro(['abertura', 'pergunta', 'agora', 'passo', 'proximo-mes', 'seis-meses', 'historia', 'faixas'], { nivel: 'simples', urgente: false })
+      igual('a pergunta do mês não conta no limite', comPergunta.frente, ['abertura', 'pergunta', 'agora', 'passo', 'proximo-mes'])
       certo('o próximo capítulo diz o que falta', j.proximo && j.proximo.falta.length > 0)
     },
   },

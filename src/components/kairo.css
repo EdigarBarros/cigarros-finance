@@ -265,7 +265,10 @@ html[data-movimento='reduzido'] .kairo .k-olhos *, html[data-movimento='reduzido
 .kairo-fala.bom .kairo-fala-ic { color: var(--entrada); background: color-mix(in srgb, var(--entrada) 14%, transparent); }
 .kairo-fala-texto { display: grid; gap: 3px; min-width: 0; }
 .kairo-fala-texto b { font-size: 13.5px; line-height: 1.35; }
-.kairo-fala-texto small { font-size: 12.5px; line-height: 1.45; color: var(--texto-2); }
+.kairo-fala-texto small { font-size: 12.5px; line-height: 1.45; color: var(--texto-2); animation: kairo-fala-entra .25s var(--mola) both; }
+.kairo-fala-titulo { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kairo-fala-titulo svg { flex: none; margin-top: 2px; color: var(--texto-3); }
+.kairo-fala-titulo:hover svg { color: var(--destaque); }
 .kairo-fala-acoes { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; }
 .kairo-fala-acoes .link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
 .kairo-fala-acoes .kairo-agora-nao { font-weight: 500; color: var(--texto-3); }

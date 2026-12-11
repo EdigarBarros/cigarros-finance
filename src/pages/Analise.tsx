@@ -9,14 +9,14 @@ import { KairoArrancavel } from '../components/KairoArrancavel'
 import { KairoApresentacao } from '../components/KairoApresentacao'
 import { falasDoKairo, humorDe } from '../lib/kairo'
 import { Interruptor } from '../components/ui'
-import { useEmVista } from './analiseApoio'
+import { useEmVista, useMaisDoKairo } from './analiseApoio'
 import { Agora, JeitoDeFalar, Objetivo, ProximoPasso, SeuPerfil } from './AnaliseTopo'
 import { Faixas, Manchete, useTelaViva, type Tela } from './AnaliseTela'
 import { useObraDoKairo, type FaseDaObra } from '../components/ObraDoKairo'
 import { PerguntaDoMes } from '../components/PerguntaDoMes'
 import { CartaoDoPlanejamento, Planejamento } from '../components/Planejamento'
 import { DecisaoExplicada } from '../components/DecisaoExplicada'
-import { roteiroDe, type IdSecao, type Jornada } from '../lib/jornada'
+import { frenteDoRoteiro, roteiroDe, type IdSecao, type Jornada } from '../lib/jornada'
 import { AberturaDoCapitulo, AntesEAgora, CelebracaoDaFase, Conquistas, faseParaComemorar, HistoriaEmCapitulos, ProximoCapitulo, ProximoMes, SeisMeses, useJornada } from './Jornada'
 import type { Ctx } from './contexto'
 import { tx } from '../lib/textos'
@@ -51,6 +51,7 @@ export function Analise(c: Ctx) {
   const humor = useHumorDoKairo(c)
   const j = useJornada(a)
   const festa = useFestaDaFase(c, j, obra.fase === 'parada' || obra.fase === 'pronta', planejando)
+  const [mais, setMais] = useMaisDoKairo()
 
   if (c.contaNova) {
     return (
@@ -78,10 +79,10 @@ export function Analise(c: Ctx) {
         <BotaoAtualizar obra={obra} />
       </header>
       {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
-      <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)}
+      <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)} mais={mais} aoMais={setMais}
         depoisDaAbertura={!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />} />
 
-      {nivel === 'simples' && (
+      {nivel === 'simples' && mais && (
         <button className="vt-mais-detalhe" onClick={c.personalizar}>
           <Icone nome="ano" tamanho={16} /> {tx('Quer ver todos os gráficos? Mudar o jeito de ver')}
         </button>
@@ -110,8 +111,10 @@ export function Analise(c: Ctx) {
  * Os blocos do Consultor na ordem do roteiro (lib/jornada.ts, roteiroDe): o capítulo monta o esqueleto, o objetivo puxa para
  * cima o que o aproxima dele e só entra o bloco que tem números. A mesma tela no computador e no celular.
  */
-export function SecoesDoConsultor({ c, j, tela, irPara, aoPlanejar, depoisDaAbertura }: {
+export function SecoesDoConsultor({ c, j, tela, irPara, aoPlanejar, depoisDaAbertura, mais, aoMais }: {
   c: Ctx; j: Jornada; tela: Tela; irPara: Ctx['irPara']; aoPlanejar: () => void; depoisDaAbertura: ReactNode
+  /** "Ver mais do Kairo" aberto: quem monta a tela guarda, para os atalhos (o Plano, o Objetivo) abrirem antes de rolar. */
+  mais: boolean; aoMais: (v: boolean) => void
 }) {
   const a = c.analise
   const nivel = c.perfil.detalhe
@@ -122,6 +125,13 @@ export function SecoesDoConsultor({ c, j, tela, irPara, aoPlanejar, depoisDaAber
   if (perguntaAberta && !houvePergunta) setHouvePergunta(true)
   const temPergunta = perguntaAberta || houvePergunta
   const roteiro = useMemo(() => roteiroDe(j, { objetivo: c.memoria.objetivo, temPlanejamento: Boolean(a.quadros?.este), temPergunta, nivel }), [j, c.memoria.objetivo, a.quadros, temPergunta, nivel])
+  // de cara, só o que importa para o momento; o resto fica em "Ver mais do Kairo" (lib/jornada.ts, frenteDoRoteiro)
+  const urgente = a.acoes.some((x) => x.urgencia === 'urgente')
+  const { frente, depois } = useMemo(() => {
+    // a manchete e a vitrine só existem com descobertas: sem elas, nem contam
+    const tem = (s: IdSecao) => (s === 'manchete' ? tela.tela.pecas.length > 0 : s === 'faixas' ? tela.tela.pecas.length > 1 || tela.tela.escondidos.length > 0 : true)
+    return frenteDoRoteiro(roteiro.filter(tem), { nivel, urgente })
+  }, [roteiro, nivel, urgente, tela.tela])
   const ir = (x: { destino?: Parameters<Ctx['irPara']>[0] }) => x.destino && c.irPara(x.destino)
   const secao = (id: IdSecao): ReactNode => {
     switch (id) {
@@ -141,18 +151,52 @@ export function SecoesDoConsultor({ c, j, tela, irPara, aoPlanejar, depoisDaAber
       case 'passo': return nivel === 'detalhado' ? <PlanoDeAcao a={a} aoIr={irPara} /> : <ProximoPasso a={a} aoIr={irPara} />
       case 'objetivo': return <Objetivo a={a} memoria={c.memoria} nivel={nivel} aoEscolher={c.escolherObjetivo} />
       case 'firmeza': return <JeitoDeFalar a={a} aoEscolher={c.escolherFirmeza} />
-      case 'faixas': return <Faixas t={tela} aoIr={ir} nivel={nivel} />
+      case 'faixas': return <Faixas t={tela} aoIr={ir} nivel={nivel} naFrente={DESCOBERTAS_NA_FRENTE[nivel]} />
     }
   }
   return (
     <>
-      {roteiro.map((id, i) => (
+      {frente.map((id, i) => (
         <Fragment key={id}>
           {secao(id)}
           {i === 0 && depoisDaAbertura}
         </Fragment>
       ))}
+      {depois.length > 0 && <MaisDoKairo ids={depois} aberto={mais} aoMudar={aoMais} />}
+      {mais && depois.map((id) => <Fragment key={id}>{secao(id)}</Fragment>)}
     </>
+  )
+}
+
+/** No Consultor, quantas descobertas do "Montado para você" antes de "Ver mais" (até o detalhado começa por poucas). */
+const DESCOBERTAS_NA_FRENTE = { simples: 2, equilibrado: 4, detalhado: 6 } as const
+
+/** O nome de cada bloco, para o "Ver mais do Kairo" dizer o que tem dentro. */
+const NOME_DA_SECAO: Record<IdSecao, () => string> = {
+  abertura: () => tx('Seu capítulo'), conquistas: () => tx('Suas conquistas'), 'antes-agora': () => tx('Antes × agora'),
+  'proximo-mes': () => tx('O mês que vem'), 'seis-meses': () => tx('Daqui a 6 meses'), 'proximo-capitulo': () => tx('O próximo capítulo'),
+  historia: () => tx('Sua história'), planejamento: () => tx('Planejar o mês'), pergunta: () => tx('A pergunta do mês'),
+  manchete: () => tx('Destaque de hoje'), perfil: () => tx('Seu perfil'), agora: () => tx('Sua nota e o mês'),
+  passo: () => tx('Seu plano de ação'), objetivo: () => tx('Seu objetivo'), firmeza: () => tx('Como eu falo com você'), faixas: () => tx('Montado para você'),
+}
+
+/**
+ * A porta para o resto do Consultor: fechada, diz o que tem dentro (os 3 primeiros nomes e quantos mais); aberta, os blocos
+ * aparecem logo abaixo, na ordem do roteiro, e o botão vira "Mostrar menos".
+ */
+function MaisDoKairo({ ids, aberto, aoMudar }: { ids: IdSecao[]; aberto: boolean; aoMudar: (v: boolean) => void }) {
+  const nomes = ids.slice(0, 3).map((id) => NOME_DA_SECAO[id]())
+  const resto = ids.length - nomes.length
+  return (
+    <div className={`an-mais-kairo ${aberto ? 'aberto' : ''}`}>
+      <button className="an-mais-kairo-botao" onClick={() => aoMudar(!aberto)} aria-expanded={aberto}>
+        <span className="an-mais-kairo-ic" aria-hidden="true"><Icone nome={aberto ? 'cima' : 'abaixo'} tamanho={17} /></span>
+        <span className="an-mais-kairo-textos">
+          <b>{aberto ? tx('Mostrar menos') : tx('Ver mais do Kairo')}</b>
+          {!aberto && <small>{resto > 0 ? tx('{0} e mais {1}', nomes.join(' · '), resto) : nomes.join(' · ')}</small>}
+        </span>
+      </button>
+    </div>
   )
 }
 
@@ -186,8 +230,15 @@ export function PlanoDeAcao({ a, aoIr }: { a: DadosAnalise; aoIr: Ctx['irPara'] 
   }
   const etapaDe = (x: Acao): EtapaDoPlano => x.etapa ?? (x.urgencia === 'urgente' ? 'agora' : x.urgencia === 'importante' ? 'seguida' : 'depois')
   const dados = a.acoes.filter((x) => etapaDe(x) === 'dados')
-  const etapas = ETAPAS.map((e) => ({ ...e, passos: a.acoes.filter((x) => etapaDe(x) === e.id) })).filter((e) => e.passos.length)
+  const todasAsEtapas = ETAPAS.map((e) => ({ ...e, passos: a.acoes.filter((x) => etapaDe(x) === e.id) })).filter((e) => e.passos.length)
   const passos = a.acoes.length - dados.length
+  // Muitos passos cansam: de cara, até MAX_PASSOS, na ordem das etapas; o que não espera (Agora) aparece sempre inteiro
+  const etapas = todasAsEtapas.map((e, k) => {
+    const antes = todasAsEtapas.slice(0, k).reduce((t, x) => t + x.passos.length, 0)
+    const visiveis = tudo || e.id === 'agora' ? e.passos : e.passos.slice(0, Math.max(0, MAX_PASSOS - antes))
+    return { ...e, visiveis }
+  }).filter((e) => e.visiveis.length)
+  const escondidos = passos - etapas.reduce((t, e) => t + e.visiveis.length, 0)
   let n = 0
   return (
     <section ref={ref} className={`cartao an-plano ${vivo ? 'vivo' : ''}`}>
@@ -198,9 +249,7 @@ export function PlanoDeAcao({ a, aoIr }: { a: DadosAnalise; aoIr: Ctx['irPara'] 
       {passos > 0 && (
         <div className="an-plano-etapas" style={{ '--colunas': etapas.length } as CSSProperties}>
           {etapas.map((e) => {
-            // Muitos passos cansam: o "quando der" mostra 3 e esconde o resto atrás de um botão.
-            const visiveis = e.id === 'depois' && !tudo ? e.passos.slice(0, MAX_QUANDO_DER) : e.passos
-            const escondidos = e.passos.length - visiveis.length
+            const visiveis = e.visiveis
             return (
               <div key={e.id} className={`an-plano-etapa etapa-${e.id}`}>
                 <div className="an-plano-etapa-cab">
@@ -226,15 +275,15 @@ export function PlanoDeAcao({ a, aoIr }: { a: DadosAnalise; aoIr: Ctx['irPara'] 
                     )
                   })}
                 </ol>
-                {escondidos > 0 && (
-                  <button className="link an-plano-mais" onClick={() => setTudo(true)}>
-                    {escondidos === 1 ? tx('Ver mais 1 passo') : tx('Ver mais {0} passos', escondidos)}
-                  </button>
-                )}
               </div>
             )
           })}
         </div>
+      )}
+      {escondidos > 0 && (
+        <button className="link an-plano-mais" onClick={() => setTudo(true)}>
+          {escondidos === 1 ? tx('Ver mais 1 passo') : tx('Ver mais {0} passos', escondidos)}
+        </button>
       )}
       {dados.length > 0 && (
         <div className="an-plano-dados">
@@ -252,7 +301,7 @@ export function PlanoDeAcao({ a, aoIr }: { a: DadosAnalise; aoIr: Ctx['irPara'] 
   )
 }
 
-const MAX_QUANDO_DER = 3
+const MAX_PASSOS = 4
 const ETAPAS: { id: Exclude<EtapaDoPlano, 'dados'>; nome: () => string; dica: () => string; icone: string }[] = [
   { id: 'agora', nome: () => tx('Agora'), dica: () => tx('Não dá para esperar'), icone: 'relogio' },
   { id: 'seguida', nome: () => tx('Em seguida'), dica: () => tx('Muda o seu mês'), icone: 'seta' },
@@ -281,7 +330,7 @@ export function useDesdeAUltimaVisita(id: string, a: DadosAnalise) {
 
 /** O que o Kairo redesenha no Consultor, de cima para baixo: cada bloco da página e cada cartão da tela viva. */
 const blocosDe = (dentro: string) => [
-  `${dentro} > :not(.obra, .an-cabecalho, .an-kairo-faixa, .an-mudou.ao-vivo, .an-feed-area, .an-rodape)`, // sem-tx
+  `${dentro} > :not(.obra, .an-cabecalho, .an-kairo-faixa, .an-mudou.ao-vivo, .an-feed-area, .an-mais-kairo, .an-rodape, .vt-mais-detalhe)`, // sem-tx
   `${dentro} > .an-feed-area > .an-feed-cab`, `${dentro} > .an-feed-area > .an-tela > *`, // sem-tx
 ].join(', ')
 export const BLOCOS_DO_CONSULTOR = blocosDe(':scope')

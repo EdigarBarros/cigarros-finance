@@ -29,3 +29,11 @@ export function useEmVista<T extends Element>() {
   }, [])
   return [ref, vivo] as const
 }
+
+/** "Ver mais do Kairo" (o resto do Consultor) aberto ou fechado: vale para a visita inteira, voltar à aba encontra como deixou. */
+let maisAbertoNaVisita = false
+export function useMaisDoKairo() {
+  const [mais, setMais] = useState(maisAbertoNaVisita)
+  const mudar = (v: boolean) => { maisAbertoNaVisita = v; setMais(v) }
+  return [mais, mudar] as const
+}

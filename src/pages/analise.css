@@ -117,6 +117,21 @@
 .an-abas button svg { color: var(--destaque); }
 .an-mais { justify-self: center; height: 46px; padding: 0 22px; font-size: 15px; }
 
+/* ---------- "Ver mais do Kairo": o resto do Consultor, atrás de uma porta que diz o que tem dentro ---------- */
+.an-mais-kairo { display: grid; justify-items: center; }
+.an-mais-kairo-botao {
+  display: inline-flex; align-items: center; gap: 12px; max-width: 100%; min-height: 52px; padding: 8px 20px 8px 10px;
+  border: 1px dashed var(--borda-forte); border-radius: 999px; background: var(--superficie); color: var(--texto);
+  font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s var(--mola);
+}
+.an-mais-kairo-botao:hover { border-color: var(--destaque); box-shadow: var(--sombra); }
+.an-mais-kairo-botao:active { transform: scale(.98); }
+.an-mais-kairo-ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--destaque) 14%, transparent); color: var(--destaque); }
+.an-mais-kairo-textos { display: grid; gap: 1px; min-width: 0; }
+.an-mais-kairo-textos b { font-size: 15px; font-weight: 750; }
+.an-mais-kairo-textos small { color: var(--texto-2); font-size: 12.5px; line-height: 1.35; }
+.an-mais-kairo.aberto .an-mais-kairo-botao { min-height: 44px; border-style: solid; background: none; }
+
 /* ---------- gráficos escondidos ---------- */
 .an-escondidos { display: grid; gap: 10px; justify-items: center; }
 .an-escondidos > .link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
@@ -701,6 +716,8 @@ html[data-movimento='reduzido'] .an-atualizar svg, html[data-movimento='reduzido
 .an-kairo-faixa > span { display: grid; gap: 4px; min-width: 0; }
 .an-kairo-faixa .kairo-nome { font-size: 17px; }
 .an-kairo-faixa small { font-size: 13px; line-height: 1.4; color: var(--texto-2); }
+.an-kairo-resumo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding: 0; border: 0; background: none; color: var(--texto-2); font: inherit; font-size: 13px; line-height: 1.4; text-align: left; cursor: pointer; }
+.an-kairo-resumo.inteiro { display: block; -webkit-line-clamp: unset; line-clamp: none; }
 @media (max-width: 600px) { .an-kairo-cab h1 { font-size: 26px; } }
 /* conta nova: a apresentação do Kairo em 3D (components/KairoApresentacao.tsx) em cima do convite */
 .an-vazio.an-apresenta { padding: 14px 14px 34px; gap: 10px; overflow: hidden; }

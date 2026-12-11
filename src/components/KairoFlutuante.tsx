@@ -56,6 +56,8 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
   const humorBase = humorDe(a, daqui.length ? daqui : todas)
 
   const [aberto, setAberto] = useState(false)
+  // no painel, só a primeira fala abre com o porquê; as outras mostram o título e abrem no toque
+  const [explicada, setExplicada] = useState<string | null>(null)
   const [sobre, setSobre] = useState(false)
   const painel = useRef<HTMLDivElement>(null)
   const doca = useRef<HTMLButtonElement>(null)
@@ -173,7 +175,13 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
     return () => { window.removeEventListener('keydown', tecla); window.removeEventListener('pointerdown', fora) }
   }, [aberto])
 
-  const abrir = () => { if (fase !== 'parado') voltar(); setFala(null); setAberto((x) => !x) }
+  const abrir = () => {
+    if (fase !== 'parado') voltar()
+    setFala(null)
+    setExplicada((fixas[0] ?? daqui[0] ?? outras[0])?.id ?? null)
+    setAberto((x) => !x)
+  }
+  const alternar = (f: FalaDoKairo) => setExplicada((x) => (x === f.id ? null : f.id))
   const ir = (f: FalaDoKairo) => { setAberto(false); irPara(f.destino as Pagina) }
   const frase = humorBase === 'preocupado' ? tx('Tem coisa pedindo atenção. Vamos por partes.')
     : humorBase === 'feliz' ? tx('Seu dinheiro está em ordem. Bom trabalho.')
@@ -214,17 +222,17 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
             {fixas.length > 0 && (
               <>
                 <h4>{tx('Novidade')}</h4>
-                <ul>{fixas.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
+                <ul>{fixas.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} aberta={explicada === f.id} aoAlternar={alternar} />)}</ul>
               </>
             )}
             {pagina !== 'inicio' && <h4>{tx('Nesta tela')}</h4>}
             {daqui.length ? (
-              <ul>{daqui.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
+              <ul>{daqui.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + i} aoIr={ir} aoDispensar={aoDispensar} aberta={explicada === f.id} aoAlternar={alternar} />)}</ul>
             ) : <p className="kairo-painel-vazio"><Icone nome="check" tamanho={15} /> {tx('Nesta tela, nada pede atenção agora.')}</p>}
             {outras.length > 0 && (
               <>
                 <h4>{tx('Em outras telas')}</h4>
-                <ul>{outras.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + daqui.length + i} aoIr={ir} aoDispensar={aoDispensar} />)}</ul>
+                <ul>{outras.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + daqui.length + i} aoIr={ir} aoDispensar={aoDispensar} aberta={explicada === f.id} aoAlternar={alternar} />)}</ul>
               </>
             )}
           </div>
@@ -280,13 +288,21 @@ function alvoDaTela(): Ponto {
   return { x: Math.max(150, Math.min(largura - 150, x)), y: Math.max(170, Math.min(altura - 150, y)) }
 }
 
-function Fala({ f, i, aoIr, aoDispensar, aqui }: { f: FalaDoKairo; i: number; aoIr: (f: FalaDoKairo) => void; aoDispensar: (id: string) => void; aqui?: boolean }) {
+/** Uma fala no painel: o título e o botão que resolve; o porquê só aberto (tocar no título abre e fecha). */
+function Fala({ f, i, aoIr, aoDispensar, aberta, aoAlternar }: {
+  f: FalaDoKairo; i: number; aoIr: (f: FalaDoKairo) => void; aoDispensar: (id: string) => void; aberta: boolean; aoAlternar: (f: FalaDoKairo) => void
+}) {
   return (
-    <li className={`kairo-fala ${f.tom}`} style={{ '--i': i } as CSSProperties}>
+    <li className={`kairo-fala ${f.tom} ${aberta ? 'aberta' : ''}`} style={{ '--i': i } as CSSProperties}>
       <span className="kairo-fala-ic" aria-hidden="true"><Icone nome={f.icone} tamanho={16} /></span>
       <span className="kairo-fala-texto">
-        <b>{f.titulo}</b>
-        {aqui && <small>{f.texto}</small>}
+        {f.texto ? (
+          <button className="kairo-fala-titulo" onClick={() => aoAlternar(f)} aria-expanded={aberta}>
+            <b>{f.titulo}</b>
+            <Icone nome={aberta ? 'cima' : 'abaixo'} tamanho={14} />
+          </button>
+        ) : <b>{f.titulo}</b>}
+        {aberta && f.texto && <small>{f.texto}</small>}
         <span className="kairo-fala-acoes">
           <button className="link" onClick={() => aoIr(f)}>{f.botao || tx('Ver')} <Icone nome="seta" tamanho={13} /></button>
           {f.origem === 'conselho' && <button className="link kairo-agora-nao" onClick={() => aoDispensar(f.idOrigem)}>{tx('Agora não')}</button>}
