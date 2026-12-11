@@ -78,6 +78,14 @@ obra); sem mudança, nada anima; o Atualizar diz "Tudo em dia!" e, com um lança
 aparelho"), "Pronto! Achei novidades."; no fim nada fica apagado e o Kairo volta ao topo; com animações reduzidas não há obra.
 Com `FOTOS=pasta`, salva capturas.
 
+## O painel do Kairo nas outras telas
+
+`node scripts/app-de-demonstracao/testar-painel-do-kairo.cjs`: o painel em desenhos e quase sem palavras (a nota num anel
+em volta do Kairo, três mostradores — atrasado ou "Em dia", o mês em barras com sinal e cor, hoje — e até 3 ações sem
+parágrafo, sem repetir o atraso); os valores cabem inteiros, o painel cabe na tela sem rolar; o mostrador do atraso leva até
+onde se resolve, "Agora não" tira o conselho, o olho esconde o Kairo e "Consultor" leva ao Consultor. Marina e Diego, em
+1440, 390 e 320 px, claro e escuro, sem erro na página. Com `FOTOS=pasta`, salva capturas.
+
 ## Dívida paga antes do começo
 
 `node scripts/app-de-demonstracao/testar-divida-paga-antes.cjs`: o caso do cliente da moto (48 × R$ 643,95, começo e 1ª
@@ -156,5 +164,4 @@ conquistas ("Você quitou 2 dívidas", o guardado que cresceu), o antes × agora
 dívidas"), o ponteiro no gráfico mostra o mês e, no celular, o topo abre com o capítulo; a Marina fica em outro capítulo,
 sem comemoração e com os blocos em outra ordem. A tela não vira um paredão: de cara, a abertura, o que não pode esperar e
 poucos blocos; o resto em "Ver mais do Kairo" (diz o que tem dentro, abre e fecha); as conquistas abrem com as 3 maiores; o
-painel do Kairo mostra poucas falas, só a primeira com o porquê; no celular, o atalho "Objetivo" abre o "Ver mais" antes de
-rolar. Em 1440 px e 390 px, sem rolagem de lado e sem erro. Com `FOTOS=pasta`, salva capturas.
+painel do Kairo mostra até 3 ações; no celular, o atalho "Objetivo" abre o "Ver mais" antes de rolar. Em 1440 px e 390 px, sem rolagem de lado e sem erro. Com `FOTOS=pasta`, salva capturas.

@@ -19067,14 +19067,6 @@
     "en": "Kairo:",
     "es": "Kairo:"
   },
-  "Tem coisa pedindo atenção. Vamos por partes.": {
-    "en": "A few things need your attention. Let's take them one at a time.",
-    "es": "Hay cosas que piden atención. Vamos por partes."
-  },
-  "Seu dinheiro está em ordem. Bom trabalho.": {
-    "en": "Your money is in order. Good job.",
-    "es": "Tu dinero está en orden. Buen trabajo."
-  },
   "Estou de olho nos seus números.": {
     "en": "I'm keeping an eye on your numbers.",
     "es": "Estoy pendiente de tus números."
@@ -19091,21 +19083,9 @@
     "en": "Still learning from your entries",
     "es": "Todavía aprendiendo de tus registros"
   },
-  "Nesta tela": {
-    "en": "On this screen",
-    "es": "En esta pantalla"
-  },
   "Nesta tela, nada pede atenção agora.": {
     "en": "Nothing on this screen needs attention right now.",
     "es": "En esta pantalla, nada pide atención ahora."
-  },
-  "Em outras telas": {
-    "en": "On other screens",
-    "es": "En otras pantallas"
-  },
-  "Ver a análise completa": {
-    "en": "See the full analysis",
-    "es": "Ver el análisis completo"
   },
   "Esconder o Kairo": {
     "en": "Hide Kairo",
@@ -19170,10 +19150,6 @@
   "Oi! Eu sou o Kairo.": {
     "en": "Hi! I'm Kairo.",
     "es": "¡Hola! Soy Kairo."
-  },
-  "Oi, {0}. Eu sou o Kairo.": {
-    "en": "Hi, {0}. I'm Kairo.",
-    "es": "Hola, {0}. Soy Kairo."
   },
   "Seu consultor. Estou de olho nos seus números.": {
     "en": "Your advisor. I'm keeping an eye on your numbers.",
