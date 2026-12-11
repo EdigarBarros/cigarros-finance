@@ -42,19 +42,23 @@ interface Dito { titulo: string; sub: string; f: FalaDoKairo | null; tom: string
  * - Com "Animações reduzidas" ele não voa: só mostra o balão parado no canto quando a tela tem algo importante.
  * - "Esconder o Kairo" tira ele daqui; o interruptor do pé do Consultor traz de volta.
  */
-export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar, aoPlanejar, aoEsconder }: {
+export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoDispensar, aoPlanejar, aoEsconder }: {
   pagina: Pagina
   /** O primeiro nome da pessoa, para ele cumprimentar. */
   nome: string
   a: Analise | null
   conselhos: Conselho[]
+  /** perfil.dispensadas: a fase nova já vista no Consultor deixa de ser fixa aqui. */
+  vistas: readonly string[]
   irPara: (p: Pagina) => void
   aoDispensar: (idConselho: string) => void
   aoPlanejar: () => void
   aoEsconder: () => void
 }) {
-  const todas = useMemo(() => falasDoKairo(a, conselhos), [a, conselhos])
+  const todas = useMemo(() => falasDoKairo(a, conselhos, vistas), [a, conselhos, vistas])
   const { daqui, deOutras } = useMemo(() => falasDaTela(pagina, todas), [pagina, todas])
+  const fixas = deOutras.filter((f) => f.fixa)
+  const outras = deOutras.filter((f) => !f.fixa)
   const importantes = daqui.filter((f) => f.tom === 'urgente' || f.tom === 'atencao').length
   const humorBase = humorDe(a, daqui.length ? daqui : todas)
 
@@ -90,7 +94,9 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
   }
 
   // o que dizer ao pousar nesta tela
+  // (ou a fase nova, que ele conta em qualquer tela até a pessoa ver no Consultor)
   const primeira = daqui.find((f) => (f.tom === 'urgente' || f.tom === 'atencao') && !jaFalou.has(f.id))
+    ?? [...daqui, ...deOutras].find((f) => f.fixa && !jaFalou.has(f.id))
   const oQueDizer = (): Dito | null => {
     if (!apresentou) return { titulo: nome ? tx('Oi, {0}! Eu sou o Kairo.', nome) : tx('Oi! Eu sou o Kairo.'), sub: tx('Seu consultor. Estou de olho nos seus números.'), f: null, tom: 'bom', careta: 'feliz' }
     if (primeira) return { titulo: primeira.titulo, sub: tx('Toque em mim para ver o que fazer'), f: primeira, tom: primeira.tom, careta: humorDoTom(primeira.tom) }
@@ -216,14 +222,21 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, irPara, aoDispensar
           <p className="kairo-painel-frase">{frase}</p>
 
           <div className="kairo-painel-falas">
+            {/* a fase nova (fixa) vem antes de tudo, até a pessoa ver no Consultor */}
+            {fixas.length > 0 && (
+              <>
+                <h4>{tx('Novidade')}</h4>
+                <ul>{fixas.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
+              </>
+            )}
             {pagina !== 'inicio' && <h4>{tx('Nesta tela')}</h4>}
             {daqui.length ? (
-              <ul>{daqui.map((f, i) => <Fala key={f.id} f={f} i={i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
+              <ul>{daqui.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + i} aoIr={ir} aoDispensar={aoDispensar} aqui />)}</ul>
             ) : <p className="kairo-painel-vazio"><Icone nome="check" tamanho={15} /> {tx('Nesta tela, nada pede atenção agora.')}</p>}
-            {deOutras.length > 0 && (
+            {outras.length > 0 && (
               <>
                 <h4>{tx('Em outras telas')}</h4>
-                <ul>{deOutras.map((f, i) => <Fala key={f.id} f={f} i={daqui.length + i} aoIr={ir} aoDispensar={aoDispensar} />)}</ul>
+                <ul>{outras.map((f, i) => <Fala key={f.id} f={f} i={fixas.length + daqui.length + i} aoIr={ir} aoDispensar={aoDispensar} />)}</ul>
               </>
             )}
           </div>

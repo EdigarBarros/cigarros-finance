@@ -127,6 +127,8 @@ export interface Ctx {
   /** O Kairo solto no canto das outras telas (components/KairoFlutuante.tsx); o pé do Consultor liga e desliga. */
   kairoVisivel: boolean
   mudarKairo: (ligado: boolean) => void
+  /** Marca a fase nova como já comemorada (`fase-vista:<capítulo>:<AAAA-MM>` em perfil.dispensadas; troca a anterior). */
+  faseVista: (marca: string) => void
   /** O Planejar o mês foi pedido de outra tela: o Consultor abre a mesa ao montar. */
   planejarAoAbrir: boolean
   /** O Consultor já abriu a mesa pedida. */

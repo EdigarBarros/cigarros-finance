@@ -21034,5 +21034,653 @@
   "Kairo: {0}": {
     "en": "Kairo: {0}",
     "es": "Kairo: {0}"
+  },
+  "Primeiros passos": {
+    "en": "First steps",
+    "es": "Primeros pasos"
+  },
+  "Apagando incêndios": {
+    "en": "Putting out fires",
+    "es": "Apagando incendios"
+  },
+  "A virada": {
+    "en": "The turnaround",
+    "es": "El giro"
+  },
+  "Saindo das dívidas": {
+    "en": "Getting out of debt",
+    "es": "Saliendo de las deudas"
+  },
+  "Construindo a base": {
+    "en": "Building the base",
+    "es": "Construyendo la base"
+  },
+  "Fazendo crescer": {
+    "en": "Making it grow",
+    "es": "Haciéndolo crecer"
+  },
+  "Em equilíbrio": {
+    "en": "In balance",
+    "es": "En equilibrio"
+  },
+  "Ajustando a rota": {
+    "en": "Adjusting course",
+    "es": "Ajustando el rumbo"
+  },
+  "Você zerou as dívidas": {
+    "en": "You cleared your debts",
+    "es": "Saldaste tus deudas"
+  },
+  "Sua dívida caiu {0}": {
+    "en": "Your debt dropped {0}",
+    "es": "Tu deuda bajó {0}"
+  },
+  "Em {0}, você devia {1}. Hoje não deve nada.": {
+    "en": "In {0}, you owed {1}. Today you owe nothing.",
+    "es": "En {0}, debías {1}. Hoy no debes nada."
+  },
+  "Em {0}, você devia {1}. Hoje deve {2}.": {
+    "en": "In {0}, you owed {1}. Today you owe {2}.",
+    "es": "En {0}, debías {1}. Hoy debes {2}."
+  },
+  "Você quitou uma dívida": {
+    "en": "You paid off a debt",
+    "es": "Saldaste una deuda"
+  },
+  "Você quitou {0} dívidas": {
+    "en": "You paid off {0} debts",
+    "es": "Saldaste {0} deudas"
+  },
+  "Você atacou as dívidas": {
+    "en": "You went after your debts",
+    "es": "Atacaste tus deudas"
+  },
+  "Foi o que você pôs nas dívidas nos últimos 6 meses.": {
+    "en": "That's what you put into debts in the last 6 months.",
+    "es": "Es lo que pusiste en las deudas en los últimos 6 meses."
+  },
+  "Seu dinheiro guardado cresceu": {
+    "en": "Your savings grew",
+    "es": "Tu dinero ahorrado creció"
+  },
+  "Em {0}, você não tinha nada guardado. Hoje tem {1}.": {
+    "en": "In {0}, you had nothing saved. Today you have {1}.",
+    "es": "En {0}, no tenías nada ahorrado. Hoy tienes {1}."
+  },
+  "Em {0}, você tinha {1} guardado. Hoje tem {2}.": {
+    "en": "In {0}, you had {1} saved. Today you have {2}.",
+    "es": "En {0}, tenías {1} ahorrado. Hoy tienes {2}."
+  },
+  "Você guardou dinheiro": {
+    "en": "You saved money",
+    "es": "Ahorraste dinero"
+  },
+  "Foi o que você passou para guardar nos últimos 6 meses.": {
+    "en": "That's what you set aside in the last 6 months.",
+    "es": "Es lo que apartaste para ahorrar en los últimos 6 meses."
+  },
+  "{0} meses seguidos no azul": {
+    "en": "{0} months in a row in the black",
+    "es": "{0} meses seguidos en positivo"
+  },
+  "Todo mês, entrou mais do que saiu.": {
+    "en": "Every month, more came in than went out.",
+    "es": "Cada mes entró más de lo que salió."
+  },
+  "Antes, sobravam {0} por mês. Depois de {1}, sobram {2}.": {
+    "en": "Before, {0} was left over each month. Since {1}, {2} is left.",
+    "es": "Antes, sobraban {0} al mes. Desde {1}, sobran {2}."
+  },
+  "Antes, faltavam {0} por mês. Depois de {1}, sobram {2}.": {
+    "en": "Before, you were {0} short each month. Since {1}, {2} is left over.",
+    "es": "Antes, faltaban {0} al mes. Desde {1}, sobran {2}."
+  },
+  "Antes, faltavam {0} por mês. Depois de {1}, faltam {2}.": {
+    "en": "Before, you were {0} short each month. Since {1}, you're {2} short.",
+    "es": "Antes, faltaban {0} al mes. Desde {1}, faltan {2}."
+  },
+  "O mês voltou a fechar": {
+    "en": "Your month adds up again",
+    "es": "El mes volvió a cerrar"
+  },
+  "Sobra mais todo mês": {
+    "en": "More left over every month",
+    "es": "Sobra más cada mes"
+  },
+  "Gastos sob controle": {
+    "en": "Spending under control",
+    "es": "Gastos bajo control"
+  },
+  "Fora as dívidas, você gasta {0} a menos por mês do que antes.": {
+    "en": "Not counting debts, you spend {0} less per month than before.",
+    "es": "Sin contar las deudas, gastas {0} menos al mes que antes."
+  },
+  "Mais dinheiro nas dívidas": {
+    "en": "More money into debts",
+    "es": "Más dinero a las deudas"
+  },
+  "Antes, iam {0} por mês para as dívidas. Agora, {1}.": {
+    "en": "Before, {0} a month went to debts. Now, {1}.",
+    "es": "Antes, iban {0} al mes a las deudas. Ahora, {1}."
+  },
+  "Entrou mais dinheiro": {
+    "en": "More money came in",
+    "es": "Entró más dinero"
+  },
+  "Por mês, a mais do que antes. E você não deixou o gasto subir junto.": {
+    "en": "More per month than before. And you didn't let spending rise with it.",
+    "es": "Al mes, más que antes. Y no dejaste que el gasto subiera también."
+  },
+  "Por mês, a mais do que antes.": {
+    "en": "More per month than before.",
+    "es": "Al mes, más que antes."
+  },
+  "Menos dinheiro em juros": {
+    "en": "Less money on interest",
+    "es": "Menos dinero en intereses"
+  },
+  "Antes, iam {0} por mês em juros e tarifas. Agora, {1}.": {
+    "en": "Before, {0} a month went to interest and fees. Now, {1}.",
+    "es": "Antes, iban {0} al mes en intereses y comisiones. Ahora, {1}."
+  },
+  "Nenhuma conta atrasada": {
+    "en": "No overdue bills",
+    "es": "Ninguna cuenta atrasada"
+  },
+  "Tudo o que já venceu está pago.": {
+    "en": "Everything that's come due is paid.",
+    "es": "Todo lo que ya venció está pagado."
+  },
+  "Reserva de {0} meses": {
+    "en": "{0}-month safety net",
+    "es": "Reserva de {0} meses"
+  },
+  "Um mês de gastos guardado": {
+    "en": "One month of expenses saved",
+    "es": "Un mes de gastos ahorrado"
+  },
+  "Se a renda parar, isso segura as contas por um tempo.": {
+    "en": "If your income stops, this covers the bills for a while.",
+    "es": "Si el ingreso se detiene, esto cubre las cuentas por un tiempo."
+  },
+  "Você não largou o controle": {
+    "en": "You kept track",
+    "es": "No soltaste el control"
+  },
+  "Lançamentos por mês, em média. Enxergar é o primeiro passo para sair.": {
+    "en": "Entries per month, on average. Seeing it is the first step out.",
+    "es": "Registros al mes, en promedio. Ver es el primer paso para salir."
+  },
+  "Fôlego": {
+    "en": "Breathing room",
+    "es": "Holgura"
+  },
+  "Gasto por mês, fora as dívidas": {
+    "en": "Spending per month, not counting debts",
+    "es": "Gasto al mes, sin contar las deudas"
+  },
+  "Posto nas dívidas por mês": {
+    "en": "Put into debts per month",
+    "es": "Puesto en las deudas al mes"
+  },
+  "Juros por mês": {
+    "en": "Interest per month",
+    "es": "Intereses al mes"
+  },
+  "A parcela de {0} ({1}) deixa de sair.": {
+    "en": "The {0} installment ({1}) stops going out.",
+    "es": "La cuota de {0} ({1}) deja de salir."
+  },
+  "Última parcela de {0}.": {
+    "en": "Last installment of {0}.",
+    "es": "Última cuota de {0}."
+  },
+  "As parcelas no cartão ficam {0} mais leves.": {
+    "en": "Card installments get {0} lighter.",
+    "es": "Las cuotas de la tarjeta quedan {0} más livianas."
+  },
+  "As parcelas no cartão ficam {0} mais pesadas.": {
+    "en": "Card installments get {0} heavier.",
+    "es": "Las cuotas de la tarjeta quedan {0} más pesadas."
+  },
+  "Você quita {0}": {
+    "en": "You pay off {0}",
+    "es": "Saldas {0}"
+  },
+  "{0} meses de gastos guardados": {
+    "en": "{0} months of expenses saved",
+    "es": "{0} meses de gastos ahorrados"
+  },
+  "Sobra sobe para {0} por mês": {
+    "en": "Leftover rises to {0} per month",
+    "es": "Lo que sobra sube a {0} al mes"
+  },
+  "O mês começa a não fechar": {
+    "en": "The month stops adding up",
+    "es": "El mes empieza a no cerrar"
+  },
+  "Meta completa: {0}": {
+    "en": "Goal reached: {0}",
+    "es": "Meta cumplida: {0}"
+  },
+  "No ritmo de agora, você fica sem dívidas em {0} e chega a {1} guardados em {2}.": {
+    "en": "At your current pace, you're debt-free in {0} and reach {1} saved by {2}.",
+    "es": "Al ritmo de ahora, quedas sin deudas en {0} y llegas a {1} ahorrados en {2}."
+  },
+  "No ritmo de agora, você fica sem dívidas em {0}.": {
+    "en": "At your current pace, you're debt-free in {0}.",
+    "es": "Al ritmo de ahora, quedas sin deudas en {0}."
+  },
+  "No ritmo de agora, em {0} você deve {1} (hoje, {2}) e fica sem dívidas em {3}.": {
+    "en": "At your current pace, in {0} you'll owe {1} (today, {2}) and be debt-free in {3}.",
+    "es": "Al ritmo de ahora, en {0} deberás {1} (hoy, {2}) y quedas sin deudas en {3}."
+  },
+  "No ritmo de agora, em {0} você deve {1} (hoje, {2}).": {
+    "en": "At your current pace, in {0} you'll owe {1} (today, {2}).",
+    "es": "Al ritmo de ahora, en {0} deberás {1} (hoy, {2})."
+  },
+  "No ritmo de agora, em {0} você tem {1} guardados.": {
+    "en": "At your current pace, by {0} you'll have {1} saved.",
+    "es": "Al ritmo de ahora, en {0} tendrás {1} ahorrados."
+  },
+  "No ritmo de agora, em 6 meses sobram {0} somando os meses.": {
+    "en": "At your current pace, {0} is left over in 6 months, adding up the months.",
+    "es": "Al ritmo de ahora, en 6 meses sobran {0} sumando los meses."
+  },
+  "No ritmo de agora, em 6 meses faltam {0} somando os meses.": {
+    "en": "At your current pace, you're {0} short in 6 months, adding up the months.",
+    "es": "Al ritmo de ahora, en 6 meses faltan {0} sumando los meses."
+  },
+  "Lançar mais 1 mês completo": {
+    "en": "Log 1 more full month",
+    "es": "Registrar 1 mes completo más"
+  },
+  "Lançar mais {0} meses completos": {
+    "en": "Log {0} more full months",
+    "es": "Registrar {0} meses completos más"
+  },
+  "Pôr em dia {0} atrasado": {
+    "en": "Catch up on {0} overdue",
+    "es": "Poner al día {0} atrasado"
+  },
+  "Fechar o mês no azul: faltam {0} por mês": {
+    "en": "End the month in the black: {0} short per month",
+    "es": "Cerrar el mes en positivo: faltan {0} al mes"
+  },
+  "Parar a dívida de crescer": {
+    "en": "Stop the debt from growing",
+    "es": "Frenar el crecimiento de la deuda"
+  },
+  "Guardar o primeiro mês de gastos": {
+    "en": "Save your first month of expenses",
+    "es": "Ahorrar el primer mes de gastos"
+  },
+  "Quitar os {0} que faltam": {
+    "en": "Pay off the remaining {0}",
+    "es": "Saldar los {0} que faltan"
+  },
+  "Completar a reserva: faltam {0}": {
+    "en": "Complete your safety net: {0} to go",
+    "es": "Completar la reserva: faltan {0}"
+  },
+  "Pôr o que sobra para render": {
+    "en": "Put what's left over to work",
+    "es": "Poner a rendir lo que sobra"
+  },
+  "Juntar {0} meses de gastos": {
+    "en": "Save {0} months of expenses",
+    "es": "Juntar {0} meses de gastos"
+  },
+  "Seguir: em 12 meses, o que é seu chega a {0}": {
+    "en": "Keep going: in 12 months, what you own reaches {0}",
+    "es": "Seguir: en 12 meses, lo tuyo llega a {0}"
+  },
+  "Guardar todo mês: comece com {0}": {
+    "en": "Save every month: start with {0}",
+    "es": "Ahorrar cada mes: empieza con {0}"
+  },
+  "Voltar a sobrar: cortar {0} por mês": {
+    "en": "Get a surplus again: cut {0} per month",
+    "es": "Volver a tener sobrante: recortar {0} al mes"
+  },
+  "Voltar ao ritmo de antes": {
+    "en": "Get back to your earlier pace",
+    "es": "Volver al ritmo de antes"
+  },
+  "Começando a sua história": {
+    "en": "Starting your story",
+    "es": "Comenzando tu historia"
+  },
+  "Com 1 mês completo lançado, ainda estou conhecendo o seu jeito.": {
+    "en": "With 1 full month logged, I'm still getting to know your habits.",
+    "es": "Con 1 mes completo registrado, todavía estoy conociendo tu forma de manejar el dinero."
+  },
+  "Com {0} meses completos lançados, ainda estou conhecendo o seu jeito.": {
+    "en": "With {0} full months logged, I'm still getting to know your habits.",
+    "es": "Con {0} meses completos registrados, todavía estoy conociendo tu forma de manejar el dinero."
+  },
+  "A cada mês lançado, esta tela fica mais sua.": {
+    "en": "With every month you log, this screen becomes more yours.",
+    "es": "Con cada mes registrado, esta pantalla se vuelve más tuya."
+  },
+  "Hora de apagar incêndios": {
+    "en": "Time to put out fires",
+    "es": "Hora de apagar incendios"
+  },
+  "Tem {0} atrasado, e cada dia de atraso custa.": {
+    "en": "There's {0} overdue, and every day late costs money.",
+    "es": "Hay {0} atrasado, y cada día de atraso cuesta."
+  },
+  "Nos últimos meses, saiu {0} a mais do que entrou, por mês.": {
+    "en": "In recent months, {0} more went out than came in, per month.",
+    "es": "En los últimos meses, salió {0} más de lo que entró, al mes."
+  },
+  "As dívidas estão crescendo mais rápido do que você paga.": {
+    "en": "Your debts are growing faster than you pay them.",
+    "es": "Las deudas crecen más rápido de lo que pagas."
+  },
+  "Montei esta tela só com o que ajuda a sair disso: primeiro o que não pode esperar.": {
+    "en": "I built this screen with only what helps you get out of this: first, what can't wait.",
+    "es": "Armé esta pantalla solo con lo que ayuda a salir de esto: primero lo que no puede esperar."
+  },
+  "Você virou o jogo": {
+    "en": "You turned things around",
+    "es": "Le diste la vuelta"
+  },
+  "Em {0}, sua vida financeira mudou de fase: você saiu de \"{1}\" e começou um capítulo novo.": {
+    "en": "In {0}, your finances entered a new phase: you left \"{1}\" behind and started a new chapter.",
+    "es": "En {0}, tu vida financiera cambió de fase: saliste de \"{1}\" y empezaste un capítulo nuevo."
+  },
+  "Sua vida financeira mudou de fase.": {
+    "en": "Your finances entered a new phase.",
+    "es": "Tu vida financiera cambió de fase."
+  },
+  "Olha tudo o que você fez e para onde isso leva.": {
+    "en": "Look at everything you did and where it leads.",
+    "es": "Mira todo lo que hiciste y adónde te lleva."
+  },
+  "Faltam {0}. No ritmo de agora, você fica sem dívidas em {1}.": {
+    "en": "{0} to go. At your current pace, you're debt-free in {1}.",
+    "es": "Faltan {0}. Al ritmo de ahora, quedas sin deudas en {1}."
+  },
+  "Faltam {0}. Cada mês no azul encurta esse caminho.": {
+    "en": "{0} to go. Every month in the black shortens the way.",
+    "es": "Faltan {0}. Cada mes en positivo acorta ese camino."
+  },
+  "Construindo a sua base": {
+    "en": "Building your base",
+    "es": "Construyendo tu base"
+  },
+  "As dívidas não mandam mais no seu mês. Agora é juntar.": {
+    "en": "Debts no longer run your month. Now it's time to save.",
+    "es": "Las deudas ya no mandan en tu mes. Ahora toca juntar."
+  },
+  "Você tem {0} guardados: {1} de gastos.": {
+    "en": "You have {0} saved: {1} of expenses.",
+    "es": "Tienes {0} ahorrados: {1} de gastos."
+  },
+  "Sobram {0} do que entra. Guardando uma parte, a reserva vem.": {
+    "en": "{0} of what comes in is left over. Save part of it and the safety net will come.",
+    "es": "Sobra {0} de lo que entra. Ahorrando una parte, la reserva llega."
+  },
+  "Seu dinheiro trabalhando": {
+    "en": "Your money at work",
+    "es": "Tu dinero trabajando"
+  },
+  "A reserva está completa. O que sobra agora pode crescer.": {
+    "en": "Your safety net is complete. What's left over can now grow.",
+    "es": "La reserva está completa. Lo que sobra ahora puede crecer."
+  },
+  "Em 6 meses, no seu ritmo, você chega a {0} guardados.": {
+    "en": "In 6 months, at your pace, you'll reach {0} saved.",
+    "es": "En 6 meses, a tu ritmo, llegas a {0} ahorrados."
+  },
+  "Tudo em equilíbrio": {
+    "en": "Everything in balance",
+    "es": "Todo en equilibrio"
+  },
+  "O mês fecha, sem dívida pesando.": {
+    "en": "Your month adds up, with no debt weighing on it.",
+    "es": "El mes cierra, sin deudas pesando."
+  },
+  "Pequenos passos agora mudam o próximo capítulo.": {
+    "en": "Small steps now change the next chapter.",
+    "es": "Pequeños pasos ahora cambian el próximo capítulo."
+  },
+  "Hora de ajustar a rota": {
+    "en": "Time to adjust course",
+    "es": "Hora de ajustar el rumbo"
+  },
+  "Desde {0}, o seu fôlego caiu de {1} para {2}.": {
+    "en": "Since {0}, your breathing room dropped from {1} to {2}.",
+    "es": "Desde {0}, tu holgura bajó de {1} a {2}."
+  },
+  "O seu fôlego está em {0} e caindo.": {
+    "en": "Your breathing room is at {0} and falling.",
+    "es": "Tu holgura está en {0} y bajando."
+  },
+  "Os gastos estão subindo mais do que a renda.": {
+    "en": "Spending is rising faster than income.",
+    "es": "Los gastos suben más que los ingresos."
+  },
+  "Ainda dá para virar antes de pesar. Veja o que mudou.": {
+    "en": "You can still turn it around before it gets heavy. See what changed.",
+    "es": "Todavía puedes darle la vuelta antes de que pese. Mira lo que cambió."
+  },
+  "Capítulo {0}": {
+    "en": "Chapter {0}",
+    "es": "Capítulo {0}"
+  },
+  "De 0 a 100: o quanto o seu mês respira. Junta a sobra, o peso das dívidas, o que você guarda e os juros.": {
+    "en": "From 0 to 100: how much room your month has. It combines what's left over, the weight of debts, what you save and interest.",
+    "es": "De 0 a 100: cuánta holgura tiene tu mes. Junta lo que sobra, el peso de las deudas, lo que ahorras y los intereses."
+  },
+  "Mudou em {0}": {
+    "en": "Changed in {0}",
+    "es": "Cambió en {0}"
+  },
+  "De \"{0}\" para \"{1}\"": {
+    "en": "From \"{0}\" to \"{1}\"",
+    "es": "De \"{0}\" a \"{1}\""
+  },
+  "Neste capítulo desde {0}": {
+    "en": "In this chapter since {0}",
+    "es": "En este capítulo desde {0}"
+  },
+  "Lido em 1 mês da sua história": {
+    "en": "Read from 1 month of your history",
+    "es": "Leído en 1 mes de tu historia"
+  },
+  "Lido em {0} meses da sua história": {
+    "en": "Read from {0} months of your history",
+    "es": "Leído en {0} meses de tu historia"
+  },
+  "Olha o que você fez": {
+    "en": "Look what you did",
+    "es": "Mira lo que hiciste"
+  },
+  "O que já está a seu favor": {
+    "en": "What's already on your side",
+    "es": "Lo que ya está a tu favor"
+  },
+  "O que continua a seu favor": {
+    "en": "What's still on your side",
+    "es": "Lo que sigue a tu favor"
+  },
+  "Suas conquistas": {
+    "en": "Your wins",
+    "es": "Tus logros"
+  },
+  "Antes × agora": {
+    "en": "Before × now",
+    "es": "Antes × ahora"
+  },
+  "Antes e depois de {0}": {
+    "en": "Before and after {0}",
+    "es": "Antes y después de {0}"
+  },
+  "para": {
+    "en": "to",
+    "es": "a"
+  },
+  "Ficou": {
+    "en": "Result",
+    "es": "Quedó"
+  },
+  "Igual": {
+    "en": "Same",
+    "es": "Igual"
+  },
+  "Melhorou": {
+    "en": "Better",
+    "es": "Mejoró"
+  },
+  "Piorou": {
+    "en": "Worse",
+    "es": "Empeoró"
+  },
+  "Feito com {0} cenários do Cairo: a renda que costuma entrar, as contas marcadas e o seu dia a dia de verdade.": {
+    "en": "Built from {0} Cairo scenarios: the income you usually get, your scheduled bills and your real day-to-day spending.",
+    "es": "Hecho con {0} escenarios de Cairo: el ingreso que suele entrar, las cuentas programadas y tu gasto diario real."
+  },
+  "Feito com {0} cenários do Cairo e a renda dos seus últimos meses.": {
+    "en": "Built from {0} Cairo scenarios and your income from recent months.",
+    "es": "Hecho con {0} escenarios de Cairo y el ingreso de tus últimos meses."
+  },
+  "Feito com a média dos seus últimos meses e as parcelas marcadas.": {
+    "en": "Built from the average of your recent months and your scheduled installments.",
+    "es": "Hecho con el promedio de tus últimos meses y las cuotas programadas."
+  },
+  "Como deve ser {0}": {
+    "en": "What {0} should look like",
+    "es": "Cómo debería ser {0}"
+  },
+  "A conta do mês que vem": {
+    "en": "Next month's math",
+    "es": "La cuenta del mes que viene"
+  },
+  "Contas e parcelas": {
+    "en": "Bills and installments",
+    "es": "Cuentas y cuotas"
+  },
+  "Você tem posto {0} a mais nas dívidas. Se continuar, ficam {1} com você.": {
+    "en": "You've been putting {0} extra into debts. If you keep it up, {1} stays with you.",
+    "es": "Has puesto {0} de más en las deudas. Si sigues, te quedan {1}."
+  },
+  "Você tem posto {0} a mais nas dívidas. Se continuar, faltam {1}.": {
+    "en": "You've been putting {0} extra into debts. If you keep it up, you'll be {1} short.",
+    "es": "Has puesto {0} de más en las deudas. Si sigues, faltan {1}."
+  },
+  "Num mês puxado, {0}; num mês bom, {1}.": {
+    "en": "In a tight month, {0}; in a good month, {1}.",
+    "es": "En un mes apretado, {0}; en un mes bueno, {1}."
+  },
+  "Mês puxado": {
+    "en": "Tight month",
+    "es": "Mes apretado"
+  },
+  "Mês bom": {
+    "en": "Good month",
+    "es": "Mes bueno"
+  },
+  "Daqui a 6 meses": {
+    "en": "6 months from now",
+    "es": "Dentro de 6 meses"
+  },
+  "No ritmo dos {0} meses depois da mudança: entram {1}, saem {2} fora as dívidas e vão {3} para elas por mês.": {
+    "en": "At the pace of the {0} months since the change: {1} comes in, {2} goes out not counting debts, and {3} goes to them each month.",
+    "es": "Al ritmo de los {0} meses desde el cambio: entran {1}, salen {2} sin contar las deudas y van {3} a ellas al mes."
+  },
+  "No ritmo dos seus últimos {0} meses: entram {1}, saem {2} fora as dívidas e vão {3} para elas por mês.": {
+    "en": "At the pace of your last {0} months: {1} comes in, {2} goes out not counting debts, and {3} goes to them each month.",
+    "es": "Al ritmo de tus últimos {0} meses: entran {1}, salen {2} sin contar las deudas y van {3} a ellas al mes."
+  },
+  "A faixa mostra o quanto os seus meses costumam variar.": {
+    "en": "The band shows how much your months usually vary.",
+    "es": "La franja muestra cuánto suelen variar tus meses."
+  },
+  "Sobra somada": {
+    "en": "Leftover added up",
+    "es": "Sobrante acumulado"
+  },
+  "Sobra no mês: {0}": {
+    "en": "Left over in the month: {0}",
+    "es": "Sobra en el mes: {0}"
+  },
+  "Falta no mês: {0}": {
+    "en": "Short in the month: {0}",
+    "es": "Falta en el mes: {0}"
+  },
+  "Ver os números": {
+    "en": "See the numbers",
+    "es": "Ver los números"
+  },
+  "Mês": {
+    "en": "Month",
+    "es": "Mes"
+  },
+  "Sobra no mês": {
+    "en": "Left over in the month",
+    "es": "Sobra en el mes"
+  },
+  "Para seguir neste capítulo": {
+    "en": "To stay in this chapter",
+    "es": "Para seguir en este capítulo"
+  },
+  "O próximo capítulo": {
+    "en": "The next chapter",
+    "es": "El próximo capítulo"
+  },
+  "Quanto do caminho já foi feito": {
+    "en": "How much of the way is done",
+    "es": "Cuánto del camino ya se recorrió"
+  },
+  "No ritmo de agora: {0}": {
+    "en": "At your current pace: {0}",
+    "es": "Al ritmo de ahora: {0}"
+  },
+  "Sua história até aqui": {
+    "en": "Your story so far",
+    "es": "Tu historia hasta aquí"
+  },
+  "Fôlego {0}": {
+    "en": "Breathing room {0}",
+    "es": "Holgura {0}"
+  },
+  "Você entrou numa nova fase": {
+    "en": "You've entered a new phase",
+    "es": "Entraste en una nueva fase"
+  },
+  "De \"{0}\" para \"{1}\". Percebi a mudança nos seus números de {2} para cá.": {
+    "en": "From \"{0}\" to \"{1}\". I noticed the change in your numbers since {2}.",
+    "es": "De \"{0}\" a \"{1}\". Noté el cambio en tus números desde {2}."
+  },
+  "Ver a minha tela nova": {
+    "en": "See my new screen",
+    "es": "Ver mi pantalla nueva"
+  },
+  "Uma tela montada para o seu momento, refeita a cada lançamento.": {
+    "en": "A screen built for where you are now, rebuilt with every entry.",
+    "es": "Una pantalla armada para tu momento, rehecha con cada registro."
+  },
+  "Capítulo novo: “{0}” (antes, “{1}”).": {
+    "en": "New chapter: “{0}” (before, “{1}”).",
+    "es": "Capítulo nuevo: “{0}” (antes, “{1}”)."
+  },
+  "Você entrou numa nova fase: {0}": {
+    "en": "You've entered a new phase: {0}",
+    "es": "Entraste en una nueva fase: {0}"
+  },
+  "Percebi a mudança nos seus números de {0} para cá. Refiz o Consultor para o seu momento: veja o que você conquistou e para onde isso leva.": {
+    "en": "I noticed the change in your numbers since {0}. I rebuilt the Advisor for where you are now: see what you achieved and where it leads.",
+    "es": "Noté el cambio en tus números desde {0}. Rehice el Consultor para tu momento: mira lo que lograste y adónde te lleva."
+  },
+  "Desde {0}, o seu fôlego caiu de {1} para {2}. Refiz o Consultor para mostrar o que mudou e como virar.": {
+    "en": "Since {0}, your breathing room dropped from {1} to {2}. I rebuilt the Advisor to show what changed and how to turn it around.",
+    "es": "Desde {0}, tu holgura bajó de {1} a {2}. Rehice el Consultor para mostrar lo que cambió y cómo darle la vuelta."
+  },
+  "Ver no Consultor": {
+    "en": "See in the Advisor",
+    "es": "Ver en el Consultor"
   }
 }

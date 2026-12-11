@@ -709,6 +709,11 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
   const mudarKairo = (ligado: boolean) => mudarPerfil({
     ...perfil, dispensadas: ligado ? perfil.dispensadas.filter((x) => x !== 'kairo-flutuante') : [...new Set([...perfil.dispensadas, 'kairo-flutuante'])],
   })
+  // a fase nova que o Kairo já comemorou com a pessoa (pages/Jornada.tsx): uma marca só, a da última
+  const faseVista = (marca: string) => {
+    if (perfil.dispensadas.includes(marca)) return
+    mudarPerfil({ ...perfil, dispensadas: [...perfil.dispensadas.filter((x) => !x.startsWith('fase-vista:')), marca] })
+  }
   const mudarAvisosDaAnalise = (ligado: boolean) => mudarPerfil({
     ...perfil, dispensadas: ligado ? perfil.dispensadas.filter((x) => x !== 'aviso-reanalise') : [...new Set([...perfil.dispensadas, 'aviso-reanalise'])],
   })
@@ -933,7 +938,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     conselhosSemDados: faltamDadosParaConselhos({ lancs: lancsDosConselhos, dividas: d.dividas, hoje, categorias: d.categorias, categoriaDe: idCategoria, contas: comContasFixas ? contas.contas : [], marcas: perfil.dispensadas }),
     conselhosDispensados: avisosDispensadosNoMes(perfil.dispensadas, hoje),
     invest, ajustarSaldosDaOperacao, ajustarCaixinha,
-    analise, reanalise, atualizarDados, idUsuario: userId, avisosDaAnalise, mudarAvisosDaAnalise, kairoVisivel, mudarKairo, memoria: d.memoria, escolherObjetivo, escolherFirmeza, responderMes,
+    analise, reanalise, atualizarDados, idUsuario: userId, avisosDaAnalise, mudarAvisosDaAnalise, kairoVisivel, mudarKairo, faseVista, memoria: d.memoria, escolherObjetivo, escolherFirmeza, responderMes,
     abrirPlanejamento, planejarAoAbrir, planejamentoAberto: () => setPlanejarAoAbrir(false), gosto: d.gosto, salvarGosto: d.salvarGosto, planejamento: d.planejamento, salvarPlanejamento: d.salvarPlanejamento,
     ligarModulo,
     personalizar: () => setAjustes('painel'),
@@ -1063,7 +1068,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
 
   // fora do Consultor (ele já está no topo de lá), fora do tutorial e enquanto o aviso "Analisei a mudança" (que é ele falando) não está na tela
   const kairoSolto = noPainel && kairoVisivel && !tour && paginaAtual !== 'analise' && !(avisoReanalise && reanalise && avisosDaAnalise) && !d.carregando && temDados && (
-    <KairoFlutuante pagina={paginaAtual} nome={(perfil.nome.trim() || '').split(/\s+/)[0] ?? ''} a={analise} conselhos={conselhos} irPara={irPara} aoDispensar={dispensarConselho}
+    <KairoFlutuante pagina={paginaAtual} nome={(perfil.nome.trim() || '').split(/\s+/)[0] ?? ''} a={analise} conselhos={conselhos} vistas={perfil.dispensadas} irPara={irPara} aoDispensar={dispensarConselho}
       aoPlanejar={abrirPlanejamento} aoEsconder={() => mudarKairo(false)} />
   )
 
