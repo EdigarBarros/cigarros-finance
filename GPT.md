@@ -3004,7 +3004,12 @@ realidade dela: quem saiu de muitas dívidas, passou a ganhar mais, pagou e guar
 - Demonstração: `dados-da-virada.cjs` (Diego, fictício) e `testar-jornada.cjs`; `testar-cairo.cjs` rola até a pergunta do mês
   antes de ler (os cartões fora da tela no celular usam `content-visibility`). 162 textos novos em inglês e espanhol.
 
-**Validação.** Ver o fim desta entrada.
+**Validação.** `npx tsc -b`, `npm run lint` (sem erro; avisos já existentes), build com Supabase fictício. `testar.mjs` 89/89
+(8 casos novos da jornada); `scripts/cairo/testar.mjs` 152 certas; `scripts/decisoes/testar.mjs` 23/23;
+`scripts/cairo/integracao/testar.mjs` 9/9; `extrair.cjs --faltando` 0 de 5421. App de demonstração: `testar-jornada` 58 OK,
+`testar-movel` sem falha, `testar-cairo` 34 OK, `testar-obra-do-kairo` 58 OK, `testar-periodo` 65 OK,
+`testar-consultor-que-aprende` 38 OK, `testar-kairo-arrancavel` 76 OK (uma rodada teve 1 falha de tempo da física, "caiu
+gritando"; a seguinte passou inteira).
 
 **Pendências.**
 - A conferir: dívida cadastrada no meio do contrato com o início (1ª parcela) e o total originais, sem lançar as parcelas
