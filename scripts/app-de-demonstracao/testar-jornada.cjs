@@ -4,8 +4,8 @@
 //   nova (uma vez: fechou, não volta depois de recarregar), a abertura diz "A virada", e logo depois vêm as conquistas, o antes × agora, o mês que vem e os próximos 6 meses (com "Sem dívidas" no caminho).
 // - Marina (dados-de-demonstracao.cjs): outro capítulo, outra ordem de blocos e outro desenho, sem comemoração.
 // - A tela não vira um paredão: de cara, a abertura, o que não pode esperar e poucos blocos; o resto em "Ver mais do Kairo"
-//   (que diz o que tem dentro, abre e fecha); as conquistas abrem com as 3 maiores; o painel do Kairo mostra poucas falas,
-//   só a primeira com o porquê; no celular, o atalho "Objetivo" abre o "Ver mais" antes de rolar.
+//   (que diz o que tem dentro, abre e fecha); as conquistas abrem com as 3 maiores; o painel do Kairo mostra até 3 ações;
+//   no celular, o atalho "Objetivo" abre o "Ver mais" antes de rolar.
 // Em 1440 px e 390 px, sem rolagem para o lado e sem erro na página. O relógio fica em 11/12/2026.
 // Uso (depois do build com fake.supabase.co do README desta pasta): node scripts/app-de-demonstracao/testar-jornada.cjs
 // Com FOTOS=pasta, salva capturas.
@@ -45,17 +45,11 @@ async function abrir(dados, largura) {
         // antes de abrir o Consultor: em outra tela, o Kairo do canto conta a fase nova primeiro e leva até ela
         await p.goto(t.url + '#/dividas'); await esperar(p, 3000)
         await p.evaluate(() => document.querySelector('.kairo-doca')?.click()); await esperar(p, 600)
-        // o painel não vira lista sem fim: até 3 de cada vez e só a primeira com o porquê aberto
-        ok(await p.locator('.kairo-painel-falas .kairo-fala').count() <= 4, `${largura}px: o painel do Kairo mostra poucas falas (${await p.locator('.kairo-painel-falas .kairo-fala').count()})`)
-        ok(await p.locator('.kairo-painel-falas .kairo-fala small').count() === 1, `${largura}px: só a primeira fala abre com o porquê`)
-        const segunda = p.locator('.kairo-painel-falas .kairo-fala-titulo').nth(1)
-        if (await segunda.count()) {
-          await segunda.click(); await esperar(p, 300)
-          ok(await p.locator('.kairo-painel-falas .kairo-fala').nth(1).locator('small').count() === 1 && await p.locator('.kairo-painel-falas .kairo-fala small').count() === 1, `${largura}px: tocar no título de outra fala abre o porquê dela (e fecha o da primeira)`)
-        }
+        // o painel em desenhos (testar-painel-do-kairo.cjs confere o resto): até 3 ações, sem parágrafo de explicação
+        ok(await p.locator('.kairo-painel-falas .kairo-fala').count() <= 3, `${largura}px: o painel do Kairo mostra poucas ações (${await p.locator('.kairo-painel-falas .kairo-fala').count()})`)
         const falas = (await p.locator('.kairo-painel-falas').innerText().catch(() => '')).replace(/\s+/g, ' ')
         ok(/nova fase: A virada/.test(falas) && falas.indexOf('nova fase') < 160, `${largura}px: em outra tela, o Kairo conta a fase nova primeiro ("${falas.slice(0, 100)}…")`)
-        await p.locator('.kairo-painel-falas button', { hasText: 'Ver no Consultor' }).first().click(); await esperar(p, 3200)
+        await p.locator('.kairo-painel-falas .kairo-fala-ir', { hasText: 'nova fase' }).first().click(); await esperar(p, 3200)
         ok(/#\/analise/.test(p.url()), `${largura}px: e o botão leva ao Consultor`)
       } else {
         await p.goto(t.url + '#/analise'); await esperar(p, 3200)

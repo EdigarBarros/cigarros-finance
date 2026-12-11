@@ -859,11 +859,16 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   o mais importante da tela, sem repetir assunto na mesma visita, ou "Dei uma olhada aqui. Nada pedindo atenção.". Depois
   de uns 4 s volta encolhendo para a pílula. Rolar, trocar de tela ou tocar fora o manda de volta; tocar nele abre o painel.
   Sem animações, não voa: o balão aparece parado no canto, só para se apresentar ou com algo importante.
-  **O painel**: ele grande no topo, "Oi, Marina. Eu sou o Kairo.", a nota, uma frase do humor, "Nesta tela" e "Em outras
-  telas" (até 3 falas por tela, `falasDaTela`; cada fala com o botão que resolve e, nos conselhos, "Agora não"; desde
-  11/12/2026 só a primeira abre com o porquê, as outras mostram o título e abrem ao tocar nele, uma de cada vez, para o
-  painel caber sem rolar), "Ver a análise completa", "Planejar o mês" e
-  "Esconder o Kairo" (grava `kairo-flutuante` em `perfil.dispensadas`; o interruptor "Mostrar o Kairo nas outras telas", no
+  **O painel** (em desenhos e quase sem palavras desde 11/12/2026, ~30 palavras e ~450 px; antes eram ~150 palavras e
+  1.100 px): no topo, a **nota num anel** em volta do Kairo (enche até a nota, verde, laranja ou vermelho pelo tom), o
+  número grande e o rótulo numa etiqueta. Embaixo, **três mostradores** que levam até onde se resolve: o que está
+  **atrasado** (valor em vermelho; sem atraso, "Em dia"), **o mês** (barras de entra × sai e o resultado com sinal e cor:
+  `+R$ 2,6 mil` deve sobrar, `−R$ 2,7 mil` pode faltar) e **hoje** (a barra do dia e quanto dá para gastar). Os valores
+  ficam curtos (até mil sem centavos, acima compactos) e encolhem com o mostrador em vez de cortar. Depois, **até 3 ações**
+  (a fase nova primeiro, depois as desta tela e as de outras, `falasDaTela`): ícone na cor da urgência, o título e a seta;
+  tocar leva direto; o porquê não aparece aqui (está no Consultor), e o atraso não se repete na lista porque já é
+  mostrador. Nos conselhos, um "×" é o "Agora não". No pé: "Consultor", "Planejar" e o olho que esconde o Kairo
+  (grava `kairo-flutuante` em `perfil.dispensadas`; o interruptor "Mostrar o Kairo nas outras telas", no
   pé do Consultor, traz de volta). Fica escondido enquanto o aviso "Analisei a mudança" está na tela, porque ali quem fala já é ele.
 - **Onde mais ele aparece**: o topo do Consultor (ele grande, com o nome; pensando enquanto a tela se refaz; no celular, uma
   faixa com ele e a primeira frase do resumo), o Kairo de obra (com bracinhos, de lápis, notebook, capacete, chapéu de mago ou rolo, redesenhando a tela; veja "O Kairo redesenhando a tela"), "Kairo diz" no Planejar o mês
@@ -878,7 +883,8 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   que entra e o que sai…", "Comparando com o mês passado…"…), e no fim ele vem para a frente comemorando. Os números são
   ilustração. Com Animações reduzidas, fica na cena final, parado.
 
-Testes: `node scripts/painel/testar.mjs` (caso "kairo: o que ele diz em cada tela e o humor").
+Testes: `node scripts/painel/testar.mjs` (caso "kairo: o que ele diz em cada tela e o humor") e, no app de demonstração,
+`testar-painel-do-kairo.cjs` (o painel em desenhos).
 
 ### 4.7.6 A jornada: a tela de cada um pelo capítulo da vida financeira (desde 11/12/2026)
 
