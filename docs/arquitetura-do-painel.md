@@ -979,9 +979,10 @@ ano. O motor é puro (`lib/analiseDoAno.ts`); a tela é `pages/AnaliseDoAno.tsx`
 - **Quando abre** (`desbloqueioDoAno`): em dezembro, a do ano; em janeiro, ainda a do ano que passou; nos outros meses,
   fechada. Precisa de 4 meses do ano com pelo menos 3 lançamentos (`MESES_MINIMOS`, `LANCAMENTOS_POR_MES`) e de algum desses
   meses ser de setembro em diante (quem parou de usar no meio do ano não recebe). Não precisa de todos os meses.
-- **O convite**: o `CartaoDoAno` fica no topo do Consultor (computador e celular) e na tela Ano (computador e celular).
-  Pronta: palco com anéis, o ano em 3D e o Kairo, "A sua Análise de 2026 está pronta." e "Ver a minha análise"; depois de
-  vista, "Rever a sua Análise de 2026" e "Ver de novo". Fechada (de outubro em diante, ou em dezembro/janeiro sem uso
+- **O convite**: o `CartaoDoAno` fica no Consultor (computador e celular) e no topo da tela Ano (computador e celular). No
+  Consultor, pronta e ainda não vista, abre a tela (antes do capítulo); vista ou trancada, vai para o fim, antes do rodapé
+  (o capítulo volta a abrir a tela). Pronta: palco com anéis, o ano em 3D e o Kairo, "A sua Análise de 2026 está pronta." e
+  "Ver a minha análise"; depois de vista, "Rever a sua Análise de 2026" e "Ver de novo". Fechada (de outubro em diante, ou em dezembro/janeiro sem uso
   suficiente): quanto falta (`progressoDoAno`) e a barra de meses usados. O Kairo do canto também oferece ("A sua Análise de
   2026 está pronta. Quer ver?", "Toque para abrir") até a pessoa ver. O endereço `#/analise-do-ano` abre direto.
 - **Os fatos** (`fatosDoAno`): os 12 meses da trajetória (o primeiro mês da pessoa no app não conta dívida nova: é cadastro

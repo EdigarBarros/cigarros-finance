@@ -3216,7 +3216,8 @@ onde gastou, a renda extra que começou), gerada automaticamente e nunca igual.
 - **Análise do ano**: motor puro `lib/analiseDoAno.ts` (quando abre, `fatosDoAno`, `roteiroDoAno` com semente da pessoa e do
   ano, 19 desenhos, 8 paletas, filme do ano, conselho para o ano seguinte, edição nº), tela `pages/AnaliseDoAno.tsx` +
   `analise-do-ano.css` (túnel de chegada, cenas 3D em CSS, stories com toque, teclado e pausa, Animações reduzidas) e o
-  convite `components/CartaoDoAno.tsx` + `cartao-do-ano.css` no Consultor e na tela Ano (computador e celular). Abre pelo
+  convite `components/CartaoDoAno.tsx` + `cartao-do-ano.css` no Consultor e na tela Ano (computador e celular); no
+  Consultor, antes do capítulo só enquanto está pronta e não vista (depois vai para o fim da tela). Abre pelo
   endereço `#/analise-do-ano`; fechar grava `analise-do-ano:<ano>` em `perfil.dispensadas`. Regras em
   `docs/arquitetura-do-painel.md`, seção 4.7.7; os comentários na 4.7.2.
 - Traduções: 475 textos novos em `src/i18n/traducoes.json` (en e es, com as mesmas marcas `{0}`); em inglês, as frases de
