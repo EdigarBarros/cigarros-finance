@@ -15,6 +15,7 @@ import { BLOCOS_DO_CONSULTOR_MOVEL, BotaoAtualizar, InterruptorDoKairo, OQueMudo
 import { KairoMarca } from '../../components/Kairo'
 import { KairoArrancavel } from '../../components/KairoArrancavel'
 import { KairoApresentacao } from '../../components/KairoApresentacao'
+import { CartaoDoAno } from '../../components/CartaoDoAno'
 import { useTelaViva } from '../../pages/AnaliseTela'
 import { useMaisDoKairo } from '../../pages/analiseApoio'
 import { useJornada } from '../../pages/Jornada'
@@ -126,6 +127,7 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
         </section>
       ) : (
         <div className="consultor-movel-tela">
+          <CartaoDoAno a={c.analiseDoAno} />
           {/* daqui para baixo, a tela que o Consultor montou: mesmas peças e mesma ordem do computador */}
           {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
           <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)} mais={mais} aoMais={setMais}

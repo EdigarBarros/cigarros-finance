@@ -866,10 +866,35 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   "Kairo" (no celular, só a bolinha, acima da barra de abas), com o número do que é importante na tela. Passando o ponteiro,
   ele sorri. **O passeio**: na primeira vez que a pessoa abre uma tela em cada visita ao app (depois da abertura), ele sai da
   pílula voando (esticado na direção do voo), pousa no primeiro cartão grande (amassa e solta uma ondinha), lê com olhinhos
-  de ponto e diz o que viu num balão em cima dele: na primeira tela se apresenta ("Oi, Marina! Eu sou o Kairo."). Depois diz
-  o mais importante da tela, sem repetir assunto na mesma visita, ou "Dei uma olhada aqui. Nada pedindo atenção.". Depois
-  de uns 4 s volta encolhendo para a pílula. Rolar, trocar de tela ou tocar fora o manda de volta; tocar nele abre o painel.
-  Sem animações, não voa: o balão aparece parado no canto, só para se apresentar ou com algo importante.
+  de ponto e diz o que viu num balão em cima dele: na primeira vez da vida se apresenta ("Oi, Marina! Eu sou o Kairo."); nas
+  outras visitas, o primeiro balão vem com um cumprimento da hora ("Bom dia, Marina!", "Acordado ainda, Marina?").
+  Depois diz o que é urgente ou fixo da tela e, sem nada disso, **um comentário da tela** (abaixo). Depois de uns 5 s volta
+  encolhendo para a pílula. Rolar, trocar de tela ou tocar fora o manda de volta; tocar nele abre o painel.
+  Desde 12/12/2026 ele **chega de cinco jeitos**, em rodízio (`JEITOS`): reto da pílula, dando cambalhota, subindo de baixo
+  da tela, quicando ou caindo de cima (assustado); e lê com uma cara diferente a cada vez (`LENDO`). Trocar de tela com ele
+  ainda pousado zera o relógio do voo anterior (não volta para a pílula no meio do voo novo).
+  Sem animações, não voa: o balão aparece parado no canto, só para se apresentar, com algo importante ou com a Análise do ano.
+- **Comentários da tela** (`lib/kairoDiz.ts`, puro; desde 12/12/2026): o "toque" de quem está de olho, como o "já é a quinta
+  promessa, só acredito quando cair" das dívidas, em vez de repetir sempre a mesma frase. Cada tela tem os seus assuntos
+  (`comentariosDaTela`): Lançamentos (o que se repete no mês, o maior gasto, o gasto pequeno que vira muito no ano, a
+  categoria acima da média, a que caiu, dias sem lançar, sem categoria), Cartões (limite usado, parcelas que já nascem na
+  fatura, a parcela que acaba, quantos parcelamentos, quanto passa pelo cartão), Dívidas (promessas de quem deve, parcelas
+  que faltam, juros do mês, a dívida mais cara, quanto caiu ou subiu, quitadas no ano), Metas (a que está perto, a que vai
+  atrasar, quando chega, a parada há dias, o total guardado), Contas (tudo pago, o que falta, a que vence, a que veio mais
+  cara), Patrimônio (quanto cresceu, quantos meses o guardado segura, quanto guardou no mês), Ano (o melhor mês, meses no
+  azul, a Análise do ano pronta) e assuntos gerais (o limite de hoje, a renda que cai em breve, o mês correndo acima ou
+  abaixo do normal, meses seguidos no azul ou no vermelho, o dia mais caro, a previsão do mês). Só entra o que os números
+  sustentam; cada assunto tem 2 a 4 frases e a firmeza (gentil, direto, sem filtro) acrescenta as suas. A **memória**
+  (`opuscash:kairo:ditos:<id>` no aparelho) guarda o que ele disse: o mesmo assunto só volta depois de `ESPERA_DIAS` (3) e,
+  quando volta, com a frase seguinte; tudo dito, ele escolhe o mais antigo; o que tem mais de 45 dias é esquecido. Sem nada
+  a dizer, uma de várias frases calmas (`nadaDeNovo`).
+- **Na hora de anotar** (`lib/naHora.ts`): além das decisões (parcelar, dívida nova, pular a fatura, pagar parte, promessa),
+  ele comenta enquanto a pessoa preenche um lançamento (`naHoraDoLancamento`: a 6ª vez no mês, mais caro ou mais barato que o
+  costume, o maior gasto do ano ou do mês, o limite de hoje, a categoria acima da média, o mês que vira para o vermelho, a
+  renda extra contada, a entrada que salva o mês, a parcela ou a dívida que acaba, a promessa que finalmente caiu) e um
+  depósito ou retirada de meta (`naHoraDaMeta`: bate a meta, recorde, quanto falta, quando chega, quanto atrasa). As
+  promessas ganharam vários jeitos ("Só acredito quando cair.", "Promessa não paga boleto."). A fala traz a cara do Kairo
+  (`cara`) no `AvisoDoConsultor`.
   **O painel** (em desenhos e quase sem palavras desde 11/12/2026, ~30 palavras e ~450 px; antes eram ~150 palavras e
   1.100 px): no topo, a **nota num anel** em volta do Kairo (enche até a nota, verde, laranja ou vermelho pelo tom), o
   número grande e o rótulo numa etiqueta. Embaixo, **três mostradores** que levam até onde se resolve: o que está
@@ -894,8 +919,8 @@ mandou: uma bolinha com dois olhinhos que voa pela tela, faz caretas e fica numa
   que entra e o que sai…", "Comparando com o mês passado…"…), e no fim ele vem para a frente comemorando. Os números são
   ilustração. Com Animações reduzidas, fica na cena final, parado.
 
-Testes: `node scripts/painel/testar.mjs` (caso "kairo: o que ele diz em cada tela e o humor") e, no app de demonstração,
-`testar-painel-do-kairo.cjs` (o painel em desenhos).
+Testes: `node scripts/painel/testar.mjs` (casos "kairo: o que ele diz em cada tela e o humor", "kairo diz" e "kairo na
+hora") e, no app de demonstração, `testar-painel-do-kairo.cjs` (o painel em desenhos).
 
 ### 4.7.6 A jornada: a tela de cada um pelo capítulo da vida financeira (desde 11/12/2026)
 
@@ -944,6 +969,56 @@ como os outros, e o celular usa a mesma `SecoesDoConsultor` de `pages/Analise.ts
 Testes: `node scripts/painel/testar.mjs jornada` (ponto de mudança com um mês fora da curva, a pessoa da virada, apagando
 incêndios, ajustando a rota, dívida antiga cadastrada hoje, primeiros passos, o "O que mudou" com o capítulo, a fala fixa do
 Kairo) e, no app de demonstração, `testar-jornada.cjs` (o Diego de `dados-da-virada.cjs` e a Marina).
+
+### 4.7.7 A Análise do ano: a retrospectiva que o Kairo monta (desde 12/12/2026)
+
+Uma retrospectiva em tela cheia, contada pelo Kairo em cenas 3D, que só abre no fim do ano para quem usou o app durante o
+ano. O motor é puro (`lib/analiseDoAno.ts`); a tela é `pages/AnaliseDoAno.tsx` (`analise-do-ano.css`) e o convite é o
+`components/CartaoDoAno.tsx` (`cartao-do-ano.css`).
+
+- **Quando abre** (`desbloqueioDoAno`): em dezembro, a do ano; em janeiro, ainda a do ano que passou; nos outros meses,
+  fechada. Precisa de 4 meses do ano com pelo menos 3 lançamentos (`MESES_MINIMOS`, `LANCAMENTOS_POR_MES`) e de algum desses
+  meses ser de setembro em diante (quem parou de usar no meio do ano não recebe). Não precisa de todos os meses.
+- **O convite**: o `CartaoDoAno` fica no topo do Consultor (computador e celular) e na tela Ano (computador e celular).
+  Pronta: palco com anéis, o ano em 3D e o Kairo, "A sua Análise de 2026 está pronta." e "Ver a minha análise"; depois de
+  vista, "Rever a sua Análise de 2026" e "Ver de novo". Fechada (de outubro em diante, ou em dezembro/janeiro sem uso
+  suficiente): quanto falta (`progressoDoAno`) e a barra de meses usados. O Kairo do canto também oferece ("A sua Análise de
+  2026 está pronta. Quer ver?", "Toque para abrir") até a pessoa ver. O endereço `#/analise-do-ano` abre direto.
+- **Os fatos** (`fatosDoAno`): os 12 meses da trajetória (o primeiro mês da pessoa no app não conta dívida nova: é cadastro
+  do que já devia), entrou, saiu e sobrou, meses no azul e a maior sequência, o melhor e o pior mês, onde o dinheiro foi
+  parar (cada compra parcelada conta uma vez, inteira, no dia da compra), a categoria que disparou e a que foi domada (1º ×
+  2º semestre, só com a categoria em 3 meses ou mais, sem "Outros"), o hábito do ano (13 vezes ou mais, sem conta fixa), a
+  maior compra, o dia da semana mais caro e o fim de semana, a renda extra (sem restituição, estorno, rendimento) e se ela
+  começou no meio do ano, a renda de cada semestre, a dívida (começo, fim, pico, dívida nova, pago, o mês em que disparou,
+  só se ficou sozinho lá em cima, e as quitadas), juros, o cartão (parcelas que caem no ano seguinte), quanto guardou,
+  metas (depósitos, retiradas, batidas), assinaturas e promessas de quem deve.
+- **O roteiro** (`roteiroDoAno`): abertura (portal), o ano em três números (pilhas de fichas), mês a mês (barras), até 8
+  destaques escolhidos pelo interesse de cada fato, o "filme do ano" (`arquetipoDoAno`: quitação, cofre, virada, corre,
+  montanha-russa, corda bamba, fim de semana, parcelas, alerta, constância; cada um com dois nomes), o conselho para o ano
+  seguinte (`conselhoDoAno`, por prioridade: nada de dívida nova, quando a dívida acaba no ritmo de agora, a categoria que
+  disparou, 10% a menos na campeã, repetir o que guardou, guardar primeiro, um mês de cada vez) e o fim (a constelação dos
+  meses, "Edição nº 26-XXXXXX"). Duas notícias pesadas não ficam seguidas e a última antes do filme é boa.
+- **Nunca igual**: a semente (`sementeDoAno`) sai da pessoa e do ano (id, entrou, saiu, lançamentos, dias) e escolhe a
+  paleta (8), o código da edição, o filme, o desenho de cada cena (3 variantes de ângulo, giro e cor), a ordem dos destaques
+  e as frases (2 a 4 por assunto, mais as da firmeza). "Ver de novo" muda a vez (`vez`, guardada em
+  `opuscash:analise-do-ano:<id>:<ano>`): as frases mudam, a edição continua a mesma.
+- **A tela**: chega por um túnel de anéis com o Kairo girando ("Abrindo o seu 2026…"); cada cena tem rótulo, desenho 3D em
+  CSS (cubos de 6 faces: barras, fichas, presente, cartão, cofre, cidade, carta que vira, estrada com a placa do ano
+  seguinte, planetas das categorias com a legenda embaixo, balões das promessas, constelação em SVG), o número que conta,
+  o título e o Kairo narrando com a cara da cena. Barrinhas no topo como stories; a cena passa sozinha (6,5 s a 12 s
+  conforme o texto). Tocar à direita avança, à esquerda volta, segurar pausa, deslizar troca; setas, espaço e Esc no
+  teclado; botões de pausar e fechar. O mouse inclina o mundo. Com Animações reduzidas: sem túnel, sem avançar sozinha e sem
+  movimento (tudo parado na pose final). Fechar grava `analise-do-ano:<ano>` em `perfil.dispensadas` (o cartão vira "Rever"
+  e o Kairo do canto para de oferecer).
+- **Cuidados com o 3D no Chrome**: sombra e `filter: blur` em elemento 3D são cortados num quadrado; os brilhos são gradientes
+  radiais. Rótulo que transborda de elemento 3D aparece cortado; por isso a legenda dos planetas é 2D. A legenda fica dentro
+  de `.ad-visual`, que cresce com `--esc` em telas grandes: ela desfaz a escala e fica no pé de verdade da caixa.
+
+Testes: `node scripts/painel/testar.mjs "análise do ano"` (quando abre, os fatos de um ano inventado, a compra grande que não
+é costume, dois meses parecidos de dívida, o roteiro que muda com a pessoa e com a vez) e, no app de demonstração,
+`testar-analise-do-ano.cjs` (Marina e Diego em 1440 e 390 px: o cartão, a chegada, todas as cenas sem texto quebrado nem
+rolagem de lado, voltar, "Ver de novo", Esc, o endereço direto, tocar e segurar, o Kairo do canto oferecendo, novembro e
+Animações reduzidas).
 
 ### 4.7.1 Planejamento do mês (`lib/planejamento.ts`, `components/Planejamento.tsx`)
 

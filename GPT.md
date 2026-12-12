@@ -3194,3 +3194,49 @@ a grade interna de `.vt-col` tinha a trilha do tamanho do conteúdo, então a ba
 mas a barra fica na largura da coluna); nas pontas o valor encosta na borda. Vale para todo gráfico de colunas do app.
 **Validação.** Build; app de demonstração em 430 px, tela Dívidas: as barras com a mesma largura (27 px). Sem migração; o
 app Android recebe na próxima versão.
+
+### 12/12/2026 — Claude — Kairo menos repetitivo em todas as telas e a Análise do ano
+**Pedido do dono.** O Kairo das outras telas estava repetitivo; ele gostou do "já é a quinta promessa, só acredito quando
+cair" das dívidas e quer comentários assim, bem variados, pelo app todo. E uma **Análise do ano**: só no fim do ano, para
+quem usou o app no ano, aberta pelo Kairo com animações 3D, com fatos que as pessoas querem saber (dívida que disparou,
+onde gastou, a renda extra que começou), gerada automaticamente e nunca igual.
+
+**Estado.** Implementado e validado localmente; publicação no fim desta entrada.
+
+**O que mudou.**
+- `lib/kairoDiz.ts` (novo, puro): os comentários de cada tela (Lançamentos, Cartões, Dívidas, Metas, Contas, Patrimônio,
+  Ano e gerais), só com o que os números sustentam, 2 a 4 frases por assunto mais as da firmeza, e a **memória** no aparelho
+  (`opuscash:kairo:ditos:<id>`): o mesmo assunto só volta depois de 3 dias, com a frase seguinte; o mais antigo quando tudo
+  já foi dito. Também o cumprimento pela hora e as frases calmas de "nada de novo".
+- `components/KairoFlutuante.tsx`: chega de cinco jeitos em rodízio, lê com caras diferentes, usa os comentários da tela,
+  oferece a Análise do ano pronta ("Toque para abrir") e, ao trocar de tela com ele pousado, zera o relógio do voo anterior.
+- `lib/naHora.ts`: o Kairo comenta enquanto a pessoa preenche um lançamento (`naHoraDoLancamento`, em `Formularios.tsx`) e
+  um depósito ou retirada de meta (`naHoraDaMeta`, em `pages/Metas.tsx`); promessas com vários jeitos; a fala traz a cara
+  (`cara`, mostrada no `AvisoDoConsultor`).
+- **Análise do ano**: motor puro `lib/analiseDoAno.ts` (quando abre, `fatosDoAno`, `roteiroDoAno` com semente da pessoa e do
+  ano, 19 desenhos, 8 paletas, filme do ano, conselho para o ano seguinte, edição nº), tela `pages/AnaliseDoAno.tsx` +
+  `analise-do-ano.css` (túnel de chegada, cenas 3D em CSS, stories com toque, teclado e pausa, Animações reduzidas) e o
+  convite `components/CartaoDoAno.tsx` + `cartao-do-ano.css` no Consultor e na tela Ano (computador e celular). Abre pelo
+  endereço `#/analise-do-ano`; fechar grava `analise-do-ano:<ano>` em `perfil.dispensadas`. Regras em
+  `docs/arquitetura-do-painel.md`, seção 4.7.7; os comentários na 4.7.2.
+- Traduções: 475 textos novos em `src/i18n/traducoes.json` (en e es, com as mesmas marcas `{0}`); em inglês, as frases de
+  "Nª vez" foram escritas sem ordinal ("3 times this month") para não sair "3th".
+
+**Problemas achados e corrigidos no caminho** (todos com o app de demonstração): a dívida cadastrada no primeiro mês da
+pessoa aparecia como "a dívida disparou em janeiro" (o mês de estreia não conta dívida nova); "você domou Outros" e uma
+compra grande sozinha virando costume domado; dois meses com dívida nova parecida viravam "disparou em março" (agora o mês
+precisa ficar 1,5× acima do segundo); duas cenas de dívida com o mesmo gráfico (a do mês virou "O mês da dívida", só com a
+dívida nova de cada mês); no Chrome, brilho e sombra borrados em 3D saem num quadrado e rótulo que transborda de elemento 3D
+sai cortado (gradientes e legenda 2D); a legenda dos planetas caía em cima do título em telas grandes (desfaz a escala);
+com Animações reduzidas os planetas sumiam atrás do sol (posição fixa sem animação).
+
+**Validação.** `npx tsc -b` ok; `npm run lint` saída 0 (só avisos que já existiam); build com Supabase fictício ok;
+`node scripts/painel/testar.mjs` 102/102 (casos novos "kairo diz", "kairo na hora" e "análise do ano"); todas as chamadas
+`tx('…')` do `src` têm en e es e `node scripts/traducao/extrair.cjs --faltando` dá 0. App de demonstração:
+(em andamento quando este registro foi escrito; o resultado entra logo abaixo, na atualização desta entrada).
+
+**Pendências.**
+- App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas e textos mudaram: precisa de
+  `versionCode` novo (hoje 43) e `.aab` assinado.
+- Sem migração no Supabase.
+- Novidade: rascunho oferecido ao dono, não publicado.

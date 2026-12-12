@@ -26,7 +26,7 @@ import { Modal, Palco, Segmentado } from './ui'
 import { CampoData, CampoSugestoes, Seletor } from './Escolhas'
 import { confirmar, perguntar } from '../lib/avisos'
 import { tx } from '../lib/textos'
-import type { FalaNaHora } from '../lib/naHora'
+import type { FalaNaHora, RascunhoDoLancamento } from '../lib/naHora'
 import { AvisoDoConsultor } from './AvisoDoConsultor'
 import { foiEstornado, totaisDoEstorno } from '../lib/estorno'
 import { crescimentoPorDias, diasEntre, temJurosDeAtraso } from '../lib/jurosAtraso'
@@ -99,6 +99,11 @@ interface FormLancProps {
   comprasCartao?: Lancamento[]
   /** O consultor na hora de parcelar (lib/naHora.ts): recebe as parcelas que vão ser gravadas. */
   naHoraDeParcelar?: (parcelas: { ano: number; mes: number; valor: number }[]) => FalaNaHora | null
+  /**
+   * O Kairo comentando o lançamento enquanto a pessoa preenche (lib/naHora.ts, `naHoraDoLancamento`): a 6ª vez no mês, o
+   * maior gasto do ano, quantas parcelas faltam depois deste pagamento… `semente` escolhe o jeito de dizer (uma por formulário).
+   */
+  naHoraDoLancamento?: (r: RascunhoDoLancamento, semente: number) => FalaNaHora | null
   /** Avisa em que fatura a compra caiu (principalmente quando já passou do fechamento). */
   aoCompraSalva?: (aviso: { compraId: string; cartaoId: string; cartao: string; fechamento: number; depoisDoFechamento: boolean; ano: number; mes: number; anoCompra: number }) => void
   aoNovoCartao?: () => void
@@ -522,6 +527,15 @@ export function FormLancamento(p: FormLancProps) {
 
   const cor = tipo === 'entrada' ? COR.entradas : COR.saidas
   const catEscolhida = p.categorias.find((c) => c.id === categoriaId)
+  // o Kairo olhando o que está sendo lançado (só no lançamento novo; com a compra parcelada, quem fala é o aviso das parcelas)
+  const [sementeDoKairo] = useState(() => Math.floor(Math.random() * 1e9))
+  const valorNaPrincipal = numero && numero > 0 ? (estrangeira ? (taxa ? Math.round(numero * taxa * 100) / 100 : 0) : numero) : 0
+  const falaDoKairo = useMemo(() => (!p.inicial && p.naHoraDoLancamento && valorNaPrincipal > 0 && !(cartao && vezes >= 2)
+    ? p.naHoraDoLancamento({
+      tipo, valor: valorNaPrincipal, descricao, data, categoriaId: categoriaId || undefined, categoriaNome: catEscolhida?.nome,
+      noCartao: Boolean(cartao), vezes, dividaId: dividaId && !novoEmprestimo && dividaId !== NOVO ? dividaId : undefined, contaFixa: Boolean(contaId),
+    }, sementeDoKairo)
+    : null), [p.inicial, p.naHoraDoLancamento, valorNaPrincipal, cartao, vezes, tipo, descricao, data, categoriaId, catEscolhida?.nome, dividaId, novoEmprestimo, contaId, sementeDoKairo]) // eslint-disable-line react-hooks/exhaustive-deps
   // atalhos de data, calculados ao abrir
   const [[hoje, ontem]] = useState(() => { const d = new Date(); const h = hojeLocal(d); d.setDate(d.getDate() - 1); return [h, hojeLocal(d)] })
   // "Os de sempre" (lib/deSempre.ts): o que a pessoa repete, para lançar em um toque. Só em lançamento novo e comum.
@@ -664,6 +678,7 @@ export function FormLancamento(p: FormLancProps) {
               rotulo={cartao ? tx('Data da compra') : ehParcela ? tx('Vencimento da parcela') : tx('Data')} />
           </label>
         </div>
+        {falaDoKairo && <AvisoDoConsultor fala={falaDoKairo} />}
       </div>
     </div>
   )

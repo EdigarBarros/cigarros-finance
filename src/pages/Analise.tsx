@@ -7,6 +7,7 @@ import { Icone } from '../components/Icone'
 import { Kairo, KairoMarca } from '../components/Kairo'
 import { KairoArrancavel } from '../components/KairoArrancavel'
 import { KairoApresentacao } from '../components/KairoApresentacao'
+import { CartaoDoAno } from '../components/CartaoDoAno'
 import { falasDoKairo, humorDe } from '../lib/kairo'
 import { Interruptor } from '../components/ui'
 import { useEmVista, useMaisDoKairo } from './analiseApoio'
@@ -78,6 +79,7 @@ export function Analise(c: Ctx) {
           sub={nivel === 'simples' ? tx('O que importa hoje, num olhar.') : tx('Uma tela montada para o seu momento, refeita a cada lançamento.')} />
         <BotaoAtualizar obra={obra} />
       </header>
+      <CartaoDoAno a={c.analiseDoAno} />
       {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
       <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)} mais={mais} aoMais={setMais}
         depoisDaAbertura={!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />} />

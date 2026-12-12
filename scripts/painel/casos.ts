@@ -39,7 +39,11 @@ import { faltamDadosParaConselhos } from '../../src/lib/conselheiro'
 import { juntarMemorias } from '../../src/lib/memoria'
 import { historicoDaDivida } from '../../src/lib/conferencias'
 import { compromissoDe, emDiasDeRenda, sinaisDe, type EntradaSinais } from '../../src/lib/sinais'
-import { naHoraDaPromessa, naHoraDeParcelar, naHoraDePagarParte, naHoraDePular } from '../../src/lib/naHora'
+import { naHoraDaMeta, naHoraDaPromessa, naHoraDeParcelar, naHoraDePagarParte, naHoraDePular, naHoraDoLancamento } from '../../src/lib/naHora'
+import { comentariosDaTela, cumprimento, ehRendaExtra, escolherComentario, nadaDeNovo, type MemoriaDoKairo } from '../../src/lib/kairoDiz'
+import { desbloqueioDoAno, fatosDoAno, progressoDoAno, roteiroDoAno, sementeDoAno } from '../../src/lib/analiseDoAno'
+import { situacaoMeta } from '../../src/lib/metas'
+import type { SituacaoDivida } from '../../src/lib/dividas'
 import { lerPlano, type Quadro } from '../../src/lib/planejamento'
 import type { Analise } from '../../src/lib/analise'
 import type { ConferenciaDivida, PromessaDivida } from '../../src/lib/types'
@@ -1719,6 +1723,174 @@ export const CASOS: Caso[] = [
       igual('tudo em ordem: feliz', humorDe(bom, []), 'feliz')
       igual('atraso deixa preocupado mesmo com nota boa', humorDe({ ...bom, atrasoTotal: 50 } as Analise, []), 'preocupado')
       igual('sem dados: calmo', humorDe({ ...a, temFluxo: false } as Analise, []), 'calmo')
+    },
+  },
+  {
+    nome: 'kairo diz: os comentários de cada tela, as variações e a memória',
+    rodar() {
+      const hojeIso = '2026-12-12'
+      const ifood = (dia: number) => lanc(`2026-12-${String(dia).padStart(2, '0')}`, 'saida', 45, { descricao: 'iFood' })
+      const lancs = [ifood(2), ifood(5), ifood(8), ifood(10), lanc('2026-12-03', 'saida', 900, { descricao: 'Mercado' }), lanc('2026-12-04', 'saida', 50, { descricao: 'Padaria' }),
+        lanc('2026-12-06', 'saida', 30, { descricao: 'Uber' })]
+      const traj = (mes: number, sobra: number) => ({ ano: 2026, mes, atual: mes === 12, entradas: 5000, saidas: 5000 - sobra, sobra, noFluxo: mes !== 12, lancado: true, guardou: 0, divida: null, pagouDivida: 0, dividaNova: 0, quitou: [], guardado: null, naConta: null, jurosPagos: 0 })
+      const a = {
+        firmeza: 'sem-filtro', hoje: { ano: 2026, mes: 12 }, renda: 5000, plano: null, agenda: null, mes: null, formigas: [], semCategoria: 0, cairam: [], diasSemLancar: 0,
+        categorias: [], cartao: null, compromisso: { parcelasAtivas: 0, meses: [], atrasadas: [] }, dividas: null, metas: null, reserva: null, patrimonio: null, assinaturasPorMes: 0,
+        trajetoria: [traj(8, 300), traj(9, 200), traj(10, 400), traj(11, 150), traj(12, 0)],
+      } as unknown as Analise
+      const lanc_ = comentariosDaTela('lancamentos', { a, hojeIso, lancs })
+      const repete = lanc_.find((c) => c.id === 'lanc:repete:ifood')
+      certo('o que mais se repete no mês: iFood (4 vezes)', repete && repete.frases.every((f) => f.includes('4')))
+      certo('sem filtro tem frases a mais', repete!.frases.length >= 3)
+      const inicio = comentariosDaTela('inicio', { a, hojeIso, lancs })
+      certo('na Início, 4 meses seguidos no azul', inicio.some((c) => c.id === 'geral:azul-seguido' && c.frases[0].includes('4')))
+      certo('fora da Início, o geral pesa menos que o da tela', lanc_[0].id === 'lanc:repete:ifood')
+      // memória: o mesmo assunto não volta no mesmo dia; volta depois de 3 dias com a frase seguinte
+      let mem: MemoriaDoKairo = {}
+      const r1 = escolherComentario(lanc_, mem, hojeIso, 0)!
+      mem = r1.memoria
+      igual('o primeiro dito é o de maior peso', r1.c.id, 'lanc:repete:ifood')
+      const r2 = escolherComentario(lanc_, mem, hojeIso, 0)!
+      certo('no mesmo dia, outro assunto', r2.c.id !== r1.c.id)
+      const r3 = escolherComentario(lanc_, r2.memoria, '2026-12-15', 0)!
+      igual('3 dias depois, o assunto volta', r3.c.id, 'lanc:repete:ifood')
+      certo('…com outra frase', r3.texto !== r1.texto)
+      // tudo dito: o assunto mais antigo; sem nada: as frases de "tudo em ordem", que também mudam
+      const nada = nadaDeNovo('direto')
+      const n1 = escolherComentario([], {}, hojeIso, 1, nada)!, n2 = escolherComentario([], n1.memoria, hojeIso, 1, nada)!
+      certo('sem assunto: "tudo em ordem" com frases diferentes', n1.c.id === 'nada' && n1.texto !== n2.texto)
+      certo('a memória esquece o que tem mais de 45 dias', !('velho' in escolherComentario(lanc_, { velho: { em: '2026-09-01', n: 3 } }, hojeIso, 0)!.memoria))
+      igual('primeira vez: se apresenta', cumprimento('Ana', 9, true, 0), 'Oi, Ana! Eu sou o Kairo.')
+      certo('depois: bom dia pela hora', cumprimento('Ana', 9, false, 0).startsWith('Bom dia'))
+      certo('renda extra pelo nome ou por não se repetir', ehRendaExtra({ descricao: 'Freela de design', tipo: 'entrada' }, '', 9) && !ehRendaExtra({ descricao: 'Salário', tipo: 'entrada' }, '', 1) && ehRendaExtra({ descricao: 'Pix do João', tipo: 'entrada' }, '', 1))
+    },
+  },
+  {
+    nome: 'análise do ano: quando abre, os fatos e um roteiro que nunca se repete',
+    rodar() {
+      // um ano inventado: iFood toda semana, o mercado, um notebook parcelado em junho, freela a partir de junho e uma dívida
+      // que dispara em março
+      const ls: Lancamento[] = []
+      const nomeCat = new Map<string, string>()
+      const gasto = (data: string, valor: number, descricao: string, cat: string, mais: Partial<Lancamento> = {}) => {
+        const l = lanc(data, 'saida', valor, { descricao, ...mais }); nomeCat.set(l.id, cat); ls.push(l); return l
+      }
+      for (let m = 1; m <= 12; m++) {
+        const mm = String(m).padStart(2, '0')
+        ls.push(lanc(`2026-${mm}-05`, 'entrada', 5000, { descricao: 'Salário' }))
+        gasto(`2026-${mm}-08`, 1500, 'Aluguel', 'Moradia', { conta_fixa_id: 'c-aluguel' })
+        gasto(`2026-${mm}-10`, 700 + (m >= 7 ? 500 : 0), 'Mercado', 'Mercado')
+        if (m <= 11) for (const dia of [3, 10, 17, 24, 28]) gasto(`2026-${mm}-${dia}`, 40, 'iFood', 'Delivery')
+        if (m >= 6 && m <= 11) ls.push(lanc(`2026-${mm}-20`, 'entrada', 400, { descricao: 'Freela de design' }))
+      }
+      // o notebook: 10x de 450 a partir de julho (a compra é de junho)
+      for (let p = 1; p <= 10; p++) {
+        const mes = 6 + p, ano = mes > 12 ? 2027 : 2026, mm = String(((mes - 1) % 12) + 1).padStart(2, '0')
+        const l = lanc(`${ano}-${mm}-05`, 'saida', 450, { descricao: 'Notebook', cartao_id: 'pp', compra_id: 'cp-note', parcela: p, parcelas: 10, data_compra: '2026-06-14' })
+        nomeCat.set(l.id, 'Eletrônicos'); ls.push(l)
+      }
+      const traj = (mes: number) => {
+        const entradas = 5000 + (mes >= 6 && mes <= 11 ? 400 : 0), saidas = mes === 12 ? 2000 : 1500 + 700 + (mes >= 7 ? 950 : 0) + (mes <= 11 ? 200 : 0)
+        return { ano: 2026, mes, atual: mes === 12, entradas, saidas, sobra: entradas - saidas, noFluxo: mes !== 12, lancado: true, guardou: mes % 2 ? 100 : 0,
+          divida: mes < 3 ? 2000 : 2000 + 3000 - (mes - 3) * 200, pagouDivida: mes >= 3 ? 200 : 0, dividaNova: mes === 3 ? 3000 : 0, quitou: mes === 9 ? ['Celular da loja'] : [],
+          guardado: 1000 + mes * 50, naConta: null, jurosPagos: mes >= 3 ? 30 : 0 }
+      }
+      const a = {
+        firmeza: 'direto', hoje: { ano: 2026, mes: 12 }, renda: 5200, assinaturasPorMes: 60, metas: null,
+        trajetoria: [{ ...traj(1), ano: 2025, mes: 12, atual: false }, ...Array.from({ length: 12 }, (_, i) => traj(i + 1))],
+      } as unknown as Analise
+      const nomeCategoria = (l: Lancamento) => nomeCat.get(l.id) ?? ''
+
+      // quando abre
+      const dez = desbloqueioDoAno(ls, '2026-12-12')
+      certo('em dezembro, com o ano usado: abre a de 2026', dez.ano === 2026 && dez.aberta && dez.pronto && dez.mesesUsados === 12)
+      const jan = desbloqueioDoAno(ls, '2027-01-20')
+      certo('em janeiro, ainda é a de 2026', jan.ano === 2026 && jan.pronto)
+      const nov = desbloqueioDoAno(ls, '2026-11-20')
+      certo('em novembro, ainda fechada (abre em dezembro)', !nov.aberta && !nov.pronto && progressoDoAno(nov).titulo.includes('dezembro'))
+      const pouco = desbloqueioDoAno(ls.filter((l) => l.mes >= 10), '2026-12-12')
+      certo('só 3 meses usados: não abre e diz quanto falta', !pouco.pronto && pouco.mesesUsados === 3 && progressoDoAno(pouco).texto.includes('1 mês'))
+      const soNoComeco = desbloqueioDoAno(ls.filter((l) => l.mes <= 6 && l.ano === 2026), '2026-12-12')
+      certo('usou só no começo do ano: não abre', !soNoComeco.pronto && !soNoComeco.noFim)
+
+      // os fatos
+      const f = fatosDoAno({ a, ano: 2026, hojeIso: '2026-12-12', lancs: ls, nomeCategoria })
+      igual('entrou no ano (os 12 meses da trajetória)', f.entrou, 12 * 5000 + 6 * 400)
+      igual('meses fechados no azul: todos os 11', f.azul, 11)
+      igual('a categoria campeã', f.categorias.find((c) => c.nome)?.nome, 'Moradia')
+      igual('o notebook conta inteiro, no mês da compra', f.maiorCompra?.valor, 4500)
+      certo('o hábito do ano: iFood, 55 vezes', f.frequente?.descricao === 'iFood' && f.frequente.vezes === 55)
+      certo('o aluguel não é hábito (conta fixa)', f.frequente?.descricao !== 'Aluguel')
+      certo('a renda extra começou em junho', f.extra?.comecou === true && f.extra.primeiroMes === 6 && f.extra.total === 2400)
+      certo('o salário não é renda extra', f.extra!.vezes === 6)
+      certo('o mercado disparou no 2º semestre', f.cresceu?.nome === 'Mercado' && f.cresceu.depois > f.cresceu.antes)
+      certo('uma compra grande sozinha não é costume: nada foi "domado"', f.caiu === null)
+      certo('a dívida disparou em março', f.divida?.disparou?.mes === 3 && f.divida.disparou.valor === 3000)
+      // dois meses com dívida nova parecida: nenhum dos dois "disparou" sozinho
+      const dois = { ...a, trajetoria: a.trajetoria.map((t) => (t.ano === 2026 && t.mes === 6 ? { ...t, dividaNova: 2600 } : t)) } as Analise
+      certo('dois meses parecidos: a dívida não "disparou" num mês só', fatosDoAno({ a: dois, ano: 2026, hojeIso: '2026-12-12', lancs: ls, nomeCategoria }).divida?.disparou === null)
+      certo('a dívida quitada no ano', f.divida?.quitadas.includes('Celular da loja') === true)
+      certo('parcelas do notebook que caem em 2027', f.cartao?.paraOProximo === 4 * 450)
+      igual('assinaturas no ano', f.assinaturas, 720)
+
+      // o roteiro
+      const s1 = sementeDoAno('pessoa-1', f), s2 = sementeDoAno('pessoa-2', f)
+      certo('duas pessoas com os mesmos números têm sementes diferentes', s1 !== s2)
+      const r1 = roteiroDoAno(f, { firmeza: 'direto', semente: s1, nome: 'Ana' })
+      const ids = r1.cenas.map((c) => c.id)
+      certo('abre com a abertura, os números e o mês a mês', ids[0] === 'abertura' && ids[1] === 'numeros' && ids[2] === 'meses')
+      certo('fecha com o filme do ano, o conselho e a constelação', ids.slice(-3).join() === 'arquetipo,conselho,fim')
+      certo('no máximo 8 destaques', ids.length <= 3 + 8 + 3)
+      certo('os fatos que mais interessam entram', ['divida-disparou', 'quitou', 'extra', 'categoria'].every((id) => ids.includes(id)))
+      certo('nenhuma frase com buraco', r1.cenas.every((c) => ![c.titulo, c.fala, c.detalhe ?? '', c.rotulo].some((t) => /undefined|NaN|\{\d\}/.test(t))))
+      certo('sem duas notícias pesadas seguidas', r1.cenas.every((c, i) => i === 0 || !(['ruim', 'medio'].includes(c.tom) && ['ruim', 'medio'].includes(r1.cenas[i - 1].tom) && c.id !== 'arquetipo')))
+      certo('o conselho fala da dívida', /dívida/.test(r1.cenas.find((c) => c.id === 'conselho')!.titulo))
+      const r2 = roteiroDoAno(f, { firmeza: 'direto', semente: s2, nome: 'Ana' })
+      certo('outra pessoa: outra edição (código diferente)', r1.codigo !== r2.codigo)
+      const textos = (r: typeof r1) => r.cenas.map((c) => c.titulo + c.fala).join('|')
+      const varias = new Set(Array.from({ length: 6 }, (_, i) => textos(roteiroDoAno(f, { firmeza: 'direto', semente: sementeDoAno(`p${i}`, f) }))))
+      certo('seis pessoas, seis roteiros diferentes', varias.size === 6)
+      const deNovo = roteiroDoAno(f, { firmeza: 'direto', semente: s1, nome: 'Ana', vez: 1 })
+      certo('assistir de novo: as mesmas cores e o mesmo código, outras frases', deNovo.codigo === r1.codigo && deNovo.paleta === r1.paleta && textos(deNovo) !== textos(r1))
+      const semFiltro = roteiroDoAno(f, { firmeza: 'sem-filtro', semente: s1 })
+      certo('a firmeza muda o jeito de dizer', textos(semFiltro) !== textos(roteiroDoAno(f, { firmeza: 'gentil', semente: s1 })))
+    },
+  },
+  {
+    nome: 'kairo na hora: lançamento, dívida, meta e promessa',
+    rodar() {
+      const hojeIso = '2026-12-12'
+      const a = { firmeza: 'direto', hoje: { ano: 2026, mes: 12 }, renda: 5000, plano: null, mes: null, categorias: [] } as unknown as Analise
+      const lancs: Lancamento[] = []
+      for (const d of ['02', '05', '08', '10']) lancs.push(lanc(`2026-12-${d}`, 'saida', 45, { descricao: 'iFood' }))
+      for (const m of ['07', '08', '09', '10', '11']) lancs.push(lanc(`2026-${m}-10`, 'saida', 300, { descricao: 'Mercado' }))
+      const ctx = { a, hojeIso, lancs, semente: 0 }
+      const quinto = naHoraDoLancamento(ctx, { tipo: 'saida', valor: 50, descricao: 'iFood', data: hojeIso })!
+      certo(`5ª vez de iFood no mês (${quinto.texto})`, /5ª/.test(quinto.texto) && quinto.tom === 'medio')
+      const mercado = naHoraDoLancamento(ctx, { tipo: 'saida', valor: 620, descricao: 'Mercado', data: hojeIso })!
+      certo(`o mercado muito acima do costume (${mercado.texto})`, /costume|costuma/.test(mercado.texto))
+      certo('a conta do mês não conta como "de novo"', !/ª vez/.test(naHoraDoLancamento(ctx, { tipo: 'saida', valor: 45, descricao: 'iFood', data: hojeIso, contaFixa: true })?.texto ?? ''))
+      // dívida: quantas parcelas faltam depois deste, e quando acaba
+      const s = { divida: { id: 'd1', descricao: 'Moto', sentido: 'devo', valor_parcela: 250 }, restante: 1000 } as unknown as SituacaoDivida
+      const parc = naHoraDoLancamento({ ...ctx, dividas: [s] }, { tipo: 'saida', valor: 250, descricao: 'Parcela', data: hojeIso, dividaId: 'd1' })!
+      certo(`faltam 3 parcelas (${parc.texto})`, parc.texto.includes('3') && parc.tom === 'bom')
+      const quita = naHoraDoLancamento({ ...ctx, dividas: [s] }, { tipo: 'saida', valor: 1000, descricao: 'Parcela', data: hojeIso, dividaId: 'd1' })!
+      certo('o pagamento que quita comemora', quita.cara === 'comemorando' && quita.texto.includes('🎉'))
+      const freela = naHoraDoLancamento(ctx, { tipo: 'entrada', valor: 800, descricao: 'Freela', data: hojeIso })!
+      certo(`renda extra (${freela.texto})`, /renda extra/i.test(freela.texto))
+      igual('sem valor: nada', naHoraDoLancamento(ctx, { tipo: 'saida', valor: 0, descricao: 'iFood', data: hojeIso }), null)
+      // meta: bater, quanto falta, retiradas
+      const meta = { id: 'm1', nome: 'Viagem', icone: '', cor: '', moeda: 'BRL', alvo: 1000, prazo: null, ordem: 0 } as unknown as Parameters<typeof situacaoMeta>[0]
+      const movs = [{ id: 'x1', meta_id: 'm1', data: '2026-10-01', valor: 300 }, { id: 'x2', meta_id: 'm1', data: '2026-11-01', valor: 300 }, { id: 'x3', meta_id: 'm1', data: '2026-11-20', valor: -50 }] as unknown as Parameters<typeof situacaoMeta>[1]
+      const sm = situacaoMeta(meta, movs, hojeIso)
+      certo('guardar o que falta: batida', naHoraDaMeta(a, sm, 450, false, hojeIso)!.texto.includes('🎉'))
+      certo('maior depósito', /maior depósito|Recorde/.test(naHoraDaMeta(a, sm, 400, false, hojeIso)!.texto))
+      certo('2ª retirada no ano', naHoraDaMeta(a, sm, 20, true, hojeIso)!.texto.includes('2ª'))
+      // promessa: "já é a 5ª promessa", com as variações
+      const textos = [0, 1, 2, 3, 4, 5].map((k) => naHoraDaPromessa({ ...a, firmeza: 'sem-filtro' } as Analise, { cumpridas: 1, falhas: 3 }, true, k)!.texto)
+      certo(`a 5ª promessa aparece (${textos[1]})`, textos.some((t) => t.includes('5ª promessa')))
+      certo('sem filtro: "só acredito quando cair"', textos.some((t) => /Só acredito quando cair/.test(t)))
+      certo('as frases variam com a semente', new Set(textos).size >= 3)
     },
   },
   {
