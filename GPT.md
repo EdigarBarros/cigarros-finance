@@ -3185,3 +3185,12 @@ scripts/traducao/extrair.cjs --faltando` 0. App de demonstração:
 - App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas e textos mudaram: precisa de
   `versionCode` novo (hoje 43) e `.aab` assinado, junto com as entradas anteriores do Kairo.
 - Sem migração no Supabase.
+
+### 12/12/2026 — Claude — Colunas do "Quanto sai nos próximos meses" (Dívidas, celular): a do mês atual cobria a seguinte
+**Pedido do dono** (foto do celular): a barra de dezembro saía mais larga e por cima da de janeiro.
+**Causa.** Em `Colunas` (`components/Vitrine.tsx`), o valor do destaque ("R$ 408,2", sem quebra) é mais largo que a coluna;
+a grade interna de `.vt-col` tinha a trilha do tamanho do conteúdo, então a barra (`width: 100%`) engordava junto.
+**Correção** (`components/vitrine.css`): `.vt-col` com `grid-template-columns: minmax(0, 1fr)` (o valor passa por cima,
+mas a barra fica na largura da coluna); nas pontas o valor encosta na borda. Vale para todo gráfico de colunas do app.
+**Validação.** Build; app de demonstração em 430 px, tela Dívidas: as barras com a mesma largura (27 px). Sem migração; o
+app Android recebe na próxima versão.

@@ -109,7 +109,11 @@ button.pilula > svg { color: var(--texto-3); }
 
 /* ---------- colunas ---------- */
 .vt-colunas { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; align-items: end; }
-.vt-col { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.vt-col { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; min-width: 0; }
+/* o valor pode ser mais largo que a coluna ("R$ 408,2"): ele passa por cima do vizinho, mas não alarga a barra (antes a
+   coluna do destaque engordava e cobria a do mês seguinte). Nas pontas, encosta na borda para não sair do cartão. */
+.vt-col:first-child > b { justify-self: start; }
+.vt-col:last-child:not(:first-child) > b { justify-self: end; }
 .vt-col > b { overflow: visible; font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--texto-2); font-variant-numeric: tabular-nums; animation: vt-aparece .4s ease calc(var(--i) * 50ms + .5s) backwards; }
 .vt-col.destaque > b { color: var(--texto); }
 .vt-col-trilho { position: relative; display: block; width: 100%; max-width: 46px; height: var(--alt); border-radius: 12px; background: var(--preench-4); overflow: hidden; }
