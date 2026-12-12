@@ -75,17 +75,24 @@ sempre; o resto → `InicioPC`. Os três jeitos usam esta tela; o que muda entre
    celular** (`perfis.celular`): o que a pessoa adiciona, tira ou muda de ordem num aparelho vale no outro. A grade
    (`src/movel/GradeDoComputador.tsx`) tem 12 colunas e linhas de 8 px com 16 px entre os cartões (`GRADE` em
    `lib/widgets.ts`). Larguras de sempre (`linhasDoComputador`): o Mês a mês 8 e o Resumo do mês 4 (ao lado, um número
-   embaixo do outro), os grandes 6 e os pequenos 3; a sobra de cada linha vai para os cartões dela. Os cartões se
+   embaixo do outro), os grandes 6 e os pequenos 3. A sobra de cada linha (desde 12/12/2026): cartões livres iguais
+   dividem igual; senão os pequenos crescem até 6 e o resto vai para o último grande livre. Pequeno sozinho fica com 6
+   (antes ia para as 12 colunas, e pequeno ao lado de grande deixava degraus vazios). Quando a pessoa alarga um cartão, o
+   vizinho livre da linha se ajusta (encolhe até o mínimo dele ou pega o resto) em vez de pular de linha e deixar buraco.
+   Nenhum cartão fica mais estreito que o conteúdo pede em px (`colunasParaCaber`, para telas estreitas). Os cartões se
    **encaixam como bloquinhos** (`encaixar`): cada um vai para o primeiro lugar livre onde cabe inteiro, de cima para
    baixo e da esquerda para a direita, então um cartão baixo pode ficar ao lado de um alto, embaixo de outro. A altura é a
    do conteúdo; os que começam na mesma linha esticam até o fundo do mais alto, se o espaço embaixo estiver livre.
-   **Personalizar (Arrumar), só no computador:** cada cartão ganha uma alça no canto de baixo. Puxar a alça muda largura e
+   **Personalizar (Arrumar) no computador** (o celular tem o seu, em 4.25): cada cartão ganha uma alça no canto de baixo. Puxar a alça muda largura e
    altura: o cartão segue o mouse em px, **fica preso no lugar** (`encaixar` com `preso`) e os outros se reencaixam ao vivo
    em volta, no tamanho arredondado para a grade; uma vaga tracejada mostra onde ele vai ficar ao soltar (ao soltar, a
    ordem guardada é a de leitura do que se vê). **A altura só trava se a pessoa mexer nela** (mais de 12 px na vertical,
    ou ↑ ↓ no teclado): esticar só para o lado mantém a altura do conteúdo. Arrastar o cartão (por qualquer lugar fora dos botões) muda o lugar:
    passou por cima de outro, os dois trocam na ordem. A barra de cada cartão (subir, descer, tirar) flutua no canto de
-   cima, sem mudar a altura; a barra "Arraste um cartão… · Pronto" fica presa no pé da tela. Pelo teclado, na alça:
+   cima, sem mudar a altura, e traz também o **botão de largura** (o desenho mostra quanto da linha o cartão ocupa;
+   cada toque passa para a próxima largura pronta: 3, 4, 6, 8 e 12 colunas, `proximaLargura`). Arrastando ou puxando a
+   alça perto da borda de cima ou de baixo, a página rola sozinha (antes não dava para levar um cartão além da tela). A
+   barra "Arraste um cartão… · Voltar ao modelo · Pronto" fica presa no pé da tela. Pelo teclado, na alça:
    setas mudam o tamanho, Delete (ou clique duplo) volta ao de sempre. Limites: o mínimo de cada cartão
    (`MINIMO`, para o conteúdo caber), 12 colunas e 40 linhas (~950 px). O tamanho fica em `perfis.celular.inicio.tamanhos`
    (`{ c, l }`, sem migração: a coluna já é jsonb); o celular ignora e "Voltar ao modelo" apaga junto.
@@ -430,6 +437,10 @@ Saíram da Início: quadros de Entradas e Saídas (a página **Lançamentos** li
 - **Resultado negativo**: número em coral (não vermelho puro), "Faltou", frase "Saiu R$ X a mais do que entrou" e atalho "Ver para onde foi".
 
 ### 4.7 Consultor (a aba de análise financeira)
+
+**Nome nas telas:** desde 12/12/2026 a aba e todas as menções ao Kairo nas telas dizem **Kairo**, não "Consultor" ou "seu
+consultor" (pedido do dono; pt, en e es). No código e nesta documentação os nomes antigos continuam (`Analise.tsx`,
+`AvisoDoConsultor`, "consultor").
 
 A aba **Consultor** (`pages/Analise.tsx`, estilos em `pages/analise.css`) é a análise completa do dinheiro da pessoa, como
 alguém que cuida de tudo e entende de finanças. Vem no menu logo depois de Lançamentos (lançar e consultar andam juntos),
@@ -1509,6 +1520,27 @@ Duas colunas no computador. A lista com selos redondos saiu; cada lançamento ag
 - Tablet: o resumo vai para o topo e o calendário e as categorias ficam lado a lado embaixo dele. Celular: tudo em uma
   coluna (resumo, calendário, categorias, filtros, lista) e o cartão fica numa linha só, com o valor à direita.
 - `ItemLancamento` (lista com selo e etiquetas) continua na Início e no Dinheiro guardado.
+- **Formulário de lançamento** (`FormLancamento` em `components/Formularios.tsx`, estilos em `components/lancamento.css`;
+  desde 12/12/2026). O que a pessoa escreve fica junto do valor: no computador, a coluna da esquerda tem Saída/Entrada,
+  a categoria, o valor, "Os de sempre", a descrição e a data, e a da direita só as escolhas (como pagou, banco,
+  categoria), em botões baixos com ícone e nome lado a lado (antes eram ladrilhos altos: o formulário do celular passava de
+  duas telas de altura; agora tem cerca de uma e meia, e no computador cabe sem rolar). Os campos da coluna da
+  esquerda pertencem ao formulário pelo atributo `form` (Enter na descrição salva). O que poucas vezes vale (conta do mês,
+  pagar fatura/dívida/empréstimo, dinheiro guardado) fica em **"Mais opções"**, fechado; abre sozinho quando o app
+  preenche algo ali (pela descrição, ao editar ou ao escrever "fatura") e, depois de mexer dentro, não fecha sozinho.
+  **O costume de cada descrição** (`lib/costume.ts`, puro): ao digitar "Uber", a forma de pagamento, o cartão, o banco e a
+  categoria vêm de como a pessoa costuma lançar essa descrição, não mais da "última vez" na ordem da lista. Era um erro:
+  a lista vem ordenada pela `data`, e a compra no cartão tem a `data` do vencimento da fatura (no futuro), então uma única
+  corrida no crédito ficava sempre "por último" e o Uber pago sempre no Pix abria no cartão (e, salvo sem perceber, o erro
+  se alimentava). Agora: cada vez conta no dia em que foi feita (`data_compra`), a compra parcelada conta uma vez, valem
+  as últimas 10 com mais peso para as recentes (o hábito novo pega em poucas vezes), nada de mais de um ano antes da
+  última vez, e o **crédito só é sugerido quando é a maioria** (errar para o cartão custa mais: a compra vai para a
+  fatura). O banco é o mais usado com aquela forma. O que está escrito vale mais que o costume ("Uber débito", "(Next)").
+  O histórico é o do ano aberto, o dos meses recentes de outros anos e as compras no cartão de todos os anos
+  (`historicoParaAprender`), então em janeiro dezembro ainda ensina. Embaixo da descrição, uma linha diz de onde veio:
+  "Como você costuma lançar: Pix · Transporte · Itaú". Trocar para Entrada depois de digitar preenche com o costume da
+  entrada. Testes: `node scripts/painel/testar.mjs` (casos "costume:") e
+  `node scripts/app-de-demonstracao/testar-lancamento.cjs`.
 - **Saída que é dinheiro guardado** (migração 23; `ehGuardado`, `efeitosNoSaldo` e `guardadoPelaDescricao` em
   `lib/guardado.ts`): na saída, "Foi guardar dinheiro?" liga o lançamento a um banco de destino (`guardado_banco_id`) e ao
   lugar onde fica (`guardado_tipo`: conta, caixinha = porquinho ou reserva). Digitar "Porquinho PicPay" (ou repetir uma
@@ -1900,7 +1932,7 @@ não abria nada.
   (digitar leva aos Lançamentos), o mês (abre a folha dos meses) e o olho (o sino saiu: só levava às Contas, e o aviso das contas já está no Início). Sobre o degradê da Início fica em
   vidro claro com texto branco; ao rolar ganha o vidro fosco. Em tela de até 370 px a busca vira um botão redondo e
   abre ao tocar.
-- Abas fixas: **Início · Lançamentos · Consultor · Mais**. "Mais" abre uma folha com as outras telas ligadas e os
+- Abas fixas: **Início · Lançamentos · Kairo · Mais** (a aba chamava "Consultor" até 12/12/2026). "Mais" abre uma folha com as outras telas ligadas e os
   Ajustes, e fica marcada quando a tela aberta está lá. Rolando para baixo a barra encolhe (some o nome); não há alça para
   esconder.
 - Segurar a barra (220 ms) ou arrastar o dedo de lado nela pega a lente: ela vira uma gota de vidro com borda furta-cor, segue
@@ -2018,11 +2050,19 @@ ordem, desenho e tamanho; `lib/gosto.ts` aprende com o uso), então o celular **
   (fora do simples) e quanto sobrou em cada mês (detalhado). Ano sem lançamento: um cartão que convida a lançar.
 
 **Escolher e arrumar os cartões** (`lib/widgets.ts`, `src/movel/FolhaDeCartoes.tsx`, migração 35):
-- "+ Adicionar cartões" abre uma folha com os cartões que não estão na Início, cada um com a prévia de verdade (os dados da
-  pessoa, sem dar para tocar dentro): pequenos dois por linha, grandes na linha toda. Tocar põe o cartão no fim da Início e
-  leva até ele. Cartão de módulo desligado aparece com "Ao adicionar, liga…".
-- "Arrumar" mostra um cartão por linha, cada um com Subir, Descer e Tirar (botões de 44 px; não depende de arrastar).
-  Subir e descer pulam os cartões escondidos. "Voltar ao modelo" desfaz tudo.
+- "+ Adicionar cartões" abre uma folha (`.folha-cartoes`, que rola: antes da correção de 12/12/2026 a folha não rolava e
+  metade dos cartões ficava fora do alcance, no celular e no computador) com os cartões que não estão na Início, separados
+  em "Números rápidos" e "Listas e gráficos". Cada um traz ícone, nome, o que mostra, o botão "Adicionar" e a prévia de
+  verdade (os dados da pessoa, sem dar para tocar dentro). Dá para pôr vários de uma vez: o botão vira "Na Início" e a
+  folha continua aberta; ao fechar ("Ver na Início"), a Início leva até o primeiro que entrou e acende a borda dele
+  (`cartao-novo`). Cartão de módulo desligado aparece com "Ao adicionar, liga…".
+- "Arrumar" mostra um cartão por linha, cada um com Subir, Descer e Tirar (botões de 44 px), a **alça para arrastar**
+  (segurar e levar o cartão para outro lugar; perto da borda a tela rola sozinha; `moverCartaoPara`) e o **tamanho P, M ou
+  G** (desde 12/12/2026; `tamanhosDoCelular`): P mostra 2 linhas da lista (ou o gráfico com 200 px), M 4 (300 px) e G 8
+  (420 px); o pequeno em G ocupa a linha toda com o número maior. O Resumo e o Gasto do mês não mudam de tamanho. O tamanho
+  fica em `perfis.celular.inicio.noCelular` (o do computador continua em `tamanhos`, um não mexe no outro). Subir, descer e
+  arrastar pulam os cartões escondidos. A barra "Segure a alça… · Pronto" fica presa acima das abas e o Kairo flutuante
+  se esconde enquanto arruma. "Voltar ao modelo" desfaz tudo.
 - Regras (puras, testadas em `scripts/painel/casos.ts`): sem arrumação, ou arrumada em outro jeito, vale o modelo do
   jeito (trocar de jeito recomeça pelo modelo; voltar ao jeito antigo devolve a arrumação). Cartão sem nada para mostrar
   some, mas guarda o lugar. Cartão tirado não volta sozinho. Cartão novo do app entra junto do vizinho do modelo. Cartão
@@ -2031,7 +2071,8 @@ ordem, desenho e tamanho; `lib/gosto.ts` aprende com o uso), então o celular **
   cópia mais recente (`em`). A conta recebe a mudança 400 ms depois do último toque. Sem a migração 35 tudo funciona e
   fica só no aparelho. O `salvarPerfil` não envia `celular` (uma cópia velha apagaria a arrumação).
 
-Testes: `node scripts/painel/testar.mjs` (grade, modelos e arrumação) e `node scripts/app-de-demonstracao/testar-movel.cjs`
+Testes: `node scripts/painel/testar.mjs` (grade, modelos e arrumação), `node scripts/app-de-demonstracao/testar-arrumar-inicio.cjs`
+(folha, P/M/G, alça e largura no computador) e `node scripts/app-de-demonstracao/testar-movel.cjs`
 (3 jeitos × 320/360/390/430 × escuro/claro, fonte 150% e 200%, toques de 44 px, fim da tela acima das abas, deslizar o
 topo, folhas, tutorial, adicionar/tirar/subir com e sem a migração 35, de volta depois de recarregar e em outro
 aparelho, e o computador sem nada do celular).

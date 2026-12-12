@@ -21750,5 +21750,25 @@
   "G": {
     "en": "L",
     "es": "G"
+  },
+  "Fatura, dívida ou empréstimo": {
+    "en": "Card bill, debt or loan",
+    "es": "Factura, deuda o préstamo"
+  },
+  "Dívida ou empréstimo": {
+    "en": "Debt or loan",
+    "es": "Deuda o préstamo"
+  },
+  "Como da última vez: {0}": {
+    "en": "Like last time: {0}",
+    "es": "Como la última vez: {0}"
+  },
+  "Como você costuma lançar: {0}": {
+    "en": "How you usually log it: {0}",
+    "es": "Como sueles registrarlo: {0}"
+  },
+  "Menos opções": {
+    "en": "Fewer options",
+    "es": "Menos opciones"
   }
 }

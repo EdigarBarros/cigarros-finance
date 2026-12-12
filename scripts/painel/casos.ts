@@ -15,6 +15,7 @@ import {
   proximaLargura, redimensionarCartao, redimensionarNoCelular, removerCartao, TAMANHO, tamanhoNoCelular, type ArrumacaoInicio,
 } from '../../src/lib/widgets'
 import { comParcelasDoMes } from '../../src/lib/useMesDaInicio'
+import { chaveDaDescricao as chaveDoCostume, costumeDe, historicoParaAprender } from '../../src/lib/costume'
 import { montarCartao, ORCAMENTO, type TracosDaDivida } from '../../src/lib/cartaoDaDivida'
 import {
   aprenderFator, contaNasSaidas, efeitoNaCaixinha, faturaDoMes, garantidoDo, lembreteDoLimite, limiteDoCartao, pularParcela, situacaoCartao, taxaParaPular, textoStatus, totalFaturasAPagar, voltarParcela,
@@ -855,6 +856,80 @@ export const CASOS: Caso[] = [
       const b = moverCartaoPara(undefined, 'simples', 'evolucao', 2, [...visiveis], '1')!
       igual('para o meio', cartoesDaInicio(b, 'simples'), ['resumo-mes', 'contas', 'evolucao', 'ultimos', 'orientacao', 'metas'])
       igual('mesmo lugar', moverCartaoPara(undefined, 'simples', 'contas', 2, [...visiveis], '1'), null)
+    },
+  },
+  // ==================== o costume de cada descrição no formulário de lançamento (lib/costume.ts) ====================
+  {
+    nome: 'costume: Uber sempre no Pix não vira crédito por causa de uma corrida no cartão',
+    rodar() {
+      // a corrida no cartão é gravada com a data do vencimento da fatura (no futuro): antes ela ficava "por último" e vencia
+      const pix = [1, 4, 8, 12, 15].map((d) => lanc(`2026-11-${String(d).padStart(2, '0')}`, 'saida', 25, { descricao: 'Uber', forma: 'pix', banco_id: 'nu', categoria_id: 'transp' }))
+      const cartao = lanc('2026-12-10', 'saida', 30, { descricao: 'Uber', cartao_id: 'pp', data_compra: '2026-11-06', compra_id: 'k1', parcela: 1, parcelas: 1, categoria_id: 'transp' })
+      const c = costumeDe([...pix, cartao], 'uber', 'saida', (l) => l.categoria_id ?? undefined)!
+      igual('forma', c.forma, 'pix')
+      igual('banco do Pix', c.bancoId, 'nu')
+      igual('categoria', c.categoriaId, 'transp')
+      igual('vezes', c.vezes, 6)
+      igual('sem cartão', c.cartaoId, null)
+    },
+  },
+  {
+    nome: 'costume: o que é sempre no cartão continua no cartão, e a compra parcelada conta uma vez',
+    rodar() {
+      // 3 meses de Netflix no cartão + uma compra de 10 parcelas (não pode valer 10 votos)
+      const netflix = ['2026-08-14', '2026-09-14', '2026-10-14'].map((d, i) => lanc(`2026-${String(9 + i).padStart(2, '0')}-05`, 'saida', 55.9,
+        { descricao: 'Netflix', cartao_id: 'pp', data_compra: d, compra_id: `n${i}`, parcela: 1, parcelas: 1 }))
+      const c = costumeDe(netflix, 'NETFLIX ', 'saida', () => undefined)!
+      igual('crédito', c.forma, 'credito')
+      igual('o cartão', c.cartaoId, 'pp')
+      const parcelas = Array.from({ length: 10 }, (_, i) => lanc(`2027-${String(1 + i).padStart(2, '0')}-05`, 'saida', 100,
+        { descricao: 'Geladeira', cartao_id: 'pp', data_compra: '2026-11-20', compra_id: 'g', parcela: i + 1, parcelas: 10 }))
+      const pix = [lanc('2026-10-01', 'saida', 900, { descricao: 'Geladeira', forma: 'pix' }), lanc('2026-09-01', 'saida', 900, { descricao: 'Geladeira', forma: 'pix' })]
+      const g = costumeDe([...parcelas, ...pix], 'Geladeira', 'saida', () => undefined)!
+      igual('parcelada conta uma', g.vezes, 3)
+      // pesos: cartão (a mais recente) 1, Pix .75 + .5625: o crédito não passa da metade
+      igual('crédito não é maioria', g.forma, 'pix')
+    },
+  },
+  {
+    nome: 'costume: o hábito novo pega em poucas vezes, e a vez sem forma conta contra o crédito',
+    rodar() {
+      const antigas = ['2026-03-01', '2026-04-01', '2026-05-01', '2026-06-01'].map((d) => lanc(d, 'saida', 40, { descricao: 'Academia', forma: 'debito', banco_id: 'it' }))
+      const novas = ['2026-07-01', '2026-08-01', '2026-09-01'].map((d) => lanc(d, 'saida', 40, { descricao: 'Academia', forma: 'pix', banco_id: 'nu' }))
+      const c = costumeDe([...antigas, ...novas], 'academia', 'saida', () => undefined)!
+      igual('mudou para o Pix', c.forma, 'pix')
+      igual('o banco do Pix', c.bancoId, 'nu')
+      igual('o banco do débito também', c.bancoPorForma.debito, 'it')
+      // uma vez no cartão e a última sem forma informada: o crédito não passa da metade e não é sugerido
+      const meio = [lanc('2026-10-01', 'saida', 20, { descricao: 'Padaria', cartao_id: 'pp', data_compra: '2026-09-01', compra_id: 'p1' }),
+        lanc('2026-09-10', 'saida', 20, { descricao: 'Padaria', forma: null })]
+      igual('sem forma pesa contra', costumeDe(meio, 'padaria', 'saida', () => undefined)!.forma, null)
+    },
+  },
+  {
+    nome: 'costume: maiúscula, acento e parcela no nome são a mesma descrição; entrada e saída não se misturam',
+    rodar() {
+      igual('acento', chaveDoCostume('  Farmácia São João '), 'farmacia sao joao')
+      igual('parcela', chaveDoCostume('Notebook – 3x'), 'notebook')
+      igual('n/m', chaveDoCostume('Curso (2/10)'), 'curso')
+      const l = [lanc('2026-10-01', 'entrada', 100, { descricao: 'Pix Ana', forma: 'pix' }), lanc('2026-10-02', 'saida', 50, { descricao: 'Pix Ana', forma: 'dinheiro' })]
+      igual('só a saída', costumeDe(l, 'pix ana', 'saida', () => undefined)!.forma, 'dinheiro')
+      igual('nunca lançou', costumeDe(l, 'Uber', 'saida', () => undefined), null)
+      // o cartão de dois anos atrás não volta: só conta o que foi feito até um ano antes da última vez
+      const velho = ['2024-05-01', '2024-06-01', '2024-07-01'].map((d) => lanc(d, 'saida', 30, { descricao: 'Cinema', cartao_id: 'pp', data_compra: d, compra_id: d }))
+      const c = costumeDe([...velho, lanc('2026-10-01', 'saida', 30, { descricao: 'Cinema', forma: 'pix' })], 'cinema', 'saida', () => undefined)!
+      igual('janela de um ano', [c.forma, c.vezes], ['pix', 1])
+    },
+  },
+  {
+    nome: 'costume: em janeiro, dezembro ainda ensina (histórico junto, sem repetir)',
+    rodar() {
+      const dez = lanc('2026-12-20', 'saida', 25, { descricao: 'Uber', forma: 'pix' })
+      const jan = lanc('2027-01-03', 'saida', 25, { descricao: 'Uber', forma: 'pix' })
+      const compraDez = lanc('2027-01-10', 'saida', 30, { descricao: 'Uber', cartao_id: 'pp', data_compra: '2026-12-28', compra_id: 'u' })
+      const h = historicoParaAprender([jan, compraDez], [dez], [compraDez])
+      igual('sem repetir', h.map((l) => l.id).sort(), [jan.id, dez.id, compraDez.id].sort())
+      igual('Pix vence', costumeDe(h, 'Uber', 'saida', () => undefined)!.forma, 'pix')
     },
   },
   {

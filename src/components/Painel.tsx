@@ -71,6 +71,7 @@ import { BarraDeAbasMovel, FundoMovel, ListaDaFolha, TopoMovel, useCorDaBarraDoC
 import { corDoTopo, type Tom } from '../movel/tom'
 import { Modal } from './ui'
 import { textoDoErro } from '../lib/textoDoErro'
+import { historicoParaAprender } from '../lib/costume'
 
 // Cada tela e cada janela vira um pedaço à parte: o painel abre só com o que a pessoa vê e o resto chega sob demanda
 // (e é baixado em segundo plano logo depois, veja `carregarRestante`).
@@ -558,6 +559,9 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     () => memoriaDasContas(contasComAdiantadas, [...d.lancs.filter((l) => l.conta_fixa_id), ...d.vinculosOutrosAnos], taxas),
     [contasComAdiantadas, d.lancs, d.vinculosOutrosAnos, taxas],
   )
+  // De onde o formulário aprende o costume de cada descrição ("Uber" no Pix): o ano aberto, os meses recentes de outros anos e
+  // as compras no cartão de todos os anos (lib/costume.ts).
+  const aprendizado = useMemo(() => historicoParaAprender(d.lancs, d.lancsRecentes, cartoes.compras), [d.lancs, d.lancsRecentes, cartoes.compras])
   // Lançamento do mês que parece ser de cada conta ainda sem baixa (veio do extrato, por exemplo).
   const sugestoesVinculo = useMemo(
     () => sugestoesDoMes(situacoesContas, d.lancs, ano, mes, memoriaContas, perfil.dispensadas),
@@ -1188,6 +1192,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
         tipoInicial={form.tipo}
         preset={form.preset}
         historico={d.lancs}
+        aprendizado={aprendizado}
         dividas={dividasDoForm}
         aoNovaDivida={criarEmprestimo}
         faturasAPagar={faturasParaPagar}
