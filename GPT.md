@@ -3234,7 +3234,15 @@ com Animações reduzidas os planetas sumiam atrás do sol (posição fixa sem a
 **Validação.** `npx tsc -b` ok; `npm run lint` saída 0 (só avisos que já existiam); build com Supabase fictício ok;
 `node scripts/painel/testar.mjs` 102/102 (casos novos "kairo diz", "kairo na hora" e "análise do ano"); todas as chamadas
 `tx('…')` do `src` têm en e es e `node scripts/traducao/extrair.cjs --faltando` dá 0. App de demonstração:
-(em andamento quando este registro foi escrito; o resultado entra logo abaixo, na atualização desta entrada).
+- `testar-analise-do-ano.cjs` (novo) 65 OK: Marina e Diego em 1440 e 390 px (cartão antes do capítulo enquanto não vista
+  e depois dele quando vista, chegada, todas as cenas sem texto quebrado nem rolagem de lado, voltar, "Ver de novo", Esc,
+  "Rever", `#/analise-do-ano`, tocar e segurar, o Kairo do canto oferecendo e abrindo, a edição do Diego, novembro e
+  Animações reduzidas).
+- `testar-painel-do-kairo.cjs` 66 OK, `testar-lancamento.cjs` 18 OK, `testar-revisao.cjs` 41 OK, `testar-movel.cjs` 380 OK.
+- `testar-jornada.cjs` 80 OK depois do ajuste: com o relógio em dezembro o convite da análise vinha antes do capítulo e a
+  ordem dos blocos falhava (4 falhas); o teste passou a deixar o `.cda` fora da ordem, e o convite só abre o Consultor
+  enquanto não foi visto. O "Objetivo" do celular, que falhou na mesma rodada, passou sozinho na repetição.
+- Não rodados: os outros testes do app de demonstração.
 
 **Pendências.**
 - App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas e textos mudaram: precisa de

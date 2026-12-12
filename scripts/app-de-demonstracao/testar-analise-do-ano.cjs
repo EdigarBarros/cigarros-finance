@@ -66,6 +66,10 @@ async function assistir(p, largura, nome) {
       const cartao = p.locator('.cda-pronta')
       ok(await cartao.count() === 1, `${largura}px: no Consultor, o cartão da Análise de 2026 pronta`)
       ok(/A sua Análise de 2026 está pronta/.test(await cartao.innerText().catch(() => '')), `${largura}px: o cartão diz que está pronta`)
+      ok(await p.evaluate(() => {
+        const c = document.querySelector('.cda'), cap = document.querySelector('.jn-abertura')
+        return !!c && !!cap && Boolean(cap.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_PRECEDING)
+      }), `${largura}px: ainda não vista, o cartão vem antes do capítulo`)
       await cartao.locator('button').click(); await esperar(p, 400)
       ok(await p.locator('.ad').count() === 1, `${largura}px: a tela cheia da análise abre`)
       ok(await p.locator('.ad-chegada .ad-kairo-giro').count() === 1, `${largura}px: o Kairo chega pelo túnel`)
@@ -94,7 +98,14 @@ async function assistir(p, largura, nome) {
       // segurar pausa
       await p.keyboard.press('Escape'); await esperar(p, 800)
       ok(await p.locator('.ad').count() === 0, `${largura}px: Esc fecha`)
-      ok(/Rever a sua Análise de 2026/.test(await p.locator('.cda').innerText().catch(() => '')), `${largura}px: depois de ver, o cartão diz "Rever"`)
+      // vista, o cartão sai do topo do Consultor e vai para o fim da tela: espera ele aparecer lá com o texto novo
+      let rever = ''
+      for (let k = 0; k < 15 && !/Rever a sua Análise de 2026/.test(rever); k++) { await esperar(p, 200); rever = (await p.evaluate(() => document.querySelector('.cda')?.textContent)) ?? '' }
+      ok(/Rever a sua Análise de 2026/.test(rever), `${largura}px: depois de ver, o cartão diz "Rever"`)
+      ok(await p.locator('.cda-pronta').count() === 1 && await p.evaluate(() => {
+        const c = document.querySelector('.cda'), cap = document.querySelector('.jn-abertura')
+        return !!c && !!cap && Boolean(cap.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)
+      }), `${largura}px: vista, o cartão vai para depois do capítulo`)
       // o endereço abre direto
       await p.goto(t.url + '#/analise-do-ano'); await p.reload(); await esperar(p, 4000)
       ok(await p.locator('.ad').count() === 1, `${largura}px: #/analise-do-ano abre direto`)
