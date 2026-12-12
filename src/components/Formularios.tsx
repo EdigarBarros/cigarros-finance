@@ -393,7 +393,7 @@ export function FormLancamento(p: FormLancProps) {
   // "Guardei no PicPay" (saída) ou "Resgatei do cofrinho" (entrada): só vale sem cartão e sem dívida, e com o banco do
   // dinheiro guardado ainda existindo.
   const bancoGuardado = !cartao && !dividaId && !novoEmprestimo ? p.bancos.find((b) => b.id === guardadoBanco) : undefined
-  const resgate = tipo === 'entrada' 
+  const resgate = tipo === 'entrada'
   const bancoOrigem = p.bancos.find((b) => b.id === bancoId)
   const mesChegou = mesJaChegou(anoData, mesData)
   const valorGuardado = numero && numero > 0 ? (estrangeira ? (taxa ? Math.round(numero * taxa * 100) / 100 : 0) : numero) : 0
