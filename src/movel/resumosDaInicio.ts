@@ -120,7 +120,7 @@ export function dicasDaInicio(c: Ctx): Dica[] {
     dicas.push({
       id: 'planejar', icone: 'calendario',
       titulo: pl ? tx('Seu plano do mês: {0}% com dinheiro', pl.placar.pct) : tx('Planeje o mês'),
-      texto: px ? tx('Próximo passo: {0}.', px.pagar.slice(0, 2).map((x) => x.nome).join(', ')) : tx('Diga com qual dinheiro sai cada conta. O consultor passa a seguir o seu plano.'),
+      texto: px ? tx('Próximo passo: {0}.', px.pagar.slice(0, 2).map((x) => x.nome).join(', ')) : tx('Diga com qual dinheiro sai cada conta. O Kairo passa a seguir o seu plano.'),
       botao: { texto: pl ? tx('Abrir o plano') : tx('Planejar o mês'), acao: c.abrirPlanejamento }, aoDispensar: () => c.dispensar('planejar'),
     })
   }

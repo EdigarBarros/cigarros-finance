@@ -38,7 +38,7 @@ import './algoritmo.css'
  * finanças, então os textos falam em cruzar e comparar, nunca em "inteligência artificial".
  */
 const CENAS = [
-  { titulo: tx('Por trás de cada conselho'), texto: tx('A tela do Consultor é só a ponta. Por baixo dela, um motor trabalha o tempo todo com os seus números.') },
+  { titulo: tx('Por trás de cada conselho'), texto: tx('A tela do Kairo é só a ponta. Por baixo dela, um motor trabalha o tempo todo com os seus números.') },
   { titulo: tx('Lê seu extrato e sua planilha'), texto: tx('Mande o PDF do banco ou a planilha: o motor acha a data, o valor e o nome de cada linha, tira os códigos do banco e vira lançamento.') },
   { titulo: tx('A rede cruza tudo'), texto: tx('Cada número é ligado aos outros: o gasto de hoje com o mês, o mês com o ano, a dívida com o que sobra.') },
   { titulo: tx('Compara cada detalhe'), texto: tx('Seu mês com a sua média, os juros com a reserva, o ritmo de cada meta com o prazo dela.') },

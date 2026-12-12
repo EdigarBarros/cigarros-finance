@@ -10,7 +10,10 @@ import { regraDoAtraso } from '../../src/lib/jurosAtraso'
 import { agruparTarefas, tarefasDoMes } from '../../src/lib/paraFazer'
 import { comporPrevisao, diaADiaDoMes } from '../../src/lib/previsao'
 import { situacaoDoMes } from '../../src/lib/situacaoDoMes'
-import { adicionarCartao, cartoesDaInicio, linhasDaGrade, maisRecente, MODELOS, moverCartao, normCelular, removerCartao, TAMANHO, type ArrumacaoInicio } from '../../src/lib/widgets'
+import {
+  adicionarCartao, cartoesDaInicio, colunasParaCaber, linhasDaGrade, linhasDoComputador, maisRecente, MODELOS, moverCartao, moverCartaoPara, normCelular,
+  proximaLargura, redimensionarCartao, redimensionarNoCelular, removerCartao, TAMANHO, tamanhoNoCelular, type ArrumacaoInicio,
+} from '../../src/lib/widgets'
 import { comParcelasDoMes } from '../../src/lib/useMesDaInicio'
 import { montarCartao, ORCAMENTO, type TracosDaDivida } from '../../src/lib/cartaoDaDivida'
 import {
@@ -774,6 +777,84 @@ export const CASOS: Caso[] = [
       ])
       igual('três pequenos: par e sozinho', linhasDaGrade(['nota', 'gasto-dia', 'comparacao']).map((l) => l.tipo), ['par', 'sozinho'])
       igual('vazio', linhasDaGrade([]), [])
+    },
+  },
+  {
+    nome: 'computador: pequeno sozinho fica com meia linha (não a linha toda) e pequeno sem par não abre degrau',
+    rodar() {
+      const larguras = (ids: Parameters<typeof linhasDoComputador>[0], t?: Parameters<typeof linhasDoComputador>[1]) =>
+        linhasDoComputador(ids, t).map((l) => l.map((k) => `${k.id}:${k.colunas}`))
+      // o pequeno posto no fim pela folha "Adicionar cartões" ocupava as 12 colunas
+      igual('pequeno no fim', larguras(['contas', 'ultimos', 'entrou-saiu']), [['contas:6', 'ultimos:6'], ['entrou-saiu:6']])
+      // pequeno ao lado de um grande: os dois com meia linha (antes 3 + 9, e o resto da grade ficava em degrau)
+      igual('pequeno e grande', larguras(['nota', 'orientacao']), [['nota:6', 'orientacao:6']])
+      igual('dois pequenos dividem', larguras(['nota', 'gasto-dia']), [['nota:6', 'gasto-dia:6']])
+      igual('par de pequenos ao lado de um grande', larguras(['nota', 'gasto-dia', 'metas']), [['nota:3', 'gasto-dia:3', 'metas:6']])
+      igual('grande sozinho no fim ocupa a linha', larguras(['contas', 'ultimos', 'guardado']), [['contas:6', 'ultimos:6'], ['guardado:12']])
+      igual('gráfico e resumo', larguras(['evolucao', 'resumo-mes']), [['evolucao:8', 'resumo-mes:4']])
+    },
+  },
+  {
+    nome: 'computador: o cartão livre se ajusta ao lado do que a pessoa alargou (sem buraco)',
+    rodar() {
+      const larguras = (ids: Parameters<typeof linhasDoComputador>[0], t?: Parameters<typeof linhasDoComputador>[1]) =>
+        linhasDoComputador(ids, t).map((l) => l.map((k) => `${k.id}:${k.colunas}`))
+      // metas alargada para ⅔: 'Te devem' (antes) encolhe para ⅓ em vez de ficar sozinho na linha de cima
+      igual('alargado depois', larguras(['receber', 'metas', 'guardado'], { metas: { c: 8 } }), [['receber:4', 'metas:8'], ['guardado:12']])
+      // alargado antes: o próximo livre pega a sobra
+      igual('alargado antes', larguras(['metas', 'guardado', 'contas'], { metas: { c: 8 } }), [['metas:8', 'guardado:4'], ['contas:12']])
+      // sobra menor que o mínimo do cartão: ele vai para a linha de baixo
+      igual('não cabe', larguras(['metas', 'contas'], { metas: { c: 10 } }), [['metas:10'], ['contas:12']])
+      // dois escolhidos que somam mais de 12 não encolhem um ao outro
+      igual('dois escolhidos', larguras(['metas', 'contas'], { metas: { c: 8 }, contas: { c: 8 } }), [['metas:8'], ['contas:8']])
+    },
+  },
+  {
+    nome: 'computador: largura pronta (¼ ⅓ ½ ⅔ inteira) e colunas mínimas numa janela estreita',
+    rodar() {
+      igual('metade → dois terços', proximaLargura('metas', 6), 8)
+      igual('inteira → a menor que cabe', proximaLargura('metas', 12), 4)
+      igual('pequeno começa em ¼', proximaLargura('nota', 12), 3)
+      igual('gráfico do ano não fica com ¼', proximaLargura('evolucao', 12), 6)
+      igual('largura fora da lista vai para a próxima', proximaLargura('contas', 7), 8)
+      // colunas de 78 px (tela de 1440): 3 colunas bastam; de 40 px (tela estreita): o grande precisa de 5
+      igual('largo', colunasParaCaber('contas', 78), 3)
+      igual('estreito', colunasParaCaber('contas', 40), 5)
+      igual('pequeno estreito', colunasParaCaber('nota', 40), 3)
+      const a = redimensionarCartao(undefined, 'equilibrado', 'metas', { c: 8 }, '1')
+      igual('guardado', a.tamanhos, { metas: { c: 8 } })
+    },
+  },
+  {
+    nome: 'celular: tamanho P, M e G (lista, gráfico e pequeno na linha inteira); o de sempre não fica guardado',
+    rodar() {
+      const a = redimensionarNoCelular(undefined, 'equilibrado', 'contas', 'P', '1')
+      igual('guardou P', a.noCelular, { contas: 'P' })
+      igual('lê P', tamanhoNoCelular(a, 'equilibrado', 'contas'), 'P')
+      igual('outro jeito não vale', tamanhoNoCelular(a, 'simples', 'contas'), 'M')
+      const b = redimensionarNoCelular(a, 'equilibrado', 'contas', 'M', '2')
+      igual('o de sempre apaga', b.noCelular, undefined)
+      igual('resumo do mês tem um tamanho só', redimensionarNoCelular(undefined, 'equilibrado', 'resumo-mes', 'G', '1').noCelular, undefined)
+      // o computador guarda à parte: mudar um não apaga o outro
+      const c = redimensionarCartao(redimensionarNoCelular(undefined, 'equilibrado', 'nota', 'G', '1'), 'equilibrado', 'metas', { c: 8 }, '2')
+      igual('os dois', [c.noCelular, c.tamanhos], [{ nota: 'G' }, { metas: { c: 8 } }])
+      igual('tirar um cartão mantém os tamanhos', removerCartao(c, 'equilibrado', 'metas', '3').noCelular, { nota: 'G' })
+      // pequeno em G ocupa a linha: não faz par com o vizinho
+      igual('linhas', linhasDaGrade(['nota', 'gasto-dia', 'comparacao'], { nota: 'G' }).map((l) => l.tipo), ['grande', 'par'])
+      const n = normCelular({ v: 1, inicio: { base: 'simples', ordem: [], removidos: [], em: '1', noCelular: { contas: 'G', nota: 'M', metas: 'X', zzz: 'P', 'resumo-mes': 'P' } } })!
+      igual('normalizado', n.inicio!.noCelular, { contas: 'G' })
+    },
+  },
+  {
+    nome: 'celular: arrastar leva o cartão para a posição, pulando os escondidos',
+    rodar() {
+      // simples: evolucao, resumo-mes, contas, ultimos, orientacao, metas; 'ultimos' escondido
+      const visiveis = ['evolucao', 'resumo-mes', 'contas', 'orientacao', 'metas'] as const
+      const a = moverCartaoPara(undefined, 'simples', 'metas', 0, [...visiveis], '1')!
+      igual('para o topo', cartoesDaInicio(a, 'simples'), ['metas', 'evolucao', 'resumo-mes', 'ultimos', 'contas', 'orientacao'])
+      const b = moverCartaoPara(undefined, 'simples', 'evolucao', 2, [...visiveis], '1')!
+      igual('para o meio', cartoesDaInicio(b, 'simples'), ['resumo-mes', 'contas', 'evolucao', 'ultimos', 'orientacao', 'metas'])
+      igual('mesmo lugar', moverCartaoPara(undefined, 'simples', 'contas', 2, [...visiveis], '1'), null)
     },
   },
   {

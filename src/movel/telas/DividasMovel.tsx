@@ -115,8 +115,8 @@ export function DividasMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom, c
         {!recebe && esperaAbertas.length > 0 && (
           <CartaoWidget titulo={tx('Em espera')}>
             <p className="widget-nota">{esperaAbertas.length === 1
-              ? tx('1 dívida que você não vai pagar agora: {0}. Ela continua correndo juros, mas fica fora do consultor, dos gráficos e da Início.', fmtValor(espera.falta))
-              : tx('{0} dívidas que você não vai pagar agora: {1}. Elas continuam correndo juros, mas ficam fora do consultor, dos gráficos e da Início.', esperaAbertas.length, fmtValor(espera.falta))}</p>
+              ? tx('1 dívida que você não vai pagar agora: {0}. Ela continua correndo juros, mas fica fora do Kairo, dos gráficos e da Início.', fmtValor(espera.falta))
+              : tx('{0} dívidas que você não vai pagar agora: {1}. Elas continuam correndo juros, mas ficam fora do Kairo, dos gráficos e da Início.', esperaAbertas.length, fmtValor(espera.falta))}</p>
             {esperaAbertas.map((x) => linha(x, tx('em espera')))}
           </CartaoWidget>
         )}

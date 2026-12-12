@@ -179,7 +179,7 @@ const agendar = (f: () => void) => {
 const PAGINAS: { id: Pagina; nome: string; curto: string; icone: string }[] = [
   { id: 'inicio', nome: tx('Início'), curto: tx('Início'), icone: 'inicio' },
   { id: 'lancamentos', nome: tx('Lançamentos'), curto: tx('Lançamentos'), icone: 'lista' },
-  { id: 'analise', nome: tx('Consultor'), curto: tx('Consultor'), icone: 'kairo' },
+  { id: 'analise', nome: tx('Kairo'), curto: tx('Kairo'), icone: 'kairo' },
   { id: 'invest', nome: tx('Invest'), curto: tx('Invest'), icone: 'investir' },
   { id: 'contas', nome: tx('Contas do mês'), curto: tx('Contas'), icone: 'calendario' },
   { id: 'cartoes', nome: tx('Cartões'), curto: tx('Cartões'), icone: 'cartao' },
