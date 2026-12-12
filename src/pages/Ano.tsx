@@ -10,6 +10,7 @@ import { AnelVivo, Vitrine } from '../components/Vitrine'
 import { fmtCurto } from '../lib/visuais'
 import type { Ctx } from './contexto'
 import { tx } from '../lib/textos'
+import { CartaoDoAno } from '../components/CartaoDoAno'
 
 export function Ano(c: Ctx) {
   // os números do ano (os mesmos do celular): lib/calc.ts
@@ -26,6 +27,7 @@ export function Ano(c: Ctx) {
         </div>
       </header>
 
+      <CartaoDoAno a={c.analiseDoAno} />
       {!meses.length ? (
         <section className="cartao vz-vazio">
           <CenaAno />

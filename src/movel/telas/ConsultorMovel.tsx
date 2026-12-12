@@ -15,6 +15,7 @@ import { BLOCOS_DO_CONSULTOR_MOVEL, BotaoAtualizar, InterruptorDoKairo, OQueMudo
 import { KairoMarca } from '../../components/Kairo'
 import { KairoArrancavel } from '../../components/KairoArrancavel'
 import { KairoApresentacao } from '../../components/KairoApresentacao'
+import { CartaoDoAno } from '../../components/CartaoDoAno'
 import { useTelaViva } from '../../pages/AnaliseTela'
 import { useMaisDoKairo } from '../../pages/analiseApoio'
 import { useJornada } from '../../pages/Jornada'
@@ -43,6 +44,7 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
   const a = c.analise
   const nivel = c.perfil.detalhe
   const movimento = useMovimento()
+  const anoNoTopo = c.analiseDoAno.estado.pronto && !c.analiseDoAno.vista
   const desdeAVisita = useDesdeAUltimaVisita(c.idUsuario, a)
   // a tela que o Consultor monta (a mesma da aba do computador): o gosto é lido na abertura e gravado ao sair
   const tela = useTelaViva(c, a)
@@ -126,10 +128,13 @@ export function ConsultorMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom,
         </section>
       ) : (
         <div className="consultor-movel-tela">
+          {/* a Análise do ano pronta e ainda não vista abre a tela; vista ("Rever") ou trancada, fica no fim */}
+          {anoNoTopo && <CartaoDoAno a={c.analiseDoAno} />}
           {/* daqui para baixo, a tela que o Consultor montou: mesmas peças e mesma ordem do computador */}
           {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
           <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)} mais={mais} aoMais={setMais}
             depoisDaAbertura={!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />} />
+          {!anoNoTopo && <CartaoDoAno a={c.analiseDoAno} />}
           <footer className="an-rodape">
             <label className="an-avisos">
               <Interruptor ligado={c.avisosDaAnalise} aoMudar={c.mudarAvisosDaAnalise} rotulo={tx('Avisar quando a análise mudar')} />

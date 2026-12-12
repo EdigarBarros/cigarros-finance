@@ -21,8 +21,12 @@ const FOTOS = process.env.FOTOS
 if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true })
 const foto = async (p, nome) => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, nome + '.png') }) }
 
-/** Os blocos da tela, de cima para baixo (só os da jornada e os de sempre, sem a obra e o rodapé). */
-const blocos = (p) => p.evaluate(() => [...document.querySelectorAll('.analise > section.cartao, .consultor-movel-tela > section.cartao')]
+/**
+ * Os blocos da tela, de cima para baixo (só os da jornada e os de sempre, sem a obra e o rodapé). O convite da Análise do ano
+ * (`.cda`, components/CartaoDoAno.tsx) fica de fora: o relógio daqui é dezembro e, até a pessoa ver a análise, ele vem antes
+ * do capítulo (testar-analise-do-ano.cjs cuida dele).
+ */
+const blocos = (p) => p.evaluate(() => [...document.querySelectorAll('.analise > section.cartao:not(.cda), .consultor-movel-tela > section.cartao:not(.cda)')]
   .map((e) => [...e.classList].find((c) => /^(jn|an|pj|vis|pergunta)-/.test(c) || c === 'vis') ?? e.className))
 
 async function abrir(dados, largura) {

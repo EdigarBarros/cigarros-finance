@@ -3,6 +3,7 @@ import type { Analise } from '../lib/analise'
 import type { Conselho } from '../lib/conselheiro'
 import { MESES_NOME, valoresEstaoOcultos } from '../lib/format'
 import { falasDaTela, falasDoKairo, humorDe, humorDoTom, type FalaDoKairo } from '../lib/kairo'
+import { comentariosDaTela, cumprimento, escolherComentario, nadaDeNovo, type Comentario, type EntradaKairoDiz, type MemoriaDoKairo } from '../lib/kairoDiz'
 import { tx } from '../lib/textos'
 import { fmtCurto } from '../lib/visuais'
 import type { Pagina } from '../pages/contexto'
@@ -22,11 +23,31 @@ let passeios = 0
 let ultimoPasseio = 0
 
 /** Quanto tempo ele fica pousado falando antes de voltar para o canto (com o ponteiro em cima, espera). */
-const TEMPO_POUSADO = 4200
+const TEMPO_POUSADO = 4800
+/**
+ * Os jeitos de chegar na tela, em rodízio (um por passeio): o voo reto que estica, a cambalhota no ar, o quique de mola, subir
+ * pela beirada de baixo da tela e cair do alto. Assim o passeio não fica igual de tela em tela.
+ */
+const JEITOS = ['reto', 'cambalhota', 'sobe', 'quique', 'cai'] as const
+type Jeito = (typeof JEITOS)[number]
+let vezDoJeito = 0
+/** E as caras de quem está lendo a tela antes de falar. */
+const LENDO: Careta[] = ['pensando', 'curioso', 'desconfiado', 'pensando', 'surpreso']
 
 type Fase = 'parado' | 'indo' | 'pousado' | 'voltando'
 interface Ponto { x: number; y: number }
-interface Dito { titulo: string; sub: string; f: FalaDoKairo | null; tom: string; careta: Careta }
+interface Dito { titulo: string; sub: string; oi?: string; f: FalaDoKairo | null; tom: string; careta: Careta; acao?: () => void }
+
+/** O que ele já disse (lib/kairoDiz.ts): no aparelho, por conta, para o mesmo assunto não voltar todo dia. */
+const chaveDaMemoria = (id: string) => `opuscash:kairo:ditos:${id}`
+function lerMemoria(id: string): MemoriaDoKairo {
+  try { const x = JSON.parse(localStorage.getItem(chaveDaMemoria(id)) ?? '{}'); return x && typeof x === 'object' ? x : {} } catch { return {} }
+}
+function gravarMemoria(id: string, m: MemoriaDoKairo) {
+  try { localStorage.setItem(chaveDaMemoria(id), JSON.stringify(m)) } catch { /* sem espaço: ele só repete mais */ }
+}
+const tomDoComentario = (c: Comentario) => (c.tom === 'ruim' ? 'atencao' : c.tom === 'bom' ? 'bom' : 'info')
+const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 /**
  * O Kairo solto, em todas as telas do painel menos a dele (o Consultor, onde ele está no topo). Feito como o assistente
@@ -44,8 +65,14 @@ interface Dito { titulo: string; sub: string; f: FalaDoKairo | null; tom: string
  * - Com "Animações reduzidas" ele não voa: só mostra o balão parado no canto quando a tela tem algo importante.
  * - "Esconder o Kairo" tira ele daqui; o interruptor do pé do Consultor traz de volta.
  */
-export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoDispensar, aoPlanejar, aoEsconder }: {
+export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoDispensar, aoPlanejar, aoEsconder, dados, idUsuario = '', aoAbrirAno }: {
   pagina: Pagina
+  /** O que ele lê para comentar a tela (lib/kairoDiz.ts): lançamentos, dívidas, metas, contas do mês, a análise do ano. */
+  dados?: Omit<EntradaKairoDiz, 'a' | 'hojeIso'>
+  /** Para a memória do que ele já disse ficar separada por conta. */
+  idUsuario?: string
+  /** Abre a Análise do ano (quando ela está pronta, ele conta em qualquer tela). */
+  aoAbrirAno?: () => void
   /** O primeiro nome da pessoa, para ele cumprimentar. */
   nome: string
   a: Analise | null
@@ -95,15 +122,30 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
     depois(850, () => setFase('parado'))
   }
 
-  // o que dizer ao pousar nesta tela
-  // (ou a fase nova, que ele conta em qualquer tela até a pessoa ver no Consultor)
+  // o que dizer ao pousar nesta tela: o importante desta tela (ou a fase nova, que ele conta em qualquer tela até a pessoa ver
+  // no Consultor); sem nada importante, um comentário da tela (lib/kairoDiz.ts), sem repetir o que já disse nos últimos dias
   const primeira = daqui.find((f) => (f.tom === 'urgente' || f.tom === 'atencao') && !jaFalou.has(f.id))
     ?? [...daqui, ...deOutras].find((f) => f.fixa && !jaFalou.has(f.id))
   const oQueDizer = (): Dito | null => {
-    if (!apresentou) return { titulo: nome ? tx('Oi, {0}! Eu sou o Kairo.', nome) : tx('Oi! Eu sou o Kairo.'), sub: tx('Estou de olho nos seus números.'), f: null, tom: 'bom', careta: 'feliz' }
-    if (primeira) return { titulo: primeira.titulo, sub: tx('Toque em mim para ver o que fazer'), f: primeira, tom: primeira.tom, careta: humorDoTom(primeira.tom) }
-    return null
+    const memoria = lerMemoria(idUsuario)
+    const conhece = Object.keys(memoria).length > 0
+    const hojeIso = hojeLocal()
+    const semente = Math.floor(Math.random() * 1e6)
+    const oi = !apresentou ? cumprimento(nome, new Date().getHours(), false, semente) : undefined
+    if (!apresentou && !conhece) {
+      gravarMemoria(idUsuario, { ...memoria, oi: { em: hojeIso, n: 1 } })
+      return { titulo: cumprimento(nome, 0, true, 0), sub: tx('Estou de olho nos seus números.'), f: null, tom: 'bom', careta: 'feliz' }
+    }
+    if (primeira) return { titulo: primeira.titulo, sub: tx('Toque em mim para ver o que fazer'), oi, f: primeira, tom: primeira.tom, careta: humorDoTom(primeira.tom) }
+    if (!a) return null
+    const lista = dados ? comentariosDaTela(pagina, { ...dados, a, hojeIso }) : []
+    const r = escolherComentario(lista, memoria, hojeIso, semente, nadaDeNovo(a.firmeza))
+    if (!r) return null
+    gravarMemoria(idUsuario, r.memoria)
+    const doAno = r.c.id.startsWith('ano:analise') && aoAbrirAno
+    return { titulo: r.texto, sub: doAno ? tx('Toque para abrir') : '', oi, f: null, tom: tomDoComentario(r.c), careta: r.c.cara, acao: doAno ? aoAbrirAno : undefined }
   }
+  const [jeito, setJeito] = useState<Jeito>('reto')
 
   useEffect(() => {
     if (aberto || visitadas.has(pagina)) return
@@ -115,24 +157,32 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
       visitadas.add(pagina)
       // menos invasivo: só passeia se tem algo importante (ou para se apresentar), respeitando o limite e o intervalo.
       // O resto do tempo ele fica quieto no canto, com o número no ponto.
+      // (o limite vem antes: escolher o que dizer grava na memória que ele já disse aquilo)
+      if (apresentou && (passeios >= MAX_PASSEIOS || Date.now() - ultimoPasseio < INTERVALO_ENTRE_PASSEIOS)) return
       const dito = oQueDizer()
       if (!dito) return
-      if (apresentou && (passeios >= MAX_PASSEIOS || Date.now() - ultimoPasseio < INTERVALO_ENTRE_PASSEIOS)) return
       passeios++; ultimoPasseio = Date.now()
       if (dito.f) jaFalou.add(dito.f.id)
       if (document.documentElement.dataset.movimento === 'reduzido') {
         // sem voo: o balão parado no canto, só para se apresentar ou quando a tela tem algo importante
-        if (dito.f || !apresentou) { apresentou = true; setFala(dito); depois(TEMPO_POUSADO + 2000, () => setFala(null)) }
+        if (dito.f || dito.acao || !apresentou) { apresentou = true; setFala(dito); depois(TEMPO_POUSADO + 2000, () => setFala(null)) }
         return
       }
       apresentou = true
-      const inicio = centroDaDoca()
-      const alvo = alvoDaTela(inicio)
-      setDe(inicio); setPos(inicio); setFase('indo'); setCareta('surpreso')
+      // se ainda estava pousado na tela de antes, o relógio daquele voo não manda mais nele
+      limpar()
+      const alvo = alvoDaTela(centroDaDoca())
+      const j = JEITOS[vezDoJeito % JEITOS.length]
+      const lendo = LENDO[vezDoJeito % LENDO.length]
+      vezDoJeito++
+      // de onde ele sai: da pílula, de baixo da tela (sobe) ou de cima (cai)
+      const inicio = j === 'sobe' ? { x: alvo.x, y: innerHeight + 60 } : j === 'cai' ? { x: alvo.x, y: -60 } : centroDaDoca()
+      setJeito(j)
+      setDe(inicio); setPos(inicio); setFase('indo'); setCareta(j === 'cai' ? 'assustado' : j === 'sobe' ? 'curioso' : 'surpreso')
       requestAnimationFrame(() => requestAnimationFrame(() => setPos(alvo)))
       // pousa, olha em volta lendo e fala com a cara do que achou
       depois(1000, () => setFase('pousado'))
-      depois(1500, () => setCareta('pensando'))
+      depois(1500, () => setCareta(lendo))
       depois(2500, () => { setCareta(dito.careta); setFala(dito) })
       // depois da primeira cara, ele volta a viver sozinho (pisca, olha em volta) com o humor do que disse
       depois(3700, () => setCareta(null))
@@ -204,7 +254,8 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
     <div className={`kairo-solto ${aberto ? 'aberto' : ''}`}>
       {fala && !voando && !aberto && (
         <div className={`kairo-balao ${fala.tom}`} role="status" aria-live="polite">
-          <button className="kairo-balao-texto" onClick={fala.f ? abrir : () => setFala(null)}>
+          <button className="kairo-balao-texto" onClick={fala.acao ? () => { setFala(null); fala.acao!() } : fala.f ? abrir : () => setFala(null)}>
+            {fala.oi && <small className="kairo-oi">{fala.oi}</small>}
             <b>{fala.titulo}</b>
             {fala.sub && <span>{fala.sub}</span>}
           </button>
@@ -258,7 +309,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
 
       {/* o Kairo que voa pela tela */}
       {voando && (
-        <div className={`kairo-voador ${fase}`} style={{ '--x': `${pos.x}px`, '--y': `${pos.y}px`, '--ang': `${angulo}rad`, '--g': `${grande}px` } as CSSProperties}
+        <div className={`kairo-voador ${fase} j-${jeito}`} style={{ '--x': `${pos.x}px`, '--y': `${pos.y}px`, '--ang': `${angulo}rad`, '--g': `${grande}px` } as CSSProperties}
           onPointerEnter={() => { sobreOVoador.current = true }}
           onPointerLeave={() => { sobreOVoador.current = false }}>
           <button className="kairo-voador-bola" onClick={abrir} aria-label={tx('Falar com o Kairo')}>
@@ -266,7 +317,8 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
             {fase === 'pousado' && <span className="kairo-onda" aria-hidden="true" />}
           </button>
           {fala && fase === 'pousado' && (
-            <button ref={balaoVoador} className={`kairo-voador-fala ${fala.tom}`} onClick={fala.f ? abrir : voltar} role="status" aria-live="polite">
+            <button ref={balaoVoador} className={`kairo-voador-fala ${fala.tom}`} onClick={fala.acao ? () => { voltar(); fala.acao!() } : fala.f ? abrir : voltar} role="status" aria-live="polite">
+              {fala.oi && <small className="kairo-oi">{fala.oi}</small>}
               <b>{fala.titulo}</b>
               {fala.sub && <span>{fala.sub}</span>}
             </button>

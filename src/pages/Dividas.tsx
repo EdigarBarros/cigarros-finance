@@ -25,6 +25,7 @@ import { CampoData } from '../components/Escolhas'
 import type { Ctx } from './contexto'
 import { tx } from '../lib/textos'
 import { naHoraDaDividaNova, naHoraDaPromessa } from '../lib/naHora'
+import { sementeDe } from '../lib/kairoDiz'
 
 type Lado = 'devo' | 'me_devem'
 const CORES_PESSOA = ['#4c8dff', '#e255a1', '#14b8a6', '#f59e0b', '#8b5cf6', '#ef4444', '#22c55e', '#0ea5e9']
@@ -533,7 +534,8 @@ export function Ficha({ c, s, cal, recebe, conferir, aoFechar, aoEditar }: {
         {!c.d.dividasSemExtras && (() => {
           const pr = promessasDe(s, c.d.pagamentos, hojeLocal())
           const vencidas = pr.lista.filter((x) => x.estado !== 'aguardando' && x.estado !== 'hoje')
-          const fala = naHoraDaPromessa(c.analise, { cumpridas: vencidas.filter((x) => x.estado === 'cumprida').length, falhas: vencidas.filter((x) => x.estado === 'nao_cumprida' || x.estado === 'trocada').length }, recebe)
+          // a frase muda de um dia para o outro (e entre dívidas), mas não enquanto a pessoa digita
+          const fala = naHoraDaPromessa(c.analise, { cumpridas: vencidas.filter((x) => x.estado === 'cumprida').length, falhas: vencidas.filter((x) => x.estado === 'nao_cumprida' || x.estado === 'trocada').length }, recebe, sementeDe(`${s.divida.id}|${hojeLocal()}`))
           return <PromessasDaDivida s={s} p={pr} d={c.d} recebe={recebe} hoje={hojeLocal()} fala={fala} />
         })()}
 

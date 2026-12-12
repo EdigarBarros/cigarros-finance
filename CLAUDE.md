@@ -56,6 +56,9 @@ sem `publicada_em`. Ele revisa e publica pelo painel.
 - Jornada (seção 4.7.6 do mesmo documento): o capítulo da vida financeira que monta o Consultor de cada pessoa sai de
   `lib/trajetoria.ts` e `lib/jornada.ts` (puros); a tela é `pages/Jornada.tsx`. Mexeu? Rode `node scripts/painel/testar.mjs`
   e, no app de demonstração, `testar-jornada.cjs`.
+- Kairo nas telas e Análise do ano (seções 4.7.2 e 4.7.7 do mesmo documento): `lib/kairoDiz.ts`, `lib/naHora.ts` e
+  `lib/analiseDoAno.ts` (puros); a tela é `pages/AnaliseDoAno.tsx`. Mexeu? Rode `node scripts/painel/testar.mjs` e, no app de
+  demonstração, `testar-analise-do-ano.cjs` e `testar-painel-do-kairo.cjs`. Nada ali inventa fato: só o que os números sustentam.
 - Invest (seção 4.22 do mesmo documento): o motor fica em `src/lib/invest/` (puro) e tem testes próprios. Mexeu em conta
   de carteira, rentabilidade, importação ou saldo? Rode `node scripts/invest/testar.mjs` e, se mexeu na migração,
   `scripts/invest/isolamento.sh`.

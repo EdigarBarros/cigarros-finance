@@ -21770,5 +21770,1905 @@
   "Menos opções": {
     "en": "Fewer options",
     "es": "Menos opciones"
+  },
+  "Toque para abrir": {
+    "en": "Tap to open",
+    "es": "Toca para abrir"
+  },
+  "Análise do ano": {
+    "en": "Year in review",
+    "es": "Análisis del año"
+  },
+  "Rever a sua Análise de {0}": {
+    "en": "Watch your {0} Review again",
+    "es": "Volver a ver tu Análisis de {0}"
+  },
+  "A sua Análise de {0} está pronta.": {
+    "en": "Your {0} Review is ready.",
+    "es": "Tu Análisis de {0} está listo."
+  },
+  "A cada vez que você assiste, o Kairo conta de outro jeito.": {
+    "en": "Every time you watch, Kairo tells it a different way.",
+    "es": "Cada vez que lo ves, Kairo lo cuenta de otra manera."
+  },
+  "O Kairo leu o seu ano inteiro e montou uma retrospectiva só sua.": {
+    "en": "Kairo read your whole year and put together a recap that's yours alone.",
+    "es": "Kairo leyó tu año entero y armó un resumen solo tuyo."
+  },
+  "Ver a minha análise": {
+    "en": "See my review",
+    "es": "Ver mi análisis"
+  },
+  "Meses com lançamentos": {
+    "en": "Months with entries",
+    "es": "Meses con movimientos"
+  },
+  "A melhor fase foi de {0} a {1}: {2} meses seguidos no azul.": {
+    "en": "Your best stretch was {0} to {1}: {2} months in a row in the black.",
+    "es": "La mejor racha fue de {0} a {1}: {2} meses seguidos en azul."
+  },
+  "{0} foi o seu melhor mês: sobraram {1}.": {
+    "en": "{0} was your best month: {1} left over.",
+    "es": "{0} fue tu mejor mes: sobraron {1}."
+  },
+  "{0} foi o mês do aperto: faltaram {1}.": {
+    "en": "{0} was the tight month: {1} short.",
+    "es": "{0} fue el mes del apretón: faltaron {1}."
+  },
+  "{0} foi o mais apertado: faltaram {1}.": {
+    "en": "{0} was the tightest: {1} short.",
+    "es": "{0} fue el más apretado: faltaron {1}."
+  },
+  "Cada barra é um mês. Para cima, sobrou; para baixo, faltou.": {
+    "en": "Each bar is a month. Up means money left over; down means you came up short.",
+    "es": "Cada barra es un mes. Hacia arriba, sobró; hacia abajo, faltó."
+  },
+  "Todos os {0} meses no azul.": {
+    "en": "All {0} months in the black.",
+    "es": "Los {0} meses en azul."
+  },
+  "Nenhum mês fechou no azul.": {
+    "en": "No month ended in the black.",
+    "es": "Ningún mes cerró en azul."
+  },
+  "{0} de {1} meses no azul.": {
+    "en": "{0} of {1} months in the black.",
+    "es": "{0} de {1} meses en azul."
+  },
+  "Onde o dinheiro foi parar": {
+    "en": "Where the money went",
+    "es": "A dónde fue el dinero"
+  },
+  "Foi o que {0} levou.": {
+    "en": "That's what {0} took.",
+    "es": "Es lo que se llevó {0}."
+  },
+  "O campeão de gastos: {0}.": {
+    "en": "The spending champion: {0}.",
+    "es": "El campeón de gastos: {0}."
+  },
+  "O seu dinheiro tem endereço favorito: {0}.": {
+    "en": "Your money has a favorite address: {0}.",
+    "es": "Tu dinero tiene una dirección favorita: {0}."
+  },
+  "Foram {0} vezes, {1}% de tudo o que você gastou.": {
+    "en": "{0} times, {1}% of everything you spent.",
+    "es": "Fueron {0} veces, el {1}% de todo lo que gastaste."
+  },
+  "Isso equivale a {0}.": {
+    "en": "That's the same as {0}.",
+    "es": "Eso equivale a {0}."
+  },
+  "{0}% dos seus gastos. É bom saber para onde o dinheiro vai.": {
+    "en": "{0}% of your spending. Good to know where the money goes.",
+    "es": "El {0}% de tus gastos. Es bueno saber a dónde va el dinero."
+  },
+  "{0}% do ano foi para {1}. Não é pouca coisa.": {
+    "en": "{0}% of the year went to {1}. That's no small thing.",
+    "es": "El {0}% del año fue para {1}. No es poca cosa."
+  },
+  "Depois vêm {0} e {1}.": {
+    "en": "Then come {0} and {1}.",
+    "es": "Después vienen {0} y {1}."
+  },
+  "Depois vem {0}.": {
+    "en": "Then comes {0}.",
+    "es": "Después viene {0}."
+  },
+  "O que disparou": {
+    "en": "What shot up",
+    "es": "Lo que se disparó"
+  },
+  "{0} disparou no segundo semestre.": {
+    "en": "{0} shot up in the second half.",
+    "es": "{0} se disparó en el segundo semestre."
+  },
+  "{0} cresceu muito no fim do ano.": {
+    "en": "{0} grew a lot at the end of the year.",
+    "es": "{0} creció mucho a fin de año."
+  },
+  "Era {0} por mês no começo do ano. Virou {1}.": {
+    "en": "It was {0} a month at the start of the year. It became {1}.",
+    "es": "Era {0} por mes a principios de año. Pasó a {1}."
+  },
+  "Subiu de {0} para {1} por mês. Vale ficar de olho.": {
+    "en": "It went from {0} to {1} a month. Worth keeping an eye on.",
+    "es": "Subió de {0} a {1} por mes. Vale la pena prestarle atención."
+  },
+  "De {0} para {1} por mês. Alguém se empolgou.": {
+    "en": "From {0} to {1} a month. Someone got carried away.",
+    "es": "De {0} a {1} por mes. Alguien se entusiasmó."
+  },
+  "1º semestre": {
+    "en": "1st half",
+    "es": "1.er semestre"
+  },
+  "2º semestre": {
+    "en": "2nd half",
+    "es": "2.º semestre"
+  },
+  "O que você domou": {
+    "en": "What you tamed",
+    "es": "Lo que domaste"
+  },
+  "Você domou {0}.": {
+    "en": "You tamed {0}.",
+    "es": "Domaste {0}."
+  },
+  "Caiu de {0} para {1} por mês. Isso é disciplina.": {
+    "en": "It dropped from {0} to {1} a month. That's discipline.",
+    "es": "Bajó de {0} a {1} por mes. Eso es disciplina."
+  },
+  "No segundo semestre, {0} custou {1} a menos por mês.": {
+    "en": "In the second half, {0} cost {1} less a month.",
+    "es": "En el segundo semestre, {0} costó {1} menos por mes."
+  },
+  "O seu hábito do ano": {
+    "en": "Your habit of the year",
+    "es": "Tu hábito del año"
+  },
+  "Vezes em que {0} apareceu nos seus gastos.": {
+    "en": "Times {0} showed up in your spending.",
+    "es": "Veces que {0} apareció en tus gastos."
+  },
+  "Umas {0} vezes por semana. Somando tudo: {1}.": {
+    "en": "About {0} times a week. All added up: {1}.",
+    "es": "Unas {0} veces por semana. Sumando todo: {1}."
+  },
+  "Uma vez a cada {0} dias, em média. No total, {1}.": {
+    "en": "Once every {0} days, on average. In total, {1}.",
+    "es": "Una vez cada {0} días, en promedio. En total, {1}."
+  },
+  "Somando tudo, {0}. Gasto pequeno também faz volume.": {
+    "en": "All added up, {0}. Small expenses pile up too.",
+    "es": "Sumando todo, {0}. Los gastos pequeños también suman."
+  },
+  "{0} vezes. Vocês já são praticamente sócios.": {
+    "en": "{0} times. You're practically partners by now.",
+    "es": "{0} veces. Ya son prácticamente socios."
+  },
+  "Total no ano: {0}": {
+    "en": "Total for the year: {0}",
+    "es": "Total del año: {0}"
+  },
+  "A maior compra do ano": {
+    "en": "The biggest purchase of the year",
+    "es": "La compra más grande del año"
+  },
+  "Custou {0}.": {
+    "en": "It cost {0}.",
+    "es": "Costó {0}."
+  },
+  "A compra mais pesada do ano. Valeu a pena?": {
+    "en": "The heaviest purchase of the year. Was it worth it?",
+    "es": "La compra más pesada del año. ¿Valió la pena?"
+  },
+  "Toda grande compra tem uma história. Espero que esta tenha sido boa.": {
+    "en": "Every big purchase has a story. I hope this one was a good one.",
+    "es": "Toda gran compra tiene una historia. Espero que esta haya sido buena."
+  },
+  "Espero que tenha valido cada centavo.": {
+    "en": "I hope it was worth every cent.",
+    "es": "Espero que haya valido cada centavo."
+  },
+  "Em {0}, dividida em {1}x.": {
+    "en": "On {0}, split into {1} installments.",
+    "es": "El {0}, en {1} cuotas."
+  },
+  "Em {0}.": {
+    "en": "On {0}.",
+    "es": "El {0}."
+  },
+  "O dia mais caro": {
+    "en": "The priciest day",
+    "es": "El día más caro"
+  },
+  "{0} é o seu dia de gastar.": {
+    "en": "{0} is your spending day.",
+    "es": "{0} es tu día de gastar."
+  },
+  "Sábado e domingo levaram {0}% de tudo o que você gastou.": {
+    "en": "Saturday and Sunday took {0}% of everything you spent.",
+    "es": "Sábado y domingo se llevaron el {0}% de todo lo que gastaste."
+  },
+  "{0}% dos seus gastos caem nesse dia.": {
+    "en": "{0}% of your spending falls on that day.",
+    "es": "El {0}% de tus gastos cae en ese día."
+  },
+  "Chega {0} e a carteira já sabe.": {
+    "en": "{0} comes around and your wallet already knows.",
+    "es": "Llega el {0} y la billetera ya lo sabe."
+  },
+  "Em {0}, você começou a fazer renda extra.": {
+    "en": "In {0}, you started earning side income.",
+    "es": "En {0}, empezaste a generar ingresos extra."
+  },
+  "A sua renda extra passou de {0}.": {
+    "en": "Your side income went over {0}.",
+    "es": "Tus ingresos extra superaron {0}."
+  },
+  "{0} por fora do salário.": {
+    "en": "{0} on top of your salary.",
+    "es": "{0} por fuera del sueldo."
+  },
+  "O seu corre": {
+    "en": "Your hustle",
+    "es": "Tu rebusque"
+  },
+  "Uma entrada por fora, de {0}.": {
+    "en": "One income on the side, of {0}.",
+    "es": "Un ingreso por fuera, de {0}."
+  },
+  "Foram {0} entradas por fora, somando {1}.": {
+    "en": "{0} incomes on the side, adding up to {1}.",
+    "es": "Fueron {0} ingresos por fuera, que suman {1}."
+  },
+  "{0} a mais que vieram do seu esforço.": {
+    "en": "{0} extra that came from your own effort.",
+    "es": "{0} más que vinieron de tu esfuerzo."
+  },
+  "{0} que não vieram do salário. Isso é corre.": {
+    "en": "{0} that didn't come from your salary. That's hustle.",
+    "es": "{0} que no vinieron del sueldo. Eso es rebuscárselas."
+  },
+  "A sua renda": {
+    "en": "Your income",
+    "es": "Tus ingresos"
+  },
+  "A sua renda cresceu no segundo semestre.": {
+    "en": "Your income grew in the second half.",
+    "es": "Tus ingresos crecieron en el segundo semestre."
+  },
+  "De {0} para {1} por mês, em média.": {
+    "en": "From {0} to {1} a month, on average.",
+    "es": "De {0} a {1} por mes, en promedio."
+  },
+  "A sua renda caiu no segundo semestre.": {
+    "en": "Your income dropped in the second half.",
+    "es": "Tus ingresos bajaron en el segundo semestre."
+  },
+  "Era {0} por mês e ficou {1}. Os gastos acompanharam?": {
+    "en": "It was {0} a month and became {1}. Did your spending follow?",
+    "es": "Eran {0} por mes y quedaron en {1}. ¿Los gastos acompañaron?"
+  },
+  "O mês da dívida": {
+    "en": "The debt month",
+    "es": "El mes de la deuda"
+  },
+  "Em {0}, a dívida disparou.": {
+    "en": "In {0}, the debt shot up.",
+    "es": "En {0}, la deuda se disparó."
+  },
+  "{0} foi o mês em que a dívida subiu.": {
+    "en": "{0} was the month the debt went up.",
+    "es": "{0} fue el mes en que la deuda subió."
+  },
+  "Entraram {0} de dívida nova só nesse mês.": {
+    "en": "{0} of new debt came in that month alone.",
+    "es": "Entraron {0} de deuda nueva solo ese mes."
+  },
+  "Foram {0} de dívida nova. Acontece; o importante é o plano para sair.": {
+    "en": "{0} of new debt. It happens; what matters is the plan to get out.",
+    "es": "Fueron {0} de deuda nueva. Pasa; lo importante es el plan para salir."
+  },
+  "{0} de dívida nova num mês só. Esse mês foi pesado.": {
+    "en": "{0} of new debt in a single month. That month was heavy.",
+    "es": "{0} de deuda nueva en un solo mes. Ese mes fue pesado."
+  },
+  "A dívida no ano": {
+    "en": "Debt over the year",
+    "es": "La deuda en el año"
+  },
+  "Foi o quanto a sua dívida caiu em {0}.": {
+    "en": "That's how much your debt dropped in {0}.",
+    "es": "Es cuánto bajó tu deuda en {0}."
+  },
+  "Você pagou {0} de dívida em {1}.": {
+    "en": "You paid {0} of debt in {1}.",
+    "es": "Pagaste {0} de deuda en {1}."
+  },
+  "De {0} para {1}. A montanha diminuiu.": {
+    "en": "From {0} to {1}. The mountain got smaller.",
+    "es": "De {0} a {1}. La montaña se achicó."
+  },
+  "Começou devendo {0}; agora deve {1}.": {
+    "en": "You started owing {0}; now you owe {1}.",
+    "es": "Empezaste debiendo {0}; ahora debes {1}."
+  },
+  "Você fez muita dívida em {0}.": {
+    "en": "You took on a lot of debt in {0}.",
+    "es": "Te endeudaste mucho en {0}."
+  },
+  "Foi o quanto a sua dívida cresceu em {0}.": {
+    "en": "That's how much your debt grew in {0}.",
+    "es": "Es cuánto creció tu deuda en {0}."
+  },
+  "Entrou mais dívida ({0}) do que você pagou ({1}).": {
+    "en": "More debt came in ({0}) than you paid ({1}).",
+    "es": "Entró más deuda ({0}) de la que pagaste ({1})."
+  },
+  "Você pagou {0}, mas os juros pesaram mais.": {
+    "en": "You paid {0}, but the interest weighed more.",
+    "es": "Pagaste {0}, pero los intereses pesaron más."
+  },
+  "O pico foi em {0}: {1}.": {
+    "en": "The peak was in {0}: {1}.",
+    "es": "El pico fue en {0}: {1}."
+  },
+  "Quitado": {
+    "en": "Paid off",
+    "es": "Saldado"
+  },
+  "Você quitou {0}.": {
+    "en": "You paid off {0}.",
+    "es": "Saldaste {0}."
+  },
+  "Você quitou {0} dívidas.": {
+    "en": "You paid off {0} debts.",
+    "es": "Saldaste {0} deudas."
+  },
+  "Uma dívida a menos para carregar em {0}.": {
+    "en": "One less debt to carry into {0}.",
+    "es": "Una deuda menos que cargar en {0}."
+  },
+  "São {0} dívidas a menos em {1}.": {
+    "en": "That's {0} fewer debts in {1}.",
+    "es": "Son {0} deudas menos en {1}."
+  },
+  "Você merece comemorar isso.": {
+    "en": "You deserve to celebrate this.",
+    "es": "Mereces celebrarlo."
+  },
+  "Riscada da lista. Que sensação boa, hein?": {
+    "en": "Crossed off the list. Feels good, huh?",
+    "es": "Tachada de la lista. Qué buena sensación, ¿eh?"
+  },
+  "O preço dos juros": {
+    "en": "The price of interest",
+    "es": "El precio de los intereses"
+  },
+  "Foi o que os juros levaram.": {
+    "en": "That's what interest took.",
+    "es": "Es lo que se llevaron los intereses."
+  },
+  "Juros, multas e tarifas: dinheiro que não comprou nada.": {
+    "en": "Interest, fines and fees: money that bought nothing.",
+    "es": "Intereses, multas y comisiones: dinero que no compró nada."
+  },
+  "Isso é {0}, só de juros e tarifas.": {
+    "en": "That's {0}, just in interest and fees.",
+    "es": "Eso es {0}, solo en intereses y comisiones."
+  },
+  "Em {0}, dá para trazer isso para perto de zero.": {
+    "en": "In {0}, you can bring this close to zero.",
+    "es": "En {0}, se puede llevar esto cerca de cero."
+  },
+  "{0} dados de presente para o banco.": {
+    "en": "{0} handed to the bank as a gift.",
+    "es": "{0} regalados al banco."
+  },
+  "O cartão": {
+    "en": "The card",
+    "es": "La tarjeta"
+  },
+  "{0} compras no cartão.": {
+    "en": "{0} card purchases.",
+    "es": "{0} compras con tarjeta."
+  },
+  "{0} delas ainda têm parcelas em {1}: {2}.": {
+    "en": "{0} of them still have installments in {1}: {2}.",
+    "es": "{0} de ellas todavía tienen cuotas en {1}: {2}."
+  },
+  "O cartão levou {0}% dos seus gastos.": {
+    "en": "The card took {0}% of your spending.",
+    "es": "La tarjeta se llevó el {0}% de tus gastos."
+  },
+  "1 compra parcelada": {
+    "en": "1 installment purchase",
+    "es": "1 compra en cuotas"
+  },
+  "{0} compras parceladas": {
+    "en": "{0} installment purchases",
+    "es": "{0} compras en cuotas"
+  },
+  "O que você guardou": {
+    "en": "What you saved",
+    "es": "Lo que ahorraste"
+  },
+  "Foi o que você guardou em {0}.": {
+    "en": "That's what you saved in {0}.",
+    "es": "Es lo que ahorraste en {0}."
+  },
+  "Guardou em {0} dos {1} meses.": {
+    "en": "You saved in {0} of the {1} months.",
+    "es": "Ahorraste en {0} de los {1} meses."
+  },
+  "Hoje são {0} guardados.": {
+    "en": "Today you have {0} saved.",
+    "es": "Hoy son {0} ahorrados."
+  },
+  "Cada real guardado é tranquilidade para depois.": {
+    "en": "Every bit saved is peace of mind for later.",
+    "es": "Cada peso ahorrado es tranquilidad para después."
+  },
+  "Dinheiro guardado não volta para o shopping. Ótimo.": {
+    "en": "Saved money doesn't go back to the mall. Great.",
+    "es": "El dinero ahorrado no vuelve al shopping. Genial."
+  },
+  "As suas metas": {
+    "en": "Your goals",
+    "es": "Tus metas"
+  },
+  "Você bateu a meta {0}.": {
+    "en": "You reached the goal {0}.",
+    "es": "Cumpliste la meta {0}."
+  },
+  "Você bateu {0} metas.": {
+    "en": "You reached {0} goals.",
+    "es": "Cumpliste {0} metas."
+  },
+  "{0} depósitos nas suas metas.": {
+    "en": "{0} deposits into your goals.",
+    "es": "{0} depósitos en tus metas."
+  },
+  "E {0} retiradas. A meta sentiu.": {
+    "en": "And {0} withdrawals. The goal felt it.",
+    "es": "Y {0} retiros. La meta lo sintió."
+  },
+  "Foram {0} guardados nas metas no ano.": {
+    "en": "{0} saved into goals this year.",
+    "es": "Fueron {0} ahorrados en las metas en el año."
+  },
+  "Meta com depósito é meta andando.": {
+    "en": "A goal with deposits is a goal on the move.",
+    "es": "Meta con depósito es meta que avanza."
+  },
+  "As assinaturas": {
+    "en": "Subscriptions",
+    "es": "Las suscripciones"
+  },
+  "Foi o custo das assinaturas no ano.": {
+    "en": "That's what subscriptions cost over the year.",
+    "es": "Es lo que costaron las suscripciones en el año."
+  },
+  "São {0} por mês, quase sem você perceber.": {
+    "en": "That's {0} a month, almost without you noticing.",
+    "es": "Son {0} por mes, casi sin que lo notes."
+  },
+  "Vale revisar se todas ainda fazem sentido.": {
+    "en": "Worth checking whether they all still make sense.",
+    "es": "Vale la pena revisar si todas siguen teniendo sentido."
+  },
+  "Você usa todas? Pergunta sincera.": {
+    "en": "Do you use them all? Honest question.",
+    "es": "¿Las usas todas? Pregunta sincera."
+  },
+  "As promessas": {
+    "en": "The promises",
+    "es": "Las promesas"
+  },
+  "Promessas de pagamento no ano.": {
+    "en": "Payment promises this year.",
+    "es": "Promesas de pago en el año."
+  },
+  "{0} não foram cumpridas. Eu só acredito quando cai.": {
+    "en": "{0} weren't kept. I only believe it when it lands.",
+    "es": "{0} no se cumplieron. Yo solo lo creo cuando cae."
+  },
+  "Quem mais prometeu: {0}. Cumpridas: {1} de {2}.": {
+    "en": "Who promised the most: {0}. Kept: {1} of {2}.",
+    "es": "Quien más prometió: {0}. Cumplidas: {1} de {2}."
+  },
+  "Cumpridas: {0} de {1}.": {
+    "en": "Kept: {0} of {1}.",
+    "es": "Cumplidas: {0} de {1}."
+  },
+  "Cumpridas": {
+    "en": "Kept",
+    "es": "Cumplidas"
+  },
+  "Não cumpridas": {
+    "en": "Not kept",
+    "es": "No cumplidas"
+  },
+  "Esperando": {
+    "en": "Waiting",
+    "es": "Esperando"
+  },
+  "A sua constância": {
+    "en": "Your consistency",
+    "es": "Tu constancia"
+  },
+  "Lançamentos em {0} dias diferentes.": {
+    "en": "Entries on {0} different days.",
+    "es": "Movimientos en {0} días distintos."
+  },
+  "Quem anota, enxerga. Você enxergou o seu ano.": {
+    "en": "If you write it down, you see it. You saw your year.",
+    "es": "Quien anota, ve. Tú viste tu año."
+  },
+  "O mês mais anotado foi {0}, com {1} lançamentos.": {
+    "en": "Your most-tracked month was {0}, with {1} entries.",
+    "es": "El mes más anotado fue {0}, con {1} movimientos."
+  },
+  "O ano da quitação": {
+    "en": "The payoff year",
+    "es": "El año de saldar deudas"
+  },
+  "Você passou o ano derrubando dívida. Cada parcela paga foi um degrau.": {
+    "en": "You spent the year knocking down debt. Every installment paid was a step up.",
+    "es": "Pasaste el año derribando deudas. Cada cuota pagada fue un escalón."
+  },
+  "Missão: zerar": {
+    "en": "Mission: zero",
+    "es": "Misión: llegar a cero"
+  },
+  "Dívida não teve sossego com você este ano.": {
+    "en": "Debt got no rest from you this year.",
+    "es": "La deuda no tuvo descanso contigo este año."
+  },
+  "O ano do cofre": {
+    "en": "The year of the vault",
+    "es": "El año de la alcancía"
+  },
+  "Sobrou, você guardou. Dinheiro parado na conta não era com você.": {
+    "en": "If there was some left, you saved it. Money sitting idle wasn't your style.",
+    "es": "Si sobró, lo ahorraste. Dinero quieto en la cuenta no era lo tuyo."
+  },
+  "Cofre cheio": {
+    "en": "Full vault",
+    "es": "Alcancía llena"
+  },
+  "Mês após mês, um pouco de lado. É assim que se constrói tranquilidade.": {
+    "en": "Month after month, a little set aside. That's how peace of mind is built.",
+    "es": "Mes tras mes, un poco apartado. Así se construye la tranquilidad."
+  },
+  "A grande virada": {
+    "en": "The big turnaround",
+    "es": "El gran giro"
+  },
+  "Começou no aperto e terminou no azul. Poucos conseguem virar o jogo no meio do ano.": {
+    "en": "It started tight and ended in the black. Few people turn things around mid-year.",
+    "es": "Empezó apretado y terminó en azul. Pocos logran dar vuelta el partido a mitad de año."
+  },
+  "Do vermelho ao azul": {
+    "en": "From red to black",
+    "es": "Del rojo al azul"
+  },
+  "O primeiro semestre foi duro. O segundo foi seu.": {
+    "en": "The first half was tough. The second was yours.",
+    "es": "El primer semestre fue duro. El segundo fue tuyo."
+  },
+  "O ano do corre": {
+    "en": "The year of the hustle",
+    "es": "El año del rebusque"
+  },
+  "Quando o salário não bastou, você foi atrás de mais.": {
+    "en": "When your salary wasn't enough, you went after more.",
+    "es": "Cuando el sueldo no alcanzó, fuiste por más."
+  },
+  "Renda extra: o filme": {
+    "en": "Side income: the movie",
+    "es": "Ingresos extra: la película"
+  },
+  "Bico, venda, freela: você fez o dinheiro aparecer.": {
+    "en": "Gigs, sales, freelancing: you made money show up.",
+    "es": "Changas, ventas, freelance: hiciste aparecer el dinero."
+  },
+  "Montanha-russa": {
+    "en": "Roller coaster",
+    "es": "Montaña rusa"
+  },
+  "Um mês no azul, outro no vermelho. O ano teve emoção.": {
+    "en": "One month in the black, another in the red. The year had its thrills.",
+    "es": "Un mes en azul, otro en rojo. El año tuvo emoción."
+  },
+  "Altos e baixos": {
+    "en": "Ups and downs",
+    "es": "Altibajos"
+  },
+  "Seu dinheiro subiu e desceu o ano inteiro. Em {0}, a meta é uma linha mais reta.": {
+    "en": "Your money went up and down all year. In {0}, the goal is a straighter line.",
+    "es": "Tu dinero subió y bajó todo el año. En {0}, la meta es una línea más recta."
+  },
+  "Na corda bamba": {
+    "en": "On the tightrope",
+    "es": "En la cuerda floja"
+  },
+  "Entrou, saiu, quase empatou. Você se equilibrou o ano todo.": {
+    "en": "In, out, nearly even. You kept your balance all year.",
+    "es": "Entró, salió, casi empató. Te mantuviste en equilibrio todo el año."
+  },
+  "Empate técnico": {
+    "en": "Dead heat",
+    "es": "Empate técnico"
+  },
+  "O que entrou e o que saiu ficaram lado a lado. Uma folga muda tudo.": {
+    "en": "What came in and what went out stayed neck and neck. A little breathing room changes everything.",
+    "es": "Lo que entró y lo que salió quedaron parejos. Un poco de margen lo cambia todo."
+  },
+  "Sextou o ano inteiro": {
+    "en": "Friday all year long",
+    "es": "Viernes todo el año"
+  },
+  "Sábado e domingo levaram {0}% do que você gastou.": {
+    "en": "Saturday and Sunday took {0}% of what you spent.",
+    "es": "Sábado y domingo se llevaron el {0}% de lo que gastaste."
+  },
+  "Modo fim de semana": {
+    "en": "Weekend mode",
+    "es": "Modo fin de semana"
+  },
+  "Os seus gastos têm agenda: chegam com o fim de semana.": {
+    "en": "Your spending has a schedule: it arrives with the weekend.",
+    "es": "Tus gastos tienen agenda: llegan con el fin de semana."
+  },
+  "O ano das parcelas": {
+    "en": "The year of installments",
+    "es": "El año de las cuotas"
+  },
+  "Parcelar virou hábito: {0} compras divididas no ano.": {
+    "en": "Installments became a habit: {0} purchases split up this year.",
+    "es": "Pagar en cuotas se volvió hábito: {0} compras divididas en el año."
+  },
+  "Em suaves prestações": {
+    "en": "In easy installments",
+    "es": "En cómodas cuotas"
+  },
+  "Muita coisa dividida em parcelas. Parte delas ainda vem por aí.": {
+    "en": "A lot split into installments. Some of them are still on the way.",
+    "es": "Muchas cosas en cuotas. Parte de ellas todavía están por venir."
+  },
+  "Sinal amarelo": {
+    "en": "Yellow light",
+    "es": "Luz amarilla"
+  },
+  "A dívida cresceu mais do que você conseguiu pagar. {0} pede outra estratégia.": {
+    "en": "Debt grew faster than you could pay it. {0} calls for a different strategy.",
+    "es": "La deuda creció más de lo que pudiste pagar. {0} pide otra estrategia."
+  },
+  "A dívida contra-ataca": {
+    "en": "The debt strikes back",
+    "es": "La deuda contraataca"
+  },
+  "Este ano ela ganhou umas rodadas. O próximo pode ser seu.": {
+    "en": "This year it won a few rounds. Next year can be yours.",
+    "es": "Este año ganó algunas rondas. El próximo puede ser tuyo."
+  },
+  "Passo a passo": {
+    "en": "Step by step",
+    "es": "Paso a paso"
+  },
+  "Mês após mês, você anotou e acompanhou. É assim que tudo começa.": {
+    "en": "Month after month, you wrote it down and followed along. That's how it all starts.",
+    "es": "Mes tras mes, anotaste y seguiste. Así empieza todo."
+  },
+  "O ano da constância": {
+    "en": "The year of consistency",
+    "es": "El año de la constancia"
+  },
+  "{0} lançamentos. Quem anota, entende para onde o dinheiro vai.": {
+    "en": "{0} entries. If you write it down, you understand where the money goes.",
+    "es": "{0} movimientos. Quien anota entiende a dónde va el dinero."
+  },
+  "Em {0}, a regra é uma só: nada de dívida nova.": {
+    "en": "In {0}, there's just one rule: no new debt.",
+    "es": "En {0}, la regla es una sola: nada de deuda nueva."
+  },
+  "Em {0} entraram {1} de dívida nova. Cortar isso já muda o ano.": {
+    "en": "In {0}, {1} of new debt came in. Cutting that alone changes the year.",
+    "es": "En {0} entraron {1} de deuda nueva. Cortar eso ya cambia el año."
+  },
+  "Em {0}, foco na dívida.": {
+    "en": "In {0}, focus on the debt.",
+    "es": "En {0}, foco en la deuda."
+  },
+  "Pagando {0} por mês, como em {1}, ela acaba em {2}.": {
+    "en": "Paying {0} a month, like in {1}, it ends in {2}.",
+    "es": "Pagando {0} por mes, como en {1}, termina en {2}."
+  },
+  "No ritmo de {0} por mês, ela leva mais de dois anos. Comece pela de juro mais alto.": {
+    "en": "At {0} a month, it takes more than two years. Start with the highest interest one.",
+    "es": "Al ritmo de {0} por mes, tarda más de dos años. Empieza por la de interés más alto."
+  },
+  "Em {0}, de olho em {1}.": {
+    "en": "In {0}, keep an eye on {1}.",
+    "es": "En {0}, atención a {1}."
+  },
+  "Se voltar ao nível do começo de {0}, sobram {1} no ano.": {
+    "en": "If it goes back to where it was at the start of {0}, that's {1} left over in a year.",
+    "es": "Si vuelve al nivel de principios de {0}, sobran {1} en el año."
+  },
+  "Em {0}, 10% a menos em {1}.": {
+    "en": "In {0}, 10% less on {1}.",
+    "es": "En {0}, un 10% menos en {1}."
+  },
+  "Só isso deixaria {0} a mais no seu bolso.": {
+    "en": "That alone would leave {0} more in your pocket.",
+    "es": "Solo eso dejaría {0} más en tu bolsillo."
+  },
+  "Guardando o mesmo de novo, você chega a {0}.": {
+    "en": "Saving the same again, you'd get to {0}.",
+    "es": "Ahorrando lo mismo otra vez, llegas a {0}."
+  },
+  "Guardando de novo {0}, você dobra o que juntou.": {
+    "en": "Saving {0} again, you double what you put together.",
+    "es": "Ahorrando de nuevo {0}, duplicas lo que juntaste."
+  },
+  "Em {0}, repita a dose.": {
+    "en": "In {0}, do it again.",
+    "es": "En {0}, repite la dosis."
+  },
+  "Em {0}, guarde primeiro.": {
+    "en": "In {0}, save first.",
+    "es": "En {0}, ahorra primero."
+  },
+  "Sobraram {0} em {1}. Separar uma parte no dia em que o dinheiro entra faz ele render.": {
+    "en": "{0} was left over in {1}. Setting part aside on the day the money comes in makes it go further.",
+    "es": "Sobraron {0} en {1}. Apartar una parte el día que entra el dinero lo hace rendir."
+  },
+  "Em {0}, um mês de cada vez.": {
+    "en": "In {0}, one month at a time.",
+    "es": "En {0}, un mes a la vez."
+  },
+  "A primeira meta: fechar um mês no azul. Eu vou estar aqui para ajudar.": {
+    "en": "The first goal: end one month in the black. I'll be here to help.",
+    "es": "La primera meta: cerrar un mes en azul. Voy a estar aquí para ayudarte."
+  },
+  "{0} chegou ao fim.": {
+    "en": "{0} has come to an end.",
+    "es": "{0} llegó a su fin."
+  },
+  "Fechando as contas de {0}.": {
+    "en": "Closing the books on {0}.",
+    "es": "Cerrando las cuentas de {0}."
+  },
+  "Vamos rever o seu {0}?": {
+    "en": "Shall we look back at your {0}?",
+    "es": "¿Repasamos tu {0}?"
+  },
+  "{0}, eu li cada lançamento do seu ano. Vem comigo.": {
+    "en": "{0}, I read every entry of your year. Come with me.",
+    "es": "{0}, leí cada movimiento de tu año. Ven conmigo."
+  },
+  "Separei o que mais marcou o seu ano, {0}.": {
+    "en": "I picked out what marked your year the most, {0}.",
+    "es": "Separé lo que más marcó tu año, {0}."
+  },
+  "Eu li cada lançamento do seu ano. Vem comigo.": {
+    "en": "I read every entry of your year. Come with me.",
+    "es": "Leí cada movimiento de tu año. Ven conmigo."
+  },
+  "Separei o que mais marcou o seu ano.": {
+    "en": "I picked out what marked your year the most.",
+    "es": "Separé lo que más marcó tu año."
+  },
+  "{0} lançamentos em {1} meses": {
+    "en": "{0} entries over {1} months",
+    "es": "{0} movimientos en {1} meses"
+  },
+  "O ano em três números": {
+    "en": "The year in three numbers",
+    "es": "El año en tres números"
+  },
+  "Foi o que passou pela sua mão em {0}.": {
+    "en": "That's what passed through your hands in {0}.",
+    "es": "Es lo que pasó por tus manos en {0}."
+  },
+  "Foi o que entrou na sua vida em {0}.": {
+    "en": "That's what came into your life in {0}.",
+    "es": "Es lo que entró en tu vida en {0}."
+  },
+  "E sobraram {0}. O ano fechou no azul.": {
+    "en": "And {0} was left over. The year ended in the black.",
+    "es": "Y sobraron {0}. El año cerró en azul."
+  },
+  "Saíram {0}, e ficaram {1} do seu lado.": {
+    "en": "{0} went out, and {1} stayed on your side.",
+    "es": "Salieron {0}, y quedaron {1} de tu lado."
+  },
+  "Sobraram {0}. Isso é fruto do seu esforço.": {
+    "en": "{0} left over. That's the fruit of your effort.",
+    "es": "Sobraron {0}. Eso es fruto de tu esfuerzo."
+  },
+  "Sobraram {0}. Nada mal, nada mal.": {
+    "en": "{0} left over. Not bad, not bad at all.",
+    "es": "Sobraron {0}. Nada mal, nada mal."
+  },
+  "Saíram {0} a mais do que entrou. O ano fechou no vermelho.": {
+    "en": "{0} more went out than came in. The year ended in the red.",
+    "es": "Salieron {0} más de lo que entró. El año cerró en rojo."
+  },
+  "Faltaram {0} no ano. Dá para virar isso em {1}.": {
+    "en": "The year came up {0} short. You can turn that around in {1}.",
+    "es": "Faltaron {0} en el año. Se puede dar vuelta en {1}."
+  },
+  "Faltaram {0} no ano. A conta não fechou.": {
+    "en": "The year came up {0} short. The numbers didn't add up.",
+    "es": "Faltaron {0} en el año. La cuenta no cerró."
+  },
+  "Entrou e saiu quase a mesma coisa. Empate.": {
+    "en": "Almost the same came in as went out. A tie.",
+    "es": "Entró y salió casi lo mismo. Empate."
+  },
+  "Se {0} fosse um filme, se chamaria": {
+    "en": "If {0} were a movie, it would be called",
+    "es": "Si {0} fuera una película, se llamaría"
+  },
+  "O nome do seu {0}": {
+    "en": "The name of your {0}",
+    "es": "El nombre de tu {0}"
+  },
+  "O seu {0} em uma frase": {
+    "en": "Your {0} in one sentence",
+    "es": "Tu {0} en una frase"
+  },
+  "Para {0}": {
+    "en": "For {0}",
+    "es": "Para {0}"
+  },
+  "Edição única": {
+    "en": "One of a kind",
+    "es": "Edición única"
+  },
+  "Esse foi o seu {0}.": {
+    "en": "That was your {0}.",
+    "es": "Ese fue tu {0}."
+  },
+  "Valeu por me mostrar o seu {0}.": {
+    "en": "Thanks for showing me your {0}.",
+    "es": "Gracias por mostrarme tu {0}."
+  },
+  "Até {0}.": {
+    "en": "See you in {0}.",
+    "es": "Hasta {0}."
+  },
+  "Esta constelação é só sua: cada estrela é um mês do seu ano.": {
+    "en": "This constellation is yours alone: each star is a month of your year.",
+    "es": "Esta constelación es solo tuya: cada estrella es un mes de tu año."
+  },
+  "Nenhuma outra análise é igual a esta. Nem a do ano que vem.": {
+    "en": "No other review is like this one. Not even next year's.",
+    "es": "Ningún otro análisis es igual a este. Ni el del año que viene."
+  },
+  "Cada estrela é um mês seu. As que brilham mais são os meses em que sobrou mais.": {
+    "en": "Each star is one of your months. The brightest are the months with the most left over.",
+    "es": "Cada estrella es un mes tuyo. Las que más brillan son los meses en que más sobró."
+  },
+  "Edição nº {0}": {
+    "en": "Edition no. {0}",
+    "es": "Edición n.º {0}"
+  },
+  "O Kairo leu o seu ano inteiro. Toque para ver.": {
+    "en": "Kairo read your whole year. Tap to see.",
+    "es": "Kairo leyó tu año entero. Toca para ver."
+  },
+  "A Análise de {0} abre em dezembro.": {
+    "en": "The {0} Review opens in December.",
+    "es": "El Análisis de {0} se abre en diciembre."
+  },
+  "Você já usou 1 mês de {0}. Continue lançando: no fim do ano, o Kairo monta a sua retrospectiva.": {
+    "en": "You've used 1 month of {0} so far. Keep adding entries: at the end of the year, Kairo puts together your recap.",
+    "es": "Ya usaste 1 mes de {0}. Sigue registrando: a fin de año, Kairo arma tu resumen."
+  },
+  "Você já usou {0} meses de {1}. Continue lançando: no fim do ano, o Kairo monta a sua retrospectiva.": {
+    "en": "You've used {0} months of {1} so far. Keep adding entries: at the end of the year, Kairo puts together your recap.",
+    "es": "Ya usaste {0} meses de {1}. Sigue registrando: a fin de año, Kairo arma tu resumen."
+  },
+  "A Análise de {0} ainda não abriu.": {
+    "en": "The {0} Review isn't open yet.",
+    "es": "El Análisis de {0} todavía no se abrió."
+  },
+  "Falta 1 mês com lançamentos em {0} para o Kairo ter o que contar.": {
+    "en": "1 more month with entries in {0} and Kairo will have a story to tell.",
+    "es": "Falta 1 mes con movimientos en {0} para que Kairo tenga qué contar."
+  },
+  "Faltam {0} meses com lançamentos em {1} para o Kairo ter o que contar.": {
+    "en": "{0} more months with entries in {1} and Kairo will have a story to tell.",
+    "es": "Faltan {0} meses con movimientos en {1} para que Kairo tenga qué contar."
+  },
+  "Ela precisa de lançamentos no fim do ano (de setembro em diante).": {
+    "en": "It needs entries at the end of the year (September onward).",
+    "es": "Necesita movimientos a fin de año (de septiembre en adelante)."
+  },
+  "Já é a {0}ª promessa.": {
+    "en": "That's promise number {0}.",
+    "es": "Ya es la {0}.ª promesa."
+  },
+  "Já é a {0}ª promessa, e uma já falhou.": {
+    "en": "That's promise number {0}, and one has already fallen through.",
+    "es": "Ya es la {0}.ª promesa, y una ya falló."
+  },
+  "Já é a {0}ª promessa, e {1} não foram cumpridas.": {
+    "en": "That's promise number {0}, and {1} weren't kept.",
+    "es": "Ya es la {0}.ª promesa, y {1} no se cumplieron."
+  },
+  "Combinar um valor menor pode ajudar a cumprir.": {
+    "en": "Agreeing on a smaller amount may help it get paid.",
+    "es": "Acordar un monto menor puede ayudar a que se cumpla."
+  },
+  "Só acredito quando cair.": {
+    "en": "I'll believe it when it lands.",
+    "es": "Lo creeré cuando caiga."
+  },
+  "Promessa não paga boleto.": {
+    "en": "Promises don't pay bills.",
+    "es": "Las promesas no pagan facturas."
+  },
+  "Eu anoto, mas não conto com ele no plano.": {
+    "en": "I'll write it down, but I won't count on it in the plan.",
+    "es": "Lo anoto, pero no cuento con él en el plan."
+  },
+  "Com isso, {0} acerta tudo com você. 🎉": {
+    "en": "With this, {0} is all square with you. 🎉",
+    "es": "Con esto, {0} salda todo contigo. 🎉"
+  },
+  "{0} quita o que devia com este. 🎉": {
+    "en": "{0} pays off what they owed with this one. 🎉",
+    "es": "{0} paga lo que debía con este. 🎉"
+  },
+  "Com este pagamento, {0} acaba! 🎉": {
+    "en": "With this payment, {0} is done! 🎉",
+    "es": "Con este pago, {0} termina. 🎉"
+  },
+  "{0} quitada com este pagamento. Que dia! 🎉": {
+    "en": "{0} paid off with this payment. What a day! 🎉",
+    "es": "{0} saldada con este pago. ¡Qué día! 🎉"
+  },
+  "Depois deste, falta só 1 parcela de {0}.": {
+    "en": "After this one, just 1 installment of {0} left.",
+    "es": "Después de esta, solo falta 1 cuota de {0}."
+  },
+  "Depois deste, faltam {0} parcelas de {1}.": {
+    "en": "After this one, {0} installments of {1} left.",
+    "es": "Después de esta, faltan {0} cuotas de {1}."
+  },
+  "Menos uma: {0} parcelas para {1} acabar.": {
+    "en": "One down: {0} installments until {1} is over.",
+    "es": "Una menos: {0} cuotas para que {1} termine."
+  },
+  "Menos uma. Faltam {0} para dar tchau a {1}.": {
+    "en": "One down. {0} to go before saying goodbye to {1}.",
+    "es": "Una menos. Faltan {0} para decirle adiós a {1}."
+  },
+  "Depois deste, ainda faltam {0} de {1}.": {
+    "en": "After this one, {0} of {1} still left.",
+    "es": "Después de este, todavía faltan {0} de {1}."
+  },
+  "Depois de {0} promessas, caiu! Ainda faltam {1}.": {
+    "en": "After {0} promises, it landed! {1} still to go.",
+    "es": "Después de {0} promesas, ¡llegó! Todavía faltan {1}."
+  },
+  "Olha só: depois de {0} promessas, {1} pagou. Faltam {2}.": {
+    "en": "Look at that: after {0} promises, {1} paid. {2} to go.",
+    "es": "Mira nomás: después de {0} promesas, {1} pagó. Faltan {2}."
+  },
+  "Anotado: {0} pagou. Ainda faltam {1}.": {
+    "en": "Noted: {0} paid. {1} still to go.",
+    "es": "Anotado: {0} pagó. Todavía faltan {1}."
+  },
+  "Mais {0} emprestados em {1}: a dívida vai a {2}.": {
+    "en": "{0} more borrowed from {1}: the debt goes up to {2}.",
+    "es": "{0} más prestados en {1}: la deuda llega a {2}."
+  },
+  "Mais {0} em {1}. Dívida para pagar dívida não fecha a conta.": {
+    "en": "{0} more on {1}. Debt to pay off debt doesn't add up.",
+    "es": "{0} más en {1}. Deuda para pagar deuda no cierra la cuenta."
+  },
+  "{0} pela {1}ª vez este mês. Já são {2}.": {
+    "en": "{0}, {1} times this month now. That's {2} so far.",
+    "es": "{0} por {1}.ª vez este mes. Ya van {2}."
+  },
+  "{0}ª vez de {1} no mês: {2} ao todo.": {
+    "en": "{1}, {0} times this month: {2} in total.",
+    "es": "{0}.ª vez de {1} en el mes: {2} en total."
+  },
+  "{0} pela {1}ª vez este mês ({2}). Só para você saber.": {
+    "en": "{0}, {1} times this month now ({2}). Just so you know.",
+    "es": "{0} por {1}.ª vez este mes ({2}). Solo para que lo sepas."
+  },
+  "{0}ª vez de {1} este mês. Tá virando sócio?": {
+    "en": "{1}, {0} times this month. Becoming a partner?",
+    "es": "{0}.ª vez de {1} este mes. ¿Ya eres socio?"
+  },
+  "{0} de novo? É a {1}ª vez no mês. Já são {2}.": {
+    "en": "{0} again? That's {1} times this month. {2} so far.",
+    "es": "¿{0} otra vez? Es la {1}.ª vez en el mes. Ya van {2}."
+  },
+  "{0} costuma sair uns {1}. Este está {2} acima.": {
+    "en": "{0} usually costs about {1}. This one is {2} above.",
+    "es": "{0} suele costar unos {1}. Este está {2} por encima."
+  },
+  "Mais caro que o costume: {0} sai uns {1}.": {
+    "en": "Pricier than usual: {0} is usually about {1}.",
+    "es": "Más caro que de costumbre: {0} suele costar unos {1}."
+  },
+  "{0} por {1}? Costuma ser {2}. Inflação ou exagero?": {
+    "en": "{0} for {1}? It's usually {2}. Inflation or splurge?",
+    "es": "¿{0} por {1}? Suele ser {2}. ¿Inflación o exageración?"
+  },
+  "{0} saiu {1} mais barato que o costume. Boa.": {
+    "en": "{0} came out {1} cheaper than usual. Nice.",
+    "es": "{0} salió {1} más barato que de costumbre. Bien."
+  },
+  "Abaixo do costume: {0} costuma sair {1}.": {
+    "en": "Below usual: {0} usually costs {1}.",
+    "es": "Por debajo de lo normal: {0} suele costar {1}."
+  },
+  "Vai ser o maior gasto do ano até agora.": {
+    "en": "It'll be the biggest expense of the year so far.",
+    "es": "Será el mayor gasto del año hasta ahora."
+  },
+  "Nada saiu tão grande este ano. Vale a pena mesmo?": {
+    "en": "Nothing this big has gone out this year. Is it really worth it?",
+    "es": "Nada salió tan grande este año. ¿De verdad vale la pena?"
+  },
+  "Vai ser o maior gasto do ano. Se foi planejado, tudo certo.": {
+    "en": "It'll be the biggest expense of the year. If it was planned, all good.",
+    "es": "Será el mayor gasto del año. Si estaba planeado, todo bien."
+  },
+  "Maior gasto do ano. Espero que seja coisa boa!": {
+    "en": "Biggest expense of the year. Hope it's something good!",
+    "es": "El mayor gasto del año. ¡Ojalá sea algo bueno!"
+  },
+  "Vai ser o maior gasto do mês.": {
+    "en": "It'll be the biggest expense of the month.",
+    "es": "Será el mayor gasto del mes."
+  },
+  "Este passa a ser o maior gasto do mês.": {
+    "en": "This becomes the biggest expense of the month.",
+    "es": "Este pasa a ser el mayor gasto del mes."
+  },
+  "Com este, hoje passa do que dava para gastar ({0}).": {
+    "en": "With this, today goes over what you could spend ({0}).",
+    "es": "Con este, hoy pasa de lo que se podía gastar ({0})."
+  },
+  "O limite de hoje era {0}. Este passa dele.": {
+    "en": "Today's limit was {0}. This one goes over it.",
+    "es": "El límite de hoy era {0}. Este lo supera."
+  },
+  "Hoje dava {0}. Este estoura. Tem certeza?": {
+    "en": "Today you had {0}. This blows past it. Are you sure?",
+    "es": "Hoy alcanzaba {0}. Este lo revienta. ¿Seguro?"
+  },
+  "Com este, {0} passa da média do mês ({1}).": {
+    "en": "With this, {0} goes over the monthly average ({1}).",
+    "es": "Con este, {0} supera el promedio del mes ({1})."
+  },
+  "{0} chega a {1} com este, acima do seu normal ({2}).": {
+    "en": "{0} reaches {1} with this, above your usual ({2}).",
+    "es": "{0} llega a {1} con este, por encima de lo normal ({2})."
+  },
+  "Com esta saída, o mês pode fechar no vermelho.": {
+    "en": "With this expense, the month may end in the red.",
+    "es": "Con este gasto, el mes puede cerrar en rojo."
+  },
+  "Este gasto vira o mês: a previsão passa a ser de faltar {0}.": {
+    "en": "This expense flips the month: the forecast is now {0} short.",
+    "es": "Este gasto da vuelta al mes: la previsión pasa a ser que falten {0}."
+  },
+  "Com este, o mês pode ficar um pouco no vermelho ({0}).": {
+    "en": "With this, the month may end slightly in the red ({0}).",
+    "es": "Con este, el mes puede quedar un poco en rojo ({0})."
+  },
+  "Com esse, o mês vai para o vermelho. Segura essa.": {
+    "en": "With this, the month goes into the red. Hold back.",
+    "es": "Con este, el mes se va a rojo. Aguanta."
+  },
+  "Primeira renda extra do ano. Bom começo! 🎉": {
+    "en": "First side income of the year. Good start! 🎉",
+    "es": "Primer ingreso extra del año. ¡Buen comienzo! 🎉"
+  },
+  "{0}ª renda extra do ano. Já são {1} por fora.": {
+    "en": "Side income number {0} this year. That's {1} on the side.",
+    "es": "{0}.º ingreso extra del año. Ya son {1} por fuera."
+  },
+  "Mais uma por fora: {0} em renda extra este ano.": {
+    "en": "One more on the side: {0} in side income this year.",
+    "es": "Uno más por fuera: {0} en ingresos extra este año."
+  },
+  "{0}ª renda extra do ano: {1} por fora. Tá voando!": {
+    "en": "Side income number {0} this year: {1} on the side. You're flying!",
+    "es": "{0}.º ingreso extra del año: {1} por fuera. ¡Vas volando!"
+  },
+  "Chegou na hora: com esta, o mês volta para o azul.": {
+    "en": "Right on time: with this, the month is back in the black.",
+    "es": "Llegó justo a tiempo: con esta, el mes vuelve a azul."
+  },
+  "Esta entrada tira o mês do vermelho.": {
+    "en": "This income takes the month out of the red.",
+    "es": "Este ingreso saca el mes del rojo."
+  },
+  "Veio {0} a mais que o normal. Que tal guardar a diferença?": {
+    "en": "{0} more than usual came in. How about saving the difference?",
+    "es": "Llegaron {0} más de lo normal. ¿Qué tal ahorrar la diferencia?"
+  },
+  "{0} acima do costume. Essa diferença pode ir direto para uma meta.": {
+    "en": "{0} above usual. That difference can go straight to a goal.",
+    "es": "{0} por encima de lo normal. Esa diferencia puede ir directo a una meta."
+  },
+  "{0} a mais que o normal. Não vai torrar tudo, hein?": {
+    "en": "{0} more than usual. Don't blow it all, okay?",
+    "es": "{0} más de lo normal. No lo gastes todo, ¿eh?"
+  },
+  "Veio {0} a menos que o normal. Vale conferir se está certo.": {
+    "en": "{0} less than usual came in. Worth checking it's right.",
+    "es": "Llegaron {0} menos de lo normal. Vale la pena revisar si está bien."
+  },
+  "Primeira entrada do mês. Agora é fazer render.": {
+    "en": "First income of the month. Now make it last.",
+    "es": "Primer ingreso del mes. Ahora a hacerlo rendir."
+  },
+  "Abrindo o mês com o pé direito.": {
+    "en": "Starting the month on the right foot.",
+    "es": "Empezando el mes con el pie derecho."
+  },
+  "Com isso, {0} está batida! 🎉": {
+    "en": "With this, {0} is reached! 🎉",
+    "es": "Con esto, ¡{0} está cumplida! 🎉"
+  },
+  "{0} completa! Pode comemorar. 🎉": {
+    "en": "{0} complete! Time to celebrate. 🎉",
+    "es": "¡{0} completa! Puedes celebrar. 🎉"
+  },
+  "É o maior depósito que {0} já recebeu.": {
+    "en": "It's the biggest deposit {0} has ever received.",
+    "es": "Es el mayor depósito que {0} ha recibido."
+  },
+  "Recorde: nunca entrou tanto de uma vez em {0}.": {
+    "en": "A record: never this much at once into {0}.",
+    "es": "Récord: nunca entró tanto de una vez en {0}."
+  },
+  "Depois deste, faltam {0} para {1}.": {
+    "en": "After this one, {0} to go for {1}.",
+    "es": "Después de este, faltan {0} para {1}."
+  },
+  "{0} fica {1}% cheia com este.": {
+    "en": "{0} is {1}% full with this.",
+    "es": "{0} queda al {1}% con este."
+  },
+  "Depois deste, no seu ritmo, {0} chega em {1}.": {
+    "en": "After this one, at your pace, {0} gets there in {1}.",
+    "es": "Después de este, a tu ritmo, {0} llega en {1}."
+  },
+  "Tente devolver assim que der.": {
+    "en": "Try to put it back as soon as you can.",
+    "es": "Intenta devolverlo en cuanto puedas."
+  },
+  "Imprevisto acontece. Depois a gente repõe.": {
+    "en": "Surprises happen. We'll put it back later.",
+    "es": "Los imprevistos pasan. Después lo reponemos."
+  },
+  "Meta não é caixa eletrônico, hein?": {
+    "en": "A goal isn't an ATM, you know?",
+    "es": "Una meta no es un cajero automático, ¿eh?"
+  },
+  "Assim {0} volta a zero.": {
+    "en": "This takes {0} back to zero.",
+    "es": "Así {0} vuelve a cero."
+  },
+  "{0}ª retirada de {1} em um ano.": {
+    "en": "Withdrawal number {0} from {1} in a year.",
+    "es": "{0}.º retiro de {1} en un año."
+  },
+  "Retirar isso atrasa {0} em cerca de um mês.": {
+    "en": "Taking this out delays {0} by about a month.",
+    "es": "Retirar esto atrasa {0} cerca de un mes."
+  },
+  "Retirar isso atrasa {0} em uns {1} meses.": {
+    "en": "Taking this out delays {0} by about {1} months.",
+    "es": "Retirar esto atrasa {0} unos {1} meses."
+  },
+  "Hoje já saiu {0}, e o combinado era {1}.": {
+    "en": "{0} has gone out today, and the plan was {1}.",
+    "es": "Hoy ya salieron {0}, y lo acordado era {1}."
+  },
+  "Passou do limite de hoje: {0} de {1}.": {
+    "en": "Over today's limit: {0} of {1}.",
+    "es": "Pasaste el límite de hoy: {0} de {1}."
+  },
+  "Hoje passou um pouco do combinado ({0}). Amanhã a gente compensa.": {
+    "en": "Today went a bit over the plan ({0}). We'll make up for it tomorrow.",
+    "es": "Hoy te pasaste un poco de lo acordado ({0}). Mañana lo compensamos."
+  },
+  "O limite de hoje era {0}. Já foi {1}. Cartão na gaveta.": {
+    "en": "Today's limit was {0}. {1} is gone already. Card in the drawer.",
+    "es": "El límite de hoy era {0}. Ya se fueron {1}. Tarjeta al cajón."
+  },
+  "Hoje dá para gastar {0} sem atrapalhar o mês.": {
+    "en": "Today you can spend {0} without hurting the month.",
+    "es": "Hoy puedes gastar {0} sin afectar el mes."
+  },
+  "Seu limite de hoje: {0}. O resto do mês agradece.": {
+    "en": "Your limit today: {0}. The rest of the month will thank you.",
+    "es": "Tu límite de hoy: {0}. El resto del mes te lo agradece."
+  },
+  "Hoje ainda cabem {0}, com calma.": {
+    "en": "There's still room for {0} today, easy does it.",
+    "es": "Hoy todavía caben {0}, con calma."
+  },
+  "Hoje: {0}. Nem um centavo a mais, combinado?": {
+    "en": "Today: {0}. Not a cent more, deal?",
+    "es": "Hoy: {0}. Ni un centavo más, ¿trato?"
+  },
+  "{0} está marcado para hoje. Já caiu?": {
+    "en": "{0} is due today. Has it come in?",
+    "es": "{0} está marcado para hoy. ¿Ya llegó?"
+  },
+  "Hoje é dia de {0} cair.": {
+    "en": "Today is the day {0} comes in.",
+    "es": "Hoy es el día en que llega {0}."
+  },
+  "Amanhã cai {0}.": {
+    "en": "{0} comes in tomorrow.",
+    "es": "Mañana llega {0}."
+  },
+  "Falta 1 dia para {0}.": {
+    "en": "1 day until {0}.",
+    "es": "Falta 1 día para {0}."
+  },
+  "Faltam {0} dias para {1} cair.": {
+    "en": "{0} days until {1} comes in.",
+    "es": "Faltan {0} días para que llegue {1}."
+  },
+  "{0} cai em {1} dias. Até lá, devagar.": {
+    "en": "{0} comes in {1} days. Until then, go easy.",
+    "es": "{0} llega en {1} días. Hasta entonces, despacio."
+  },
+  "Até hoje saiu {0}% menos que o normal para esta altura do mês.": {
+    "en": "So far, {0}% less has gone out than usual for this point in the month.",
+    "es": "Hasta hoy salió un {0}% menos de lo normal para esta altura del mes."
+  },
+  "O mês está mais leve: {0}% abaixo do seu normal até aqui.": {
+    "en": "The month is lighter: {0}% below your usual so far.",
+    "es": "El mes va más liviano: {0}% por debajo de lo normal hasta ahora."
+  },
+  "{0}% abaixo do normal. Quem é você e o que fez com a pessoa de sempre?": {
+    "en": "{0}% below usual. Who are you and what have you done with the usual you?",
+    "es": "{0}% por debajo de lo normal. ¿Quién eres y qué hiciste con la persona de siempre?"
+  },
+  "Até hoje saiu {0}% mais que o normal para esta altura do mês.": {
+    "en": "So far, {0}% more has gone out than usual for this point in the month.",
+    "es": "Hasta hoy salió un {0}% más de lo normal para esta altura del mes."
+  },
+  "O mês está correndo: {0}% acima do seu normal até aqui.": {
+    "en": "The month is racing: {0}% above your usual so far.",
+    "es": "El mes va rápido: {0}% por encima de lo normal hasta ahora."
+  },
+  "O mês está um pouco mais pesado que o normal ({0}% acima). Sem pânico, dá para ajustar.": {
+    "en": "The month is a bit heavier than usual ({0}% above). No panic, there's time to adjust.",
+    "es": "El mes va un poco más pesado de lo normal ({0}% por encima). Sin pánico, se puede ajustar."
+  },
+  "{0}% acima do normal e o mês nem acabou. Freio de mão, por favor.": {
+    "en": "{0}% above usual and the month isn't even over. Handbrake, please.",
+    "es": "{0}% por encima de lo normal y el mes ni terminó. Freno de mano, por favor."
+  },
+  "{0} meses seguidos fechando no azul.": {
+    "en": "{0} months in a row ending in the black.",
+    "es": "{0} meses seguidos cerrando en azul."
+  },
+  "Já são {0} meses seguidos sobrando dinheiro.": {
+    "en": "That's {0} months in a row with money left over.",
+    "es": "Ya son {0} meses seguidos sobrando dinero."
+  },
+  "{0} meses seguidos no azul. Tô até emocionado.": {
+    "en": "{0} months in a row in the black. I'm getting emotional.",
+    "es": "{0} meses seguidos en azul. Hasta me emociono."
+  },
+  "Faz {0} meses que sai mais do que entra.": {
+    "en": "For {0} months, more has gone out than come in.",
+    "es": "Hace {0} meses que sale más de lo que entra."
+  },
+  "{0} meses seguidos no vermelho. Vamos olhar o que dá para cortar?": {
+    "en": "{0} months in a row in the red. Shall we look at what can be cut?",
+    "es": "{0} meses seguidos en rojo. ¿Vemos qué se puede recortar?"
+  },
+  "{0} meses mais apertados seguidos. Um passo de cada vez.": {
+    "en": "{0} tighter months in a row. One step at a time.",
+    "es": "{0} meses más apretados seguidos. Un paso a la vez."
+  },
+  "{0} meses no vermelho. Isso não se resolve sozinho.": {
+    "en": "{0} months in the red. This won't fix itself.",
+    "es": "{0} meses en rojo. Esto no se arregla solo."
+  },
+  "Hoje é {0}: o dia em que você mais gasta.": {
+    "en": "Today is {0}: the day you spend the most.",
+    "es": "Hoy es {0}: el día en que más gastas."
+  },
+  "{0} costuma ser o seu dia mais caro. Fica de olho.": {
+    "en": "{0} is usually your priciest day. Keep an eye out.",
+    "es": "{0} suele ser tu día más caro. Atención."
+  },
+  "{0}, o seu dia mais caro. Já sei o que vem aí.": {
+    "en": "{0}, your priciest day. I know what's coming.",
+    "es": "{0}, tu día más caro. Ya sé lo que viene."
+  },
+  "Pelo andar, o mês fecha com {0} sobrando.": {
+    "en": "At this pace, the month ends with {0} left over.",
+    "es": "A este paso, el mes cierra con {0} de sobra."
+  },
+  "Do jeito que vai, sobram {0} no fim do mês.": {
+    "en": "The way it's going, {0} will be left at the end of the month.",
+    "es": "Como va, sobran {0} a fin de mes."
+  },
+  "Pelo andar, faltam {0} para fechar o mês.": {
+    "en": "At this pace, the month will be {0} short.",
+    "es": "A este paso, faltan {0} para cerrar el mes."
+  },
+  "Do jeito que vai, o mês fecha {0} no vermelho.": {
+    "en": "The way it's going, the month ends {0} in the red.",
+    "es": "Como va, el mes cierra con {0} en rojo."
+  },
+  "{0} apareceu {1} vezes este mês ({2}).": {
+    "en": "{0} showed up {1} times this month ({2}).",
+    "es": "{0} apareció {1} veces este mes ({2})."
+  },
+  "{0} vezes {1} só neste mês. Soma {2}.": {
+    "en": "{1}, {0} times this month alone. That adds up to {2}.",
+    "es": "{0} veces {1} solo este mes. Suma {2}."
+  },
+  "{0} já foi {1} vezes este mês, {2} ao todo. Só para você saber.": {
+    "en": "{0} has come up {1} times this month, {2} in total. Just so you know.",
+    "es": "{0} ya van {1} veces este mes, {2} en total. Solo para que lo sepas."
+  },
+  "{0} vezes {1} este mês. Vocês estão namorando?": {
+    "en": "{1}, {0} times this month. Are you two dating?",
+    "es": "{0} veces {1} este mes. ¿Ustedes están de novios?"
+  },
+  "{0} de novo? {1} vezes, {2}. Já sabem seu nome lá.": {
+    "en": "{0} again? {1} times, {2}. They know your name there by now.",
+    "es": "¿{0} otra vez? {1} veces, {2}. Ya saben tu nombre allí."
+  },
+  "O maior gasto do mês até agora: {0}, {1}.": {
+    "en": "The biggest expense of the month so far: {0}, {1}.",
+    "es": "El mayor gasto del mes hasta ahora: {0}, {1}."
+  },
+  "No topo do mês está {0}: {1}.": {
+    "en": "At the top of the month: {0}, {1}.",
+    "es": "En lo más alto del mes está {0}: {1}."
+  },
+  "{0}: umas {1} vezes por mês. No ano, vira {2}.": {
+    "en": "{0}: about {1} times a month. Over a year, that's {2}.",
+    "es": "{0}: unas {1} veces por mes. En el año, se vuelve {2}."
+  },
+  "Pouquinho de cada vez, {0} soma {1} por ano.": {
+    "en": "A little at a time, {0} adds up to {1} a year.",
+    "es": "De a poquito, {0} suma {1} por año."
+  },
+  "{0} parece pouco, mas são {1} por ano. Formiguinha come o bolo inteiro.": {
+    "en": "{0} looks small, but it's {1} a year. Little ants eat the whole cake.",
+    "es": "{0} parece poco, pero son {1} por año. La hormiguita se come la torta entera."
+  },
+  "{0} lançamentos sem categoria. Com elas eu enxergo melhor.": {
+    "en": "{0} entries without a category. With categories, I see better.",
+    "es": "{0} movimientos sin categoría. Con ellas veo mejor."
+  },
+  "Tem {0} lançamentos sem categoria. Me ajuda a separar?": {
+    "en": "There are {0} entries without a category. Help me sort them?",
+    "es": "Hay {0} movimientos sin categoría. ¿Me ayudas a separarlos?"
+  },
+  "{0} lançamentos sem categoria. Assim eu trabalho no escuro.": {
+    "en": "{0} entries without a category. I'm working in the dark here.",
+    "es": "{0} movimientos sin categoría. Así trabajo a oscuras."
+  },
+  "{0} já passou da média: {1} contra {2} de costume.": {
+    "en": "{0} is already over average: {1} against the usual {2}.",
+    "es": "{0} ya pasó el promedio: {1} contra {2} de costumbre."
+  },
+  "Este mês, {0} já está acima do normal ({1}).": {
+    "en": "This month, {0} is already above usual ({1}).",
+    "es": "Este mes, {0} ya está por encima de lo normal ({1})."
+  },
+  "{0} estourou a média e o mês nem acabou: {1}.": {
+    "en": "{0} blew past the average and the month isn't over: {1}.",
+    "es": "{0} reventó el promedio y el mes ni terminó: {1}."
+  },
+  "{0} caiu {1}% nos últimos meses. Isso é você no controle.": {
+    "en": "{0} dropped {1}% in recent months. That's you in control.",
+    "es": "{0} bajó un {1}% en los últimos meses. Eso es tener el control."
+  },
+  "Você está gastando {0}% menos com {1}. Continua assim.": {
+    "en": "You're spending {0}% less on {1}. Keep it up.",
+    "es": "Estás gastando un {0}% menos en {1}. Sigue así."
+  },
+  "{0} caiu {1}%. Olha só quem aprendeu.": {
+    "en": "{0} dropped {1}%. Look who's learned.",
+    "es": "{0} bajó un {1}%. Mira quién aprendió."
+  },
+  "Nada lançado há {0} dias. Meus números podem estar velhos.": {
+    "en": "Nothing entered for {0} days. My numbers may be out of date.",
+    "es": "Nada registrado hace {0} días. Mis números pueden estar viejos."
+  },
+  "Faz {0} dias que nada entra aqui. Bora pôr em dia?": {
+    "en": "Nothing has been entered here for {0} days. Shall we catch up?",
+    "es": "Hace {0} días que no entra nada aquí. ¿Nos ponemos al día?"
+  },
+  "Faz {0} dias sem lançar. Quando der, me conta o que aconteceu.": {
+    "en": "{0} days without entries. When you can, tell me what happened.",
+    "es": "Hace {0} días sin registrar. Cuando puedas, cuéntame qué pasó."
+  },
+  "{0} dias sem lançar nada. Foi tudo de graça?": {
+    "en": "{0} days without entering anything. Was everything free?",
+    "es": "{0} días sin registrar nada. ¿Todo fue gratis?"
+  },
+  "{0} lançamentos este mês. Assim eu trabalho feliz.": {
+    "en": "{0} entries this month. That's how I like to work.",
+    "es": "{0} movimientos este mes. Así trabajo feliz."
+  },
+  "Você está em dia comigo: {0} lançamentos no mês.": {
+    "en": "You're up to date with me: {0} entries this month.",
+    "es": "Estás al día conmigo: {0} movimientos en el mes."
+  },
+  "{0} é o dia da semana em que mais sai dinheiro.": {
+    "en": "{0} is the day of the week when the most money goes out.",
+    "es": "{0} es el día de la semana en que más dinero sale."
+  },
+  "Reparei: {0} leva {1}% do que você gasta no dia a dia.": {
+    "en": "I noticed: {0} takes {1}% of your everyday spending.",
+    "es": "Me di cuenta: {0} se lleva el {1}% de lo que gastas en el día a día."
+  },
+  "Você está usando {0}% do limite. Acima de 30% já pesa.": {
+    "en": "You're using {0}% of the limit. Above 30% it starts to weigh.",
+    "es": "Estás usando el {0}% del límite. Más del 30% ya pesa."
+  },
+  "{0}% do limite em uso. Sobra pouca folga para imprevisto.": {
+    "en": "{0}% of the limit in use. Little room left for surprises.",
+    "es": "{0}% del límite en uso. Queda poco margen para imprevistos."
+  },
+  "{0}% do limite usado. O cartão está pedindo socorro.": {
+    "en": "{0}% of the limit used. The card is crying for help.",
+    "es": "{0}% del límite usado. La tarjeta está pidiendo auxilio."
+  },
+  "Só {0}% do limite em uso. Folga boa.": {
+    "en": "Only {0}% of the limit in use. Plenty of room.",
+    "es": "Solo el {0}% del límite en uso. Buen margen."
+  },
+  "Limite tranquilo: {0}% usado.": {
+    "en": "Limit looking calm: {0}% used.",
+    "es": "Límite tranquilo: {0}% usado."
+  },
+  "A fatura de {0} já nasce com {1} em parcelas.": {
+    "en": "The {0} bill already starts with {1} in installments.",
+    "es": "La factura de {0} ya nace con {1} en cuotas."
+  },
+  "Antes de qualquer compra nova, {0} já tem {1} marcado.": {
+    "en": "Before any new purchase, {0} already has {1} booked.",
+    "es": "Antes de cualquier compra nueva, {0} ya tiene {1} comprometido."
+  },
+  "A parcela de {0} acaba em {1}: {2} a menos por mês.": {
+    "en": "The {0} installment ends in {1}: {2} less per month.",
+    "es": "La cuota de {0} termina en {1}: {2} menos por mes."
+  },
+  "Falta pouco: {0} termina em {1}.": {
+    "en": "Almost there: {0} ends in {1}.",
+    "es": "Falta poco: {0} termina en {1}."
+  },
+  "{0} acaba em {1}. Não vai me inventar outra no lugar, hein?": {
+    "en": "{0} ends in {1}. Don't go starting another one in its place, okay?",
+    "es": "{0} termina en {1}. No me inventes otra en su lugar, ¿eh?"
+  },
+  "São {0} compras parceladas correndo ao mesmo tempo.": {
+    "en": "There are {0} installment purchases running at the same time.",
+    "es": "Son {0} compras en cuotas corriendo al mismo tiempo."
+  },
+  "{0} parcelamentos em andamento. Cada um parece pequeno sozinho.": {
+    "en": "{0} installment plans running. Each one looks small on its own.",
+    "es": "{0} compras en cuotas en curso. Cada una parece pequeña sola."
+  },
+  "{0} parcelamentos ao mesmo tempo. O você do futuro já está pagando a conta.": {
+    "en": "{0} installment plans at once. Future you is already paying the bill.",
+    "es": "{0} compras en cuotas al mismo tiempo. Tu yo del futuro ya está pagando la cuenta."
+  },
+  "{0}% do que você gasta passa pelo cartão.": {
+    "en": "{0}% of what you spend goes through the card.",
+    "es": "El {0}% de lo que gastas pasa por la tarjeta."
+  },
+  "O cartão leva {0}% dos seus gastos.": {
+    "en": "The card takes {0}% of your spending.",
+    "es": "La tarjeta se lleva el {0}% de tus gastos."
+  },
+  "Já é a {0}ª promessa de {1}. Só acredito quando cair.": {
+    "en": "That's promise number {0} from {1}. I'll believe it when it lands.",
+    "es": "Ya es la {0}.ª promesa de {1}. Lo creeré cuando caiga."
+  },
+  "{0} já prometeu {1} vezes. Eu anoto, mas só comemoro quando cair.": {
+    "en": "{0} has promised {1} times. I'll write it down, but I'll only celebrate when it lands.",
+    "es": "{0} ya prometió {1} veces. Lo anoto, pero solo celebro cuando caiga."
+  },
+  "{0} já remarcou {1} vezes. Talvez um valor menor ajude a cumprir.": {
+    "en": "{0} has rescheduled {1} times. Maybe a smaller amount will help it get paid.",
+    "es": "{0} ya reprogramó {1} veces. Tal vez un monto menor ayude a cumplir."
+  },
+  "{0}ª promessa de {1}. Promessa não paga boleto.": {
+    "en": "Promise number {0} from {1}. Promises don't pay bills.",
+    "es": "{0}.ª promesa de {1}. Las promesas no pagan facturas."
+  },
+  "{0} cumpre o que combina: {1} de {1}.": {
+    "en": "{0} keeps their word: {1} out of {1}.",
+    "es": "{0} cumple lo que acuerda: {1} de {1}."
+  },
+  "{0} cumpriu todas as {1} promessas. Gente assim vale ouro.": {
+    "en": "{0} kept all {1} promises. People like that are worth gold.",
+    "es": "{0} cumplió las {1} promesas. Gente así vale oro."
+  },
+  "Última parcela de {0} chegando.": {
+    "en": "Last installment of {0} coming up.",
+    "es": "Llega la última cuota de {0}."
+  },
+  "{0}: só falta uma. A linha de chegada está logo ali.": {
+    "en": "{0}: just one left. The finish line is right there.",
+    "es": "{0}: solo falta una. La meta está ahí nomás."
+  },
+  "Faltam {0} parcelas para {1} acabar.": {
+    "en": "{0} installments until {1} is over.",
+    "es": "Faltan {0} cuotas para que {1} termine."
+  },
+  "{0} acaba em {1} parcelas.": {
+    "en": "{0} ends in {1} installments.",
+    "es": "{0} termina en {1} cuotas."
+  },
+  "{0} parcelas e {1} vira história.": {
+    "en": "{0} installments and {1} is history.",
+    "es": "{0} cuotas y {1} será historia."
+  },
+  "As dívidas cobram uns {0} de juros por mês.": {
+    "en": "Your debts charge about {0} in interest a month.",
+    "es": "Las deudas cobran unos {0} de intereses por mes."
+  },
+  "Só de juros vão uns {0} por mês: {1}.": {
+    "en": "About {0} a month goes on interest alone: {1}.",
+    "es": "Solo en intereses se van unos {0} por mes: {1}."
+  },
+  "{0} por mês de juros. É dinheiro que vai embora sem comprar nada.": {
+    "en": "{0} a month in interest. That's money that leaves without buying anything.",
+    "es": "{0} por mes de intereses. Es dinero que se va sin comprar nada."
+  },
+  "{0} cobra {1}% ao mês: é a que mais morde.": {
+    "en": "{0} charges {1}% a month: it bites the hardest.",
+    "es": "{0} cobra un {1}% al mes: es la que más muerde."
+  },
+  "Se sobrar um dinheiro, comece por {0} ({1}% ao mês).": {
+    "en": "If you have some money left, start with {0} ({1}% a month).",
+    "es": "Si sobra algo de dinero, empieza por {0} ({1}% al mes)."
+  },
+  "{0} a {1}% ao mês. Essa aí é a vilã.": {
+    "en": "{0} at {1}% a month. That's the villain.",
+    "es": "{0} al {1}% al mes. Esa es la villana."
+  },
+  "Desde {0}, a dívida caiu {1}.": {
+    "en": "Since {0}, the debt has dropped {1}.",
+    "es": "Desde {0}, la deuda bajó {1}."
+  },
+  "Você deve {0} a menos que em {1}.": {
+    "en": "You owe {0} less than in {1}.",
+    "es": "Debes {0} menos que en {1}."
+  },
+  "{0} a menos de dívida desde {1}. Tá jogando bonito.": {
+    "en": "{0} less debt since {1}. You're playing beautifully.",
+    "es": "{0} menos de deuda desde {1}. Estás jugando lindo."
+  },
+  "Desde {0}, a dívida subiu {1}.": {
+    "en": "Since {0}, the debt has gone up {1}.",
+    "es": "Desde {0}, la deuda subió {1}."
+  },
+  "Você deve {0} a mais que em {1}.": {
+    "en": "You owe {0} more than in {1}.",
+    "es": "Debes {0} más que en {1}."
+  },
+  "A dívida cresceu {0} desde {1}. Ela não para sozinha.": {
+    "en": "The debt grew {0} since {1}. It won't stop on its own.",
+    "es": "La deuda creció {0} desde {1}. No para sola."
+  },
+  "Uma dívida quitada este ano: {0}. 🎉": {
+    "en": "One debt paid off this year: {0}. 🎉",
+    "es": "Una deuda saldada este año: {0}. 🎉"
+  },
+  "{0} já é passado. Quitada este ano. 🎉": {
+    "en": "{0} is history. Paid off this year. 🎉",
+    "es": "{0} ya es pasado. Saldada este año. 🎉"
+  },
+  "{0} dívidas quitadas este ano. 🎉": {
+    "en": "{0} debts paid off this year. 🎉",
+    "es": "{0} deudas saldadas este año. 🎉"
+  },
+  "Este ano você já se livrou de {0} dívidas. 🎉": {
+    "en": "This year you've already gotten rid of {0} debts. 🎉",
+    "es": "Este año ya te libraste de {0} deudas. 🎉"
+  },
+  "Faltam só {0} para {1}.": {
+    "en": "Only {0} to go for {1}.",
+    "es": "Faltan solo {0} para {1}."
+  },
+  "{0} está {1}% cheia.": {
+    "en": "{0} is {1}% full.",
+    "es": "{0} está al {1}%."
+  },
+  "{0} para {1}. Dá para sentir o cheiro daqui.": {
+    "en": "{0} to {1}. I can almost smell it from here.",
+    "es": "{0} para {1}. Ya se siente el olor desde aquí."
+  },
+  "Para {0} chegar no prazo, precisa de {1} por mês.": {
+    "en": "For {0} to make it on time, it needs {1} a month.",
+    "es": "Para que {0} llegue a tiempo, necesita {1} por mes."
+  },
+  "No ritmo de agora, {0} passa do prazo.": {
+    "en": "At the current pace, {0} will miss its date.",
+    "es": "Al ritmo de ahora, {0} se pasa del plazo."
+  },
+  "{0} vai atrasar se continuar assim. Precisa de {1} por mês.": {
+    "en": "{0} will be late if this keeps up. It needs {1} a month.",
+    "es": "{0} se va a atrasar si sigue así. Necesita {1} por mes."
+  },
+  "No ritmo de agora, {0} chega em {1}.": {
+    "en": "At the current pace, {0} gets there in {1}.",
+    "es": "Al ritmo de ahora, {0} llega en {1}."
+  },
+  "Mantendo o passo, {0} fica pronta em {1}.": {
+    "en": "Keeping this pace, {0} is done in {1}.",
+    "es": "Manteniendo el paso, {0} estará lista en {1}."
+  },
+  "{0} não recebe nada há {1} dias.": {
+    "en": "{0} hasn't received anything in {1} days.",
+    "es": "{0} no recibe nada hace {1} días."
+  },
+  "Faz {0} dias que {1} está parada.": {
+    "en": "{1} has been standing still for {0} days.",
+    "es": "Hace {0} días que {1} está parada."
+  },
+  "{0} está esperando há {1} dias. Até um pouquinho ajuda.": {
+    "en": "{0} has been waiting for {1} days. Even a little helps.",
+    "es": "{0} está esperando hace {1} días. Hasta un poquito ayuda."
+  },
+  "{0} está pegando poeira: {1} dias sem nada.": {
+    "en": "{0} is gathering dust: {1} days with nothing.",
+    "es": "{0} está juntando polvo: {1} días sin nada."
+  },
+  "Somando as metas, já são {0} guardados.": {
+    "en": "Adding up your goals, that's {0} saved.",
+    "es": "Sumando las metas, ya son {0} ahorrados."
+  },
+  "{0} separados para os seus planos.": {
+    "en": "{0} set aside for your plans.",
+    "es": "{0} apartados para tus planes."
+  },
+  "Todas cheias. Hora de sonhar a próxima. 🎉": {
+    "en": "All full. Time to dream up the next one. 🎉",
+    "es": "Todas llenas. Hora de soñar la próxima. 🎉"
+  },
+  "Todas as contas do mês pagas. Mês limpo.": {
+    "en": "All of this month's bills paid. A clean month.",
+    "es": "Todas las cuentas del mes pagadas. Mes limpio."
+  },
+  "Nenhuma conta em aberto este mês. Que paz.": {
+    "en": "No open bills this month. So peaceful.",
+    "es": "Ninguna cuenta pendiente este mes. Qué paz."
+  },
+  "Tudo pago. Pode dormir tranquilo hoje.": {
+    "en": "All paid. You can sleep easy tonight.",
+    "es": "Todo pagado. Hoy puedes dormir tranquilo."
+  },
+  "Falta 1 conta este mês: {0}.": {
+    "en": "1 bill left this month: {0}.",
+    "es": "Falta 1 cuenta este mes: {0}."
+  },
+  "Faltam {0} contas este mês: {1} no total.": {
+    "en": "{0} bills left this month: {1} in total.",
+    "es": "Faltan {0} cuentas este mes: {1} en total."
+  },
+  "Ainda saem {0} em {1} contas este mês.": {
+    "en": "{0} still goes out on {1} bills this month.",
+    "es": "Todavía salen {0} en {1} cuentas este mes."
+  },
+  "{0} vence hoje: {1}.": {
+    "en": "{0} is due today: {1}.",
+    "es": "{0} vence hoy: {1}."
+  },
+  "{0} vence amanhã: {1}.": {
+    "en": "{0} is due tomorrow: {1}.",
+    "es": "{0} vence mañana: {1}."
+  },
+  "A próxima é {0}, dia {1}.": {
+    "en": "Next up is {0}, on the {1}.",
+    "es": "La próxima es {0}, el día {1}."
+  },
+  "{0} vem aí: {1}, em {2} dias.": {
+    "en": "{0} is coming: {1}, in {2} days.",
+    "es": "{0} se viene: {1}, en {2} días."
+  },
+  "{0} veio {1}% mais cara que no mês passado.": {
+    "en": "{0} came in {1}% higher than last month.",
+    "es": "{0} vino un {1}% más cara que el mes pasado."
+  },
+  "{0} subiu {1} de um mês para o outro.": {
+    "en": "{0} went up {1} from one month to the next.",
+    "es": "{0} subió {1} de un mes al otro."
+  },
+  "{0} veio {1}% mais cara. Alguém esqueceu algo ligado?": {
+    "en": "{0} came in {1}% higher. Did someone leave something on?",
+    "es": "{0} vino un {1}% más cara. ¿Alguien dejó algo prendido?"
+  },
+  "{0} veio {1}% mais barata que no mês passado.": {
+    "en": "{0} came in {1}% lower than last month.",
+    "es": "{0} vino un {1}% más barata que el mes pasado."
+  },
+  "{0} caiu {1} este mês. Boa.": {
+    "en": "{0} dropped {1} this month. Nice.",
+    "es": "{0} bajó {1} este mes. Bien."
+  },
+  "Assinaturas: {0} por mês, {1} no ano.": {
+    "en": "Subscriptions: {0} a month, {1} a year.",
+    "es": "Suscripciones: {0} por mes, {1} al año."
+  },
+  "Você paga {0} por mês em assinaturas. Usa todas?": {
+    "en": "You pay {0} a month in subscriptions. Do you use them all?",
+    "es": "Pagas {0} por mes en suscripciones. ¿Las usas todas?"
+  },
+  "{0} por ano em assinaturas. Tem alguma que você nem lembra que existe?": {
+    "en": "{0} a year in subscriptions. Any you forgot even exist?",
+    "es": "{0} por año en suscripciones. ¿Hay alguna que ni recuerdas que existe?"
+  },
+  "Desde {0}, o guardado cresceu {1}.": {
+    "en": "Since {0}, your savings grew {1}.",
+    "es": "Desde {0}, lo ahorrado creció {1}."
+  },
+  "Você tem {0} a mais guardados que em {1}.": {
+    "en": "You have {0} more saved than in {1}.",
+    "es": "Tienes {0} más ahorrados que en {1}."
+  },
+  "{0} a mais desde {1}. Isso é que é musculação financeira.": {
+    "en": "{0} more since {1}. Now that's financial muscle.",
+    "es": "{0} más desde {1}. Eso sí es musculación financiera."
+  },
+  "Desde {0}, o guardado diminuiu {1}.": {
+    "en": "Since {0}, your savings shrank {1}.",
+    "es": "Desde {0}, lo ahorrado bajó {1}."
+  },
+  "Saíram {0} do guardado desde {1}.": {
+    "en": "{0} came out of savings since {1}.",
+    "es": "Salieron {0} de lo ahorrado desde {1}."
+  },
+  "O que está guardado segura {0} meses de gastos.": {
+    "en": "What's saved covers {0} months of spending.",
+    "es": "Lo ahorrado cubre {0} meses de gastos."
+  },
+  "O que está guardado segura {0} dias de gastos.": {
+    "en": "What's saved covers {0} days of spending.",
+    "es": "Lo ahorrado cubre {0} días de gastos."
+  },
+  "Se a renda parasse hoje, o guardado aguentaria {0} dias.": {
+    "en": "If your income stopped today, your savings would last {0} days.",
+    "es": "Si los ingresos pararan hoy, lo ahorrado aguantaría {0} días."
+  },
+  "Se seguir assim, em 12 meses são {0}.": {
+    "en": "If you keep this up, that's {0} in 12 months.",
+    "es": "Si sigues así, en 12 meses son {0}."
+  },
+  "Mantendo o ritmo, daqui a um ano: {0}.": {
+    "en": "Keeping this pace, a year from now: {0}.",
+    "es": "Manteniendo el ritmo, dentro de un año: {0}."
+  },
+  "Este mês você já guardou {0}.": {
+    "en": "This month you've already saved {0}.",
+    "es": "Este mes ya ahorraste {0}."
+  },
+  "{0} guardados só este mês. Assim que se faz.": {
+    "en": "{0} saved this month alone. That's how it's done.",
+    "es": "{0} ahorrados solo este mes. Así se hace."
+  },
+  "A sua Análise de {0} está pronta. Quer ver?": {
+    "en": "Your {0} Review is ready. Want to see it?",
+    "es": "Tu Análisis de {0} está listo. ¿Quieres verlo?"
+  },
+  "Montei a retrospectiva de {0}. Está esperando por você.": {
+    "en": "I put together your {0} recap. It's waiting for you.",
+    "es": "Armé el resumen de {0}. Te está esperando."
+  },
+  "O melhor mês do ano foi {0}: sobraram {1}.": {
+    "en": "The best month of the year was {0}: {1} left over.",
+    "es": "El mejor mes del año fue {0}: sobraron {1}."
+  },
+  "{0} foi o campeão do ano, com {1} sobrando.": {
+    "en": "{0} was the champion of the year, with {1} left over.",
+    "es": "{0} fue el campeón del año, con {1} de sobra."
+  },
+  "{0} de {1} meses no azul este ano.": {
+    "en": "{0} of {1} months in the black this year.",
+    "es": "{0} de {1} meses en azul este año."
+  },
+  "Conferi esta tela. Nada fora do lugar.": {
+    "en": "I checked this screen. Nothing out of place.",
+    "es": "Revisé esta pantalla. Nada fuera de lugar."
+  },
+  "Passei para ver. Está tudo calmo.": {
+    "en": "I stopped by to look. All calm.",
+    "es": "Pasé a ver. Todo tranquilo."
+  },
+  "Por aqui está tudo tranquilo.": {
+    "en": "All quiet around here.",
+    "es": "Por aquí todo tranquilo."
+  },
+  "Nada para reclamar aqui. Raro, hein?": {
+    "en": "Nothing to complain about here. Rare, huh?",
+    "es": "Nada de qué quejarse aquí. Raro, ¿eh?"
+  },
+  "Acordado ainda, {0}?": {
+    "en": "Still up, {0}?",
+    "es": "¿Todavía despierto, {0}?"
+  },
+  "Boa noite, {0}!": {
+    "en": "Good evening, {0}!",
+    "es": "¡Buenas noches, {0}!"
+  },
+  "Boa noite!": {
+    "en": "Good evening!",
+    "es": "¡Buenas noches!"
+  },
+  "Bom dia, {0}!": {
+    "en": "Good morning, {0}!",
+    "es": "¡Buenos días, {0}!"
+  },
+  "Bom dia! Café tomado, {0}?": {
+    "en": "Good morning! Had your coffee, {0}?",
+    "es": "¡Buenos días! ¿Ya tomaste café, {0}?"
+  },
+  "Bom dia!": {
+    "en": "Good morning!",
+    "es": "¡Buenos días!"
+  },
+  "Boa tarde, {0}!": {
+    "en": "Good afternoon, {0}!",
+    "es": "¡Buenas tardes, {0}!"
+  },
+  "Oi de novo, {0}!": {
+    "en": "Hi again, {0}!",
+    "es": "¡Hola de nuevo, {0}!"
+  },
+  "Boa tarde!": {
+    "en": "Good afternoon!",
+    "es": "¡Buenas tardes!"
+  },
+  "Fechando o dia, {0}?": {
+    "en": "Wrapping up the day, {0}?",
+    "es": "¿Cerrando el día, {0}?"
+  },
+  "Análise de {0}": {
+    "en": "{0} Review",
+    "es": "Análisis de {0}"
+  },
+  "Anterior": {
+    "en": "Previous",
+    "es": "Anterior"
+  },
+  "Próxima": {
+    "en": "Next",
+    "es": "Siguiente"
+  },
+  "Pausado": {
+    "en": "Paused",
+    "es": "En pausa"
+  },
+  "Abrindo o seu {0}…": {
+    "en": "Opening your {0}…",
+    "es": "Abriendo tu {0}…"
   }
 }
