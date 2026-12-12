@@ -291,9 +291,11 @@ const medir=()=>{
     const ordem=()=>p.evaluate(()=>[...document.querySelectorAll('.widgets-movel [data-cartao]')].map(e=>e.dataset.cartao))
     const antes=await ordem()
     await p.locator('.cartoes-adicionar').click(); await esperar(p)
-    ok(await p.locator('.previa-cartao').count()>=5, `${nome}: a folha mostra os cartões que faltam`)
+    ok(await p.locator('.item-cartao').count()>=5, `${nome}: a folha mostra os cartões que faltam`)
     ok(await p.locator('.abas-movel-nova').isVisible()===false, `${nome}: com a folha aberta a barra de abas sai da frente`)
-    await p.locator('.previa-cartao-botao[aria-label*="Gasto do mês"]').click(); await esperar(p,900)
+    // a folha continua aberta depois de pôr (dá para pôr vários); "Ver na Início" fecha
+    await p.locator('.item-cartao-botao[aria-label*="Gasto do mês"]').click(); await esperar(p,300)
+    await p.getByRole('button', { name: 'Ver na Início' }).click(); await esperar(p,900)
     const comGasto=await ordem()
     ok(comGasto.at(-1)==='gasto-mes' && comGasto.length===antes.length+1, `${nome}: o cartão novo entra no fim (${comGasto.join(', ')})`)
     await p.locator('.cartoes-arrumar').click(); await esperar(p)
