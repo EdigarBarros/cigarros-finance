@@ -1,0 +1,158 @@
+/* Dinheiro guardado: as caixinhas de cada banco (pages/guardado/Caixinhas.tsx) e o cartão de cada banco na visão geral. */
+
+.gd-topo-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn.pequeno { height: 30px; padding: 0 12px; font-size: 12.5px; gap: 6px; }
+
+/* ---------- o que dá para tirar, o que está preso e quanto rende ---------- */
+.gd-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gd-resumo-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  padding: 14px 16px; border-radius: var(--raio, 18px); border: 1px solid var(--borda);
+  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 65%), var(--superficie);
+  animation: surgir .7s var(--mola) backwards;
+}
+.gd-resumo-item:nth-child(2) { animation-delay: 70ms; }
+.gd-resumo-item:nth-child(3) { animation-delay: 140ms; }
+.gd-resumo-icone {
+  grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+.gd-resumo-item small { font-size: 12.5px; color: var(--texto-2); }
+.gd-resumo-item b { font-family: var(--fonte-numeros); font-size: 20px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* ---------- a estrela do banco principal ---------- */
+.gd-estrela {
+  position: relative; z-index: 1; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 10px;
+  border: 1px solid transparent; background: transparent; color: var(--texto-3); cursor: pointer;
+  transition: color .25s, background .25s, transform .4s var(--mola-salto, var(--mola));
+}
+.gd-estrela:hover { color: var(--texto); background: var(--preench-2); }
+.gd-estrela.ativo { color: #f5b544; }
+.gd-estrela.ativo svg { fill: currentColor; }
+.gd-estrela:active { transform: scale(.88); }
+.gd-estrela.com-texto { display: inline-flex; gap: 6px; width: auto; height: 36px; padding: 0 12px; border-color: var(--borda); font-size: 13px; font-weight: 600; color: var(--texto-2); }
+.gd-estrela.com-texto.ativo { color: #c98a12; border-color: color-mix(in srgb, #f5b544 45%, var(--borda)); background: color-mix(in srgb, #f5b544 12%, transparent); }
+.gd-estrela-movel { display: flex; justify-content: flex-end; }
+
+/* ---------- cada banco na visão geral ---------- */
+.gd-banco { cursor: default; }
+.gd-banco.principal { border-color: color-mix(in srgb, var(--c) 45%, var(--borda)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent), var(--sombra, none); }
+.gd-banco-abrir {
+  flex: 1; min-width: 0; display: grid; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
+.gd-banco-abrir::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.gd-banco-abrir strong { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-banco-abrir small { font-size: 11.5px; font-weight: 600; color: #c98a12; }
+.gd-banco-abrir:focus-visible { outline: none; }
+.gd-banco-abrir:focus-visible::after { box-shadow: 0 0 0 3px var(--foco); }
+.gd-banco .gd-estrela, .gd-banco .btn, .gd-banco .chip-info { position: relative; z-index: 1; }
+.gd-banco-mov { align-items: center; }
+.gd-banco-lugares { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.gd-banco-lugares li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13.5px; }
+.gd-banco-lugares li > i { width: 8px; height: 8px; border-radius: 50%; background: var(--t); }
+.gd-banco-lugares li > span { display: grid; min-width: 0; }
+.gd-banco-lugares li > span small { font-size: 11.5px; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-banco-lugares li > b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.gd-banco-sem { cursor: pointer; }
+
+/* ---------- os lugares de um banco ---------- */
+.gd-lugares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.gd-lugar {
+  display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 12px; align-content: start; animation: surgir .7s var(--mola) backwards;
+  background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--t) 13%, transparent), transparent 60%), var(--superficie);
+}
+.gd-lugar-cab { display: flex; align-items: center; gap: 12px; }
+.gd-lugar-cab .gd-tipo-texto { flex: 1; min-width: 0; }
+.gd-lugar-cab .gd-tipo-texto small { overflow: hidden; text-overflow: ellipsis; }
+.gd-lugar-saldo { display: grid; }
+.gd-lugar-saldo b { font-family: var(--fonte-numeros); font-size: 28px; font-weight: 700; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.gd-lugar-saldo small { font-size: 12px; color: var(--texto-3); }
+.gd-lugar-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-lugar-chips .chip-info { height: auto; min-height: 22px; white-space: normal; }
+.chip-info.gd-preso { color: #c98a12; background: color-mix(in srgb, #f5b544 15%, transparent); }
+.gd-lugar-rende { display: grid; gap: 6px; align-content: start; font-size: 13.5px; }
+.gd-lugar-rende .link { display: inline-flex; align-items: center; gap: 5px; justify-self: start; font-size: 13.5px; }
+.gd-rende-linha { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--entrada); }
+.gd-rende-linha.neutro { color: var(--texto-2); font-weight: 500; }
+.gd-rendeu {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 8px 10px; border-radius: 12px;
+  background: color-mix(in srgb, var(--entrada) 9%, transparent); color: var(--texto-2);
+}
+.gd-rendeu .link { font-weight: 700; }
+.gd-conferido { font-size: 12px; color: var(--texto-3); }
+.gd-lugar-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-lugar-acoes .btn { flex: 1 1 auto; justify-content: center; height: 38px; padding: 0 12px; font-size: 13.5px; }
+
+/* ---------- guardado e resgatado no mês ---------- */
+.gd-movimentos { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.gd-movimentos button {
+  width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 6px;
+  border: 0; border-radius: 12px; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit;
+}
+.gd-movimentos button:hover { background: var(--preench-2); }
+.gd-mov-icone { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; }
+.gd-mov-icone.guardou { color: var(--entrada); background: color-mix(in srgb, var(--entrada) 14%, transparent); }
+.gd-mov-icone.resgatou { color: var(--caixa); background: color-mix(in srgb, var(--caixa) 14%, transparent); }
+.gd-mov-texto { display: grid; min-width: 0; }
+.gd-mov-texto strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-mov-texto small { font-size: 12px; color: var(--texto-2); }
+.gd-movimentos b { font-variant-numeric: tabular-nums; }
+.gd-movimentos b.bom { color: var(--entrada); }
+
+/* ---------- as janelas: guardar, resgatar, conferir, configurar ---------- */
+.gd-janela { display: grid; gap: 16px; }
+.gd-janela-onde { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--preench-2); }
+.gd-janela-onde > span { display: grid; min-width: 0; }
+.gd-janela-onde b { font-size: 15px; }
+.gd-janela-onde small { font-size: 12.5px; color: var(--texto-2); }
+.gd-janela-linha { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 12px; align-items: end; }
+.gd-campo-dinheiro .campo-caixa { height: 52px; }
+.gd-campo-dinheiro .campo-caixa input { font-size: 22px; }
+.gd-campo-taxa { margin-top: 10px; max-width: 260px; }
+.gd-contas .chip { display: inline-flex; align-items: center; gap: 6px; }
+.gd-contas .chip svg:last-child { color: #f5b544; }
+.gd-antes { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 8px; border-radius: 14px; border: 1px dashed var(--borda-forte); }
+.gd-antes li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; color: var(--texto-2); }
+.gd-antes-valores { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.gd-antes-valores b { color: var(--texto); }
+.gd-antes-valores b.bom { color: var(--entrada); }
+.gd-antes-valores b.ruim { color: var(--saida); }
+.gd-aviso { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; color: #a8700c; background: color-mix(in srgb, #f5b544 13%, transparent); }
+.gd-aviso svg { flex: none; margin-top: 2px; }
+.gd-erro { margin: 0; color: var(--saida); font-size: 13px; }
+.gd-explica { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 13px; line-height: 1.5; color: var(--texto-2); }
+.gd-explica svg { flex: none; margin-top: 2px; color: var(--destaque); }
+.gd-aprendido { display: grid; gap: 4px; justify-items: start; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--entrada) 8%, transparent); }
+.gd-aprendido strong { font-size: 15px; }
+.gd-aprendido small { font-size: 12.5px; color: var(--texto-2); line-height: 1.45; }
+.gd-aprendido .gd-aviso-texto { color: #a8700c; }
+.gd-aprendido .link { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.gd-leituras { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.gd-leituras li { display: grid; grid-template-columns: minmax(0, 1fr) auto 90px 32px; align-items: center; gap: 10px; padding: 6px 4px; font-size: 13.5px; border-bottom: 1px solid var(--separador, var(--borda)); }
+.gd-leituras li:last-child { border-bottom: 0; }
+.gd-leituras b { font-variant-numeric: tabular-nums; }
+.gd-leituras small { text-align: right; font-variant-numeric: tabular-nums; color: var(--texto-3); }
+.gd-leituras small.bom { color: var(--entrada); }
+.gd-leituras small.ruim { color: var(--saida); }
+.gd-leituras .icone-btn { width: 30px; height: 30px; }
+.gd-opcoes { display: grid; gap: 8px; }
+.gd-garantia { display: flex; align-items: flex-start; gap: 6px; line-height: 1.45; }
+.gd-garantia svg { flex: none; margin-top: 2px; }
+
+/* ---------- o banco principal no formulário do banco ---------- */
+.gd-principal-campo { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--preench-2); }
+.gd-principal-texto { display: grid; gap: 3px; }
+.gd-principal-texto strong { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.gd-principal-texto strong svg { color: #f5b544; fill: currentColor; }
+.gd-principal-texto small { font-size: 12.5px; color: var(--texto-2); line-height: 1.45; }
+
+@media (max-width: 1100px) {
+  .gd-lugares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .gd-lugares { grid-template-columns: minmax(0, 1fr); }
+  .gd-resumo { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gd-resumo-item { padding: 12px 14px; }
+  .gd-janela-linha { grid-template-columns: minmax(0, 1fr); }
+  .gd-lugar-acoes .btn { height: 42px; }
+}

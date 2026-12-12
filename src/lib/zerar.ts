@@ -11,6 +11,6 @@ export const PARTES_ZERAR: { id: ParteZerar; nome: string; texto: string }[] = [
   { id: 'cartoes', nome: tx('Cartões'), texto: tx('Os cartões e as faturas pagas. As compras ficam como saídas comuns.') },
   { id: 'contas', nome: tx('Contas fixas'), texto: tx('As contas que se repetem todo mês. Os lançamentos já feitos ficam.') },
   { id: 'metas', nome: tx('Metas'), texto: tx('As metas e o histórico de dinheiro guardado nelas.') },
-  { id: 'guardado', nome: tx('Dinheiro guardado'), texto: tx('Saldos por banco, investimentos e moedas de cada mês.') },
+  { id: 'guardado', nome: tx('Dinheiro guardado'), texto: tx('Saldos por banco, caixinhas, investimentos e moedas de cada mês.') },
   { id: 'investimentos', nome: tx('Carteira do Invest'), texto: tx('Os investimentos cadastrados no Invest, com as operações, os valores informados, os arquivos importados e o plano.') },
 ]

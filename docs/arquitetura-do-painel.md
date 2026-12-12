@@ -1549,9 +1549,39 @@ no avatar do topo e das Configurações. Fica guardada neste aparelho e, com a m
   ideal de 6 meses; abaixo disso, atalho para criar a meta. O gasto de um mês é `gastoMensalMedio` (`lib/conselheiro.ts`):
   a média dos últimos 3 meses fechados com entrada e saída, a mesma régua do Consultor e das Metas. O Consultor chama de
   **Dinheiro para imprevistos** a conta dele, que soma bancos e investimentos (ou a meta de reserva).
-- Bancos com o selo (`BancoIcone`), o guardado, a divisão conta/caixinha/reserva numa barrinha, entrou/saiu no mês e,
-  quando a caixinha é limite garantido de um cartão, o aviso "caixinha vira limite no …". No detalhe do banco, cada tipo
-  de saldo é um cartão com ícone e campo, e aparecem os cartões de crédito daquele banco (desenhados, com a fatura).
+- **No alto:** "Guardar dinheiro" (abre a janela de guardar, escolhendo o banco) e "Adicionar banco"; logo abaixo, três
+  números: **Dá para tirar hoje**, **Preso agora** (só quando há) e **Rende por mês** (só quando alguma caixinha rende).
+- **Bancos** em cartões (o principal, com estrela, vem primeiro): o guardado, a barrinha conta/caixinha/reserva, cada lugar
+  com o nome que a pessoa deu e quanto rende ("115% do CDI", "≈ 0,9% ao mês (aprendido)"), o aviso "caixinha vira limite
+  no …" e entrou/Guardar/saiu. Lugar sem saldo e sem configuração não aparece no cartão.
+- **Detalhe do banco:** os números (guardado, dá para tirar, rende por mês, entrou, saiu); um cartão por lugar (conta,
+  caixinha, reserva) com o saldo, o que está preso e até quando, quanto rende, "Rendeu uns R$ X desde …" com "Somar ao
+  saldo", a data da última conferência e os botões **Guardar**, **Resgatar** e **Conferir** (na conta: "Conferir saldo" e
+  "Guardar daqui"); a engrenagem abre **Configurar** (nome, quanto rende, se dá para tirar). Embaixo, "Guardado e resgatado
+  no mês", os cartões de crédito do banco e os lançamentos.
+- **Guardar e resgatar viram lançamento** (`moverGuardado` no Painel): guardar é uma saída da conta escolhida com
+  `guardado_banco_id`/`guardado_tipo` e `guardado_saldo` (desconta da conta e soma no lugar, migração 23); resgatar é uma
+  entrada (tira do lugar e devolve à conta). Nenhum dos dois conta como gasto ou renda (`lib/guardado.ts`, `periodo.ts`: o
+  "Guardou" do mês desconta os resgates; o Cairo trata como `transferencia_propria`). A conta de onde sai é opcional: "De
+  nenhuma" só soma no lugar (dinheiro que estava fora do app). Por padrão sai da conta do próprio banco ou do principal.
+  Em Lançamentos, o resgate tem a etiqueta "Resgatado".
+- **Configurar o lugar** (`bancos.cofres`, migração 53; sem ela, fica no aparelho em `opuscash-cofres-<usuário>` e sobe
+  sozinho quando a coluna existir): nome; **quanto rende** — "Não sei: o app aprende", "Uma porcentagem do CDI" (o app busca
+  o CDI diário no Banco Central, `useIndices`), "Uma taxa ao mês", "Uma taxa ao ano" ou "Não rende"; **dá para tirar** —
+  tudo, só uma parte (quanto está preso) ou nada até uma data. A caixinha que garante limite de cartão (PicPay: o cofrinho
+  do cartão só libera depois da fatura paga) fica presa, sem a pessoa dizer, na parte que o cartão usa além do limite
+  aprovado (`segurandoPeloCartao`).
+- **Conferir com o banco:** a pessoa digita o que o app do banco mostra hoje (o campo já vem com o rendimento estimado). O
+  valor vira o saldo do mês e, sendo o de hoje, uma conferência (até 24 por lugar). Entre duas conferências, o que mudou
+  além dos lançamentos é o que rendeu: o Cairo aprende a taxa (`aprendizado/rendimento.ts`, contrato 1.2) e diz quanta
+  confiança tem; conferência que não fecha (dinheiro sem lançamento) fica de fora e é avisada.
+- **Banco principal** (`bancos.principal`, migração 53; um por pessoa): estrela no cartão do banco e em Editar banco ("É o
+  banco que eu mais uso"). Lançamento novo já vem com ele marcado (o costume da descrição ou o banco escrito nela vencem);
+  compra no crédito continua perguntando o cartão.
+- **Cairo e Kairo:** `lib/caixinhas.ts` monta os lugares (`guardadosBrutos`) e o Cairo devolve `analise.cairo.guardado`: a
+  reserva de emergência desconta o que a pessoa disse estar preso, o planejador conta só o que dá para tirar e o Kairo
+  comenta o rendimento, o dinheiro preso pelo cartão e a conferência esquecida. Teste:
+  `node scripts/app-de-demonstracao/testar-guardado.cjs` (computador, computador sem a migração 53 e celular).
 - Investimentos com a minilinha da evolução; outras moedas com as bandeiras em SVG e o valor convertido.
 - Investimentos passam a valer de um mês para o outro até serem atualizados (como caixa e moedas, em `mesEfetivo`):
   sem isso, o patrimônio parecia cair a zero em todo mês novo.

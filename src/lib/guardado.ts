@@ -16,14 +16,22 @@ export function totalGuardado({ v, bancos, caixa, investimentos, moedas, lista, 
 
 const centavos = (n: number) => Math.round(n * 100) / 100
 
-/** Saída marcada como "guardei no banco X": é o dinheiro mudando de lugar, não um gasto. */
-export const ehGuardado = (l: Pick<Lancamento, 'tipo' | 'guardado_banco_id'>) => l.tipo === 'saida' && Boolean(l.guardado_banco_id)
+/**
+ * Dinheiro mudando de lugar, não gasto nem renda: a saída marcada como "guardei no banco X" (Itaú → cofrinho) e a entrada
+ * marcada como "resgatei do banco X" (cofrinho → conta). As duas aparecem em Lançamentos e ficam fora do que entrou e saiu.
+ */
+export const ehGuardado = (l: Pick<Lancamento, 'tipo' | 'guardado_banco_id'>) => Boolean(l.guardado_banco_id)
+/** Só a saída para o guardado ("guardei"). */
+export const ehGuardou = (l: Pick<Lancamento, 'tipo' | 'guardado_banco_id'>) => l.tipo === 'saida' && Boolean(l.guardado_banco_id)
+/** Só a entrada que veio do guardado ("resgatei"). */
+export const ehResgatou = (l: Pick<Lancamento, 'tipo' | 'guardado_banco_id'>) => l.tipo === 'entrada' && Boolean(l.guardado_banco_id)
 
 export type EfeitoNoSaldo = { banco: string; tipo: TipoCaixa; delta: number }
-type DadosDoGuardado = Pick<Lancamento, 'valor' | 'banco_id' | 'guardado_banco_id' | 'guardado_tipo' | 'guardado_saldo'>
+type DadosDoGuardado = Pick<Lancamento, 'valor' | 'banco_id' | 'guardado_banco_id' | 'guardado_tipo' | 'guardado_saldo'> & { tipo?: Lancamento['tipo'] }
 
 /**
- * O que o lançamento fez nos saldos do mês: soma o valor onde foi guardado e tira da conta corrente do banco de onde saiu.
+ * O que o lançamento fez nos saldos do mês. Guardar (saída): soma o valor onde foi guardado e tira da conta corrente do banco
+ * de onde saiu. Resgatar (entrada): tira do lugar guardado e soma na conta corrente do banco para onde voltou.
  * Vazio quando o app não mexeu nos saldos (`guardado_saldo` falso), para desfazer só o que foi feito de verdade.
  */
 export function efeitosNoSaldo(l: DadosDoGuardado): EfeitoNoSaldo[] {
@@ -32,9 +40,10 @@ export function efeitosNoSaldo(l: DadosDoGuardado): EfeitoNoSaldo[] {
   const v = centavos(l.valor)
   // da conta para a conta do mesmo banco não muda nada
   if (l.banco_id === l.guardado_banco_id && tipo === 'cc') return []
+  const sinal = l.tipo === 'entrada' ? -1 : 1
   return [
-    { banco: l.guardado_banco_id, tipo, delta: v },
-    ...(l.banco_id ? [{ banco: l.banco_id, tipo: 'cc' as const, delta: -v }] : []),
+    { banco: l.guardado_banco_id, tipo, delta: sinal * v },
+    ...(l.banco_id ? [{ banco: l.banco_id, tipo: 'cc' as const, delta: -sinal * v }] : []),
   ]
 }
 

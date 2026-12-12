@@ -1,28 +1,31 @@
 import { CenaCofre } from '../components/Vazios'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { caixaDoBanco } from '../lib/calc'
 import { gastoMensalMedio } from '../lib/conselheiro'
 import { faturaEmAberto } from '../lib/previsao'
-import { hojeLocal } from '../lib/cartoes'
+import { garantidoDo, hojeLocal, limiteDoCartao } from '../lib/cartoes'
+import { comLeitura, lerGuardados, vistaDoLugar } from '../lib/caixinhas'
+import { ehGuardado } from '../lib/guardado'
 import { COR } from '../lib/charts'
-import { fmtValor, LOCAL_DAS_DATAS, MESES_CURTO, MESES_NOME, simbolo, noMeioDaFrase, mesEAno } from '../lib/format'
+import { fmtDataCurta, fmtValor, LOCAL_DAS_DATAS, MESES_CURTO, MESES_NOME, simbolo, noMeioDaFrase, mesEAno } from '../lib/format'
 import { fmtTaxa } from '../lib/dinheiro'
 import { converter, infoMoeda } from '../lib/moedas'
 import { CATALOGO_BANCOS, PALETA_BANCOS } from '../lib/bancos'
 import { mesmoNome, NOME_TIPO_CAIXA } from '../lib/rotulos'
-import { TIPOS_CAIXA, type Banco, type TipoCaixa } from '../lib/types'
+import { TIPOS_CAIXA, type Banco, type Lancamento, type TipoCaixa } from '../lib/types'
 import { Icone } from '../components/Icone'
 import { ItemLancamento } from '../components/ItemLancamento'
 import { BancoIcone } from '../components/BancoIcone'
 import { Bandeira } from '../components/Bandeira'
 import { CartaoIlustrado } from '../components/CartaoIlustrado'
 import { Numero } from '../components/Numero'
-import { Anel, CampoValor, Cartao, Faisca, Kpi, Modal, Vazio, Palco } from '../components/ui'
+import { Anel, CampoValor, Cartao, Faisca, Interruptor, Kpi, Modal, Vazio, Palco } from '../components/ui'
 import { BarraDividida, Colunas, Rosquinha, Vitrine } from '../components/Vitrine'
 import { fmtCurto } from '../lib/visuais'
 import { confirmar } from '../lib/avisos'
 import type { Ctx } from './contexto'
 import { tx } from '../lib/textos'
+import { COR_TIPO, EstrelaPrincipal, ICONE_TIPO, LugaresDoBanco, nomeDoLugar, ResumoDasCaixinhas, textoDaTaxa, useAcoesDoGuardado, type AcaoDoLugar } from './guardado/Caixinhas'
 
 const SEM_BANCO = 'sem'
 /** Marcadores para pôr negrito no meio de uma frase traduzida inteira (a ordem das partes muda de um idioma para outro). */
@@ -36,17 +39,13 @@ const comNegrito = (frase: string, ...partes: string[]) =>
 const fmtMeses = (n: number) => n.toLocaleString(LOCAL_DAS_DATAS, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const semAcento = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const contem = (nome: string, busca: string) => semAcento(nome).includes(semAcento(busca.trim()))
-
-const ICONE_TIPO: Record<TipoCaixa, string> = { cc: 'carteira', caixinha: 'cofre', reserva: 'escudo' }
-const COR_TIPO: Record<TipoCaixa, string> = { cc: COR.caixa, caixinha: COR.entradas, reserva: COR.divida }
-const TEXTO_TIPO: Record<TipoCaixa, string> = {
-  cc: tx('para o dia a dia'), caixinha: tx('rendendo, pode tirar quando quiser'), reserva: tx('só para imprevistos'),
-}
+const dois = (n: number) => String(n).padStart(2, '0')
 
 /**
  * As contas do Dinheiro guardado (a tela do computador e a do celular usam as mesmas): os saldos de cada banco no mês,
  * gravar um saldo ou confirmar os herdados, os lançamentos de cada banco (compra no cartão conta no banco que pagou a
- * fatura), o total por tipo, o que tem em investimentos e outras moedas, a evolução e quantos meses a reserva cobre.
+ * fatura), o total por tipo, o que tem em investimentos e outras moedas, a evolução e quantos meses a reserva cobre. E as
+ * caixinhas pelo Cairo (lib/caixinhas.ts): o que dá para tirar, o que está preso, quanto rende e o que foi aprendido.
  */
 export function useGuardado(c: Ctx) {
   const { v } = c
@@ -63,8 +62,10 @@ export function useGuardado(c: Ctx) {
   // Compra no cartão não tem banco no lançamento: vale o banco que pagou a fatura (ou, sem ele, o banco do cartão). Compra em
   // fatura ainda aberta não saiu de banco nenhum: fica de fora, como no "Saiu" da Início (`faturaEmAberto`).
   const pagasCartao = new Set(c.cartoes.faturasPagas.map((p) => `${p.cartao_id}|${p.ano}|${p.mes}`))
-  const [anoHoje, mesHoje] = hojeLocal().split('-').map(Number)
+  const hojeIso = hojeLocal()
+  const [anoHoje, mesHoje] = hojeIso.split('-').map(Number)
   const agoraMes = anoHoje * 12 + mesHoje
+  const deHoje = c.ano === anoHoje && c.mes === mesHoje
   const bancoDe = (l: (typeof c.lancsMes)[number]) => {
     if (l.banco_id || !l.cartao_id) return l.banco_id ?? null
     const paga = c.cartoes.faturasPagas.find((p) => p.cartao_id === l.cartao_id && p.ano === l.ano && p.mes === l.mes)
@@ -76,6 +77,42 @@ export function useGuardado(c: Ctx) {
   const soma = (ls: typeof c.lancsMes, t: 'entrada' | 'saida') => ls.filter((l) => l.tipo === t).reduce((a, l) => a + l.valor, 0)
   // Caixinha que vira limite de cartão (limite garantido ligado à caixinha do banco).
   const garantias = (bancoId: string) => c.cartoes.cartoes.filter((k) => k.ativo && k.garantia_caixinha && k.banco_id === bancoId)
+  /** O que foi guardado ou resgatado no mês, de um banco (no lugar dele ou saindo da conta dele). */
+  const movimentosDe = (id: string) => c.lancsMesComGuardados
+    .filter((l) => ehGuardado(l) && (l.guardado_banco_id === id || l.banco_id === id))
+    .sort((a, b) => (b.data ?? '').localeCompare(a.data ?? ''))
+
+  // ----- as caixinhas pelo Cairo -----
+  const lancsDoGuardado = useMemo(() => {
+    const vistos = new Set<string>()
+    return [...c.d.lancs, ...c.d.lancsRecentes].filter((l) => l.guardado_banco_id && !vistos.has(l.id) && vistos.add(l.id))
+  }, [c.d.lancs, c.d.lancsRecentes])
+  const mesDoSaldo = herdado ? `${herdado[0]}-${dois(herdado[1])}` : `${c.ano}-${dois(c.mes)}`
+  const leitura = useMemo(() => lerGuardados({
+    bancos, caixa, mes: mesDoSaldo, lancs: lancsDoGuardado, faturasPagas: c.cartoes.faturasPagas, faturasParciais: c.cartoes.parciais,
+    cartoes: v.cartoes ? c.cartoes.cartoes : [], indices: c.indices,
+    usadoDoCartao: (k) => limiteDoCartao(k, c.cartoes.compras, c.cartoes.faturasPagas, hojeIso, garantidoDo(k, k.banco_id ? caixa[k.banco_id]?.caixinha : 0), c.cartoes.parciais).usado,
+  }, hojeIso, c.perfil.moeda), [bancos, caixa, mesDoSaldo, lancsDoGuardado, c.cartoes, v.cartoes, c.indices, hojeIso, c.perfil.moeda])
+  const vistaDe = (bancoId: string, tipo: TipoCaixa) => {
+    const l = leitura.lugares.find((x) => x.banco === bancoId && x.tipo === tipo)
+    return l ? vistaDoLugar(l, bancos.find((b) => b.id === bancoId)?.cofres?.[tipo], hojeIso) : null
+  }
+  const reais = (x: { centavos: number }) => x.centavos / 100
+  const livre = reais(leitura.livre)
+  const preso = reais(leitura.preso)
+  const rendeNoMes = reais(leitura.rendeNoMes)
+  const temLugar = v.bancos && leitura.lugares.some((l) => l.tipo !== 'cc')
+  /** O valor que o banco mostra: acerta o saldo do mês e, na caixinha e no mês de hoje, guarda a conferência (o app aprende). */
+  const conferir = async (b: Banco, t: TipoCaixa, valor: number) => {
+    const ok = await salvarCaixa(b.id, t, valor)
+    if (ok && deHoje && t !== 'cc') await c.d.salvarCofre(b.id, t, comLeitura(b.cofres?.[t], hojeIso, valor))
+    return ok
+  }
+  /** Soma o rendimento estimado desde a última conferência (quem não confere com o banco). */
+  const somarRendimento = async (b: Banco, t: TipoCaixa, valor: number) => {
+    const ok = await salvarCaixa(b.id, t, Math.round(((caixa[b.id]?.[t] ?? 0) + valor) * 100) / 100)
+    if (ok) await c.d.salvarCofre(b.id, t, { ...b.cofres?.[t], rendimentoAte: hojeIso })
+  }
 
   const semBanco = lancsDe(SEM_BANCO)
   const porTipo = Object.fromEntries(TIPOS_CAIXA.map((t) => [t, bancos.reduce((a, b) => a + (caixa[b.id]?.[t] ?? 0), 0)])) as Record<TipoCaixa, number>
@@ -95,21 +132,59 @@ export function useGuardado(c: Ctx) {
   const mesesReserva = gastoMedio > 0 ? reserva / gastoMedio : 0
   return {
     bancos, caixa, herdado, salvarCaixa, salvarMoeda, confirmar, bancoDe, lancsDe, soma, garantias, semBanco, porTipo, investido, emMoedas,
-    emBancos, total, valorDe, anterior, janela, tendencia, gastoMedio, reserva, mesesReserva,
+    emBancos, total, valorDe, anterior, janela, tendencia, gastoMedio, reserva, mesesReserva, movimentosDe,
+    hojeIso, deHoje, leitura, vistaDe, livre, preso, rendeNoMes, temLugar, conferir, somarRendimento,
   }
 }
 export type Guardado = ReturnType<typeof useGuardado>
 
+/** O que o banco tem: a soma dos lugares, o que dá para tirar e o que rende por mês (pelo Cairo). */
+export function contasDoBanco(g: Guardado, id: string) {
+  const vs = TIPOS_CAIXA.map((t) => g.vistaDe(id, t)).filter((x) => x !== null)
+  const livre = vs.reduce((a, x) => a + (x.livre ?? 0), 0)
+  const rende = vs.reduce((a, x) => a + (x.rendeNoMes ?? 0), 0)
+  const preso = vs.reduce((a, x) => a + x.preso, 0)
+  return { livre, rende, preso }
+}
+
+/** O que foi guardado e resgatado no mês num banco (tocar abre o lançamento). */
+export function MovimentosDoGuardado({ c, banco, ls }: { c: Ctx; banco: Banco; ls: Lancamento[] }) {
+  if (!ls.length) return null
+  return (
+    <Cartao titulo={tx('Guardado e resgatado no mês')}>
+      <ul className="gd-movimentos">
+        {ls.map((l) => {
+          const entrou = l.guardado_banco_id === banco.id ? l.tipo === 'saida' : l.tipo === 'entrada'
+          const lugar = nomeDoLugar(l.guardado_tipo ?? 'caixinha', c.d.bancos.find((b) => b.id === l.guardado_banco_id)?.cofres?.[l.guardado_tipo ?? 'caixinha'])
+          return (
+            <li key={l.id}>
+              <button type="button" onClick={() => c.editarLancamento(l)}>
+                <span className={`gd-mov-icone ${l.tipo === 'saida' ? 'guardou' : 'resgatou'}`}><Icone nome={l.tipo === 'saida' ? 'cofre' : 'receber'} tamanho={16} /></span>
+                <span className="gd-mov-texto">
+                  <strong>{l.descricao || (l.tipo === 'saida' ? tx('Guardado') : tx('Resgatado'))}</strong>
+                  <small>{[l.data ? fmtDataCurta(l.data) : null, l.tipo === 'saida' ? tx('para {0}', lugar) : tx('de {0}', lugar)].filter(Boolean).join(' · ')}</small>
+                </span>
+                <b className={entrou ? 'bom' : ''}>{entrou ? '+' : '−'}{fmtValor(l.valor)}</b>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </Cartao>
+  )
+}
+
 /**
- * Dinheiro guardado: o patrimônio do mês (bancos, investimentos e outras moedas) com a composição e a evolução, quantos
- * meses a reserva cobre, cada banco com o selo e a divisão conta/caixinha/reserva (toque para ver só ele) e os campos
- * para atualizar os saldos. Caixinha ligada a um cartão mostra o limite que ela garante.
+ * Dinheiro guardado: o patrimônio do mês (bancos, investimentos e outras moedas) com a composição e a evolução, o que dá
+ * para tirar e quanto rende, quantos meses a reserva cobre e cada banco com a conta, a caixinha e a reserva (toque para abrir,
+ * guardar, resgatar, conferir com o banco e configurar). A estrela marca o banco principal.
  */
 export function Patrimonio(c: Ctx) {
   const { v } = c
   const [aberto, setAberto] = useState<string | null>(c.bancoAberto)
   const [gerenciar, setGerenciar] = useState<Banco | 'novo' | null>(null)
   const g = useGuardado(c)
+  const { abrir, janela: janelaDaAcao } = useAcoesDoGuardado(c, g)
   const {
     bancos, caixa, lancsDe, soma, garantias, semBanco, investido, emMoedas, total, anterior, janela,
     tendencia, porTipo,
@@ -124,6 +199,7 @@ export function Patrimonio(c: Ctx) {
     const sai = soma(ls, 'saida')
     const nome = banco?.nome ?? tx('Sem banco')
     const cor = banco?.cor ?? '#55555f'
+    const contas = banco ? contasDoBanco(g, banco.id) : null
     return (
       <div className="pagina pg-guardado" style={{ '--c': cor } as React.CSSProperties}>
         <header className="pagina-topo">
@@ -132,18 +208,25 @@ export function Patrimonio(c: Ctx) {
             <h1 className="gd-titulo-banco">{banco ? <BancoIcone nome={banco.nome} cor={banco.cor} tamanho={40} /> : <span className="gd-sem-banco"><Icone nome="carteira" tamanho={22} /></span>}{nome}</h1>
             <p className="sub">{mesEAno(c.ano, c.mes, true)}</p>
           </div>
-          {banco && <button className="btn" onClick={() => setGerenciar(banco)}><Icone nome="lapis" tamanho={15} /> {tx('Editar banco')}</button>}
+          {banco && (
+            <div className="gd-topo-acoes">
+              <EstrelaPrincipal c={c} banco={banco} comTexto />
+              <button className="btn" onClick={() => setGerenciar(banco)}><Icone nome="lapis" tamanho={15} /> {tx('Editar banco')}</button>
+            </div>
+          )}
         </header>
         <div className="kpis">
           {banco && <Kpi rotulo={tx('Guardado')} valor={caixaDoBanco(caixa, banco.id)} cor={cor} icone="carteira" />}
+          {banco && contas && contas.preso > 0 && <Kpi rotulo={tx('Dá para tirar hoje')} valor={contas.livre} cor={COR.entradas} icone="check" />}
+          {banco && contas && contas.rende > 0 && <Kpi rotulo={tx('Rende por mês')} valor={contas.rende} cor={COR.investimentos} icone="sobe" />}
           <Kpi rotulo={tx('Entrou')} valor={ent} cor={COR.entradas} icone="receber" />
           <Kpi rotulo={tx('Saiu')} valor={sai} cor={COR.saidas} icone="enviar" />
-          <Kpi rotulo={tx('Sobrou no mês')} valor={ent - sai} cor={COR.fluxo} icone="investir" />
         </div>
         {banco && (
           <>
             {faixaHerdado}
-            <SaldosDoBanco c={c} g={g} banco={banco} />
+            <LugaresDoBanco c={c} g={g} banco={banco} abrir={abrir} />
+            <MovimentosDoGuardado c={c} banco={banco} ls={g.movimentosDe(banco.id)} />
             <CartoesDoBanco c={c} banco={banco} />
           </>
         )}
@@ -156,6 +239,7 @@ export function Patrimonio(c: Ctx) {
             <Vazio>{banco ? tx('Nenhum lançamento no {0} neste mês.', nome) : tx('Nenhum lançamento sem banco neste mês.')}</Vazio>
           )}
         </Cartao>
+        {janelaDaAcao}
         {gerenciar && <FormBanco c={c} banco={gerenciar === 'novo' ? undefined : gerenciar} aoFechar={() => setGerenciar(null)} aoExcluir={() => setAberto(null)} />}
       </div>
     )
@@ -168,10 +252,8 @@ export function Patrimonio(c: Ctx) {
     ...(v.moedas ? [{ id: 'moedas', nome: tx('Outras moedas'), valor: emMoedas, cor: COR.usd }] : []),
   ].filter((p) => p.valor > 0)
   const nivel = c.perfil.detalhe
-  const cartoesBanco = [
-    ...bancos.map((b) => ({ id: b.id, nome: b.nome, cor: b.cor, guardado: caixaDoBanco(caixa, b.id), ls: lancsDe(b.id) })),
-    ...(semBanco.length ? [{ id: SEM_BANCO, nome: tx('Sem banco'), cor: '#6b7a99', guardado: null as number | null, ls: semBanco }] : []),
-  ]
+  // o banco principal primeiro
+  const ordenados = [...bancos].sort((a, b) => Number(Boolean(b.principal)) - Number(Boolean(a.principal)))
 
   return (
     <div className="pagina pg-guardado">
@@ -180,7 +262,12 @@ export function Patrimonio(c: Ctx) {
           <h1>{tx('Dinheiro guardado')}</h1>
           <p className="sub">{tx('Como está em {0} de {1}.', noMeioDaFrase(MESES_NOME[c.mes - 1]), c.ano)}{v.bancos && (' ' + tx('Toque num banco para ver só ele.'))}</p>
         </div>
-        {v.bancos && <button className="btn primario" onClick={() => setGerenciar('novo')}><Icone nome="mais" tamanho={16} /> {tx('Adicionar banco')}</button>}
+        {v.bancos && (
+          <div className="gd-topo-acoes">
+            {bancos.length > 0 && <button className="btn primario" onClick={() => abrir({ qual: 'guardar', banco: null, lugar: 'caixinha' })}><Icone nome="cofre" tamanho={16} /> {tx('Guardar dinheiro')}</button>}
+            <button className={`btn ${bancos.length ? '' : 'primario'}`} onClick={() => setGerenciar('novo')}><Icone nome="mais" tamanho={16} /> {tx('Adicionar banco')}</button>
+          </div>
+        )}
       </header>
 
       <Vitrine cor="var(--caixa)" className="gd-vitrine"
@@ -195,6 +282,43 @@ export function Patrimonio(c: Ctx) {
           ? <span className={`gd-variacao ${total > anterior ? 'bom' : 'ruim'}`}><Icone nome={total > anterior ? 'sobe' : 'desce'} tamanho={13} /> {fmtValor(Math.abs(total - anterior))} {total > anterior ? tx('a mais') : tx('a menos')} {tx('que em {0}', noMeioDaFrase(MESES_CURTO[c.mes - 2]))}</span>
           : partes.length === 0 ? tx('Atualize os saldos abaixo para ver tudo junto aqui.') : null}
         pilulas={partes.map((p) => ({ icone: p.id === 'inv' ? 'investir' : p.id === 'moedas' ? 'globo' : ICONE_TIPO[p.id as TipoCaixa], rotulo: p.nome, valor: fmtValor(p.valor), cor: p.cor }))} />
+
+      <ResumoDasCaixinhas g={g} />
+
+      {v.bancos && faixaHerdado}
+
+      {v.bancos && !bancos.length && (
+        <section className="cartao gd-vazio">
+          <CenaCofre />
+          <h2>{tx('Seu dinheiro guardado começa aqui')}</h2>
+          <span className="gd-vazio-selos" aria-hidden="true">
+            {[tx('Nubank'), tx('Itaú'), tx('PicPay'), tx('Inter')].map((n, i) => <BancoIcone key={n} nome={n} tamanho={38 + (i % 2) * 6} />)}
+          </span>
+          <strong className="gd-vazio-sub">{tx('Separe por banco')}</strong>
+          <p>{tx('Bancos são opcionais: servem para ver cada um separado e guardar quanto tem em conta, caixinha e reserva.')}</p>
+          <button className="btn primario" onClick={() => setGerenciar('novo')}><Icone nome="mais" tamanho={16} /> {tx('Adicionar o primeiro banco')}</button>
+        </section>
+      )}
+
+      {v.bancos && (bancos.length > 0 || semBanco.length > 0) && (
+        <div className="gd-bancos">
+          {ordenados.map((b, i) => <CartaoDoBanco key={b.id} c={c} g={g} banco={b} indice={i} aoAbrir={() => setAberto(b.id)} abrir={abrir} garantias={garantias(b.id).map((k) => k.nome)} />)}
+          {semBanco.length > 0 && (
+            <button className="cartao gd-banco gd-banco-sem" style={{ '--c': '#6b7a99' } as React.CSSProperties} onClick={() => setAberto(SEM_BANCO)}>
+              <span className="gd-banco-cab">
+                <span className="gd-sem-banco"><Icone nome="carteira" tamanho={20} /></span>
+                <strong>{tx('Sem banco')}</strong>
+                <Icone nome="dir" tamanho={16} />
+              </span>
+              <span className="gd-banco-saldo"><small>{tx('sem banco definido')}</small><b>{tx('{0} lançamentos', semBanco.length)}</b></span>
+              <span className="gd-banco-mov">
+                <span><Icone nome="receber" tamanho={14} /> {fmtValor(soma(semBanco, 'entrada'))}</span>
+                <span><Icone nome="enviar" tamanho={14} /> {fmtValor(soma(semBanco, 'saida'))}</span>
+              </span>
+            </button>
+          )}
+        </div>
+      )}
 
       <section className="vt-grade gd-graficos">
         {v.bancos && <ReservaDeEmergencia c={c} g={g} />}
@@ -213,58 +337,65 @@ export function Patrimonio(c: Ctx) {
         )}
       </section>
 
-      {v.bancos && faixaHerdado}
-
-      {v.bancos && !bancos.length && (
-        <section className="cartao gd-vazio">
-          <CenaCofre />
-          <h2>{tx('Seu dinheiro guardado começa aqui')}</h2>
-          <span className="gd-vazio-selos" aria-hidden="true">
-            {[tx('Nubank'), tx('Itaú'), tx('PicPay'), tx('Inter')].map((n, i) => <BancoIcone key={n} nome={n} tamanho={38 + (i % 2) * 6} />)}
-          </span>
-          <strong className="gd-vazio-sub">{tx('Separe por banco')}</strong>
-          <p>{tx('Bancos são opcionais: servem para ver cada um separado e guardar quanto tem em conta, caixinha e reserva.')}</p>
-          <button className="btn primario" onClick={() => setGerenciar('novo')}><Icone nome="mais" tamanho={16} /> {tx('Adicionar o primeiro banco')}</button>
-        </section>
-      )}
-
-      {v.bancos && cartoesBanco.length > 0 && (
-        <div className="gd-bancos">
-          {cartoesBanco.map((x, i) => {
-            const ent = soma(x.ls, 'entrada')
-            const sai = soma(x.ls, 'saida')
-            const gar = x.id !== SEM_BANCO ? garantias(x.id) : []
-            return (
-              <button key={x.id} className="cartao gd-banco" style={{ '--c': x.cor, animationDelay: `${Math.min(i, 8) * 60}ms` } as React.CSSProperties} onClick={() => setAberto(x.id)}>
-                <span className="gd-banco-cab">
-                  {x.id === SEM_BANCO ? <span className="gd-sem-banco"><Icone nome="carteira" tamanho={20} /></span> : <BancoIcone nome={x.nome} cor={x.cor} tamanho={38} />}
-                  <strong>{x.nome}</strong>
-                  <Icone nome="dir" tamanho={16} />
-                </span>
-                <span className="gd-banco-saldo">
-                  <small>{x.guardado === null ? tx('sem banco definido') : tx('guardado')}</small>
-                  <b>{x.guardado === null ? tx('{0} lançamentos', x.ls.length) : <Numero valor={x.guardado} formato={fmtValor} />}</b>
-                </span>
-                {x.guardado !== null && x.guardado > 0 && (
-                  <span className="gd-banco-barra" aria-hidden="true">
-                    {TIPOS_CAIXA.map((t) => (caixa[x.id]?.[t] ?? 0) > 0 && <i key={t} style={{ flexGrow: caixa[x.id]?.[t] ?? 0, background: COR_TIPO[t] }} title={NOME_TIPO_CAIXA[t]} />)}
-                  </span>
-                )}
-                {gar.length > 0 && <span className="chip-info bom"><Icone nome="escudo" tamanho={12} /> {tx('caixinha vira limite no {0}', gar.map((k) => k.nome).join(', '))}</span>}
-                <span className="gd-banco-mov">
-                  <span><Icone nome="receber" tamanho={14} /> {fmtValor(ent)}</span>
-                  <span><Icone nome="enviar" tamanho={14} /> {fmtValor(sai)}</span>
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
       <ExtrasDoGuardado c={c} g={g} />
 
+      {janelaDaAcao}
       {gerenciar && <FormBanco c={c} banco={gerenciar === 'novo' ? undefined : gerenciar} aoFechar={() => setGerenciar(null)} />}
     </div>
+  )
+}
+
+/** Um banco na visão geral: o total, a divisão, cada lugar com o que rende e os atalhos para guardar e abrir. */
+function CartaoDoBanco({ c, g, banco, indice, aoAbrir, abrir, garantias }: {
+  c: Ctx; g: Guardado; banco: Banco; indice: number; aoAbrir: () => void; abrir: (a: AcaoDoLugar) => void; garantias: string[]
+}) {
+  const { caixa, lancsDe, soma } = g
+  const guardado = caixaDoBanco(caixa, banco.id)
+  const ls = lancsDe(banco.id)
+  const informado = Boolean(caixa[banco.id])
+  return (
+    <article className={`cartao gd-banco ${banco.principal ? 'principal' : ''}`} style={{ '--c': banco.cor, animationDelay: `${Math.min(indice, 8) * 60}ms` } as React.CSSProperties}>
+      <span className="gd-banco-cab">
+        <BancoIcone nome={banco.nome} cor={banco.cor} tamanho={38} />
+        <button type="button" className="gd-banco-abrir" onClick={aoAbrir}>
+          <strong>{banco.nome}</strong>
+          {banco.principal && <small>{tx('Banco principal')}</small>}
+        </button>
+        <EstrelaPrincipal c={c} banco={banco} />
+        <Icone nome="dir" tamanho={16} />
+      </span>
+      <span className="gd-banco-saldo">
+        <small>{tx('guardado')}</small>
+        <b>{informado ? <Numero valor={guardado} formato={fmtValor} /> : tx('Não informado')}</b>
+      </span>
+      {guardado > 0 && (
+        <span className="gd-banco-barra" aria-hidden="true">
+          {TIPOS_CAIXA.map((t) => (caixa[banco.id]?.[t] ?? 0) > 0 && <i key={t} style={{ flexGrow: caixa[banco.id]?.[t] ?? 0, background: COR_TIPO[t] }} title={NOME_TIPO_CAIXA[t]} />)}
+        </span>
+      )}
+      <ul className="gd-banco-lugares">
+        {TIPOS_CAIXA.filter((t) => (t === 'cc' ? typeof caixa[banco.id]?.[t] === 'number' : (caixa[banco.id]?.[t] ?? 0) !== 0 || banco.cofres?.[t])).map((t) => {
+          const cofre = banco.cofres?.[t]
+          const vista = g.vistaDe(banco.id, t)
+          const taxa = t === 'cc' ? null : textoDaTaxa(vista, cofre, c)
+          return (
+            <li key={t} style={{ '--t': COR_TIPO[t] } as React.CSSProperties}>
+              <i aria-hidden="true" />
+              <span>{nomeDoLugar(t, cofre)}{taxa && <small>{taxa}</small>}</span>
+              <b>{fmtValor(caixa[banco.id]?.[t] ?? 0)}</b>
+            </li>
+          )
+        })}
+      </ul>
+      {garantias.length > 0 && <span className="chip-info bom"><Icone nome="escudo" tamanho={12} /> {tx('caixinha vira limite no {0}', garantias.join(', '))}</span>}
+      <span className="gd-banco-mov">
+        <span><Icone nome="receber" tamanho={14} /> {fmtValor(soma(ls, 'entrada'))}</span>
+        <button type="button" className="btn pequeno" onClick={() => abrir({ qual: 'guardar', banco: banco.id, lugar: 'caixinha' })}>
+          <Icone nome="cofre" tamanho={14} /> {tx('Guardar')}
+        </button>
+        <span><Icone nome="enviar" tamanho={14} /> {fmtValor(soma(ls, 'saida'))}</span>
+      </span>
+    </article>
   )
 }
 
@@ -277,27 +408,6 @@ export function FaixaHerdado({ g }: { g: Guardado }) {
       <span>{tx('Os saldos vêm de')} <b>{mesEAno(herdado[0], herdado[1])}</b>{tx('. Se nada mudou, confirme; se mudou, edite.')}</span>
       <button className="btn" onClick={confirmar}><Icone nome="check" tamanho={16} /> {tx('Continua igual')}</button>
     </div>
-  )
-}
-
-/** Conta, caixinha e reserva de um banco, cada uma com o campo para atualizar o saldo do mês. */
-export function SaldosDoBanco({ c, g, banco }: { c: Ctx; g: Guardado; banco: Banco }) {
-  const { caixa, salvarCaixa, garantias } = g
-  void c
-  return (
-    <section className="gd-tipos">
-      {TIPOS_CAIXA.map((t, i) => (
-        <div key={t} className="cartao gd-tipo" style={{ '--t': COR_TIPO[t], animationDelay: `${i * 70}ms` } as React.CSSProperties}>
-          <span className="gd-tipo-icone"><Icone nome={ICONE_TIPO[t]} tamanho={22} /></span>
-          <span className="gd-tipo-texto"><strong>{NOME_TIPO_CAIXA[t]}</strong><small>{TEXTO_TIPO[t]}</small></span>
-          <CampoValor rotulo={tx('Quanto tem em {0}', NOME_TIPO_CAIXA[t].toLowerCase())} valor={caixa[banco.id]?.[t] ?? 0} prefixo={simbolo()}
-            aoSalvar={(n) => salvarCaixa(banco.id, t, n)} />
-          {t === 'caixinha' && garantias(banco.id).map((k) => (
-            <span key={k.id} className="chip-info bom"><Icone nome="escudo" tamanho={12} /> {tx('vira limite no {0}', k.nome)}</span>
-          ))}
-        </div>
-      ))}
-    </section>
   )
 }
 
@@ -412,6 +522,8 @@ export function FormBanco({ c, banco, aoFechar, aoExcluir }: { c: Ctx; banco?: B
   const [outro, setOutro] = useState(Boolean(banco))
   const [busca, setBusca] = useState('')
   const [erro, setErro] = useState('')
+  // o primeiro banco já nasce principal (é o que a pessoa usa); depois, ela escolhe
+  const [principal, setPrincipal] = useState(banco ? Boolean(banco.principal) : !c.d.bancos.some((b) => b.principal) && !c.d.bancos.length)
   const outros = c.d.bancos.filter((b) => b.id !== banco?.id)
   const repetido = (n: string) => outros.some((b) => mesmoNome(b.nome, n))
   const lista = CATALOGO_BANCOS.filter((b) => contem(b.nome, busca))
@@ -420,8 +532,8 @@ export function FormBanco({ c, banco, aoFechar, aoExcluir }: { c: Ctx; banco?: B
     const n = nome.trim()
     if (!n) { setErro(outro ? tx('Digite o nome do banco.') : tx('Escolha um banco da lista ou toque em "Outro banco".')); return }
     if (repetido(n)) { setErro(tx('Você já tem um banco chamado "{0}".', n)); return }
-    if (banco) await c.d.updBanco(banco.id, { nome: n, cor })
-    else await c.d.addBanco(n, cor)
+    const id = banco ? (await c.d.updBanco(banco.id, { nome: n, cor }), banco.id) : (await c.d.addBanco(n, cor))?.id
+    if (id && principal !== Boolean(banco?.principal)) await c.d.definirPrincipal(principal ? id : null)
     aoFechar()
   }
 
@@ -473,6 +585,15 @@ export function FormBanco({ c, banco, aoFechar, aoExcluir }: { c: Ctx; banco?: B
               <input type="color" value={cor} aria-label={tx('Escolher outra cor')} onChange={(e) => setCor(e.target.value)}
                 style={{ width: 30, height: 30, padding: 0, border: 0, background: 'none', borderRadius: '50%' }} />
             </div>
+          </div>
+        )}
+        {(outro || banco || nome.trim()) && (
+          <div className="campo gd-principal-campo">
+            <span className="gd-principal-texto">
+              <strong><Icone nome="estrela" tamanho={15} /> {tx('É o banco que eu mais uso')}</strong>
+              <small>{tx('O dinheiro sai dele e volta para ele quando você não escolher outro. Ao usar o cartão, o app pergunta qual.')}</small>
+            </span>
+            <Interruptor ligado={principal} aoMudar={setPrincipal} rotulo={tx('É o banco que eu mais uso')} />
           </div>
         )}
         {erro && <p role="alert" style={{ margin: 0, color: '#ff6b6b', fontSize: 13 }}>{erro}</p>}

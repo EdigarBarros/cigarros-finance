@@ -70,7 +70,7 @@ export function LancamentosMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: To
     const sub = [
       comData && l.data ? fmtDataCurta(l.data) : null,
       (k ?? SEM_CATEGORIA).nome,
-      ehGuardado(l) ? tx('Guardado') : null,
+      ehGuardado(l) ? (entrada ? tx('Resgatado') : tx('Guardado')) : null,
       cartao ? tx('Cartão {0}', cartao.nome) : banco?.nome ?? (forma ? infoForma(forma).nome : null),
       l.compra_id && (l.parcelas ?? 1) > 1 ? tx('Parcela {0} de {1}', l.parcela, l.parcelas) : null,
       foiEstornado(l) ? (estornoTotal(l) ? tx('estornada') : tx('estorno de {0}', fmtValor(l.estorno_valor!))) : null,

@@ -169,4 +169,35 @@ export interface EntradaCairo {
   cartoes?: CartaoBruto[]
   /** (1.1) As marcas do perfil com o que a pessoa disse de cada mês ("mes-completo:2026-09"); vazio = nada dito. */
   marcasDosMeses?: string[]
+  /** (1.2) Os lugares do dinheiro guardado (conta, caixinha e reserva de cada banco) com saldo, trava e rendimento. */
+  guardados?: GuardadoBruto[]
+}
+
+/**
+ * (1.2) Um lugar do dinheiro guardado como o app sabe dele. Os valores vêm em reais (na moeda principal), como no banco.
+ * A taxa declarada chega já convertida em taxa ao dia pela ponte (o "100% do CDI" precisa do CDI do Banco Central, que o
+ * núcleo não busca).
+ */
+export interface GuardadoBruto {
+  banco: string
+  tipo: 'cc' | 'caixinha' | 'reserva'
+  /** O nome que a pessoa deu ("Cofrinhos"); null = o do tipo. */
+  nome: string | null
+  /** O saldo do mês e o mês de onde ele vem (AAAA-MM; o herdado vale o mês de origem). */
+  saldo: number
+  mes: string
+  /** O que a pessoa disse sobre tirar (null = não disse). */
+  resgate: 'livre' | 'parte' | 'preso' | null
+  /** Com 'parte': quanto fica preso. */
+  preso: number | null
+  presoAte: string | null
+  /** Os cartões que esta caixinha garante e quanto do limite em uso ela está segurando agora (calculado pelo app). */
+  garantia: { cartao: string; segurando: number }[]
+  /** O que a pessoa disse do rendimento: 'nao' (não rende), a taxa ao dia (já convertida), ou null (não disse). */
+  rendeDeclarado: { taxaDia: number; base: 'cdi' | 'fixa'; pctCdi?: number } | 'nao' | null
+  /** Disse "% do CDI", mas o CDI não está disponível agora (sem internet): a taxa fica desconhecida. */
+  semIndice?: boolean
+  /** Os valores conferidos no banco e o que entrou (+) e saiu (−) do lugar sem ser rendimento. */
+  leituras: { dia: string; valor: number; em?: number | null }[]
+  movimentos: { dia: string; valor: number; em?: number | null }[]
 }

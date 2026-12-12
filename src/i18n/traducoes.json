@@ -4395,10 +4395,6 @@
     "en": "for everyday use",
     "es": "para el día a día"
   },
-  "rendendo, pode tirar quando quiser": {
-    "en": "earning, withdraw anytime",
-    "es": "generando rendimiento, puedes sacar cuando quieras"
-  },
   "só para imprevistos": {
     "en": "only for emergencies",
     "es": "solo para imprevistos"
@@ -4418,10 +4414,6 @@
   "Editar banco": {
     "en": "Edit bank",
     "es": "Editar banco"
-  },
-  "Quanto tem em {0}": {
-    "en": "How much is in {0}?",
-    "es": "¿Cuánto hay en {0}?"
   },
   "vira limite no {0}": {
     "en": "becomes the limit on {0}",
@@ -5050,10 +5042,6 @@
   "As metas e o histórico de dinheiro guardado nelas.": {
     "en": "Goals and the history of money saved in them.",
     "es": "Las metas y el historial del dinero ahorrado en ellas."
-  },
-  "Saldos por banco, investimentos e moedas de cada mês.": {
-    "en": "Balances by bank, investments and currencies for each month.",
-    "es": "Saldos por banco, inversiones y monedas de cada mes."
   },
   "MARÇO": {
     "en": "MARCH",
@@ -23670,5 +23658,513 @@
   "Abrindo o seu {0}…": {
     "en": "Opening your {0}…",
     "es": "Abriendo tu {0}…"
+  },
+  "Resgate do guardado": {
+    "en": "Withdrawal from savings",
+    "es": "Rescate de lo ahorrado"
+  },
+  "Veio do dinheiro guardado?": {
+    "en": "Did it come from your savings?",
+    "es": "¿Vino del dinero ahorrado?"
+  },
+  "Não, é dinheiro que entrou": {
+    "en": "No, it's money that came in",
+    "es": "No, es dinero que entró"
+  },
+  "Resgatei de {0}": {
+    "en": "Withdrew from {0}",
+    "es": "Rescaté de {0}"
+  },
+  "De onde saiu": {
+    "en": "Where it came from",
+    "es": "De dónde salió"
+  },
+  "Não conta como entrada: o dinheiro só voltou para a conta.": {
+    "en": "It doesn't count as income: the money just went back to the account.",
+    "es": "No cuenta como ingreso: el dinero solo volvió a la cuenta."
+  },
+  "Escolha em qual banco o dinheiro caiu para o app somar lá também.": {
+    "en": "Choose which bank the money landed in so the app adds it there too.",
+    "es": "Elige en qué banco cayó el dinero para que la app lo sume allí también."
+  },
+  "O limite garantido do cartão {0} cai de {1} para {2}.": {
+    "en": "The secured limit of the {0} card drops from {1} to {2}.",
+    "es": "El límite garantizado de la tarjeta {0} baja de {1} a {2}."
+  },
+  "Banco principal": {
+    "en": "Main bank",
+    "es": "Banco principal"
+  },
+  "Saldos por banco, caixinhas, investimentos e moedas de cada mês.": {
+    "en": "Balances by bank, savings boxes, investments and currencies for each month.",
+    "es": "Saldos por banco, cajitas, inversiones y monedas de cada mes."
+  },
+  "As suas caixinhas rendem uns {0} por mês.": {
+    "en": "Your savings boxes earn about {0} a month.",
+    "es": "Tus cajitas rinden unos {0} al mes."
+  },
+  "Parado na caixinha, o dinheiro trabalha: cerca de {0} por mês.": {
+    "en": "Sitting in the savings box, the money works: about {0} a month.",
+    "es": "Quieto en la cajita, el dinero trabaja: cerca de {0} al mes."
+  },
+  "{0} da caixinha estão segurando o limite do cartão: só voltam depois da fatura paga.": {
+    "en": "{0} of the savings box is backing the card limit: it only comes back after the statement is paid.",
+    "es": "{0} de la cajita están respaldando el límite de la tarjeta: solo vuelven después de pagar el resumen."
+  },
+  "O cartão está usando {0} do cofrinho como garantia. Pagando a fatura, esse dinheiro volta a ser seu.": {
+    "en": "The card is using {0} of the piggy bank as collateral. Once you pay the statement, that money is yours again.",
+    "es": "La tarjeta está usando {0} de la alcancía como garantía. Al pagar el resumen, ese dinero vuelve a ser tuyo."
+  },
+  "Dos {0} guardados, {1} dá para tirar hoje.": {
+    "en": "Of the {0} saved, {1} can be withdrawn today.",
+    "es": "De los {0} ahorrados, {1} se pueden retirar hoy."
+  },
+  "Pelas suas conferências, uma caixinha está rendendo diferente do que você informou. Vale olhar.": {
+    "en": "Based on your checks, a savings box is earning differently from what you entered. Worth a look.",
+    "es": "Según tus verificaciones, una cajita está rindiendo distinto de lo que informaste. Vale la pena mirar."
+  },
+  "Faz {0} dias que você não confere a caixinha com o banco. Cada conferência me ensina quanto ela rende.": {
+    "en": "It's been {0} days since you checked the savings box against the bank. Each check teaches me how much it earns.",
+    "es": "Hace {0} días que no verificas la cajita con el banco. Cada verificación me enseña cuánto rinde."
+  },
+  "Guardado e resgatado no mês": {
+    "en": "Saved and withdrawn this month",
+    "es": "Ahorrado y rescatado en el mes"
+  },
+  "Resgatado": {
+    "en": "Withdrawn",
+    "es": "Rescatado"
+  },
+  "para {0}": {
+    "en": "to {0}",
+    "es": "a {0}"
+  },
+  "Dá para tirar hoje": {
+    "en": "Available today",
+    "es": "Disponible hoy"
+  },
+  "Rende por mês": {
+    "en": "Earns per month",
+    "es": "Rinde al mes"
+  },
+  "Guardar dinheiro": {
+    "en": "Save money",
+    "es": "Ahorrar dinero"
+  },
+  "É o banco que eu mais uso": {
+    "en": "It's the bank I use the most",
+    "es": "Es el banco que más uso"
+  },
+  "O dinheiro sai dele e volta para ele quando você não escolher outro. Ao usar o cartão, o app pergunta qual.": {
+    "en": "Money comes out of it and goes back to it when you don't pick another. When you use a card, the app asks which one.",
+    "es": "El dinero sale de él y vuelve a él cuando no eliges otro. Al usar la tarjeta, la app pregunta cuál."
+  },
+  "rendendo, separado do dia a dia": {
+    "en": "earning, kept apart from day-to-day money",
+    "es": "rindiendo, separado del día a día"
+  },
+  "Não rende": {
+    "en": "No earnings",
+    "es": "No rinde"
+  },
+  "{0}% do CDI": {
+    "en": "{0}% of CDI",
+    "es": "{0}% del CDI"
+  },
+  "≈ {0}% ao mês, uns {1}% do CDI (aprendido)": {
+    "en": "≈ {0}% a month, about {1}% of CDI (learned)",
+    "es": "≈ {0}% al mes, unos {1}% del CDI (aprendido)"
+  },
+  "≈ {0}% ao mês (aprendido)": {
+    "en": "≈ {0}% a month (learned)",
+    "es": "≈ {0}% al mes (aprendido)"
+  },
+  "Configurar {0}": {
+    "en": "Set up {0}",
+    "es": "Configurar {0}"
+  },
+  "Configurar": {
+    "en": "Set up",
+    "es": "Configurar"
+  },
+  "{0} segurando o limite do cartão": {
+    "en": "{0} backing the card limit",
+    "es": "{0} respaldando el límite de la tarjeta"
+  },
+  "{0} presos até {1}": {
+    "en": "{0} locked until {1}",
+    "es": "{0} bloqueados hasta {1}"
+  },
+  "{0} presos": {
+    "en": "{0} locked",
+    "es": "{0} bloqueados"
+  },
+  "Dá para tirar {0}": {
+    "en": "{0} available",
+    "es": "Se pueden retirar {0}"
+  },
+  "Rende uns {0} por mês": {
+    "en": "Earns about {0} a month",
+    "es": "Rinde unos {0} al mes"
+  },
+  "Dizer quanto rende": {
+    "en": "Say how much it earns",
+    "es": "Decir cuánto rinde"
+  },
+  "Rendeu uns {0} desde {1}": {
+    "en": "Earned about {0} since {1}",
+    "es": "Rindió unos {0} desde {1}"
+  },
+  "Somar ao saldo": {
+    "en": "Add to balance",
+    "es": "Sumar al saldo"
+  },
+  "Ainda não conferido com o banco": {
+    "en": "Not checked against the bank yet",
+    "es": "Aún no verificado con el banco"
+  },
+  "Conferir saldo": {
+    "en": "Check balance",
+    "es": "Verificar saldo"
+  },
+  "Guardar daqui": {
+    "en": "Save from here",
+    "es": "Ahorrar desde aquí"
+  },
+  "Resgatar": {
+    "en": "Withdraw",
+    "es": "Rescatar"
+  },
+  "Conferir": {
+    "en": "Check",
+    "es": "Verificar"
+  },
+  "Preso agora": {
+    "en": "Locked now",
+    "es": "Bloqueado ahora"
+  },
+  "Banco principal. Toque para deixar de ser.": {
+    "en": "Main bank. Tap to unset.",
+    "es": "Banco principal. Toca para quitarlo."
+  },
+  "Marcar como o banco que você mais usa": {
+    "en": "Mark as the bank you use the most",
+    "es": "Marcar como el banco que más usas"
+  },
+  "Deixar de ser o banco principal": {
+    "en": "Stop being the main bank",
+    "es": "Dejar de ser el banco principal"
+  },
+  "Marcar {0} como banco principal": {
+    "en": "Mark {0} as main bank",
+    "es": "Marcar {0} como banco principal"
+  },
+  "Tornar principal": {
+    "en": "Make main",
+    "es": "Hacer principal"
+  },
+  "Guardar em {0} ({1})": {
+    "en": "Save in {0} ({1})",
+    "es": "Ahorrar en {0} ({1})"
+  },
+  "Resgate de {0} ({1})": {
+    "en": "Withdrawal from {0} ({1})",
+    "es": "Rescate de {0} ({1})"
+  },
+  "Escolha o banco.": {
+    "en": "Choose the bank.",
+    "es": "Elige el banco."
+  },
+  "Digite quanto.": {
+    "en": "Enter the amount.",
+    "es": "Escribe cuánto."
+  },
+  "Escolha o dia.": {
+    "en": "Choose the day.",
+    "es": "Elige el día."
+  },
+  "Não consegui gravar agora. Tente de novo.": {
+    "en": "I couldn't save it right now. Try again.",
+    "es": "No pude guardarlo ahora. Inténtalo de nuevo."
+  },
+  "Resgatar dinheiro": {
+    "en": "Withdraw money",
+    "es": "Rescatar dinero"
+  },
+  "Onde vai guardar": {
+    "en": "Where to save",
+    "es": "Dónde vas a ahorrar"
+  },
+  "De onde vai tirar": {
+    "en": "Where to take it from",
+    "es": "De dónde vas a sacar"
+  },
+  "Em qual lugar": {
+    "en": "In which place",
+    "es": "En qué lugar"
+  },
+  "tem {0}": {
+    "en": "has {0}",
+    "es": "tiene {0}"
+  },
+  "Quanto vai guardar": {
+    "en": "How much to save",
+    "es": "Cuánto vas a ahorrar"
+  },
+  "Quanto vai resgatar": {
+    "en": "How much to withdraw",
+    "es": "Cuánto vas a rescatar"
+  },
+  "Dá para tirar até {0} agora.": {
+    "en": "You can withdraw up to {0} now.",
+    "es": "Puedes retirar hasta {0} ahora."
+  },
+  "Mais do que dá para tirar agora: o banco pode não deixar. Se deixou, tudo bem, grave assim.": {
+    "en": "More than you can withdraw now: the bank may not allow it. If it did, that's fine, save it like this.",
+    "es": "Más de lo que se puede retirar ahora: el banco puede no permitirlo. Si lo permitió, está bien, guárdalo así."
+  },
+  "De qual conta saiu?": {
+    "en": "Which account did it come from?",
+    "es": "¿De qué cuenta salió?"
+  },
+  "Para qual conta voltou?": {
+    "en": "Which account did it go back to?",
+    "es": "¿A qué cuenta volvió?"
+  },
+  "De nenhuma": {
+    "en": "From none",
+    "es": "De ninguna"
+  },
+  "Sai da conta e entra aqui. Não conta como gasto: o dinheiro só mudou de lugar.": {
+    "en": "It leaves the account and comes in here. It doesn't count as spending: the money just moved.",
+    "es": "Sale de la cuenta y entra aquí. No cuenta como gasto: el dinero solo cambió de lugar."
+  },
+  "Sai daqui e volta para a conta. Não conta como entrada: o dinheiro já era seu.": {
+    "en": "It leaves here and goes back to the account. It doesn't count as income: the money was already yours.",
+    "es": "Sale de aquí y vuelve a la cuenta. No cuenta como ingreso: el dinero ya era tuyo."
+  },
+  "Só soma aqui: use quando o dinheiro não estava em nenhuma conta do app.": {
+    "en": "Only adds here: use it when the money wasn't in any account in the app.",
+    "es": "Solo suma aquí: úsalo cuando el dinero no estaba en ninguna cuenta de la app."
+  },
+  "Só tira daqui: use quando o dinheiro não foi para nenhuma conta do app.": {
+    "en": "Only takes from here: use it when the money didn't go to any account in the app.",
+    "es": "Solo saca de aquí: úsalo cuando el dinero no fue a ninguna cuenta de la app."
+  },
+  "Conta no {0}": {
+    "en": "Account at {0}",
+    "es": "Cuenta en {0}"
+  },
+  "Digite o valor que o banco mostra (pode ser 0).": {
+    "en": "Enter the amount the bank shows (it can be 0).",
+    "es": "Escribe el valor que muestra el banco (puede ser 0)."
+  },
+  "Apagar a conferência de {0}?": {
+    "en": "Delete the check from {0}?",
+    "es": "¿Borrar la verificación del {0}?"
+  },
+  "Conferir o saldo da conta": {
+    "en": "Check the account balance",
+    "es": "Verificar el saldo de la cuenta"
+  },
+  "no app agora: {0}": {
+    "en": "in the app now: {0}",
+    "es": "en la app ahora: {0}"
+  },
+  "Quanto o app do {0} mostra hoje?": {
+    "en": "How much does the {0} app show today?",
+    "es": "¿Cuánto muestra hoy la app de {0}?"
+  },
+  "Já vem com o rendimento estimado desde {0}. Troque pelo valor exato do banco.": {
+    "en": "It already includes the estimated earnings since {0}. Replace it with the exact amount from the bank.",
+    "es": "Ya viene con el rendimiento estimado desde {0}. Cámbialo por el valor exacto del banco."
+  },
+  "Não sabe quanto rende? Confira de vez em quando (uma vez por semana já basta): o app separa o que você guardou do que rendeu e aprende a taxa sozinho.": {
+    "en": "Don't know how much it earns? Check it now and then (once a week is enough): the app separates what you saved from what it earned and learns the rate on its own.",
+    "es": "¿No sabes cuánto rinde? Verifícalo de vez en cuando (una vez por semana basta): la app separa lo que ahorraste de lo que rindió y aprende la tasa sola."
+  },
+  "Aprendido com {0} conferências em {1} dias: dá para confiar.": {
+    "en": "Learned from {0} checks over {1} days: you can trust it.",
+    "es": "Aprendido con {0} verificaciones en {1} días: se puede confiar."
+  },
+  "Aprendido com {0} conferências em {1} dias: vai ficando mais certo.": {
+    "en": "Learned from {0} checks over {1} days: it keeps getting more accurate.",
+    "es": "Aprendido con {0} verificaciones en {1} días: se va volviendo más preciso."
+  },
+  "Ainda são poucos dias ({0}): o número vai mudar até firmar.": {
+    "en": "Only a few days so far ({0}): the number will change until it settles.",
+    "es": "Todavía son pocos días ({0}): el número va a cambiar hasta asentarse."
+  },
+  "Uma conferência não fechou com os lançamentos (dinheiro que entrou ou saiu sem lançar?) e ficou de fora.": {
+    "en": "One check didn't match the entries (money that came in or went out without being entered?) and was left out.",
+    "es": "Una verificación no cerró con los movimientos (¿dinero que entró o salió sin registrar?) y quedó afuera."
+  },
+  "{0} conferências não fecharam com os lançamentos (dinheiro que entrou ou saiu sem lançar?) e ficaram de fora.": {
+    "en": "{0} checks didn't match the entries (money that came in or went out without being entered?) and were left out.",
+    "es": "{0} verificaciones no cerraron con los movimientos (¿dinero que entró o salió sin registrar?) y quedaron afuera."
+  },
+  "Sei a taxa: informar": {
+    "en": "I know the rate: enter it",
+    "es": "Sé la tasa: informarla"
+  },
+  "Conferências": {
+    "en": "Checks",
+    "es": "Verificaciones"
+  },
+  "Apagar a conferência de {0}": {
+    "en": "Delete the check from {0}",
+    "es": "Borrar la verificación del {0}"
+  },
+  "E mais {0} antes.": {
+    "en": "And {0} more before.",
+    "es": "Y {0} más antes."
+  },
+  "Você está vendo outro mês: o valor vale para ele, e a conferência só ensina quando é a de hoje.": {
+    "en": "You're viewing another month: the amount applies to it, and a check only teaches the app when it's today's.",
+    "es": "Estás viendo otro mes: el valor vale para él, y la verificación solo enseña cuando es la de hoy."
+  },
+  "Salvar o valor": {
+    "en": "Save the amount",
+    "es": "Guardar el valor"
+  },
+  "Não sei: o app aprende": {
+    "en": "I don't know: the app learns",
+    "es": "No sé: la app aprende"
+  },
+  "Uma porcentagem do CDI": {
+    "en": "A percentage of CDI",
+    "es": "Un porcentaje del CDI"
+  },
+  "Uma taxa ao mês": {
+    "en": "A monthly rate",
+    "es": "Una tasa mensual"
+  },
+  "Uma taxa ao ano": {
+    "en": "A yearly rate",
+    "es": "Una tasa anual"
+  },
+  "Confira com o banco de vez em quando e o app calcula quanto rende.": {
+    "en": "Check against the bank now and then and the app works out how much it earns.",
+    "es": "Verifica con el banco de vez en cuando y la app calcula cuánto rinde."
+  },
+  "Como \"100% do CDI\", que muitas caixinhas e cofrinhos pagam.": {
+    "en": "Like \"100% of CDI\", which many savings boxes pay.",
+    "es": "Como \"100% del CDI\", que pagan muchas cajitas y alcancías."
+  },
+  "Como \"0,9% ao mês\".": {
+    "en": "Like \"0.9% a month\".",
+    "es": "Como \"0,9% al mes\"."
+  },
+  "Como \"12% ao ano\".": {
+    "en": "Like \"12% a year\".",
+    "es": "Como \"12% al año\"."
+  },
+  "Dinheiro parado, sem rendimento.": {
+    "en": "Idle money, no earnings.",
+    "es": "Dinero quieto, sin rendimiento."
+  },
+  "Digite a taxa (só o número).": {
+    "en": "Enter the rate (just the number).",
+    "es": "Escribe la tasa (solo el número)."
+  },
+  "Porcentagem do CDI alta demais. Ex.: 100 para 100% do CDI.": {
+    "en": "CDI percentage too high. E.g.: 100 for 100% of CDI.",
+    "es": "Porcentaje del CDI demasiado alto. Ej.: 100 para 100% del CDI."
+  },
+  "Essa taxa parece alta demais. Confira.": {
+    "en": "That rate looks too high. Double-check it.",
+    "es": "Esa tasa parece demasiado alta. Verifícala."
+  },
+  "Digite quanto está preso.": {
+    "en": "Enter how much is locked.",
+    "es": "Escribe cuánto está bloqueado."
+  },
+  "Ex.: Reserva de emergência": {
+    "en": "E.g.: Emergency fund",
+    "es": "Ej.: Fondo de emergencia"
+  },
+  "Ex.: Cofrinho da viagem": {
+    "en": "E.g.: Trip piggy bank",
+    "es": "Ej.: Alcancía del viaje"
+  },
+  "Quanto rende?": {
+    "en": "How much does it earn?",
+    "es": "¿Cuánto rinde?"
+  },
+  "Quantos % do CDI": {
+    "en": "What % of CDI",
+    "es": "Cuántos % del CDI"
+  },
+  "Quantos % ao mês": {
+    "en": "What % a month",
+    "es": "Cuántos % al mes"
+  },
+  "Quantos % ao ano": {
+    "en": "What % a year",
+    "es": "Cuántos % al año"
+  },
+  "O app busca o CDI no Banco Central e faz a conta.": {
+    "en": "The app fetches the CDI from Brazil's Central Bank and does the math.",
+    "es": "La app busca el CDI en el Banco Central de Brasil y hace la cuenta."
+  },
+  "O app busca o CDI no Banco Central. Sem internet, usa o que aprendeu nas conferências.": {
+    "en": "The app fetches the CDI from Brazil's Central Bank. Offline, it uses what it learned from your checks.",
+    "es": "La app busca el CDI en el Banco Central de Brasil. Sin internet, usa lo que aprendió en las verificaciones."
+  },
+  "Dá para tirar o dinheiro?": {
+    "en": "Can you take the money out?",
+    "es": "¿Se puede retirar el dinero?"
+  },
+  "Tudo, quando eu quiser": {
+    "en": "All of it, whenever I want",
+    "es": "Todo, cuando quiera"
+  },
+  "Só uma parte": {
+    "en": "Only part of it",
+    "es": "Solo una parte"
+  },
+  "O banco segura uma parte (por exemplo, como garantia do cartão).": {
+    "en": "The bank holds part of it (for example, as card collateral).",
+    "es": "El banco retiene una parte (por ejemplo, como garantía de la tarjeta)."
+  },
+  "Nada por enquanto": {
+    "en": "None for now",
+    "es": "Nada por ahora"
+  },
+  "Fica preso até uma data, ou até você mudar aqui.": {
+    "en": "It stays locked until a date, or until you change it here.",
+    "es": "Queda bloqueado hasta una fecha, o hasta que lo cambies aquí."
+  },
+  "Quanto está preso": {
+    "en": "How much is locked",
+    "es": "Cuánto está bloqueado"
+  },
+  "Preso até (opcional)": {
+    "en": "Locked until (optional)",
+    "es": "Bloqueado hasta (opcional)"
+  },
+  "Esta caixinha garante o limite do {0}. Enquanto você não disser, o app considera preso o que o cartão usa além do limite aprovado (agora, {1}): no PicPay, ele só volta depois da fatura paga.": {
+    "en": "This savings box secures the {0} limit. Until you say otherwise, the app treats as locked what the card uses beyond the approved limit (now, {1}): at PicPay, it only comes back after the statement is paid.",
+    "es": "Esta cajita garantiza el límite de la {0}. Mientras no digas lo contrario, la app considera bloqueado lo que la tarjeta usa más allá del límite aprobado (ahora, {1}): en PicPay, solo vuelve después de pagar el resumen."
+  },
+  "Esta caixinha garante o limite do {0}: o que você disser aqui vale mais que a conta do app.": {
+    "en": "This savings box secures the {0} limit: what you say here counts more than the app's estimate.",
+    "es": "Esta cajita garantiza el límite de la {0}: lo que digas aquí vale más que la cuenta de la app."
+  },
+  "Voltar {0} ao jeito de antes? O nome, a taxa e as conferências deste lugar são apagados (o saldo fica).": {
+    "en": "Reset {0}? The name, rate and checks for this place are deleted (the balance stays).",
+    "es": "¿Volver {0} a como estaba? Se borran el nombre, la tasa y las verificaciones de este lugar (el saldo queda)."
+  },
+  "Apagar a configuração": {
+    "en": "Delete the setup",
+    "es": "Borrar la configuración"
+  },
+  "Resgatado de {0} ({1})": {
+    "en": "Withdrawn from {0} ({1})",
+    "es": "Rescatado de {0} ({1})"
+  },
+  "{0} · principal": {
+    "en": "{0} · main",
+    "es": "{0} · principal"
   }
 }

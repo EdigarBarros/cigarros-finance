@@ -21,7 +21,8 @@ import {
   aprenderFator, contaNasSaidas, efeitoNaCaixinha, faturaDoMes, garantidoDo, lembreteDoLimite, limiteDoCartao, pularParcela, situacaoCartao, taxaParaPular, textoStatus, totalFaturasAPagar, voltarParcela,
   type SituacaoCartao,
 } from '../../src/lib/cartoes'
-import { ajustarMesesComEfeitos } from '../../src/lib/guardado'
+import { ajustarMesesComEfeitos, efeitosNoSaldo, ehGuardou, ehResgatou } from '../../src/lib/guardado'
+import { comLeitura, movimentosDoLugar, normCofres, segurandoPeloCartao, semLeitura, taxaInformada, vistaDoLugar, lerGuardados, diaParaMes } from '../../src/lib/caixinhas'
 import { fmtValor } from '../../src/lib/format'
 import { falasDaTela, falasDoKairo, humorDe } from '../../src/lib/kairo'
 import type { Conselho } from '../../src/lib/conselheiro'
@@ -32,7 +33,7 @@ import { previsaoDoAno } from '../../src/lib/previsao'
 import { chaveDoMes, sobrasPorMes } from '../../src/lib/saldoCorrido'
 import { acompanharContas, partesDoPlano, quadroDoPlano, atrasoDa, comExtras, comFeitos, irmaPaga, comGuardado, fotosDe, travada, conselhosDoPlanejamento, custoDa, dicasDe, falta, montarPraMim, mudarParte, normPlanejamentos, placarDe, por, quadroDoMes, sobra, valerPartes } from '../../src/lib/planejamento'
 import { planejar, type PagamentoPlanejado, type Plano } from '../../src/lib/planejador'
-import type { CartaoCredito, ContaFixa, Divida, FaturaParcial, Lancamento, Mes, Perfil, SaldoDivida } from '../../src/lib/types'
+import type { Banco, CartaoCredito, ContaFixa, Divida, FaturaParcial, Lancamento, Mes, Perfil, SaldoDivida } from '../../src/lib/types'
 import { aprenderJuros, descontoParaQuitar, pistaDaConferencia, regimeDaConferencia } from '../../src/lib/jurosAprendido'
 import { analisar, compararRetratos, retratoDe } from '../../src/lib/analise'
 import { faltamDadosParaConselhos } from '../../src/lib/conselheiro'
@@ -2358,17 +2359,93 @@ export const CASOS: Caso[] = [
     },
   },
 
+  {
+    nome: 'guardado: guardar sai da conta, resgatar volta para ela, e nenhum dos dois é entrada nem saída',
+    rodar() {
+      const guardar = lanc('2026-11-10', 'saida', 200, { banco_id: 'b1', guardado_banco_id: 'b1', guardado_tipo: 'caixinha', guardado_saldo: true })
+      const resgatar = lanc('2026-11-12', 'entrada', 50, { banco_id: 'b1', guardado_banco_id: 'b1', guardado_tipo: 'caixinha', guardado_saldo: true })
+      igual('guardar: caixinha +200, conta −200', efeitosNoSaldo(guardar), [{ banco: 'b1', tipo: 'caixinha', delta: 200 }, { banco: 'b1', tipo: 'cc', delta: -200 }])
+      igual('resgatar: caixinha −50, conta +50', efeitosNoSaldo(resgatar), [{ banco: 'b1', tipo: 'caixinha', delta: -50 }, { banco: 'b1', tipo: 'cc', delta: 50 }])
+      igual('sem conta de origem: só a caixinha muda', efeitosNoSaldo({ ...guardar, banco_id: null }), [{ banco: 'b1', tipo: 'caixinha', delta: 200 }])
+      igual('quem é quem', [ehGuardou(guardar), ehResgatou(guardar), ehGuardou(resgatar), ehResgatou(resgatar)], [true, false, false, true])
+      const meses: Mes[] = [{ ano: 2026, mes: 11, investimentos: 0, moedas: {}, meta_usd: 0, caixa: { b1: { cc: 1000, caixinha: 300 } } }]
+      const um = ajustarMesesComEfeitos(meses, [{ ano: 2026, mes: 11, efeitos: [...efeitosNoSaldo(guardar), ...efeitosNoSaldo(resgatar)] }], HOJE)
+      igual('os dois juntos', um.meses[0].caixa.b1, { cc: 850, caixinha: 450 })
+      // a revisão do período: guardou 200, resgatou 50 → guardou 150 no mês
+      const p = analisarPeriodo({
+        lancs: [lanc('2026-11-05', 'entrada', 3000, { descricao: 'Salário' }), guardar, resgatar], compras: [], dividas: [], saldos: [],
+        de: '2026-11-01', ate: '2026-11-30', hoje: '2026-11-14', categoriaDe: () => undefined,
+      })
+      perto('a entrada do mês é só o salário', p.entrou, 3000)
+      perto('guardou 200 e tirou 50: guardou 150', p.guardou, 150)
+      perto('e nada disso foi gasto', p.gastou, 0)
+    },
+  },
+  {
+    nome: 'guardado: caixinha aprende com as conferências, sabe o que o cartão segura e lê a taxa informada',
+    rodar() {
+      igual('configuração estranha some', normCofres({ caixinha: { rende: 'xyz', taxa: -1, resgate: 'parte', preso: 10.005, leituras: [['2026-11-01', 100], ['ruim', 1]] }, outra: {} }),
+        { caixinha: { resgate: 'parte', preso: 10.01, leituras: [['2026-11-01', 100]] } })
+      let c = comLeitura(undefined, '2026-11-01', 1000, 1)
+      c = comLeitura(c, '2026-11-10', 1010, 2)
+      c = comLeitura(c, '2026-11-10', 1012, 3)
+      igual('uma conferência por dia (a última vale)', c.leituras, [['2026-11-01', 1000, 1], ['2026-11-10', 1012, 3]])
+      igual('o rendimento conta até a última conferência', c.rendimentoAte, '2026-11-10')
+      igual('apagar a última volta o "até" para a anterior', semLeitura(c, '2026-11-10').rendimentoAte, '2026-11-01')
+      perto('1% ao mês informado vira ≈ 0,0332% ao dia', (taxaInformada({ rende: 'mes', taxa: 1 }) as { taxaDia: number }).taxaDia, 0.000332, 0.000001)
+      perto('e volta a 1% ao mês', diaParaMes((taxaInformada({ rende: 'mes', taxa: 1 }) as { taxaDia: number }).taxaDia), 0.01, 1e-9)
+      igual('"% do CDI" sem o CDI baixado: não dá para saber agora', taxaInformada({ rende: 'cdi', taxa: 100 }), null)
+      igual('"não rende"', taxaInformada({ rende: 'nao' }), 'nao')
+      // movimentos: guardou, resgatou e pagou a fatura com o cofrinho
+      const lancs = [
+        lanc('2026-11-03', 'saida', 100, { banco_id: 'b2', guardado_banco_id: 'b1', guardado_tipo: 'caixinha', guardado_saldo: true }),
+        lanc('2026-11-05', 'entrada', 30, { banco_id: 'b1', guardado_banco_id: 'b1', guardado_tipo: 'caixinha', guardado_saldo: true }),
+        lanc('2026-11-06', 'saida', 500, { banco_id: 'b1', guardado_banco_id: 'b1', guardado_tipo: 'caixinha', guardado_saldo: false }),
+      ]
+      const pagas = [{ id: 'f1', cartao_id: 'pp', ano: 2026, mes: 11, valor: 40, pago_em: '2026-11-07', banco_id: 'b1', da_caixinha: true, saldo_mexido: true }]
+      igual('na caixinha', movimentosDoLugar('b1', 'caixinha', lancs, { pagas }).map((m) => [m.dia, m.valor, m.origem]),
+        [['2026-11-03', 100, 'guardou'], ['2026-11-05', -30, 'resgatou'], ['2026-11-07', -40, 'fatura']])
+      igual('na conta de onde saiu', movimentosDoLugar('b2', 'cc', lancs).map((m) => m.valor), [-100])
+      // o PicPay: limite aprovado de 1.000, usando 1.300 → o cofrinho segura 300
+      perto('o cofrinho segura o que passa do limite aprovado', segurandoPeloCartao(PICPAY, 1300), 300)
+      perto('dentro do limite aprovado, não segura nada', segurandoPeloCartao(PICPAY, 800), 0)
+      // a leitura completa: caixinha de 1.000 com 300 segurados pelo cartão, 1% ao mês
+      const g = lerGuardados({
+        bancos: [{ id: 'b1', nome: 'PicPay', cor: '#0f0', ordem: 0, cofres: { caixinha: { rende: 'mes', taxa: 1 } } }],
+        caixa: { b1: { cc: 200, caixinha: 1000 } }, mes: '2026-11', lancs: [], cartoes: [PICPAY], usadoDoCartao: () => 1300,
+      }, '2026-11-14', 'BRL')
+      perto('livre: conta 200 + caixinha 700', g.livre.centavos / 100, 900)
+      perto('preso pelo cartão', g.preso.centavos / 100, 300)
+      const v = vistaDoLugar(g.lugares.find((l) => l.tipo === 'caixinha')!, { rende: 'mes', taxa: 1, rendimentoAte: '2026-11-04' }, '2026-11-14')
+      perto('rende uns 10 no mês', v.rendeNoMes, 10, 0.02)
+      perto('rendeu uns 3,32 em 10 dias desde a última conferência', v.rendeuDesde?.valor, 3.32, 0.02)
+    },
+  },
+  {
+    nome: 'guardado: a reserva não conta o que a pessoa disse que está preso',
+    rodar() {
+      const lancs: Lancamento[] = ['09', '10', '11'].flatMap((m) => [lanc(`2026-${m}-05`, 'entrada', 3000, { descricao: 'Salário' }), lanc(`2026-${m}-10`, 'saida', 1000, { descricao: 'Aluguel' })])
+      const meses: Mes[] = [{ ano: 2026, mes: 11, investimentos: 0, moedas: {}, meta_usd: 0, caixa: { b1: { cc: 0, caixinha: 3000, reserva: 2000 } } }]
+      const banco = { id: 'b1', nome: 'Itaú', cor: '#f60', ordem: 0 }
+      const livre = analisarJornada({ lancs, meses, bancos: [banco] })
+      const preso = analisarJornada({ lancs, meses, bancos: [{ ...banco, cofres: { reserva: { resgate: 'preso' as const } } }] })
+      perto('com tudo livre, conta 5.000', livre.reserva?.tem ?? null, 5000)
+      perto('com a reserva presa, só a caixinha', preso.reserva?.tem ?? null, 3000)
+      igual('o Cairo leu a conta, a caixinha e a reserva', preso.cairo?.guardado?.lugares.map((l) => l.tipo), ['cc', 'caixinha', 'reserva'])
+    },
+  },
 ]
 
 // ---------- pessoas da jornada ----------
 const HOJE_DA_JORNADA = new Date(2026, 11, 11) // 11 de dezembro de 2026: a janela vai de dezembro de 2025 a novembro de 2026
 /** O k-ésimo mês fechado da janela (0 = dezembro de 2025). */
 const mesDaJanela = (k: number) => ({ ano: k === 0 ? 2025 : 2026, mes: k === 0 ? 12 : k })
-function analisarJornada(o: { lancs: Lancamento[]; dividas?: Divida[]; saldos?: SaldoDivida[]; pagamentos?: Pagamento[]; bancos?: boolean; meses?: Mes[] }) {
+function analisarJornada(o: { lancs: Lancamento[]; dividas?: Divida[]; saldos?: SaldoDivida[]; pagamentos?: Pagamento[]; bancos?: boolean | Banco[]; meses?: Mes[] }) {
   const perfil = { nome: 'T', moeda: 'BRL', moedas: [], detalhe: 'equilibrado', modulos: { dividas: true, contas: false, cartoes: false, bancos: Boolean(o.bancos), investimentos: false, moedas: false, metas: false }, dispensadas: [], onboarding_em: '2025-11-01' } as unknown as Perfil
   return analisar({
     hoje: HOJE_DA_JORNADA, lancs: o.lancs, compras: [], cartoes: [], faturasPagas: [], contas: [], categorias: [], categoriaDe: () => '',
     dividas: o.dividas ?? [], saldos: o.saldos ?? [], pagamentos: o.pagamentos ?? [], taxas: {}, meses: o.meses ?? [], metas: [], movimentosMeta: [], perfil,
+    ...(Array.isArray(o.bancos) ? { bancos: o.bancos } : {}),
   })
 }
 /**

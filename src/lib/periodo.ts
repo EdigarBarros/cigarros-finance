@@ -243,7 +243,7 @@ export function analisarPeriodo(e: EntradaDoPeriodo): AnaliseDoPeriodo {
     } else if (k === 'credito_recebido') pegouEmprestado += l.valor
     else if (k === 'emprestimo_concedido') emprestou += l.valor
     else if (k === 'devolucao_recebida') recebeuDeVolta += l.valor
-    else if (k === 'transferencia_propria' && l.tipo === 'saida' && l.guardado_banco_id) guardou += l.valor
+    else if (k === 'transferencia_propria' && l.guardado_banco_id) guardou += l.tipo === 'saida' ? l.valor : -l.valor
   }
 
   let gastouNoCartao = 0, quantas = 0, parceladas = 0, aindaVaiCair = 0

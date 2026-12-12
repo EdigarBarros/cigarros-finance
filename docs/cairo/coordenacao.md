@@ -31,6 +31,8 @@ contrato (as personas de `scripts/cairo/personas.ts` passam por `lerCairo`).
 - Migrações 50 e 51 já existem (limite conferido, revisão). **52** (declarações do planejador, pedidos 1–3) e **47**
   (versão por linha) estão escritas e **ainda não aplicadas** (o dono roda no Supabase depois do PR revisado). 48 e 49 seguem
   reservadas. Plano completo: `docs/cairo/plano-migracoes-47-49.md`.
+- **53** (caixinhas e banco principal: `bancos.cofres` e `bancos.principal`) está escrita e ainda não aplicada. Sem ela o
+  app guarda a configuração das caixinhas no aparelho e sobe sozinho quando a coluna existir.
 - (Texto antigo) Última migração no repositório era a **46**.
 - Esta etapa do Cairo **não criou migração**: tudo funciona com o banco atual.
 - Próximas, reservadas para o Cairo (números em ordem de pedido; quem precisar pede aqui):
@@ -120,6 +122,16 @@ Detalhe, números e limites em [`decisao.md`](decisao.md).
 - **Pedido 1 (em parte):** contas e lançamentos futuros de categoria essencial (pela regra da análise, `essencialDaCategoria`)
   viram `natureza: 'essencial'` nos cenários. Falta a coluna `categorias.essencial` (migração) e separar o dia a dia em
   essencial e conforto.
+
+### Entregue pela parte de dados (12/12/2026) — contrato 1.2.0
+
+- **Dinheiro guardado como fonte do Cairo:** `EntradaCairo.guardados` e `LeituraDoCairo.guardado` (`fatos/guardado.ts`):
+  por banco e lugar, o saldo, o que dá para tirar hoje (declarado, fato ou estimado pelo cartão garantido), o que está
+  preso e quanto rende (declarado pelo CDI/taxa ou aprendido nas conferências com o banco, `aprendizado/rendimento.ts`).
+  Ver `contrato.md` 10.1 e 10.2.
+- **Para a parte de decisão:** `analise.ts` passa ao planejador (`extras.guardados`) só o que dá para tirar de cada banco;
+  dinheiro preso pela pessoa sai da reserva de emergência. Lançamento com `guardado_banco_id` é sempre
+  `transferencia_propria` (antes dependia de ser saída).
 
 ### Pedidos
 

@@ -11,6 +11,10 @@ import { detectarQuebra } from '../../src/cairo/aprendizado/quebras'
 import { proporcao, suavizar } from '../../src/cairo/aprendizado/evidencia'
 import { avaliarDiaADia } from '../../src/cairo/regua/regua'
 import { montarHistorico } from '../../src/cairo/fatos/historico'
+import { aprenderRendimento } from '../../src/cairo/aprendizado/rendimento'
+import { avaliarGuardados, avaliarLugar } from '../../src/cairo/fatos/guardado'
+import { classeDoLancamento } from '../../src/cairo/fatos/movimentos'
+import type { GuardadoBruto } from '../../src/cairo/entrada'
 import { personas, type Persona } from './personas'
 
 let falhas = 0
@@ -346,6 +350,86 @@ const casos: { nome: string; rodar: () => void }[] = [
       // vazamento: o que foi criado depois do corte não pode entrar
       const h = montarHistorico({ ...p.e, hoje: '2026-09-15' }, '2026-09-15' as DiaISO)
       certo('nada criado depois do corte entra no histórico do corte', h.lancs.every((l) => !l.conhecidoEm || l.conhecidoEm <= '2026-09-15'))
+    },
+  },
+  {
+    nome: 'guardado: aprende quanto a caixinha rende pelas conferências com o banco',
+    rodar() {
+      // 0,04% ao dia corrido (≈ 1,2% ao mês), conferida a cada 3 dias por 90 dias, com R$ 1.000 guardados no dia 45 (lançados)
+      const taxa = 0.0004
+      const leituras: { dia: string; valor: number; em: number }[] = []
+      const movimentos = [{ dia: doNumero(numero('2026-09-15' as DiaISO) + 45), valor: 1000, em: null }]
+      let saldo = 5000
+      const ini = numero('2026-09-15' as DiaISO)
+      for (let d = 0; d <= 90; d++) {
+        if (d > 0) saldo *= 1 + taxa
+        if (d === 45) saldo += 1000
+        if (d % 3 === 0) leituras.push({ dia: doNumero(ini + d), valor: Math.round(saldo * 100) / 100, em: d })
+      }
+      const hoje = doNumero(ini + 90)
+      const a = aprenderRendimento(leituras, movimentos, hoje)!
+      perto('a taxa aprendida fica perto da verdadeira', a.taxa.fracao, taxa, 0.00002)
+      igual('nenhum intervalo descartado', a.descartados, 0)
+      igual('com 90 dias e 30 conferências, a confiança é alta', a.confianca, 'alta')
+      // o mesmo depósito sem lançamento: aquele intervalo não fecha e sai da conta, a taxa continua certa
+      const b = aprenderRendimento(leituras, [], hoje)!
+      igual('o depósito sem lançamento é descartado', b.descartados, 1)
+      perto('e a taxa não sobe por causa dele', b.taxa.fracao, taxa, 0.00002)
+      igual('uma conferência só não ensina nada', aprenderRendimento(leituras.slice(0, 1), [], hoje), null)
+      // duas conferências em 5 dias: aprende, mas com pouca confiança
+      igual('poucos dias: confiança baixa', aprenderRendimento(leituras.slice(0, 2), [], hoje)?.confianca, 'baixa')
+    },
+  },
+  {
+    nome: 'guardado: o que dá para tirar, o que está preso e quanto rende',
+    rodar() {
+      const hoje = '2026-12-12' as DiaISO
+      const base: GuardadoBruto = {
+        banco: 'b1', tipo: 'caixinha', nome: null, saldo: 1000, mes: '2026-12', resgate: null, preso: null, presoAte: null,
+        garantia: [], rendeDeclarado: null, leituras: [], movimentos: [],
+      }
+      const reais = (v: { centavos: number }) => v.centavos / 100
+      const livre = (g: GuardadoBruto) => { const l = avaliarLugar(g, hoje, BRL).livre; return l.tipo === 'desconhecido' ? null : reais(l.tipo === 'estimativa' ? l.dist.quantis.p50! : l.valor) }
+      igual('sem nada dito, a caixinha é toda livre (fato)', [avaliarLugar(base, hoje, BRL).livre.tipo, livre(base)], ['fato', 1000])
+      igual('"só uma parte": R$ 300 presos, R$ 700 livres (declarado)', [avaliarLugar({ ...base, resgate: 'parte', preso: 300 }, hoje, BRL).livre.tipo, livre({ ...base, resgate: 'parte', preso: 300 })], ['declarado', 700])
+      igual('"nada": tudo preso', livre({ ...base, resgate: 'preso' }), 0)
+      const vencido = avaliarLugar({ ...base, resgate: 'preso', presoAte: '2026-12-01' }, hoje, BRL)
+      igual('preso até uma data que já passou: liberado', [reais(vencido.preso.valor), vencido.motivos[0]?.codigo], [0, 'guardado.liberado'])
+      const cartao = avaliarLugar({ ...base, garantia: [{ cartao: 'k1', segurando: 400 }] }, hoje, BRL)
+      igual('o cartão segura R$ 400: estimativa de R$ 600 livres', [cartao.livre.tipo, livre({ ...base, garantia: [{ cartao: 'k1', segurando: 400 }] }), cartao.preso.por], ['estimativa', 600, 'cartao'])
+      igual('o cartão nunca segura mais que o saldo', reais(avaliarLugar({ ...base, garantia: [{ cartao: 'k1', segurando: 5000 }] }, hoje, BRL).preso.valor), 1000)
+      igual('o que a pessoa disse vale mais que a conta do cartão', livre({ ...base, resgate: 'livre', garantia: [{ cartao: 'k1', segurando: 400 }] }), 1000)
+      igual('conta corrente: sempre livre', avaliarLugar({ ...base, tipo: 'cc', resgate: 'preso' }, hoje, BRL).livre.tipo, 'fato')
+      // rende
+      igual('sem taxa e sem conferências: não se sabe, e a pessoa pode dizer', [avaliarLugar(base, hoje, BRL).rende.tipo, avaliarLugar(base, hoje, BRL).rendeNoMes.tipo], ['desconhecido', 'desconhecido'])
+      igual('"% do CDI" sem o CDI: desconhecido por falta do índice', (avaliarLugar({ ...base, semIndice: true }, hoje, BRL).rende as { motivo: string }).motivo, 'guardado.sem-indice')
+      const dia = Math.pow(1.01, 1 / 30) - 1
+      const rende = avaliarLugar({ ...base, rendeDeclarado: { taxaDia: dia, base: 'fixa' } }, hoje, BRL)
+      perto('1% ao mês sobre R$ 1.000: R$ 10 no mês', rende.rendeNoMes.tipo === 'estimativa' ? reais(rende.rendeNoMes.dist.quantis.p50!) : null, 10, 0.011)
+      igual('"não rende": zero declarado', avaliarLugar({ ...base, rendeDeclarado: 'nao' }, hoje, BRL).rende.tipo, 'declarado')
+      // aprendido diferente do informado: avisa
+      const leituras = Array.from({ length: 31 }, (_, i) => ({ dia: doNumero(numero(hoje) - 90 + i * 3), valor: Math.round(1000 * Math.pow(1.0002, i * 3) * 100) / 100 }))
+      const dif = avaliarLugar({ ...base, rendeDeclarado: { taxaDia: dia, base: 'fixa' }, leituras }, hoje, BRL)
+      certo('a pessoa disse 1% ao mês, as conferências mostram 0,6%: avisa', dif.motivos.some((m) => m.codigo === 'guardado.aprendido-diferente'))
+      igual('mas vale o que ela disse', dif.rende.tipo, 'declarado')
+      const aprendida = avaliarLugar({ ...base, leituras }, hoje, BRL)
+      igual('sem taxa dita: usa a aprendida (estimativa)', [aprendida.rende.tipo, aprendida.conferidoEm], ['estimativa', leituras[leituras.length - 1].dia])
+      // somando
+      const g = avaliarGuardados([
+        { ...base, saldo: 1000, resgate: 'parte', preso: 300 },
+        { ...base, banco: 'b2', saldo: 500, garantia: [{ cartao: 'k1', segurando: 200 }] },
+        { ...base, banco: 'b3', tipo: 'cc', saldo: 800 },
+      ], hoje, BRL)
+      igual('total, livre e preso somados', [reais(g.total), reais(g.livre), reais(g.preso)], [2300, 1800, 500])
+    },
+  },
+  {
+    nome: 'guardado: guardar e resgatar não são renda nem gasto',
+    rodar() {
+      const sentido = () => 'devo' as const
+      const l = { tipo: 'entrada' as const, descricao: 'Resgate', guardado_banco_id: 'b1', divida_id: null, pago_por: null, cartao_id: null }
+      igual('resgate da caixinha', classeDoLancamento(l, 'Salário', sentido), 'transferencia_propria')
+      igual('guardar na caixinha', classeDoLancamento({ ...l, tipo: 'saida' as const }, 'Outros', sentido), 'transferencia_propria')
     },
   },
 ]

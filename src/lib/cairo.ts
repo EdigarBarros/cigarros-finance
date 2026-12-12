@@ -5,7 +5,7 @@
  * Reaproveita o que o app já calcula e está certo (a agenda dos compromissos, as promessas avaliadas, o que te devem e o
  * aprendizado de juros), para o Cairo não ter uma segunda versão disso. O que o Cairo devolve vai em `analise.cairo`.
  */
-import { classeDoLancamento, contaValeNoMes, contasDoMes, declaracoesDosMeses, lerCairo, mesIso, type CompromissoBruto, type ClasseDoLancamento, type EntradaCairo, type LeituraDoCairo, type ResumoDoMes } from '../cairo'
+import { classeDoLancamento, contaValeNoMes, contasDoMes, declaracoesDosMeses, lerCairo, mesIso, type CompromissoBruto, type ClasseDoLancamento, type EntradaCairo, type GuardadoBruto, type LeituraDoCairo, type ResumoDoMes } from '../cairo'
 import { chaveMes, datasDaFatura, doMesChave } from './cartoes'
 import type { Evento } from './analise'
 import { aReceberPrevisto, calendarioDe, meDevem, promessasDe, situacaoDividas } from './dividas'
@@ -41,6 +41,8 @@ export interface EntradaDaPonte {
   essencialDaCategoria?: (id: string) => boolean
   /** `perfil.dispensadas`: de lá saem as respostas "o mês está completo" (`mes-completo:AAAA-MM`). */
   marcas?: readonly string[]
+  /** Cada lugar do dinheiro guardado (conta, caixinha, reserva), montado por `lib/caixinhas.ts` (`guardadosBrutos`). */
+  guardados?: GuardadoBruto[]
 }
 
 export function entradaDoCairo(p: EntradaDaPonte): EntradaCairo {
@@ -81,6 +83,7 @@ export function entradaDoCairo(p: EntradaDaPonte): EntradaCairo {
     })),
     faturasPagas: p.faturasPagas.map((f) => ({ id: f.id, cartao_id: f.cartao_id, ano: f.ano, mes: f.mes, valor: f.valor, pago_em: f.pago_em, juros: f.juros, tipo: f.tipo })),
     saldoContaCorrente: p.saldoContaCorrente,
+    ...(p.guardados ? { guardados: p.guardados } : {}),
     compromissos: [
       // a agenda do app, menos os lançamentos futuros (eles vêm abaixo, com o que cada um é)
       ...p.eventos.filter((ev) => ev.origem !== 'lancamento').map((ev): CompromissoBruto => ({
