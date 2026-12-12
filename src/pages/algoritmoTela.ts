@@ -100,7 +100,7 @@ function pintar(g: CanvasRenderingContext2D, w: number, h: number, f: Fontes, ma
   g.fillStyle = em(OURO); g.fill()
 
   g.fillStyle = em(TINTA)
-  escrever(g, tx('Consultor'), pad + ic + 11, yc + 1, w * 0.4, 700, deitada ? 20 : 17, f.titulo)
+  escrever(g, tx('Kairo'), pad + ic + 11, yc + 1, w * 0.4, 700, deitada ? 20 : 17, f.titulo)
   g.textAlign = 'right'
   g.fillStyle = em(VERDE)
   escrever(g, tx('Análise pronta'), w - pad, yc + 1, w * 0.36, 700, deitada ? 12.5 : 11.5, f.texto)

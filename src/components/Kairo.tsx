@@ -300,7 +300,7 @@ export function KairoMarca({ sub = true }: { sub?: boolean }) {
   return (
     <span className="kairo-marca">
       <span className="kairo-nome" aria-label="Kairo">Ka<span className="kairo-i">ı<i aria-hidden="true" /></span>ro</span>
-      {sub && <small>{tx('Seu consultor financeiro')}</small>}
+      {sub && <small>{tx('De olho no seu dinheiro')}</small>}
     </span>
   )
 }

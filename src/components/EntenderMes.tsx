@@ -249,7 +249,7 @@ export function EntenderMes({ situacao, composicao, nomeMes, dias, nomeDoCartao,
           <summary><Icone nome="ideia" tamanho={16} /> {tx('O que a previsão considera')} <Icone nome="abaixo" tamanho={16} /></summary>
           <ul>
             <li>{tx('Só entra o que está no app: contas do mês sem baixa, parcelas de dívidas, faturas de cartão em aberto e lançamentos com data mais à frente.')}</li>
-            <li>{tx('Gastos do dia a dia que ainda não foram lançados não entram. O Consultor estima esses gastos pelo seu costume.')}</li>
+            <li>{tx('Gastos do dia a dia que ainda não foram lançados não entram. O Kairo estima esses gastos pelo seu costume.')}</li>
             <li>{tx('Cada valor conta uma vez só: conta paga sai da lista (já está no que saiu) e compra no cartão fica na fatura até ela ser paga.')}</li>
             <li>{tx('Fatura de um mês que já passou contou como saída no mês dela: mesmo atrasada, não entra de novo aqui.')}</li>
             <li>{tx('Valores em outra moeda usam a cotação do dia. Parcela atrasada leva os juros de atraso estimados, quando cadastrados.')}</li>

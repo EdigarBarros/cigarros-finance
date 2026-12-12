@@ -10,8 +10,12 @@ import { regraDoAtraso } from '../../src/lib/jurosAtraso'
 import { agruparTarefas, tarefasDoMes } from '../../src/lib/paraFazer'
 import { comporPrevisao, diaADiaDoMes } from '../../src/lib/previsao'
 import { situacaoDoMes } from '../../src/lib/situacaoDoMes'
-import { adicionarCartao, cartoesDaInicio, linhasDaGrade, maisRecente, MODELOS, moverCartao, normCelular, removerCartao, TAMANHO, type ArrumacaoInicio } from '../../src/lib/widgets'
+import {
+  adicionarCartao, cartoesDaInicio, colunasParaCaber, linhasDaGrade, linhasDoComputador, maisRecente, MODELOS, moverCartao, moverCartaoPara, normCelular,
+  proximaLargura, redimensionarCartao, redimensionarNoCelular, removerCartao, TAMANHO, tamanhoNoCelular, type ArrumacaoInicio,
+} from '../../src/lib/widgets'
 import { comParcelasDoMes } from '../../src/lib/useMesDaInicio'
+import { chaveDaDescricao as chaveDoCostume, costumeDe, historicoParaAprender } from '../../src/lib/costume'
 import { montarCartao, ORCAMENTO, type TracosDaDivida } from '../../src/lib/cartaoDaDivida'
 import {
   aprenderFator, contaNasSaidas, efeitoNaCaixinha, faturaDoMes, garantidoDo, lembreteDoLimite, limiteDoCartao, pularParcela, situacaoCartao, taxaParaPular, textoStatus, totalFaturasAPagar, voltarParcela,
@@ -774,6 +778,158 @@ export const CASOS: Caso[] = [
       ])
       igual('três pequenos: par e sozinho', linhasDaGrade(['nota', 'gasto-dia', 'comparacao']).map((l) => l.tipo), ['par', 'sozinho'])
       igual('vazio', linhasDaGrade([]), [])
+    },
+  },
+  {
+    nome: 'computador: pequeno sozinho fica com meia linha (não a linha toda) e pequeno sem par não abre degrau',
+    rodar() {
+      const larguras = (ids: Parameters<typeof linhasDoComputador>[0], t?: Parameters<typeof linhasDoComputador>[1]) =>
+        linhasDoComputador(ids, t).map((l) => l.map((k) => `${k.id}:${k.colunas}`))
+      // o pequeno posto no fim pela folha "Adicionar cartões" ocupava as 12 colunas
+      igual('pequeno no fim', larguras(['contas', 'ultimos', 'entrou-saiu']), [['contas:6', 'ultimos:6'], ['entrou-saiu:6']])
+      // pequeno ao lado de um grande: os dois com meia linha (antes 3 + 9, e o resto da grade ficava em degrau)
+      igual('pequeno e grande', larguras(['nota', 'orientacao']), [['nota:6', 'orientacao:6']])
+      igual('dois pequenos dividem', larguras(['nota', 'gasto-dia']), [['nota:6', 'gasto-dia:6']])
+      igual('par de pequenos ao lado de um grande', larguras(['nota', 'gasto-dia', 'metas']), [['nota:3', 'gasto-dia:3', 'metas:6']])
+      igual('grande sozinho no fim ocupa a linha', larguras(['contas', 'ultimos', 'guardado']), [['contas:6', 'ultimos:6'], ['guardado:12']])
+      igual('gráfico e resumo', larguras(['evolucao', 'resumo-mes']), [['evolucao:8', 'resumo-mes:4']])
+    },
+  },
+  {
+    nome: 'computador: o cartão livre se ajusta ao lado do que a pessoa alargou (sem buraco)',
+    rodar() {
+      const larguras = (ids: Parameters<typeof linhasDoComputador>[0], t?: Parameters<typeof linhasDoComputador>[1]) =>
+        linhasDoComputador(ids, t).map((l) => l.map((k) => `${k.id}:${k.colunas}`))
+      // metas alargada para ⅔: 'Te devem' (antes) encolhe para ⅓ em vez de ficar sozinho na linha de cima
+      igual('alargado depois', larguras(['receber', 'metas', 'guardado'], { metas: { c: 8 } }), [['receber:4', 'metas:8'], ['guardado:12']])
+      // alargado antes: o próximo livre pega a sobra
+      igual('alargado antes', larguras(['metas', 'guardado', 'contas'], { metas: { c: 8 } }), [['metas:8', 'guardado:4'], ['contas:12']])
+      // sobra menor que o mínimo do cartão: ele vai para a linha de baixo
+      igual('não cabe', larguras(['metas', 'contas'], { metas: { c: 10 } }), [['metas:10'], ['contas:12']])
+      // dois escolhidos que somam mais de 12 não encolhem um ao outro
+      igual('dois escolhidos', larguras(['metas', 'contas'], { metas: { c: 8 }, contas: { c: 8 } }), [['metas:8'], ['contas:8']])
+    },
+  },
+  {
+    nome: 'computador: largura pronta (¼ ⅓ ½ ⅔ inteira) e colunas mínimas numa janela estreita',
+    rodar() {
+      igual('metade → dois terços', proximaLargura('metas', 6), 8)
+      igual('inteira → a menor que cabe', proximaLargura('metas', 12), 4)
+      igual('pequeno começa em ¼', proximaLargura('nota', 12), 3)
+      igual('gráfico do ano não fica com ¼', proximaLargura('evolucao', 12), 6)
+      igual('largura fora da lista vai para a próxima', proximaLargura('contas', 7), 8)
+      // colunas de 78 px (tela de 1440): 3 colunas bastam; de 40 px (tela estreita): o grande precisa de 5
+      igual('largo', colunasParaCaber('contas', 78), 3)
+      igual('estreito', colunasParaCaber('contas', 40), 5)
+      igual('pequeno estreito', colunasParaCaber('nota', 40), 3)
+      const a = redimensionarCartao(undefined, 'equilibrado', 'metas', { c: 8 }, '1')
+      igual('guardado', a.tamanhos, { metas: { c: 8 } })
+    },
+  },
+  {
+    nome: 'celular: tamanho P, M e G (lista, gráfico e pequeno na linha inteira); o de sempre não fica guardado',
+    rodar() {
+      const a = redimensionarNoCelular(undefined, 'equilibrado', 'contas', 'P', '1')
+      igual('guardou P', a.noCelular, { contas: 'P' })
+      igual('lê P', tamanhoNoCelular(a, 'equilibrado', 'contas'), 'P')
+      igual('outro jeito não vale', tamanhoNoCelular(a, 'simples', 'contas'), 'M')
+      const b = redimensionarNoCelular(a, 'equilibrado', 'contas', 'M', '2')
+      igual('o de sempre apaga', b.noCelular, undefined)
+      igual('resumo do mês tem um tamanho só', redimensionarNoCelular(undefined, 'equilibrado', 'resumo-mes', 'G', '1').noCelular, undefined)
+      // o computador guarda à parte: mudar um não apaga o outro
+      const c = redimensionarCartao(redimensionarNoCelular(undefined, 'equilibrado', 'nota', 'G', '1'), 'equilibrado', 'metas', { c: 8 }, '2')
+      igual('os dois', [c.noCelular, c.tamanhos], [{ nota: 'G' }, { metas: { c: 8 } }])
+      igual('tirar um cartão mantém os tamanhos', removerCartao(c, 'equilibrado', 'metas', '3').noCelular, { nota: 'G' })
+      // pequeno em G ocupa a linha: não faz par com o vizinho
+      igual('linhas', linhasDaGrade(['nota', 'gasto-dia', 'comparacao'], { nota: 'G' }).map((l) => l.tipo), ['grande', 'par'])
+      const n = normCelular({ v: 1, inicio: { base: 'simples', ordem: [], removidos: [], em: '1', noCelular: { contas: 'G', nota: 'M', metas: 'X', zzz: 'P', 'resumo-mes': 'P' } } })!
+      igual('normalizado', n.inicio!.noCelular, { contas: 'G' })
+    },
+  },
+  {
+    nome: 'celular: arrastar leva o cartão para a posição, pulando os escondidos',
+    rodar() {
+      // simples: evolucao, resumo-mes, contas, ultimos, orientacao, metas; 'ultimos' escondido
+      const visiveis = ['evolucao', 'resumo-mes', 'contas', 'orientacao', 'metas'] as const
+      const a = moverCartaoPara(undefined, 'simples', 'metas', 0, [...visiveis], '1')!
+      igual('para o topo', cartoesDaInicio(a, 'simples'), ['metas', 'evolucao', 'resumo-mes', 'ultimos', 'contas', 'orientacao'])
+      const b = moverCartaoPara(undefined, 'simples', 'evolucao', 2, [...visiveis], '1')!
+      igual('para o meio', cartoesDaInicio(b, 'simples'), ['resumo-mes', 'contas', 'evolucao', 'ultimos', 'orientacao', 'metas'])
+      igual('mesmo lugar', moverCartaoPara(undefined, 'simples', 'contas', 2, [...visiveis], '1'), null)
+    },
+  },
+  // ==================== o costume de cada descrição no formulário de lançamento (lib/costume.ts) ====================
+  {
+    nome: 'costume: Uber sempre no Pix não vira crédito por causa de uma corrida no cartão',
+    rodar() {
+      // a corrida no cartão é gravada com a data do vencimento da fatura (no futuro): antes ela ficava "por último" e vencia
+      const pix = [1, 4, 8, 12, 15].map((d) => lanc(`2026-11-${String(d).padStart(2, '0')}`, 'saida', 25, { descricao: 'Uber', forma: 'pix', banco_id: 'nu', categoria_id: 'transp' }))
+      const cartao = lanc('2026-12-10', 'saida', 30, { descricao: 'Uber', cartao_id: 'pp', data_compra: '2026-11-06', compra_id: 'k1', parcela: 1, parcelas: 1, categoria_id: 'transp' })
+      const c = costumeDe([...pix, cartao], 'uber', 'saida', (l) => l.categoria_id ?? undefined)!
+      igual('forma', c.forma, 'pix')
+      igual('banco do Pix', c.bancoId, 'nu')
+      igual('categoria', c.categoriaId, 'transp')
+      igual('vezes', c.vezes, 6)
+      igual('sem cartão', c.cartaoId, null)
+    },
+  },
+  {
+    nome: 'costume: o que é sempre no cartão continua no cartão, e a compra parcelada conta uma vez',
+    rodar() {
+      // 3 meses de Netflix no cartão + uma compra de 10 parcelas (não pode valer 10 votos)
+      const netflix = ['2026-08-14', '2026-09-14', '2026-10-14'].map((d, i) => lanc(`2026-${String(9 + i).padStart(2, '0')}-05`, 'saida', 55.9,
+        { descricao: 'Netflix', cartao_id: 'pp', data_compra: d, compra_id: `n${i}`, parcela: 1, parcelas: 1 }))
+      const c = costumeDe(netflix, 'NETFLIX ', 'saida', () => undefined)!
+      igual('crédito', c.forma, 'credito')
+      igual('o cartão', c.cartaoId, 'pp')
+      const parcelas = Array.from({ length: 10 }, (_, i) => lanc(`2027-${String(1 + i).padStart(2, '0')}-05`, 'saida', 100,
+        { descricao: 'Geladeira', cartao_id: 'pp', data_compra: '2026-11-20', compra_id: 'g', parcela: i + 1, parcelas: 10 }))
+      const pix = [lanc('2026-10-01', 'saida', 900, { descricao: 'Geladeira', forma: 'pix' }), lanc('2026-09-01', 'saida', 900, { descricao: 'Geladeira', forma: 'pix' })]
+      const g = costumeDe([...parcelas, ...pix], 'Geladeira', 'saida', () => undefined)!
+      igual('parcelada conta uma', g.vezes, 3)
+      // pesos: cartão (a mais recente) 1, Pix .75 + .5625: o crédito não passa da metade
+      igual('crédito não é maioria', g.forma, 'pix')
+    },
+  },
+  {
+    nome: 'costume: o hábito novo pega em poucas vezes, e a vez sem forma conta contra o crédito',
+    rodar() {
+      const antigas = ['2026-03-01', '2026-04-01', '2026-05-01', '2026-06-01'].map((d) => lanc(d, 'saida', 40, { descricao: 'Academia', forma: 'debito', banco_id: 'it' }))
+      const novas = ['2026-07-01', '2026-08-01', '2026-09-01'].map((d) => lanc(d, 'saida', 40, { descricao: 'Academia', forma: 'pix', banco_id: 'nu' }))
+      const c = costumeDe([...antigas, ...novas], 'academia', 'saida', () => undefined)!
+      igual('mudou para o Pix', c.forma, 'pix')
+      igual('o banco do Pix', c.bancoId, 'nu')
+      igual('o banco do débito também', c.bancoPorForma.debito, 'it')
+      // uma vez no cartão e a última sem forma informada: o crédito não passa da metade e não é sugerido
+      const meio = [lanc('2026-10-01', 'saida', 20, { descricao: 'Padaria', cartao_id: 'pp', data_compra: '2026-09-01', compra_id: 'p1' }),
+        lanc('2026-09-10', 'saida', 20, { descricao: 'Padaria', forma: null })]
+      igual('sem forma pesa contra', costumeDe(meio, 'padaria', 'saida', () => undefined)!.forma, null)
+    },
+  },
+  {
+    nome: 'costume: maiúscula, acento e parcela no nome são a mesma descrição; entrada e saída não se misturam',
+    rodar() {
+      igual('acento', chaveDoCostume('  Farmácia São João '), 'farmacia sao joao')
+      igual('parcela', chaveDoCostume('Notebook – 3x'), 'notebook')
+      igual('n/m', chaveDoCostume('Curso (2/10)'), 'curso')
+      const l = [lanc('2026-10-01', 'entrada', 100, { descricao: 'Pix Ana', forma: 'pix' }), lanc('2026-10-02', 'saida', 50, { descricao: 'Pix Ana', forma: 'dinheiro' })]
+      igual('só a saída', costumeDe(l, 'pix ana', 'saida', () => undefined)!.forma, 'dinheiro')
+      igual('nunca lançou', costumeDe(l, 'Uber', 'saida', () => undefined), null)
+      // o cartão de dois anos atrás não volta: só conta o que foi feito até um ano antes da última vez
+      const velho = ['2024-05-01', '2024-06-01', '2024-07-01'].map((d) => lanc(d, 'saida', 30, { descricao: 'Cinema', cartao_id: 'pp', data_compra: d, compra_id: d }))
+      const c = costumeDe([...velho, lanc('2026-10-01', 'saida', 30, { descricao: 'Cinema', forma: 'pix' })], 'cinema', 'saida', () => undefined)!
+      igual('janela de um ano', [c.forma, c.vezes], ['pix', 1])
+    },
+  },
+  {
+    nome: 'costume: em janeiro, dezembro ainda ensina (histórico junto, sem repetir)',
+    rodar() {
+      const dez = lanc('2026-12-20', 'saida', 25, { descricao: 'Uber', forma: 'pix' })
+      const jan = lanc('2027-01-03', 'saida', 25, { descricao: 'Uber', forma: 'pix' })
+      const compraDez = lanc('2027-01-10', 'saida', 30, { descricao: 'Uber', cartao_id: 'pp', data_compra: '2026-12-28', compra_id: 'u' })
+      const h = historicoParaAprender([jan, compraDez], [dez], [compraDez])
+      igual('sem repetir', h.map((l) => l.id).sort(), [jan.id, dez.id, compraDez.id].sort())
+      igual('Pix vence', costumeDe(h, 'Uber', 'saida', () => undefined)!.forma, 'pix')
     },
   },
   {

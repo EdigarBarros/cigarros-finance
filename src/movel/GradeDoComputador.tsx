@@ -12,13 +12,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { tx } from '../lib/textos'
 import {
-  alturaDe, encaixar, GRADE, limitarTamanho, linhasDaGradeToda, linhasDoComputador, linhasPara, minimoDe,
+  alturaDe, colunasParaCaber, encaixar, GRADE, limitarTamanho, linhasDaGradeToda, linhasDoComputador, linhasPara, minimoDe,
   type Bloco, type IdWidget, type TamanhoNoComputador, type TamanhosNoComputador,
 } from '../lib/widgets'
 
 /** O arrasto em andamento: mudar o tamanho (canto) ou o lugar (o cartão inteiro). */
 type Arrasto =
-  | { tipo: 'tamanho'; id: IdWidget; x0: number; y0: number; w0: number; h0: number; esquerda: number; tamanhos: TamanhosNoComputador; x: number; y: number; hAgora: number; mexeuAltura: boolean }
+  | { tipo: 'tamanho'; id: IdWidget; x0: number; y0: number; w0: number; h0: number; esquerda: number; tamanhos: TamanhosNoComputador; x: number; y: number; hAgora: number; mexeuAltura: boolean; rolagem0: number }
   | { tipo: 'lugar'; id: IdWidget; x0: number; y0: number; dx: number; dy: number; rolagem0: number; topo0: number; esquerda0: number; ordem: IdWidget[]; alvo: IdWidget | null; andou: boolean }
 
 export function GradeDoComputador({ ids, tamanhos, arrumando, tituloDe, conteudo, barra, aoReordenar, aoRedimensionar }: {
@@ -57,10 +57,12 @@ export function GradeDoComputador({ ids, tamanhos, arrumando, tituloDe, conteudo
   /** A conta: onde fica cada cartão, com a ordem e os tamanhos dados (os do arrasto, se houver). */
   const montar = (ordem: IdWidget[], tams: TamanhosNoComputador | undefined, preso?: { id: IdWidget; x: number; y: number }) => {
     const larguras = new Map(linhasDoComputador(ordem, tams).flat().map((k) => [k.id, k.colunas]))
+    const col = colunaPx()
     return encaixar(ordem.map((id) => {
       const l = tams?.[id]?.l
-      // o cartão puxado pelo canto tem a largura que a pessoa está dando (sem a sobra da linha)
-      const w = preso?.id === id ? tams?.[id]?.c ?? 6 : larguras.get(id) ?? 6
+      // o cartão puxado pelo canto tem a largura que a pessoa está dando (sem a sobra da linha); numa janela estreita, os
+      // outros ganham colunas até caber o conteúdo (o guardado não muda)
+      const w = preso?.id === id ? tams?.[id]?.c ?? 6 : Math.max(larguras.get(id) ?? 6, colunasParaCaber(id, col))
       return { id, w, h: l ?? linhasPara(alturas.current.get(id) ?? 240), fixo: l !== undefined }
     }), undefined, preso)
   }
@@ -254,11 +256,12 @@ export function GradeDoComputador({ ids, tamanhos, arrumando, tituloDe, conteudo
       const w = Math.max(larguraPx(min.c), Math.min(largura.current - a.esquerda, a.w0 + x - a.x0))
       el.style.width = `${w}px`
       // só para o lado: a altura continua a do conteúdo (esticar para o lado não pode travar a altura)
-      if (!a.mexeuAltura && Math.abs(y - a.y0) > 12) { a.mexeuAltura = true; setAmpliando(a.id) }
+      if (!a.mexeuAltura && Math.abs(y - a.y0 + window.scrollY - a.rolagem0) > 12) { a.mexeuAltura = true; setAmpliando(a.id) }
       const c = Math.round((w + GRADE.vao) / (colunaPx() + GRADE.vao))
       let t
       if (a.mexeuAltura) {
-        const h = Math.max(alturaDe(min.l), Math.min(alturaDe(GRADE.maxLinhas), a.h0 + y - a.y0))
+        // a tela pode ter rolado sozinha (perto da borda): a altura segue o mouse na página, não só na janela
+        const h = Math.max(alturaDe(min.l), Math.min(alturaDe(GRADE.maxLinhas), a.h0 + y - a.y0 + window.scrollY - a.rolagem0))
         el.style.height = `${h}px`
         a.hAgora = h
         // as linhas que cabem acompanham o mouse, quadro a quadro (conta pura, sem medir)
@@ -285,11 +288,30 @@ export function GradeDoComputador({ ids, tamanhos, arrumando, tituloDe, conteudo
     a.alvo = debaixo.id
     desenhar()
   }
+  /**
+   * Perto da borda de cima ou de baixo da janela, a tela rola sozinha enquanto a pessoa arrasta ou puxa o canto (antes, para
+   * levar um cartão do fim para o começo era preciso rolar com a outra mão). Mais perto da borda, mais rápido.
+   */
+  const rolagemAuto = useRef(0)
+  const rolarNaBorda = () => {
+    rolagemAuto.current = 0
+    if (!arrasto.current) return
+    const y = ponteiro.current.y, h = window.innerHeight
+    // em cima, a barra do topo (fixa) já cobre ~70 px: a zona começa depois dela
+    const v = y < 150 ? -Math.ceil((150 - y) / 6) : y > h - 90 ? Math.ceil((y - (h - 90)) / 6) : 0
+    if (!v) return
+    const antes = window.scrollY
+    window.scrollBy(0, v)
+    if (window.scrollY === antes) return
+    if (!quadro.current) quadro.current = requestAnimationFrame(quadroDoArrasto)
+    rolagemAuto.current = requestAnimationFrame(rolarNaBorda)
+  }
   const aoMover = (e: PointerEvent) => {
     ponteiro.current = { x: e.clientX, y: e.clientY }
     if (!quadro.current) quadro.current = requestAnimationFrame(quadroDoArrasto)
+    if (!rolagemAuto.current) rolagemAuto.current = requestAnimationFrame(rolarNaBorda)
   }
-  const aoRolar = () => { if (arrasto.current?.tipo === 'lugar' && !quadro.current) quadro.current = requestAnimationFrame(quadroDoArrasto) }
+  const aoRolar = () => { if (arrasto.current && !quadro.current) quadro.current = requestAnimationFrame(quadroDoArrasto) }
   const terminar = () => {
     const a = arrasto.current
     window.removeEventListener('pointermove', aoMover)
@@ -298,6 +320,8 @@ export function GradeDoComputador({ ids, tamanhos, arrumando, tituloDe, conteudo
     window.removeEventListener('scroll', aoRolar)
     cancelAnimationFrame(quadro.current)
     quadro.current = 0
+    cancelAnimationFrame(rolagemAuto.current)
+    rolagemAuto.current = 0
     if (!a) return
     arrasto.current = null
     celulas.current.get(a.id)?.classList.remove('pegando', 'puxando')
@@ -342,7 +366,7 @@ export function GradeDoComputador({ ids, tamanhos, arrumando, tituloDe, conteudo
     // a altura só fica travada se a pessoa mexer nela (ou se já estava escolhida)
     const fixa = atual.current.tamanhos?.[id]?.l !== undefined
     const tams = { ...atual.current.tamanhos, [id]: fixa ? { c: b.w, l: b.h } : { c: b.w } }
-    comecar({ tipo: 'tamanho', id, x0: e.clientX, y0: e.clientY, w0: larguraPx(b.w), h0: alturaDe(b.h), esquerda: xPx(b.x), tamanhos: tams, x: b.x, y: b.y, hAgora: alturaDe(b.h), mexeuAltura: fixa }, e)
+    comecar({ tipo: 'tamanho', id, x0: e.clientX, y0: e.clientY, w0: larguraPx(b.w), h0: alturaDe(b.h), esquerda: xPx(b.x), tamanhos: tams, x: b.x, y: b.y, hAgora: alturaDe(b.h), mexeuAltura: fixa, rolagem0: window.scrollY }, e)
     desenhar()
   }
   const pegar = (id: IdWidget) => (e: React.PointerEvent) => {

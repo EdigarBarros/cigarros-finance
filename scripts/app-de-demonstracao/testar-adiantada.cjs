@@ -18,6 +18,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
       await p.getByRole('button', { name: '+ Entrada' }).first().click(); await w()
       const dlg = p.getByRole('dialog')
       await dlg.locator('input[placeholder="0,00"]').first().fill(valor)
+      // a entrada fixa fica em "Mais opções" (abre sozinho quando a descrição já liga à conta; aqui a descrição está vazia)
+      await dlg.locator('.lf-mais').click(); await w(300)
       await dlg.getByRole('button', { name: /É de uma entrada fixa\?/ }).click(); await w(400)
       const opc = p.getByRole('option', { name: /^Salário/ })
       const desat = await opc.getAttribute('aria-disabled')

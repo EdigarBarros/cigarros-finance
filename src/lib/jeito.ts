@@ -47,13 +47,13 @@ export function tracosDe(a: Analise): Traco[] {
         : tx('{0} do que entra vai para estilo de vida (o ideal é até 30%).', fmtPct(estilo)),
     })
   } else if (a.jeito.poupador) {
-    t.push({ id: 'poupador', icone: 'cofre', nome: tx('Guarda muito'), curto: tx('Guarda {0} do que entra', fmtPct(a.sobraFracao)), porque: tx('Você guarda {0} do que entra e gasta pouco com você. Não precisa cortar mais: o consultor mostra quanto dá para aproveitar sem culpa.', fmtPct(a.sobraFracao)) })
+    t.push({ id: 'poupador', icone: 'cofre', nome: tx('Guarda muito'), curto: tx('Guarda {0} do que entra', fmtPct(a.sobraFracao)), porque: tx('Você guarda {0} do que entra e gasta pouco com você. Não precisa cortar mais: o Kairo mostra quanto dá para aproveitar sem culpa.', fmtPct(a.sobraFracao)) })
   } else if (a.temFluxo && a.sobraFracao >= 0.15) {
     t.push({ id: 'controlado', icone: 'escudo', nome: tx('Controlado'), curto: tx('Guarda {0} do que entra', fmtPct(a.sobraFracao)), porque: tx('Você guarda {0} do que entra, por mês.', fmtPct(a.sobraFracao)) })
   } else if (a.jeito.apertado) {
     t.push({ id: 'apertado', icone: 'calendario', nome: tx('Orçamento justo'), curto: tx('O essencial leva {0} do que entra', fmtPct(a.regra ? a.regra.essencial + a.regra.parcelas : 0)), porque: tx('Quase tudo o que entra vai para o essencial e as parcelas. O foco agora é fechar o mês sem faltar, não guardar 20%.') })
   } else if (a.jeito.estavel) {
-    t.push({ id: 'estavel', icone: 'check', nome: tx('Estável'), curto: tx('Mês no azul, sem sustos'), porque: tx('O mês fecha no azul, sem atraso nem dívida cara. O consultor fala pouco e avisa quando algo fugir do normal.') })
+    t.push({ id: 'estavel', icone: 'check', nome: tx('Estável'), curto: tx('Mês no azul, sem sustos'), porque: tx('O mês fecha no azul, sem atraso nem dívida cara. O Kairo fala pouco e avisa quando algo fugir do normal.') })
   }
   const d = a.dividas
   if (d && d.total > 0 && (d.temCara || (a.renda > 0 && d.parcelasMes / a.renda >= 0.25) || (a.renda > 0 && d.total >= a.renda * 3))) {
@@ -64,7 +64,7 @@ export function tracosDe(a: Analise): Traco[] {
     })
   }
   if (a.jeito.credito) {
-    t.push({ id: 'credito', icone: 'acordo', nome: tx('Usa crédito com controle'), curto: tx('Parcelas baratas e em dia'), porque: tx('Você tem parcelas, mas baratas e dentro do limite seguro, sem atraso. Sem sermão: o consultor só mostra até onde dá para ir.') })
+    t.push({ id: 'credito', icone: 'acordo', nome: tx('Usa crédito com controle'), curto: tx('Parcelas baratas e em dia'), porque: tx('Você tem parcelas, mas baratas e dentro do limite seguro, sem atraso. Sem sermão: o Kairo só mostra até onde dá para ir.') })
   }
   if (a.jeito.minucioso) {
     t.push({ id: 'minucioso', icone: 'lista', nome: tx('Anota tudo'), curto: tx('Cerca de {0} lançamentos por mês', a.lancamentosPorMes), porque: tx('Você lança cerca de {0} coisas por mês, quase todas com categoria. Os gráficos de detalhe vêm primeiro.', a.lancamentosPorMes) })

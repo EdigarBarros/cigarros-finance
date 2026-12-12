@@ -209,8 +209,8 @@ export function Dividas(c: Ctx) {
           <TituloDaSecao icone="relogio">{tx('Em espera')}</TituloDaSecao>
           <p className="campo-ajuda dv-espera-nota">
             {esperaAbertas.length === 1
-              ? tx('1 dívida que você não vai pagar agora: {0}. Ela continua correndo juros, mas fica fora do consultor, dos gráficos e da Início.', fmtValor(espera!.falta))
-              : tx('{0} dívidas que você não vai pagar agora: {1}. Elas continuam correndo juros, mas ficam fora do consultor, dos gráficos e da Início.', esperaAbertas.length, fmtValor(espera!.falta))}
+              ? tx('1 dívida que você não vai pagar agora: {0}. Ela continua correndo juros, mas fica fora do Kairo, dos gráficos e da Início.', fmtValor(espera!.falta))
+              : tx('{0} dívidas que você não vai pagar agora: {1}. Elas continuam correndo juros, mas ficam fora do Kairo, dos gráficos e da Início.', esperaAbertas.length, fmtValor(espera!.falta))}
           </p>
           <div className="dv-grade">
             {esperaAbertas.map((x, i) => (
@@ -476,8 +476,8 @@ export function Ficha({ c, s, cal, recebe, conferir, aoFechar, aoEditar }: {
             <span className="dv-espera-ficha-texto">
               <strong><Icone nome="relogio" tamanho={15} /> {s.divida.em_espera ? tx('Em espera') : tx('Não vai pagar esta agora?')}</strong>
               <small>{s.divida.em_espera
-                ? tx('Fica fora do consultor, dos gráficos e da Início. Continua correndo juros e somando no total geral.')
-                : tx('Ponha em espera: ela continua aqui, correndo juros, mas o consultor e os gráficos deixam de contar com ela.')}</small>
+                ? tx('Fica fora do Kairo, dos gráficos e da Início. Continua correndo juros e somando no total geral.')
+                : tx('Ponha em espera: ela continua aqui, correndo juros, mas o Kairo e os gráficos deixam de contar com ela.')}</small>
             </span>
             <button className="btn" onClick={() => void c.d.updDivida(s.divida.id, { em_espera: !s.divida.em_espera })}>
               {s.divida.em_espera ? tx('Voltar a contar') : tx('Pôr em espera')}

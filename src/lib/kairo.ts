@@ -109,9 +109,9 @@ function daFaseNova(a: Analise, vistas: readonly string[]): FalaDoKairo | null {
     id: 'sinal:fase-nova', origem: 'sinal', idOrigem: 'fase-nova', icone: subiu ? 'estrela' : 'bussola', destino: 'analise',
     titulo: subiu ? tx('Você entrou numa nova fase: {0}', nome) : tx('Hora de ajustar a rota'),
     texto: subiu
-      ? tx('Percebi a mudança nos seus números de {0} para cá. Refiz o Consultor para o seu momento: veja o que você conquistou e para onde isso leva.', quando)
-      : tx('Desde {0}, o seu fôlego caiu de {1} para {2}. Refiz o Consultor para mostrar o que mudou e como virar.', quando, t.folegoAntes, t.folegoDepois),
-    botao: tx('Ver no Consultor'), prioridade: 95, tom: subiu ? 'bom' : 'atencao', fixa: marca !== null && !vistas.includes(marca),
+      ? tx('Percebi a mudança nos seus números de {0} para cá. Refiz a minha tela para o seu momento: veja o que você conquistou e para onde isso leva.', quando)
+      : tx('Desde {0}, o seu fôlego caiu de {1} para {2}. Refiz a minha tela para mostrar o que mudou e como virar.', quando, t.folegoAntes, t.folegoDepois),
+    botao: tx('Ver no Kairo'), prioridade: 95, tom: subiu ? 'bom' : 'atencao', fixa: marca !== null && !vistas.includes(marca),
   }
 }
 

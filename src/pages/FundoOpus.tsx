@@ -143,7 +143,7 @@ function PConsultor() {
   return (
     <div className="fo-card fo-consultor">
       <i className="fo-icone"><Icone nome="bussola" tamanho={16} /></i>
-      <span><b>{tx('Consultor')}</b><small>{tx('Adiante primeiro a dívida mais cara.')}</small></span>
+      <span><b>{tx('Kairo')}</b><small>{tx('Adiante primeiro a dívida mais cara.')}</small></span>
     </div>
   )
 }

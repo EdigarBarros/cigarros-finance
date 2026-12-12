@@ -151,7 +151,7 @@
 .widgets-pc.arrumando .widget { opacity: .86; }
 /* a barra do cartão flutua no canto de cima, só com os botões (o nome já está no cartão; não muda a altura: o que se vê
    arrumando é o que fica) */
-.widgets-pc .arrumar-barra span { display: none; }
+.widgets-pc .arrumar-barra > span { display: none; }
 .widgets-pc .arrumar-barra {
   position: absolute; z-index: 3; top: 8px; right: 8px; gap: 2px; margin: 0; padding: 3px; border-radius: 14px;
   border: 1px solid var(--borda); background: color-mix(in srgb, var(--superficie) 90%, transparent); box-shadow: var(--sombra);
@@ -184,13 +184,6 @@
   transition: transform .2s var(--deslize), width .2s var(--deslize), height .2s var(--deslize), opacity .2s var(--deslize);
 }
 .vaga-do-cartao.visivel { opacity: 1; }
-/* a barra do Arrumar presa no pé da tela, com a explicação */
-.cartoes-acoes.arrumar-fixo {
-  position: sticky; bottom: 16px; z-index: 6; width: fit-content; max-width: 100%; margin: 18px auto 0; padding: 8px 8px 8px 20px;
-  border-radius: 999px; border: 1px solid var(--borda); background: color-mix(in srgb, var(--superficie) 92%, transparent);
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-}
-.arrumar-dica { margin: 0; font-size: 14px; color: var(--texto-2); }
 .inicio-pc .widget { padding: 14px 20px 8px; }
 .inicio-pc .widget-rodape { margin: 0 -20px; }
 .inicio-pc .widget-pequeno, .inicio-pc .widget-gasto { padding: 16px 20px; }

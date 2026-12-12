@@ -11,7 +11,7 @@ import './preco.css'
  */
 const VANTAGENS = [
   { icone: 'escudo', cor: '#22b8f0', titulo: tx('Dados criptografados'), texto: tx('Conexão segura e dados protegidos. Só você enxerga os seus.') },
-  { icone: 'bussola', cor: '#1fd1a0', titulo: tx('Consultor inteligente'), texto: tx('Um algoritmo analisa as suas finanças e mostra o que fazer primeiro.') },
+  { icone: 'bussola', cor: '#1fd1a0', titulo: tx('Kairo, que pensa com você'), texto: tx('Um algoritmo analisa as suas finanças e mostra o que fazer primeiro.') },
   { icone: 'importar', cor: '#8b7cf6', titulo: tx('Traga tudo de uma vez'), texto: tx('Importa o extrato do banco e planilhas em segundos.') },
   { icone: 'cartao', cor: '#f28a1c', titulo: tx('Cartões e parcelas'), texto: tx('Fatura, limite e parcelas de cada cartão, no dia certo.') },
   { icone: 'meta', cor: '#22c55e', titulo: tx('Metas e dívidas'), texto: tx('Veja quando cada meta chega e quando você fica livre das dívidas.') },
@@ -66,7 +66,7 @@ export function Preco({ onLogin, onSignup }: { onLogin: () => void; onSignup: ()
         <div className="pr-texto">
           <span className="pr-rotulo">{tx('Teste grátis por 7 dias')}</span>
           <h2 id="pr-titulo" className="pr-titulo">{tx('Pronto para transformar')} <em>{tx('suas finanças?')}</em></h2>
-          <p className="pr-sub">{tx('Comece hoje, sem cartão. Em poucos minutos o seu dinheiro está organizado, e o consultor já mostra o que fazer primeiro.')}</p>
+          <p className="pr-sub">{tx('Comece hoje, sem cartão. Em poucos minutos o seu dinheiro está organizado, e o Kairo já mostra o que fazer primeiro.')}</p>
           <ul className="pr-vantagens">
             {VANTAGENS.map((v, i) => (
               <li key={v.titulo} style={{ '--c': v.cor, '--i': i } as CSSProperties}>
@@ -104,7 +104,7 @@ export function Preco({ onLogin, onSignup }: { onLogin: () => void; onSignup: ()
 
               <ul className="pr-inclui">
                 <li><Icone nome="check" tamanho={14} /> {tx('Todas as telas e recursos')}</li>
-                <li><Icone nome="check" tamanho={14} /> {tx('Consultor e Resumo do ano')}</li>
+                <li><Icone nome="check" tamanho={14} /> {tx('Kairo e Resumo do ano')}</li>
                 <li><Icone nome="check" tamanho={14} /> {tx('Cancele quando quiser, sem multa')}</li>
               </ul>
 
@@ -118,7 +118,7 @@ export function Preco({ onLogin, onSignup }: { onLogin: () => void; onSignup: ()
 
           <span className="pr-flutua a" aria-hidden="true"><i><Icone nome="escudo" tamanho={14} /></i>{tx('Criptografado')}</span>
           <span className="pr-flutua b" aria-hidden="true"><i><SimboloPix /></i>{tx('Pix ou cartão')}</span>
-          <span className="pr-flutua c" aria-hidden="true"><i><Icone nome="bussola" tamanho={14} /></i>{tx('Consultor incluso')}</span>
+          <span className="pr-flutua c" aria-hidden="true"><i><Icone nome="bussola" tamanho={14} /></i>{tx('Kairo incluso')}</span>
         </div>
       </div>
     </section>

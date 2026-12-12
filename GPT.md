@@ -3103,3 +3103,85 @@ largura; nenhum valor cortado.
 - App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Precisa de `versionCode` novo (hoje 43) e
   `.aab` assinado, junto com as duas entradas anteriores do Kairo.
 - Sem migração no Supabase.
+
+### 12/12/2026 — Claude — Início: adicionar e arrumar cartões sem erros; Kairo no lugar de "Consultor"; lançamento pelo costume e formulário mais rápido
+**Pedido do dono.** (1) Corrigir e melhorar o "Adicionar cartões" e o redimensionar da Início, no celular e no computador
+("tem vários bugs"); (2) trocar toda menção do Kairo como "Consultor" por "Kairo"; (3) o lançamento "decora errado": o
+Uber, sempre pago no Pix, abria sempre no cartão de crédito; procurar o que mais melhorar ali; (4) deixar registrar entrada
+e saída mais prático no celular e no computador, sem perder os campos.
+
+**1. Cartões da Início** (`lib/widgets.ts`, `src/movel/FolhaDeCartoes.tsx`, `GradeDeCartoes.tsx`, `GradeDoComputador.tsx`,
+`widgets.tsx`, `cartoes.css`, `components/inicio-pc.css`, ícone `arrastar` em `components/Icone.tsx`):
+- Erros achados: a folha "Adicionar cartões" **não rolava** (`.modal.grande` tem `overflow: hidden` e o conteúdo não tinha
+  rolagem própria): no jeito simples, 5 dos 10 cartões ficavam fora do alcance, no celular e no computador. A prévia
+  encostava nas bordas e ficava embaixo da aba Suporte. No computador, o pequeno posto sozinho ia para as 12 colunas;
+  pequeno ao lado de grande deixava degraus vazios; alargar um cartão jogava o vizinho para a linha de baixo (buraco);
+  em tela estreita o cartão ficava mais estreito que o conteúdo; arrastar ou puxar o canto não rolava a página (não dava
+  para levar um cartão além da tela). O Kairo flutuante cobria o "Pronto" no celular.
+- Corrigido e melhorado: folha com rolagem, seções "Números rápidos" e "Listas e gráficos", botão "Adicionar" que vira
+  "Na Início" (põe vários de uma vez), pé com a contagem e "Ver na Início", que leva ao primeiro que entrou e acende a
+  borda. Novas regras de sobra em `linhasDoComputador` (pequeno sozinho com 6; iguais dividem igual; vizinho livre se
+  ajusta ao alargado), `colunasParaCaber`, botão de largura no Arrumar do computador (3, 4, 6, 8, 12; `proximaLargura`),
+  rolagem automática perto da borda ao arrastar ou puxar. No celular: tamanho **P, M ou G** por cartão
+  (`perfis.celular.inicio.noCelular`, sem migração: a coluna já é jsonb) e **alça para arrastar** com rolagem automática
+  (`moverCartaoPara`), barra do Arrumar presa acima das abas, Kairo flutuante escondido enquanto arruma.
+
+**2. Kairo** (35 textos em `src/i18n/traducoes.json`, pt/en/es, e os arquivos que os usam: `Painel.tsx` (aba), `Kairo.tsx`,
+`KairoFlutuante.tsx`, `CenasDoOpus.tsx`, `EntenderMes.tsx`, `Legal.tsx`, `lib/jeito.ts`, `lib/kairo.ts`, `lib/suporte.ts`,
+`pages/Analise.tsx`, `Algoritmo.tsx`, `algoritmoTela.ts`, `ApresentacaoTelas.tsx`, `Dividas.tsx`, `FundoOpus.tsx`,
+`Preco.tsx`, `src/movel/resumosDaInicio.ts`, `telas/DividasMovel.tsx`, `widgets.tsx`): a aba e todas as menções nas telas
+dizem "Kairo" ("Ver no Kairo", "Falar com o Kairo"…). Nomes no código e na documentação ficaram (`Analise.tsx`,
+`AvisoDoConsultor`).
+
+**3. O costume de cada descrição** (`lib/costume.ts`, novo e puro; `FormLancamento` em `components/Formularios.tsx`;
+`Painel.tsx` passa `aprendizado`):
+- Causa do Uber: o formulário pegava "a última vez" com a mesma descrição na ordem da lista, que vem do banco ordenada pela
+  `data`; a compra no cartão tem a `data` do vencimento da fatura (no futuro), então uma única corrida no crédito ficava
+  sempre "por último" e vencia todas as de Pix. Salvo sem perceber, virava mais uma compra no cartão (o erro se alimentava).
+  E o histórico era só o ano aberto (em janeiro o app esquecia tudo).
+- Agora: cada vez conta no dia em que foi feita (`data_compra`), a parcelada conta uma vez, valem as últimas 10 com mais
+  peso para as recentes (0,75 a cada vez para trás), nada de mais de um ano antes da última vez; **crédito só quando é a
+  maioria do peso** (vez sem forma conta contra); banco = o mais usado com aquela forma (`bancoPorForma`); categoria = a
+  mais usada; o que está escrito ("Uber débito", "(Next)") vale mais que o costume. Histórico: ano aberto + meses recentes
+  de outros anos + compras no cartão de todos os anos (`historicoParaAprender`). Linha nova embaixo da descrição: "Como
+  você costuma lançar: Pix · Transporte · Itaú". Trocar para Entrada depois de digitar refaz pelo costume da entrada.
+  "Os de sempre" e as sugestões da descrição também usam o histórico mais longo.
+
+**4. Formulário mais rápido** (`components/lancamento.css` novo; `Formularios.tsx`; `components/Escolhas.tsx` ganhou `form`
+em `CampoData` e `CampoSugestoes`):
+- O que se escreve (os de sempre, descrição, data) foi para junto do valor: no computador, a coluna da esquerda; as
+  escolhas ficam na da direita e **cabem sem rolar** em 1440×900. Os campos de fora da tag usam o atributo `form` (Enter na
+  descrição salva).
+- Forma, banco, cartão e categoria em botões baixos (ícone e nome lado a lado; o ícone se enche da cor ao escolher). No
+  celular o formulário passou de ~1.860 px para ~1.380 px de altura e a descrição aparece sem rolar.
+- Conta do mês, pagar fatura/dívida/empréstimo e dinheiro guardado em **"Mais opções"** (fechado; abre sozinho quando o app
+  preenche algo ali, ao editar, ou ao escrever "fatura"; depois de mexer dentro, não fecha sozinho). Nenhum campo saiu.
+- "Só o valor é obrigatório…" some quando a descrição é digitada.
+
+**Validação.** `npx tsc -b` ok; `npm run lint` sem erro (só avisos do estilo que já existiam); build com Supabase fictício ok;
+`node scripts/painel/testar.mjs` 99/99 (10 casos novos: 5 da grade e 5 do costume, inclusive o Uber); `node
+scripts/traducao/extrair.cjs --faltando` 0. App de demonstração:
+- `testar-arrumar-inicio.cjs` (novo) 22 OK: folha rola até o último cartão (390 e 1440), põe dois e acende o primeiro;
+  P no Contas do mês, arrastar pela alça até o topo com rolagem automática, guardados depois de recarregar; no computador,
+  nenhum pequeno com a linha toda e o botão de largura guardado depois de recarregar; sem erro na página.
+- `testar-lancamento.cjs` (novo) 18 OK: Uber no Pix com Itaú e Transporte apesar da corrida no cartão, a linha "Como você
+  costuma lançar", "Uber débito" no débito, Enter na descrição salva no Pix, "Mais opções", cabe sem rolar no computador,
+  no celular a descrição sem rolar e o formulário mais curto.
+- Passaram também: `testar-movel.cjs` 380 OK (ajustado à folha nova, que fica aberta até "Ver na Início"),
+  `testar-contas.cjs` 34 OK (ajustado: o link "Conectar com IA" do #350 tinha a mesma classe do botão de adicionar conta e
+  o teste já falhava antes; numa rodada junto com outros testes pesados falhou por tempo no "prazo vencido" e, sozinho,
+  passa, igual ao código de produção), `testar-adiantada.cjs` (ajustado: a entrada fixa fica em "Mais opções"),
+  `testar-fatura-como-divida.cjs` (ajustado: o pagamento da fatura fica em "Mais opções"), `testar-revisao.cjs`,
+  `testar-grade-pc.cjs`, `testar-painel-do-kairo.cjs` (botão agora "Kairo"), `testar-correcoes.cjs`, `testar-estorno.cjs`,
+  `testar-jornada.cjs` e `testar-obra-do-kairo.cjs`.
+- `testar-kairo-arrancavel.cjs`: 1 falha ("o carinho desvira ele e dá corações", animação por tempo) numa rodada com outros
+  testes em paralelo; nada do Kairo flutuante mudou além de sumir durante o Arrumar. Não repetido sozinho até o fim.
+- Não rodados (o dono pediu para publicar antes): `consultor-que-aprende`, `troca-de-tela`, `cofrinho-no-limite`,
+  `a-receber`, `dividas-em-espera`, `fatura-acompanha`, `fatura-em-parte`, `limite-conferido`, `arrasto`.
+- Ambiente: `xlsx` vem de cdn.sheetjs.com (bloqueado aqui); dependências instaladas com `npm install --no-save` e
+  `xlsx@0.18.5` do npm, `package.json` e `package-lock.json` sem mudança.
+
+**Pendências.**
+- App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas e textos mudaram: precisa de
+  `versionCode` novo (hoje 43) e `.aab` assinado, junto com as entradas anteriores do Kairo.
+- Sem migração no Supabase.

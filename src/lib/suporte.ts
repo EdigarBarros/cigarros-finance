@@ -90,7 +90,7 @@ export function contextoDoPedido() {
   }
   const telas: Record<string, string> = {
     // os mesmos nomes do menu (components/Painel.tsx)
-    inicio: tx('Início'), lancamentos: tx('Lançamentos'), analise: tx('Consultor'), invest: tx('Invest'), contas: tx('Contas do mês'),
+    inicio: tx('Início'), lancamentos: tx('Lançamentos'), analise: tx('Kairo'), invest: tx('Invest'), contas: tx('Contas do mês'),
     cartoes: tx('Cartões'), dividas: tx('Dívidas'), metas: tx('Metas'), patrimonio: tx('Dinheiro guardado'), ano: tx('Resumo do ano'),
     configuracoes: tx('Configurações'), importar: tx('Importar extrato'), categorias: tx('Categorias'),
   }

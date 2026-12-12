@@ -469,7 +469,7 @@ export function CabecalhoDoKairo({ humor, sub, semBola, travado }: { humor: Retu
   return (
     <div className="an-kairo-cab">
       {/* ele reage a tudo e dá para arrancá-lo do lugar (components/KairoArrancavel.tsx) */}
-      {!semBola && <KairoArrancavel humor={humor} tamanho={58} travado={travado} rotulo={tx('Kairo, seu consultor financeiro')} />}
+      {!semBola && <KairoArrancavel humor={humor} tamanho={58} travado={travado} rotulo={tx('Kairo')} />}
       <div>
         <h1><KairoMarca /></h1>
         <p className="sub">{sub}</p>
