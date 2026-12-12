@@ -7,6 +7,7 @@ import { Icone } from '../components/Icone'
 import { Kairo, KairoMarca } from '../components/Kairo'
 import { KairoArrancavel } from '../components/KairoArrancavel'
 import { KairoApresentacao } from '../components/KairoApresentacao'
+import { CartaoDoAno } from '../components/CartaoDoAno'
 import { falasDoKairo, humorDe } from '../lib/kairo'
 import { Interruptor } from '../components/ui'
 import { useEmVista, useMaisDoKairo } from './analiseApoio'
@@ -38,6 +39,7 @@ export function Analise(c: Ctx) {
   const a = c.analise
   const nivel = c.perfil.detalhe
   const movimento = useMovimento()
+  const anoNoTopo = c.analiseDoAno.estado.pronto && !c.analiseDoAno.vista
   const desdeAVisita = useDesdeAUltimaVisita(c.idUsuario, a)
   const tela = useTelaViva(c, a)
   const [planejando, setPlanejando] = useState(false)
@@ -78,6 +80,8 @@ export function Analise(c: Ctx) {
           sub={nivel === 'simples' ? tx('O que importa hoje, num olhar.') : tx('Uma tela montada para o seu momento, refeita a cada lançamento.')} />
         <BotaoAtualizar obra={obra} />
       </header>
+      {/* a Análise do ano pronta e ainda não vista abre a tela; vista ("Rever") ou trancada, fica no fim */}
+      {anoNoTopo && <CartaoDoAno a={c.analiseDoAno} />}
       {obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 3} fase={obra.fase} />}
       <SecoesDoConsultor c={c} j={j} tela={tela} irPara={irPara} aoPlanejar={() => setPlanejando(true)} mais={mais} aoMais={setMais}
         depoisDaAbertura={!obra.noTopo && <OQueMudou reanalise={c.reanalise} desdeAVisita={desdeAVisita} max={nivel === 'detalhado' ? 4 : 2} />} />
@@ -88,6 +92,7 @@ export function Analise(c: Ctx) {
         </button>
       )}
 
+      {!anoNoTopo && <CartaoDoAno a={c.analiseDoAno} />}
       <footer className="an-rodape">
         <label className="an-avisos">
           <Interruptor ligado={c.avisosDaAnalise} aoMudar={c.mudarAvisosDaAnalise} rotulo={tx('Avisar quando a análise mudar')} />

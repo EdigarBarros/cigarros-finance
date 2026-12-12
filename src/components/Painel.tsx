@@ -14,7 +14,8 @@ import { faturasAPagar } from '../lib/faturasAPagar'
 import { contaNasSaidas, garantidoDo, nomeDaFatura, renegociada, situacoesDoMes as situacoesDosCartoes, totalFaturasAPagar, totalFaturasDoMes } from '../lib/cartoes'
 import { COR } from '../lib/charts'
 import { analisar, compararRetratos, retratoDe, type Reanalise, type Retrato } from '../lib/analise'
-import { naHoraDeParcelar } from '../lib/naHora'
+import { naHoraDeParcelar, naHoraDoLancamento, type RascunhoDoLancamento } from '../lib/naHora'
+import { desbloqueioDoAno, marcaDoAno, type EntradaDoAno, type EstadoDaAnaliseDoAno } from '../lib/analiseDoAno'
 import { atualizarMemoria, type Objetivo } from '../lib/memoria'
 import type { Firmeza } from '../lib/sinais'
 import { avisosDispensadosNoMes, conselhos as conselhosDe, dispensarPorUmMes, faltamDadosParaConselhos } from '../lib/conselheiro'
@@ -90,6 +91,8 @@ const paginas = {
 const Inicio = lazy(() => paginas.Inicio().then((m) => ({ default: m.Inicio })))
 const Lancamentos = lazy(() => paginas.Lancamentos().then((m) => ({ default: m.Lancamentos })))
 const PaginaAnalise = lazy(() => paginas.Analise().then((m) => ({ default: m.Analise })))
+// a Análise do ano (tela cheia, só no fim do ano): carregada quando a pessoa abre
+const AnaliseDoAno = lazy(() => import('../pages/AnaliseDoAno').then((m) => ({ default: m.AnaliseDoAno })))
 const PaginaInvest = lazy(() => paginas.Invest().then((m) => ({ default: m.Invest })))
 const Contas = lazy(() => paginas.Contas().then((m) => ({ default: m.Contas })))
 const Cartoes = lazy(() => paginas.Cartoes().then((m) => ({ default: m.Cartoes })))
@@ -664,6 +667,48 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     memoria: d.memoria, planejamento: d.planejamento, bancos: d.bancos, conferencias: d.conferencias,
   }), [d.memoria, d.planejamento, d.bancos, d.conferencias, lancsDosConselhos, d.categorias, d.dividas, d.saldos, d.pagamentos, taxas, mesesVistos, d.metas, d.movimentosMeta, d.dividasSemJuros, perfil.modulos, perfil.moedas, perfil.moeda, comFaturas, cartoes.compras, cartoes.cartoes, cartoes.faturasPagas, cartoes.parciais, comContasFixas, contas.contas, hoje, marcasDosMeses]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // O que o Kairo lê para comentar (lib/kairoDiz.ts e lib/naHora.ts): os lançamentos da análise e as compras no cartão de
+  // todos os anos (a compra conta no dia em que foi feita), sem repetir
+  const lancsDoKairo = useMemo(() => {
+    if (!comFaturas) return lancsDosConselhos
+    const ja = new Set(lancsDosConselhos.map((l) => l.id))
+    return [...lancsDosConselhos, ...cartoes.compras.filter((l) => !ja.has(l.id))]
+  }, [lancsDosConselhos, comFaturas, cartoes.compras])
+  // A Análise do ano (lib/analiseDoAno.ts, pages/AnaliseDoAno.tsx): abre de 1º de dezembro a 31 de janeiro para quem usou o
+  // app no ano. O que ela lê fica congelado ao abrir (nada muda no meio da apresentação); ao fechar, fica marcada como vista
+  // (o Kairo para de oferecer, e o Consultor passa a dizer "Rever").
+  const desbloqueioAno = useMemo(() => desbloqueioDoAno(lancsDoKairo, hojeIso), [lancsDoKairo, hojeIso])
+  const anoVisto = perfil.dispensadas.includes(marcaDoAno(desbloqueioAno.ano))
+  const [entradaDoAno, setEntradaDoAno] = useState<EntradaDoAno | null>(null)
+  const abrirAnaliseDoAno = () => {
+    if (!desbloqueioAno.pronto) return
+    setEntradaDoAno({
+      a: analise, ano: desbloqueioAno.ano, hojeIso, lancs: lancsDoKairo, nomeCategoria: (l) => categoriaDe(l)?.nome ?? '',
+      devo: situacao, meDevem: aReceber, pagamentos: d.pagamentos, movimentosMeta: d.movimentosMeta, moeda: perfil.moeda,
+    })
+  }
+  const fecharAnaliseDoAno = () => {
+    setEntradaDoAno(null)
+    if (location.hash === '#/analise-do-ano') history.replaceState(null, '', `#/${paginaAtual}`)
+    const marca = marcaDoAno(desbloqueioAno.ano)
+    if (!perfil.dispensadas.includes(marca)) mudarPerfil({ ...perfil, dispensadas: [...perfil.dispensadas, marca] })
+  }
+  // o endereço #/analise-do-ano abre direto (o link da novidade e os testes)
+  const abriuPeloEndereco = useRef(false)
+  useEffect(() => {
+    if (abriuPeloEndereco.current || d.carregando || !desbloqueioAno.pronto || location.hash !== '#/analise-do-ano') return
+    abriuPeloEndereco.current = true
+    abrirAnaliseDoAno()
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+  const estadoDoAno: EstadoDaAnaliseDoAno = {
+    estado: desbloqueioAno, vista: anoVisto, abrir: abrirAnaliseDoAno,
+    mostrar: desbloqueioAno.pronto || (desbloqueioAno.aberta && desbloqueioAno.mesesUsados > 0) || (hoje.getMonth() + 1 >= 10 && desbloqueioAno.mesesUsados > 0),
+  }
+
+  const kairoNaHoraDoLancamento = (r: RascunhoDoLancamento, semente: number) => naHoraDoLancamento({
+    a: analise, hojeIso, lancs: lancsDoKairo, nomeCategoria: (l) => categoriaDe(l)?.nome ?? '', dividas: [...situacao, ...aReceber], pagamentos: d.pagamentos, semente,
+  }, r)
+
   // Reanálise: a cada mudança feita pela pessoa, compara com a análise anterior e conta o que mudou (aviso no canto e
   // "O que mudou" na aba). Troca de ano, virada do dia, cotação nova e dados chegando não são mudança da pessoa: só
   // renovam a base de comparação (a chave abaixo muda e nada é avisado).
@@ -942,7 +987,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     conselhosSemDados: faltamDadosParaConselhos({ lancs: lancsDosConselhos, dividas: d.dividas, hoje, categorias: d.categorias, categoriaDe: idCategoria, contas: comContasFixas ? contas.contas : [], marcas: perfil.dispensadas }),
     conselhosDispensados: avisosDispensadosNoMes(perfil.dispensadas, hoje),
     invest, ajustarSaldosDaOperacao, ajustarCaixinha,
-    analise, reanalise, atualizarDados, idUsuario: userId, avisosDaAnalise, mudarAvisosDaAnalise, kairoVisivel, mudarKairo, faseVista, memoria: d.memoria, escolherObjetivo, escolherFirmeza, responderMes,
+    analise, analiseDoAno: estadoDoAno, reanalise, atualizarDados, idUsuario: userId, avisosDaAnalise, mudarAvisosDaAnalise, kairoVisivel, mudarKairo, faseVista, memoria: d.memoria, escolherObjetivo, escolherFirmeza, responderMes,
     abrirPlanejamento, planejarAoAbrir, planejamentoAberto: () => setPlanejarAoAbrir(false), gosto: d.gosto, salvarGosto: d.salvarGosto, planejamento: d.planejamento, salvarPlanejamento: d.salvarPlanejamento,
     ligarModulo,
     personalizar: () => setAjustes('painel'),
@@ -1073,7 +1118,15 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
   // fora do Consultor (ele já está no topo de lá), fora do tutorial e enquanto o aviso "Analisei a mudança" (que é ele falando) não está na tela
   const kairoSolto = noPainel && kairoVisivel && !tour && paginaAtual !== 'analise' && !(avisoReanalise && reanalise && avisosDaAnalise) && !d.carregando && temDados && (
     <KairoFlutuante pagina={paginaAtual} nome={(perfil.nome.trim() || '').split(/\s+/)[0] ?? ''} a={analise} conselhos={conselhos} vistas={perfil.dispensadas} irPara={irPara} aoDispensar={dispensarConselho}
-      aoPlanejar={abrirPlanejamento} aoEsconder={() => mudarKairo(false)} />
+      aoPlanejar={abrirPlanejamento} aoEsconder={() => mudarKairo(false)} idUsuario={userId} aoAbrirAno={abrirAnaliseDoAno}
+      dados={{
+        lancs: lancsDoKairo, nomeCategoria: (l) => categoriaDe(l)?.nome ?? '', devo: situacao, meDevem: aReceber, pagamentos: d.pagamentos,
+        metas: v.metas ? d.metas : [], movimentosMeta: d.movimentosMeta,
+        // as contas do mês valem quando o mês aberto é o de hoje
+        contas: comContasFixas && ano === hoje.getFullYear() && mes === hoje.getMonth() + 1 ? situacoesContas : [],
+        // a Análise do ano pronta e ainda não vista: ele conta em qualquer tela
+        anoPronto: desbloqueioAno.pronto && !anoVisto ? desbloqueioAno.ano : null,
+      }} />
   )
 
   const menuItens = (
@@ -1169,6 +1222,10 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     <input ref={arquivo} type="file" accept=".xlsx,.xlsm,.xls" hidden onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} />
 
     <Suspense fallback={null}>
+    {entradaDoAno && (
+      <AnaliseDoAno entrada={entradaDoAno} idUsuario={userId} firmeza={analise.firmeza} nome={(perfil.nome.trim() || '').split(/\s+/)[0] ?? ''}
+        aoFechar={fecharAnaliseDoAno} />
+    )}
     {revisando && (
       <RevisaoRapida c={ctx}
         aoConcluir={(r) => d.salvarRevisao({ em: new Date().toISOString(), confirmouTudo: r.confirmouTudo, recomeco: r.recomeco, adiadoAte: null })}
@@ -1263,6 +1320,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
         aoExcluirCompra={cartoes.delCompra}
         comprasCartao={cartoes.compras}
         naHoraDeParcelar={(n) => naHoraDeParcelar(analise, n)}
+        naHoraDoLancamento={kairoNaHoraDoLancamento}
         aoCompraSalva={(a) => {
           setAvisoFatura(a)
           // Compra no cartão lançada na tela Lançamentos: ao fechar o formulário, leva para a tela Cartões, no cartão e na fatura em que ela caiu

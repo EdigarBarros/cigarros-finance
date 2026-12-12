@@ -19,6 +19,8 @@ import { CampoData, CampoMes } from '../components/Escolhas'
 import type { Ctx } from './contexto'
 import { IconeCategoria } from '../components/IconeCategoria'
 import { tx } from '../lib/textos'
+import { naHoraDaMeta } from '../lib/naHora'
+import { AvisoDoConsultor } from '../components/AvisoDoConsultor'
 
 const ICONES_META = ['🎯', '🛟', '✈️', '🚗', '🏠', '🎓', '🌴', '💍', '👶', '💻', '📱', '🎸', '🐶', '🏍️', '🎁', '💵', '🏖️', '⛺', '🏋️', '❤️']
 const CORES_META = ['#9d6bff', '#30d158', '#64d2ff', '#0a84ff', '#ff9f0a', '#ffd60a', '#ff375f', '#ff79c6', '#bf5af2', '#63e6e2']
@@ -496,6 +498,9 @@ export function FormMovimento({ c, meta, retirar: inicial, valorInicial, aoFecha
 
   // o pote do palco já mostra como fica depois deste movimento
   const depois = Math.max(0, guardado + (retirar ? -1 : 1) * (parseNumero(valor) ?? 0))
+  // o Kairo olhando o movimento: quanto falta depois deste, o maior depósito, quantas retiradas (lib/naHora.ts)
+  const [sementeDoKairo] = useState(() => Math.floor(Math.random() * 1e9))
+  const falaDoKairo = naHoraDaMeta(c.analise, s, parseNumero(valor) ?? 0, retirar, hojeLocal(), sementeDoKairo)
 
   const salvar = async () => {
     if (enviando.current) return
@@ -549,6 +554,7 @@ export function FormMovimento({ c, meta, retirar: inicial, valorInicial, aoFecha
             </button>
           ))}
         </div>
+        {falaDoKairo && <AvisoDoConsultor fala={falaDoKairo} />}
         <div className="form-linha">
           <label className="campo">
             <span className="campo-rotulo">{tx('Data')}</span>

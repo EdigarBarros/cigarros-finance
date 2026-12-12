@@ -6,6 +6,7 @@ import type { MesEfetivo, Resumo } from '../lib/calc'
 import type { SituacaoCartao } from '../lib/cartoes'
 import type { FaturaAPagar } from '../lib/faturasAPagar'
 import type { Analise, Reanalise } from '../lib/analise'
+import type { EstadoDaAnaliseDoAno } from '../lib/analiseDoAno'
 import type { MemoriaConsultor, Objetivo } from '../lib/memoria'
 import type { Planejamentos } from '../lib/planejamento'
 import type { Firmeza } from '../lib/sinais'
@@ -139,6 +140,8 @@ export interface Ctx {
   atualizarDados: () => Promise<void>
   /** Para guardar no navegador o retrato da última visita à aba Consultor. */
   idUsuario: string
+  /** A Análise do ano (pages/AnaliseDoAno.tsx): se está pronta, se já foi vista e como abrir (components/CartaoDoAno.tsx). */
+  analiseDoAno: EstadoDaAnaliseDoAno
   /** O aviso "Analisei a mudança" está ligado. */
   avisosDaAnalise: boolean
   mudarAvisosDaAnalise: (ligado: boolean) => void

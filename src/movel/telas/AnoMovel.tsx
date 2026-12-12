@@ -10,6 +10,7 @@ import { fmtValor, MESES_NOME } from '../../lib/format'
 import { tx } from '../../lib/textos'
 import { useHoje } from '../../lib/useHoje'
 import { MesesDoAno } from '../../pages/Ano'
+import { CartaoDoAno } from '../../components/CartaoDoAno'
 import type { Ctx } from '../../pages/contexto'
 import { BotoesDeAcao, CartaoWidget, HeroDeslizante, type PaginaDoHero } from '../primitivas'
 import type { Tom } from '../tom'
@@ -40,6 +41,7 @@ export function AnoMovel({ c, aoMudarTom }: { c: Ctx; aoMudarTom: (t: Tom, cor?:
       ]} />
 
       <div className="widgets-movel">
+        <CartaoDoAno a={c.analiseDoAno} />
         {!meses.length ? (
           <CartaoWidget titulo={tx('Seu ano vai se desenhar aqui')}>
             <p className="widget-nota">{tx('Assim que você lançar o que entrou e o que saiu, aparecem o total de cada mês, o gráfico mês a mês e quanto sobrou. Dá para começar agora ou trazer tudo do extrato do seu banco.')}</p>

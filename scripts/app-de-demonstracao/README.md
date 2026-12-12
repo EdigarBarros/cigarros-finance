@@ -179,3 +179,14 @@ dívidas"), o ponteiro no gráfico mostra o mês e, no celular, o topo abre com 
 sem comemoração e com os blocos em outra ordem. A tela não vira um paredão: de cara, a abertura, o que não pode esperar e
 poucos blocos; o resto em "Ver mais do Kairo" (diz o que tem dentro, abre e fecha); as conquistas abrem com as 3 maiores; o
 painel do Kairo mostra até 3 ações; no celular, o atalho "Objetivo" abre o "Ver mais" antes de rolar. Em 1440 px e 390 px, sem rolagem de lado e sem erro. Com `FOTOS=pasta`, salva capturas.
+
+## A Análise do ano
+
+`node scripts/app-de-demonstracao/testar-analise-do-ano.cjs` (relógio em 12/12/2026): com a Marina e o Diego, em 1440 px e
+390 px. No Consultor, o cartão "A sua Análise de 2026 está pronta."; tocar abre a tela cheia, o Kairo chega pelo túnel e as
+cenas passam na seta (abertura no portal, os números, mês a mês, os destaques, o filme do ano, o conselho para 2027 e a
+constelação com o número da edição), sem texto quebrado e sem rolagem de lado. A seta para a esquerda volta, "Ver de novo"
+conta com outras frases, Esc fecha e o cartão passa a "Rever". O endereço `#/analise-do-ano` abre direto; tocar à direita
+avança, segurar pausa e o X fecha e limpa o endereço. Em 1440 px, o Kairo do canto oferece a análise numa das telas e tocar
+no balão abre. O Diego tem outra edição (outras cores, outro filme). Em novembro, o cartão diz que abre em dezembro; com
+Animações reduzidas, sem túnel e sem avançar sozinha. Com `FOTOS=pasta`, salva capturas de cada cena.
