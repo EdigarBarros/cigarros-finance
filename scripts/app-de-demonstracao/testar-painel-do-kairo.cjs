@@ -101,7 +101,7 @@ const abrirPainel = async (p, tela) => {
         ok(/nova fase/.test(await p.locator('.kairo-fala').first().innerText()), `${largura}px ${tema}: a fase nova vem primeiro`)
         await foto(p, `painel-diego-${largura}-${tema}`)
         await p.locator('.kairo-painel-pe .btn.primario').click(); await esperar(p, 1200)
-        ok(/#\/analise/.test(p.url()), `${largura}px ${tema}: "Consultor" leva ao Consultor`)
+        ok(/#\/analise/.test(p.url()), `${largura}px ${tema}: o botão "Kairo" leva à tela do Kairo`)
         ok(erros.length === 0, `${largura}px ${tema}: Diego: nenhum erro na página${erros.length ? ': ' + erros.join(' | ') : ''}`)
       } finally { await t.fechar() }
     }

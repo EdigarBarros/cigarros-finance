@@ -532,7 +532,7 @@ interface Cena { titulo: () => string; sub: () => string; cor: string; dur: numb
 
 const CENAS: Cena[] = [
   { titulo: () => tx('Lançamentos'), sub: () => tx('Cada entrada e saída no lugar, em real, dólar, euro e outras moedas.'), cor: '#14c9a0', dur: 8000, Conteudo: CenaLancamentos },
-  { titulo: () => tx('Consultor'), sub: () => tx('Ele lê o seu mês e monta a tela com o que importa agora.'), cor: '#8b7cf6', dur: 8000, Conteudo: CenaConsultor },
+  { titulo: () => tx('Kairo'), sub: () => tx('Ele lê o seu mês e monta a tela com o que importa agora.'), cor: '#8b7cf6', dur: 8000, Conteudo: CenaConsultor },
   { titulo: () => tx('Contas do mês'), sub: () => tx('Crie a conta uma vez e veja o pote encher a cada pagamento.'), cor: '#4ea3ff', dur: 7500, Conteudo: CenaContas },
   { titulo: () => tx('Cartões'), sub: () => tx('As faturas, o limite e as parcelas de todos os cartões.'), cor: '#9b6bff', dur: 7000, Conteudo: CenaCartoes },
   { titulo: () => tx('Dívidas'), sub: () => tx('Cada parcela paga e o mês em que a dívida acaba.'), cor: '#ffc24b', dur: 7000, Conteudo: CenaDividas },

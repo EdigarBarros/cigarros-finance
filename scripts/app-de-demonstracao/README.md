@@ -140,6 +140,20 @@ Depois do build com Supabase fictício: `node scripts/app-de-demonstracao/testar
 capturas). Faixa do topo verde com o selo do estado, nada sobreposto, puxar o canto (o cartão segue o mouse, a lista ganha
 linhas, sem tarefa longa), arrastar troca a ordem, teclado na alça, tamanhos guardados depois de recarregar e a 1000 px.
 
+`node scripts/app-de-demonstracao/testar-arrumar-inicio.cjs [pasta-para-fotos]` (jeito simples, 390 e 1440 px): a folha
+"Adicionar cartões" rola até o último cartão, põe dois de uma vez e a Início acende o primeiro que entrou; no celular, o
+tamanho P no Contas do mês (2 linhas) e arrastar o último cartão pela alça até o topo (a tela rola sozinha), os dois
+guardados depois de recarregar; no computador, nenhum pequeno com a linha toda e o botão de largura, guardado depois de
+recarregar.
+
+## Formulário de lançamento
+
+`node scripts/app-de-demonstracao/testar-lancamento.cjs [pasta-para-fotos]`: a Marina ganha corridas de Uber no Pix do Itaú e
+uma no cartão Nubank (com a data do vencimento da fatura, depois de todas). Digitar "Uber" abre no Pix, com o Itaú e
+Transporte, e a linha "Como você costuma lançar"; "Uber débito" vai no débito; Enter na descrição salva (o Uber novo fica
+no Pix); "Mais opções" começa fechado e mostra a conta do mês e o dinheiro guardado ao tocar; no computador as escolhas
+cabem sem rolar e a descrição fica na coluna do valor; no celular a descrição aparece sem rolar e o formulário ficou curto.
+
 ## Cartões no computador (carteira 3D)
 
 Depois do build com Supabase fictício: `node scripts/app-de-demonstracao/testar-carteira-pc.cjs` (os cartões aparecendo pela

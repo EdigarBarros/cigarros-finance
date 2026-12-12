@@ -232,8 +232,10 @@ function textoDaData(iso: string) {
  * Campo de data no lugar do <input type="date">: o botão mostra a data por extenso e abre o calendário do mês, no mesmo
  * jeito do "Dia a dia" de Lançamentos. `min`/`max` (aaaa-mm-dd) apagam os dias de fora. Sem `obrigatorio`, dá para limpar.
  */
-export function CampoData({ valor, aoMudar, rotulo, min, max, obrigatorio, className = '' }: {
+export function CampoData({ valor, aoMudar, rotulo, min, max, obrigatorio, className = '', form }: {
   valor: string; aoMudar: (v: string) => void; rotulo: string; min?: string; max?: string; obrigatorio?: boolean; className?: string
+  /** O formulário do campo, quando ele fica fora da tag form (o palco das telas de cadastro). */
+  form?: string
 }) {
   const [aberto, setAberto] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
@@ -244,7 +246,7 @@ export function CampoData({ valor, aoMudar, rotulo, min, max, obrigatorio, class
         <span className={`escolha-texto ${valor ? '' : 'vazio'}`}>{valor ? textoDaData(valor) : tx('Escolher data')}</span>
         <Icone nome="calendario" tamanho={16} />
       </button>
-      {obrigatorio && <input className="escolha-obrigatorio" tabIndex={-1} aria-hidden="true" value={valor} required onChange={() => {}}
+      {obrigatorio && <input className="escolha-obrigatorio" form={form} tabIndex={-1} aria-hidden="true" value={valor} required onChange={() => {}}
         onInvalid={() => setAberto(true)} />}
       {aberto && (
         <Quadro ancora={botao} aoFechar={() => setAberto(false)} titulo={rotulo} largura={312} larguraFixa altura={400}>
@@ -395,8 +397,10 @@ function GradeMeses({ valor, min, obrigatorio, aoEscolher }: { valor: string; mi
  * Campo de texto com sugestões embaixo enquanto se digita, no lugar do <datalist> (que abria a lista cinza do navegador).
  * Setas escolhem, Enter preenche, Esc fecha.
  */
-export function CampoSugestoes({ valor, aoMudar, sugestoes, placeholder, rotulo, maxLength }: {
+export function CampoSugestoes({ valor, aoMudar, sugestoes, placeholder, rotulo, maxLength, form }: {
   valor: string; aoMudar: (v: string) => void; sugestoes: string[]; placeholder?: string; rotulo: string; maxLength?: number
+  /** O formulário do campo, quando ele fica fora da tag form (o palco das telas de cadastro): Enter nele salva. */
+  form?: string
 }) {
   const campo = useRef<HTMLInputElement>(null)
   const [focado, setFocado] = useState(false)
@@ -413,7 +417,7 @@ export function CampoSugestoes({ valor, aoMudar, sugestoes, placeholder, rotulo,
   const escolher = (s: string) => { aoMudar(s); setFechado(true); setRealce(-1) }
   return (
     <>
-      <input ref={campo} value={valor} placeholder={placeholder} aria-label={rotulo} maxLength={maxLength} autoComplete="off"
+      <input ref={campo} form={form} value={valor} placeholder={placeholder} aria-label={rotulo} maxLength={maxLength} autoComplete="off"
         role="combobox" aria-expanded={aberto} aria-controls={id} aria-autocomplete="list"
         aria-activedescendant={aberto && realce >= 0 ? `${id}-${realce}` : undefined}
         onChange={(e) => { aoMudar(e.target.value); setFechado(false); setRealce(-1) }}

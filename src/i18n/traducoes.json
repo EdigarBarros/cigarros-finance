@@ -7043,9 +7043,9 @@
     "en": "Full analysis",
     "es": "Análisis completo"
   },
-  "Consultor": {
-    "en": "Advisor",
-    "es": "Asesor"
+  "Kairo": {
+    "en": "Kairo",
+    "es": "Kairo"
   },
   "{0}, {1} e {2}": {
     "en": "{0}, {1} and {2}",
@@ -8723,9 +8723,9 @@
     "en": "Saves a lot",
     "es": "Ahorra mucho"
   },
-  "Você guarda {0} do que entra e gasta pouco com você. Não precisa cortar mais: o consultor mostra quanto dá para aproveitar sem culpa.": {
-    "en": "You save {0} of what comes in and spend little on yourself. No need to cut more: the advisor shows how much you can enjoy guilt-free.",
-    "es": "Ahorras {0} de lo que entra y gastas poco en ti. No hace falta recortar más: el asesor muestra cuánto puedes disfrutar sin culpa."
+  "Você guarda {0} do que entra e gasta pouco com você. Não precisa cortar mais: o Kairo mostra quanto dá para aproveitar sem culpa.": {
+    "en": "You save {0} of what comes in and spend little on yourself. No need to cut more: Kairo shows how much you can enjoy guilt-free.",
+    "es": "Ahorras {0} de lo que entra y gastas poco en ti. No hace falta recortar más: Kairo muestra cuánto puedes disfrutar sin culpa."
   },
   "Orçamento justo": {
     "en": "Tight budget",
@@ -8735,17 +8735,17 @@
     "en": "Almost everything that comes in goes to essentials and installments. The focus now is ending the month without running short, not saving 20%.",
     "es": "Casi todo lo que entra va a lo esencial y a las cuotas. El foco ahora es cerrar el mes sin que falte, no ahorrar el 20%."
   },
-  "O mês fecha no azul, sem atraso nem dívida cara. O consultor fala pouco e avisa quando algo fugir do normal.": {
-    "en": "The month ends in the black, with nothing overdue and no expensive debt. The advisor says little and lets you know when something is out of the ordinary.",
-    "es": "El mes cierra en azul, sin atrasos ni deuda cara. El asesor habla poco y avisa cuando algo se sale de lo normal."
+  "O mês fecha no azul, sem atraso nem dívida cara. O Kairo fala pouco e avisa quando algo fugir do normal.": {
+    "en": "The month ends in the black, with nothing overdue and no expensive debt. Kairo says little and lets you know when something is out of the ordinary.",
+    "es": "El mes cierra en azul, sin atrasos ni deuda cara. Kairo habla poco y avisa cuando algo se sale de lo normal."
   },
   "Usa crédito com controle": {
     "en": "Uses credit with control",
     "es": "Usa el crédito con control"
   },
-  "Você tem parcelas, mas baratas e dentro do limite seguro, sem atraso. Sem sermão: o consultor só mostra até onde dá para ir.": {
-    "en": "You have installments, but cheap ones, within the safe limit and never late. No lecture: the advisor just shows how far you can go.",
-    "es": "Tienes cuotas, pero baratas y dentro del límite seguro, sin atrasos. Sin sermones: el asesor solo muestra hasta dónde puedes llegar."
+  "Você tem parcelas, mas baratas e dentro do limite seguro, sem atraso. Sem sermão: o Kairo só mostra até onde dá para ir.": {
+    "en": "You have installments, but cheap ones, within the safe limit and never late. No lecture: Kairo just shows how far you can go.",
+    "es": "Tienes cuotas, pero baratas y dentro del límite seguro, sin atrasos. Sin sermones: Kairo solo muestra hasta dónde puedes llegar."
   },
   "Anota tudo": {
     "en": "Logs everything",
@@ -13319,9 +13319,9 @@
     "en": "Secure connection and protected data. Only you can see yours.",
     "es": "Conexión segura y datos protegidos. Solo tú ves los tuyos."
   },
-  "Consultor inteligente": {
-    "en": "Smart advisor",
-    "es": "Asesor inteligente"
+  "Kairo, que pensa com você": {
+    "en": "Kairo, who thinks with you",
+    "es": "Kairo, que piensa contigo"
   },
   "Um algoritmo analisa as suas finanças e mostra o que fazer primeiro.": {
     "en": "An algorithm analyzes your finances and shows what to do first.",
@@ -13359,9 +13359,9 @@
     "en": "Log in any currency, at the day's exchange rate.",
     "es": "Registra en cualquier moneda, con la cotización del día."
   },
-  "Comece hoje, sem cartão. Em poucos minutos o seu dinheiro está organizado, e o consultor já mostra o que fazer primeiro.": {
-    "en": "Start today, no card needed. In a few minutes your money is organized, and the advisor already shows what to do first.",
-    "es": "Empieza hoy, sin tarjeta. En pocos minutos tu dinero está organizado, y el asesor ya muestra qué hacer primero."
+  "Comece hoje, sem cartão. Em poucos minutos o seu dinheiro está organizado, e o Kairo já mostra o que fazer primeiro.": {
+    "en": "Start today, no card needed. In a few minutes your money is organized, and Kairo already shows what to do first.",
+    "es": "Empieza hoy, sin tarjeta. En pocos minutos tu dinero está organizado, y Kairo ya muestra qué hacer primero."
   },
   "7 dias grátis": {
     "en": "7 days free",
@@ -13379,9 +13379,9 @@
     "en": "Every screen and feature",
     "es": "Todas las pantallas y funciones"
   },
-  "Consultor e Resumo do ano": {
-    "en": "Advisor and Year summary",
-    "es": "Asesor y Resumen del año"
+  "Kairo e Resumo do ano": {
+    "en": "Kairo and Year summary",
+    "es": "Kairo y Resumen del año"
   },
   "Pagamento na página segura do Stripe": {
     "en": "Payment on Stripe's secure page",
@@ -13395,9 +13395,9 @@
     "en": "Pix or card",
     "es": "Pix o tarjeta"
   },
-  "Consultor incluso": {
-    "en": "Advisor included",
-    "es": "Asesor incluido"
+  "Kairo incluso": {
+    "en": "Kairo included",
+    "es": "Kairo incluido"
   },
   "metas": {
     "en": "goals",
@@ -13559,9 +13559,9 @@
     "en": "Behind every piece of advice",
     "es": "Detrás de cada consejo"
   },
-  "A tela do Consultor é só a ponta. Por baixo dela, um motor trabalha o tempo todo com os seus números.": {
-    "en": "The Advisor screen is just the tip. Underneath it, an engine works with your numbers all the time.",
-    "es": "La pantalla del Consultor es solo la punta. Debajo de ella, un motor trabaja todo el tiempo con tus números."
+  "A tela do Kairo é só a ponta. Por baixo dela, um motor trabalha o tempo todo com os seus números.": {
+    "en": "The Kairo screen is just the tip. Underneath it, an engine works with your numbers all the time.",
+    "es": "La pantalla de Kairo es solo la punta. Debajo de ella, un motor trabaja todo el tiempo con tus números."
   },
   "Lê seu extrato e sua planilha": {
     "en": "Reads your statement and your spreadsheet",
@@ -13683,9 +13683,9 @@
     "en": "Only what is in the app counts: monthly bills not marked as paid, debt installments, open card statements and entries dated later.",
     "es": "Solo cuenta lo que está en la app: cuentas del mes sin marcar como pagadas, cuotas de deudas, resúmenes de tarjeta abiertos y movimientos con fecha más adelante."
   },
-  "Gastos do dia a dia que ainda não foram lançados não entram. O Consultor estima esses gastos pelo seu costume.": {
-    "en": "Everyday spending you have not entered yet is not included. The Advisor estimates it from your habits.",
-    "es": "Los gastos del día a día que aún no registraste no entran. El Consultor los estima según tu costumbre."
+  "Gastos do dia a dia que ainda não foram lançados não entram. O Kairo estima esses gastos pelo seu costume.": {
+    "en": "Everyday spending you have not entered yet is not included. Kairo estimates it from your habits.",
+    "es": "Los gastos del día a día que aún no registraste no entran. Kairo los estima según tu costumbre."
   },
   "Cada valor conta uma vez só: conta paga sai da lista (já está no que saiu) e compra no cartão fica na fatura até ela ser paga.": {
     "en": "Each amount counts only once: a paid bill leaves the list (it is already in what went out) and a card purchase stays on the statement until it is paid.",
@@ -15011,9 +15011,9 @@
     "en": "{0} more categories: {1}",
     "es": "{0} categorías más: {1}"
   },
-  "Lance mais um mês e o consultor começa a dar dicas.": {
-    "en": "Record one more month and the advisor starts giving tips.",
-    "es": "Registra un mes más y el asesor empieza a dar consejos."
+  "Lance mais um mês e o Kairo começa a dar dicas.": {
+    "en": "Record one more month and Kairo starts giving tips.",
+    "es": "Registra un mes más y Kairo empieza a dar consejos."
   },
   "Nenhum alerta agora. Seu dinheiro está em ordem.": {
     "en": "No alerts right now. Your money is in order.",
@@ -15179,9 +15179,9 @@
     "en": "How much you spend per day, on average.",
     "es": "Cuánto gastas, en promedio, por día."
   },
-  "A nota de 0 a 100 do consultor.": {
-    "en": "The advisor score from 0 to 100.",
-    "es": "La nota de 0 a 100 del asesor."
+  "A nota de 0 a 100 do Kairo.": {
+    "en": "The Kairo score from 0 to 100.",
+    "es": "La nota de 0 a 100 de Kairo."
   },
   "Se você está gastando mais ou menos.": {
     "en": "Whether you are spending more or less.",
@@ -15818,10 +15818,6 @@
   "Ver o banco": {
     "en": "See the bank",
     "es": "Ver el banco"
-  },
-  "Lance mais um mês e o consultor começa a dar a nota.": {
-    "en": "Record one more month and the advisor starts giving a score.",
-    "es": "Registra un mes más y el asesor empieza a dar la nota."
   },
   "Ver o plano": {
     "en": "See the plan",
@@ -16575,9 +16571,9 @@
     "en": "In your plan, {0} bills still have no money.",
     "es": "En tu plan, {0} cuentas todavía no tienen dinero."
   },
-  "O Consultor diz": {
-    "en": "The Advisor says",
-    "es": "El Consultor dice"
+  "O Kairo diz": {
+    "en": "Kairo says",
+    "es": "Kairo dice"
   },
   "O dinheiro do mês acabou e {0} ainda ficam sem pagar. Veja o que dá para adiar ou negociar.": {
     "en": "This month's money ran out and {0} is still unpaid. See what can be postponed or negotiated.",
@@ -16899,10 +16895,6 @@
     "en": "{0} in savings boxes, reserves and investments, to pay bills and pay debts ahead.",
     "es": "{0} en cajitas, reservas e inversiones, para pagar cuentas y adelantar deudas."
   },
-  "Plano salvo. O Consultor já está usando ele.": {
-    "en": "Plan saved. The Advisor is already using it.",
-    "es": "Plan guardado. El Consultor ya lo está usando."
-  },
   "Mudanças descartadas. O plano voltou ao último salvo.": {
     "en": "Changes discarded. The plan is back to the last saved one.",
     "es": "Cambios descartados. El plan volvió al último guardado."
@@ -16918,10 +16910,6 @@
   "Salvar as mudanças do plano?": {
     "en": "Save your plan changes?",
     "es": "¿Guardar los cambios del plan?"
-  },
-  "Você mexeu no plano e ainda não salvou. Sem salvar, o Consultor continua usando o plano de antes.": {
-    "en": "You changed the plan and haven't saved yet. Without saving, the Advisor keeps using the previous plan.",
-    "es": "Cambiaste el plan y todavía no lo guardaste. Sin guardar, el Consultor sigue usando el plan anterior."
   },
   "Continuar mexendo": {
     "en": "Keep editing",
@@ -17831,9 +17819,9 @@
     "en": "Incomplete compressed document.",
     "es": "Documento comprimido incompleto."
   },
-  "O consultor:": {
-    "en": "The advisor:",
-    "es": "El asesor:"
+  "O Kairo:": {
+    "en": "Kairo:",
+    "es": "Kairo:"
   },
   "precisão alta": {
     "en": "high accuracy",
@@ -17935,13 +17923,13 @@
     "en": "Next step: when {0} comes in ({1}), pay {2}.",
     "es": "Próximo paso: cuando entre {0} ({1}), paga {2}."
   },
-  "O consultor segue o que você decidiu.": {
-    "en": "The advisor follows what you decided.",
-    "es": "El asesor sigue lo que decidiste."
+  "O Kairo segue o que você decidiu.": {
+    "en": "Kairo follows what you decided.",
+    "es": "Kairo sigue lo que decidiste."
   },
-  "Em poucos toques você vê o que atrasa e o que sobra, e o consultor passa a seguir o seu plano.": {
-    "en": "In a few taps you see what's late and what's left, and the advisor starts following your plan.",
-    "es": "En pocos toques ves qué se atrasa y qué sobra, y el asesor pasa a seguir tu plan."
+  "Em poucos toques você vê o que atrasa e o que sobra, e o Kairo passa a seguir o seu plano.": {
+    "en": "In a few taps you see what's late and what's left, and Kairo starts following your plan.",
+    "es": "En pocos toques ves qué se atrasa y qué sobra, y Kairo pasa a seguir tu plan."
   },
   "Qual número o banco mostra?": {
     "en": "Which number does the bank show?",
@@ -18018,10 +18006,6 @@
   "Quando {0} cair ({1}): {2} ({3}).": {
     "en": "When {0} comes in ({1}): {2} ({3}).",
     "es": "Cuando entre {0} ({1}): {2} ({3})."
-  },
-  "O consultor passa a seguir o que você decidir aqui.": {
-    "en": "The advisor starts following what you decide here.",
-    "es": "El asesor pasa a seguir lo que decidas aquí."
   },
   "Quanto mais você lança e confere com o banco, mais certo isso fica.": {
     "en": "The more you log and check with the bank, the more accurate this gets.",
@@ -18723,9 +18707,9 @@
     "en": "Next step: {0}.",
     "es": "Próximo paso: {0}."
   },
-  "Diga com qual dinheiro sai cada conta. O consultor passa a seguir o seu plano.": {
-    "en": "Say which money pays each bill. The advisor starts following your plan.",
-    "es": "Di con qué dinero sale cada cuenta. El asesor pasa a seguir tu plan."
+  "Diga com qual dinheiro sai cada conta. O Kairo passa a seguir o seu plano.": {
+    "en": "Say which money pays each bill. Kairo starts following your plan.",
+    "es": "Di con qué dinero sale cada cuenta. Kairo pasa a seguir tu plan."
   },
   "{0}% com dinheiro": {
     "en": "{0}% covered",
@@ -18799,13 +18783,13 @@
     "en": "On hold",
     "es": "En espera"
   },
-  "1 dívida que você não vai pagar agora: {0}. Ela continua correndo juros, mas fica fora do consultor, dos gráficos e da Início.": {
-    "en": "1 debt you won't pay right now: {0}. It keeps accruing interest, but stays out of the advisor, the charts and Home.",
-    "es": "1 deuda que no vas a pagar ahora: {0}. Sigue sumando intereses, pero queda fuera del asesor, de los gráficos y del Inicio."
+  "1 dívida que você não vai pagar agora: {0}. Ela continua correndo juros, mas fica fora do Kairo, dos gráficos e da Início.": {
+    "en": "1 debt you won't pay right now: {0}. It keeps accruing interest, but stays out of Kairo, the charts and Home.",
+    "es": "1 deuda que no vas a pagar ahora: {0}. Sigue sumando intereses, pero queda fuera de Kairo, de los gráficos y del Inicio."
   },
-  "{0} dívidas que você não vai pagar agora: {1}. Elas continuam correndo juros, mas ficam fora do consultor, dos gráficos e da Início.": {
-    "en": "{0} debts you won't pay right now: {1}. They keep accruing interest, but stay out of the advisor, the charts and Home.",
-    "es": "{0} deudas que no vas a pagar ahora: {1}. Siguen sumando intereses, pero quedan fuera del asesor, de los gráficos y del Inicio."
+  "{0} dívidas que você não vai pagar agora: {1}. Elas continuam correndo juros, mas ficam fora do Kairo, dos gráficos e da Início.": {
+    "en": "{0} debts you won't pay right now: {1}. They keep accruing interest, but stay out of Kairo, the charts and Home.",
+    "es": "{0} deudas que no vas a pagar ahora: {1}. Siguen sumando intereses, pero quedan fuera de Kairo, de los gráficos y del Inicio."
   },
   "em espera": {
     "en": "on hold",
@@ -18823,13 +18807,13 @@
     "en": "Not paying this one now?",
     "es": "¿No vas a pagar esta ahora?"
   },
-  "Fica fora do consultor, dos gráficos e da Início. Continua correndo juros e somando no total geral.": {
-    "en": "Stays out of the advisor, the charts and Home. Keeps accruing interest and counting in the grand total.",
-    "es": "Queda fuera del asesor, de los gráficos y del Inicio. Sigue sumando intereses y contando en el total general."
+  "Fica fora do Kairo, dos gráficos e da Início. Continua correndo juros e somando no total geral.": {
+    "en": "Stays out of Kairo, the charts and Home. Keeps accruing interest and counting in the grand total.",
+    "es": "Queda fuera de Kairo, de los gráficos y del Inicio. Sigue sumando intereses y contando en el total general."
   },
-  "Ponha em espera: ela continua aqui, correndo juros, mas o consultor e os gráficos deixam de contar com ela.": {
-    "en": "Put it on hold: it stays here, accruing interest, but the advisor and the charts stop counting it.",
-    "es": "Ponla en espera: sigue aquí, sumando intereses, pero el asesor y los gráficos dejan de contarla."
+  "Ponha em espera: ela continua aqui, correndo juros, mas o Kairo e os gráficos deixam de contar com ela.": {
+    "en": "Put it on hold: it stays here, accruing interest, but Kairo and the charts stop counting it.",
+    "es": "Ponla en espera: sigue aquí, sumando intereses, pero Kairo y los gráficos dejan de contarla."
   },
   "Voltar a contar": {
     "en": "Count it again",
@@ -19071,10 +19055,6 @@
     "en": "I'm keeping an eye on your numbers.",
     "es": "Estoy pendiente de tus números."
   },
-  "Kairo, seu consultor financeiro": {
-    "en": "Kairo, your financial advisor",
-    "es": "Kairo, tu asesor financiero"
-  },
   "Nota {0} · {1}": {
     "en": "Score {0} · {1}",
     "es": "Nota {0} · {1}"
@@ -19099,13 +19079,9 @@
     "en": "Kairo: {0} things to see on this screen",
     "es": "Kairo: {0} cosas para ver en esta pantalla"
   },
-  "Falar com o Kairo, seu consultor": {
-    "en": "Talk to Kairo, your advisor",
-    "es": "Hablar con Kairo, tu asesor"
-  },
-  "Kairo, seu consultor": {
-    "en": "Kairo, your advisor",
-    "es": "Kairo, tu asesor"
+  "Falar com o Kairo": {
+    "en": "Talk to Kairo",
+    "es": "Hablar con Kairo"
   },
   "Ver": {
     "en": "See",
@@ -19127,9 +19103,9 @@
     "en": "Kairo will follow what you decide here.",
     "es": "Kairo pasará a seguir lo que decidas aquí."
   },
-  "Seu consultor financeiro": {
-    "en": "Your financial advisor",
-    "es": "Tu asesor financiero"
+  "De olho no seu dinheiro": {
+    "en": "Keeping an eye on your money",
+    "es": "Pendiente de tu dinero"
   },
   "Ele começa a pensar no primeiro lançamento.": {
     "en": "Kairo starts thinking with your first entry.",
@@ -19150,10 +19126,6 @@
   "Oi! Eu sou o Kairo.": {
     "en": "Hi! I'm Kairo.",
     "es": "¡Hola! Soy Kairo."
-  },
-  "Seu consultor. Estou de olho nos seus números.": {
-    "en": "Your advisor. I'm keeping an eye on your numbers.",
-    "es": "Tu asesor. Estoy pendiente de tus números."
   },
   "Toque em mim para ver o que fazer": {
     "en": "Tap me to see what to do",
@@ -21647,17 +21619,17 @@
     "en": "You've entered a new phase: {0}",
     "es": "Entraste en una nueva fase: {0}"
   },
-  "Percebi a mudança nos seus números de {0} para cá. Refiz o Consultor para o seu momento: veja o que você conquistou e para onde isso leva.": {
-    "en": "I noticed the change in your numbers since {0}. I rebuilt the Advisor for where you are now: see what you achieved and where it leads.",
-    "es": "Noté el cambio en tus números desde {0}. Rehice el Consultor para tu momento: mira lo que lograste y adónde te lleva."
+  "Percebi a mudança nos seus números de {0} para cá. Refiz a minha tela para o seu momento: veja o que você conquistou e para onde isso leva.": {
+    "en": "I noticed the change in your numbers since {0}. I rebuilt my screen for where you are now: see what you achieved and where it leads.",
+    "es": "Noté el cambio en tus números desde {0}. Rehice mi pantalla para tu momento: mira lo que lograste y adónde te lleva."
   },
-  "Desde {0}, o seu fôlego caiu de {1} para {2}. Refiz o Consultor para mostrar o que mudou e como virar.": {
-    "en": "Since {0}, your breathing room dropped from {1} to {2}. I rebuilt the Advisor to show what changed and how to turn it around.",
-    "es": "Desde {0}, tu holgura bajó de {1} a {2}. Rehice el Consultor para mostrar lo que cambió y cómo darle la vuelta."
+  "Desde {0}, o seu fôlego caiu de {1} para {2}. Refiz a minha tela para mostrar o que mudou e como virar.": {
+    "en": "Since {0}, your breathing room dropped from {1} to {2}. I rebuilt my screen to show what changed and how to turn it around.",
+    "es": "Desde {0}, tu holgura bajó de {1} a {2}. Rehice mi pantalla para mostrar lo que cambió y cómo darle la vuelta."
   },
-  "Ver no Consultor": {
-    "en": "See in the Advisor",
-    "es": "Ver en el Consultor"
+  "Ver no Kairo": {
+    "en": "See in Kairo",
+    "es": "Ver en Kairo"
   },
   "Seu capítulo": {
     "en": "Your chapter",
@@ -21694,5 +21666,109 @@
   "Ver mais {0} conquistas": {
     "en": "Show {0} more wins",
     "es": "Ver {0} logros más"
+  },
+  "{0} já está na sua Início": {
+    "en": "{0} is already on your Home",
+    "es": "{0} ya está en tu Inicio"
+  },
+  "Na Início": {
+    "en": "On Home",
+    "es": "En Inicio"
+  },
+  "Números rápidos": {
+    "en": "Quick numbers",
+    "es": "Números rápidos"
+  },
+  "Listas e gráficos": {
+    "en": "Lists and charts",
+    "es": "Listas y gráficos"
+  },
+  "Toque em Adicionar para pôr na sua Início.": {
+    "en": "Tap Add to put it on your Home.",
+    "es": "Toca Agregar para ponerlo en tu Inicio."
+  },
+  "1 cartão posto na sua Início.": {
+    "en": "1 card added to your Home.",
+    "es": "1 tarjeta agregada a tu Inicio."
+  },
+  "{0} cartões postos na sua Início.": {
+    "en": "{0} cards added to your Home.",
+    "es": "{0} tarjetas agregadas a tu Inicio."
+  },
+  "Ver na Início": {
+    "en": "See on Home",
+    "es": "Ver en Inicio"
+  },
+  "Pequeno": {
+    "en": "Small",
+    "es": "Pequeño"
+  },
+  "Médio": {
+    "en": "Medium",
+    "es": "Mediano"
+  },
+  "Grande": {
+    "en": "Large",
+    "es": "Grande"
+  },
+  "Tamanho do cartão {0}": {
+    "en": "Size of the {0} card",
+    "es": "Tamaño de la tarjeta {0}"
+  },
+  "Tamanho": {
+    "en": "Size",
+    "es": "Tamaño"
+  },
+  "Mudar a largura": {
+    "en": "Change the width",
+    "es": "Cambiar el ancho"
+  },
+  "Largura do cartão {0}: {1}. Toque para mudar.": {
+    "en": "Width of the {0} card: {1}. Tap to change.",
+    "es": "Ancho de la tarjeta {0}: {1}. Toca para cambiar."
+  },
+  "Arrastar o cartão {0} para outro lugar": {
+    "en": "Drag the {0} card somewhere else",
+    "es": "Arrastrar la tarjeta {0} a otro lugar"
+  },
+  "Arraste um cartão para mudar o lugar. Puxe o canto de baixo, ou use o botão de largura, para mudar o tamanho.": {
+    "en": "Drag a card to move it. Pull the bottom corner, or use the width button, to resize it.",
+    "es": "Arrastra una tarjeta para cambiarla de lugar. Tira de la esquina de abajo, o usa el botón de ancho, para cambiar el tamaño."
+  },
+  "Segure a alça para levar o cartão a outro lugar. P, M e G mudam o tamanho.": {
+    "en": "Hold the handle to move the card. S, M and L change the size.",
+    "es": "Mantén la manija para mover la tarjeta. P, M y G cambian el tamaño."
+  },
+  "P": {
+    "en": "S",
+    "es": "P"
+  },
+  "M": {
+    "en": "M",
+    "es": "M"
+  },
+  "G": {
+    "en": "L",
+    "es": "G"
+  },
+  "Fatura, dívida ou empréstimo": {
+    "en": "Card bill, debt or loan",
+    "es": "Factura, deuda o préstamo"
+  },
+  "Dívida ou empréstimo": {
+    "en": "Debt or loan",
+    "es": "Deuda o préstamo"
+  },
+  "Como da última vez: {0}": {
+    "en": "Like last time: {0}",
+    "es": "Como la última vez: {0}"
+  },
+  "Como você costuma lançar: {0}": {
+    "en": "How you usually log it: {0}",
+    "es": "Como sueles registrarlo: {0}"
+  },
+  "Menos opções": {
+    "en": "Fewer options",
+    "es": "Menos opciones"
   }
 }

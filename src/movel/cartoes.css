@@ -149,7 +149,7 @@ button.linha-movel:active { opacity: .7; }
 .cartoes-acoes .link { min-height: 44px; font-weight: 600; }
 .widgets-movel.arrumando .widget { opacity: .82; }
 .arrumar-barra { display: flex; align-items: center; gap: 6px; margin: 2px 2px 6px; }
-.arrumar-barra span { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arrumar-barra > span { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .arrumar-barra button {
   display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--borda);
   background: var(--superficie); color: var(--texto); transition: transform .3s var(--mola-salto);
@@ -158,24 +158,94 @@ button.linha-movel:active { opacity: .7; }
 .arrumar-barra button:disabled { opacity: .35; }
 .arrumar-barra button.tirar { color: var(--saida); }
 
-/* a folha "Adicionar cartões": a prévia de verdade, com o "+" por cima */
-.folha-nota { margin: 4px 0 12px; font-size: 13.5px; color: var(--texto-2); }
-.previas-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
-.previas-lista { display: grid; gap: 10px; margin-bottom: 10px; }
-.previa-cartao { position: relative; display: flex; min-width: 0; }
-.previa-cartao-corpo { display: flex; flex: 1; min-width: 0; max-height: 300px; overflow: hidden; pointer-events: none; }
+/* a folha "Adicionar cartões" (FolhaDeCartoes.tsx): rola por dentro, com margem; cada cartão com nome, uma linha sobre ele,
+   o botão Adicionar e a prévia de verdade embaixo. Fica aberta para pôr vários; o posto vira "Na Início". */
+.folha-cartoes {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 16px 26px 24px; display: grid; align-content: start; gap: 18px;
+}
+.folha-secao { margin: 0 0 10px; font-size: 13px; font-weight: 650; letter-spacing: .02em; text-transform: uppercase; color: var(--texto-2); }
+.folha-nota { margin: 0; font-size: 13.5px; color: var(--texto-2); }
+.itens-cartao { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.itens-cartao.grandes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.item-cartao {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 22px;
+  border: 1px solid var(--borda); background: var(--superficie-2); transition: border-color .3s var(--deslize), background .3s var(--deslize);
+}
+.item-cartao.posto { border-color: color-mix(in srgb, var(--entrada) 45%, var(--borda)); background: color-mix(in srgb, var(--entrada) 7%, var(--superficie-2)); }
+.item-cartao-topo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.item-cartao-topo > div { display: grid; gap: 1px; min-width: 0; }
+.item-cartao-topo > div > b { font-size: 15px; font-weight: 650; }
+.item-cartao-topo > div > span { font-size: 12.5px; color: var(--texto-2); line-height: 1.3; }
+.item-cartao-botao {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0;
+  background: var(--destaque); color: var(--destaque-texto); font: 600 14px var(--fonte); white-space: nowrap;
+  transition: transform .3s var(--mola-salto), background .3s var(--deslize);
+}
+.item-cartao-botao:active { transform: scale(.94); }
+.item-cartao-botao.posto { background: color-mix(in srgb, var(--entrada) 16%, transparent); color: var(--entrada); }
+.item-cartao-botao:disabled { opacity: 1; cursor: default; }
+.item-cartao-aviso { margin: 0; padding: 12px 14px; border-radius: 16px; border: 1px dashed var(--borda-forte); font-size: 13px; color: var(--texto-2); }
+/* a prévia: o cartão de verdade, mais baixo e esmaecendo embaixo (não dá para tocar dentro) */
+.previa-cartao-corpo {
+  display: flex; min-width: 0; max-height: 230px; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent);
+}
+.item-cartao.pequeno .previa-cartao-corpo { max-height: 150px; -webkit-mask-image: none; mask-image: none; }
 .previa-cartao-corpo > .widget { flex: 1; box-shadow: none; }
-.previa-cartao-vazia {
-  flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 24px;
-  border: 1px dashed var(--borda-forte); background: var(--superficie-2);
+.folha-cartoes-pe {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 26px;
+  border-top: 1px solid var(--borda); background: var(--superficie);
 }
-.previa-cartao-vazia b { font-size: 15px; }
-.previa-cartao-vazia span { font-size: 13px; color: var(--texto-2); }
-.previa-cartao-vazia small { font-size: 12.5px; font-weight: 600; color: var(--destaque); }
-.previa-cartao-botao { position: absolute; inset: 0; border: 0; border-radius: 24px; background: none; padding: 0; }
-.previa-cartao-botao:focus-visible { box-shadow: 0 0 0 3px var(--foco); }
-.previa-cartao-botao > span {
-  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-  background: var(--destaque); color: var(--destaque-texto); box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .4);
+.folha-cartoes-pe span { font-size: 13.5px; color: var(--texto-2); }
+.folha-cartoes-pe .btn { min-height: 44px; padding: 0 22px; flex: none; }
+.app.movel .folha-cartoes { padding: 12px 16px 20px; }
+.app.movel .folha-cartoes-pe { padding: 10px 16px; }
+
+/* ---------- o modo Arrumar: tamanho, alça e o cartão que acabou de entrar ---------- */
+/* P M G (celular), debaixo da barra do cartão */
+.arrumar-tamanho { display: flex; align-items: center; gap: 6px; margin: -2px 2px 8px; }
+.arrumar-tamanho > span { margin-right: 4px; font-size: 13px; color: var(--texto-2); }
+.arrumar-tamanho button {
+  min-width: 44px; height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--borda); background: var(--superficie);
+  color: var(--texto); font: 650 14px var(--fonte); transition: transform .3s var(--mola-salto), background .25s, color .25s;
 }
-.previa-cartao-botao:active { background: var(--preench-4); }
+.arrumar-tamanho button.ativo { background: var(--destaque); border-color: var(--destaque); color: var(--destaque-texto); }
+.arrumar-tamanho button:active { transform: scale(.9); }
+/* a alça de arrastar (celular): segurar e levar */
+.arrumar-barra .arrumar-alca { cursor: grab; touch-action: none; -webkit-touch-callout: none; user-select: none; color: var(--texto-2); }
+.arrumar-barra .arrumar-alca svg { stroke-width: 3.4; }
+.widgets-movel.arrumando .widgets-linha { transition: transform .22s var(--deslize); will-change: transform; }
+.widgets-movel.arrumando .widgets-linha.arrastando {
+  position: relative; z-index: 5; transition: none; border-radius: 26px;
+  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, .5), 0 0 0 2px color-mix(in srgb, var(--destaque) 55%, transparent);
+}
+.widgets-movel.arrumando .widgets-linha.arrastando .widget { opacity: 1; }
+:root.arrastando-cartao-celular, :root.arrastando-cartao-celular * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+/* a largura pronta (computador): a fração de agora; um toque passa para a próxima */
+.arrumar-barra .arrumar-largura { color: var(--destaque); }
+.arrumar-largura svg rect { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.arrumar-largura svg rect.cheio { fill: currentColor; stroke: none; }
+/* o cartão que acabou de entrar (ou de mudar de lugar) acende a borda por um instante */
+.widget-celula.cartao-novo .widget { animation: cartao-novo 2s var(--deslize); }
+@keyframes cartao-novo {
+  0%, 35% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 70%, transparent), var(--sombra); }
+  100% { box-shadow: var(--sombra); }
+}
+/* o pequeno em tamanho G no celular: a linha inteira, com o número maior */
+.widget-celula.cel-G .widget-pequeno .widget-numero { font-size: 28px; }
+
+/* a barra do Arrumar presa no pé da tela (no celular, acima da barra de abas), com a explicação */
+.cartoes-acoes.arrumar-fixo {
+  position: sticky; bottom: 16px; z-index: 6; width: fit-content; max-width: 100%; margin: 18px auto 0; padding: 8px 8px 8px 20px;
+  border-radius: 999px; border: 1px solid var(--borda); background: color-mix(in srgb, var(--superficie) 92%, transparent);
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.arrumar-dica { margin: 0; font-size: 14px; color: var(--texto-2); }
+.cartoes-acoes.arrumar-fixo.no-celular {
+  bottom: calc(92px + env(safe-area-inset-bottom)); flex-wrap: nowrap; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 22px;
+}
+.cartoes-acoes.arrumar-fixo.no-celular .arrumar-dica { font-size: 12.5px; line-height: 1.3; }
+.cartoes-acoes.arrumar-fixo.no-celular .btn.primario { padding: 0 20px; }
+/* no Arrumar, o Kairo do canto sai da frente */
+:root.arrumando-cartoes .kairo-doca, :root.arrumando-cartoes .kairo-voador { visibility: hidden; pointer-events: none; }

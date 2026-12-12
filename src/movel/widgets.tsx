@@ -34,6 +34,8 @@ export interface Contexto {
    * cabem inteiras (cartoes.css, `.fixo`), então mais altura = mais linhas, ao vivo, enquanto a pessoa arrasta.
    */
   limite?: number
+  /** No celular, a altura do gráfico do ano no tamanho escolhido (P, M ou G). */
+  alturaDoGrafico?: number
 }
 
 interface DefWidget {
@@ -132,10 +134,10 @@ export const WIDGETS: Record<IdWidget, DefWidget> = {
   evolucao: {
     titulo: () => tx('Mês a mês'), icone: 'ano', descricao: () => tx('Quanto entrou, saiu e sobrou em cada mês do ano.'),
     disponivel: ({ c }) => !c.contaNova,
-    Corpo: ({ c, computador }) => (
+    Corpo: ({ c, computador, alturaDoGrafico }) => (
       // no cartão de altura escolhida, o gráfico ocupa a sobra do cartão (inicio-pc.css, `.fixo .widget-evolucao`)
       <CartaoWidget titulo={tx('Mês a mês')} aoAbrir={() => c.irPara('ano')} className="widget-evolucao">
-        <GraficoAnual porMes={c.porMes} previsto={c.previsto} mesAtual={c.mes} altura={computador ? 320 : 300} compacto={!computador} semPainel v={c.v} saldoCorrido={c.saldoCorrido} ano={c.ano} />
+        <GraficoAnual porMes={c.porMes} previsto={c.previsto} mesAtual={c.mes} altura={computador ? 320 : alturaDoGrafico ?? 300} compacto={!computador} semPainel v={c.v} saldoCorrido={c.saldoCorrido} ano={c.ano} />
       </CartaoWidget>
     ),
   },
@@ -241,22 +243,22 @@ export const WIDGETS: Record<IdWidget, DefWidget> = {
   },
 
   orientacao: {
-    titulo: () => tx('Consultor'), icone: 'bussola', descricao: () => tx('A nota do seu dinheiro e as dicas do momento.'),
+    titulo: () => tx('Kairo'), icone: 'bussola', descricao: () => tx('A nota do seu dinheiro e as dicas do momento.'),
     disponivel: ({ c }) => !c.contaNova,
     Corpo: ({ c, limite = LIMITE }) => {
       const { nota, rotulo } = c.analise
       return (
-        <CartaoWidget titulo={tx('Consultor')} aoAbrir={() => c.irPara('analise')}>
+        <CartaoWidget titulo={tx('Kairo')} aoAbrir={() => c.irPara('analise')}>
           {nota !== null && (
             <LinhaDeLista icone={<IconeRedondo icone="bussola" cor="var(--destaque)" />} titulo={tx('Saúde do seu dinheiro')} sub={rotulo}
               valor={`${nota}/100`} aoTocar={() => c.irPara('analise')} />
           )}
-          {c.conselhos.slice(0, limite > LIMITE ? limite : 2).map((k) => (
+          {c.conselhos.slice(0, limite > LIMITE ? limite : limite < LIMITE ? 1 : 2).map((k) => (
             <LinhaDeLista key={k.id} icone={<IconeRedondo icone={k.icone} cor={k.gravidade === 'urgente' ? 'var(--saida)' : k.gravidade === 'atencao' ? 'var(--divida)' : 'var(--entrada)'} />}
               titulo={k.titulo} sub={k.botao} aoTocar={() => c.irPara(k.destino)} />
           ))}
           {!c.conselhos.length && nota === null && (
-            <p className="widget-vazio">{c.conselhosSemDados ? tx('Lance mais um mês e o consultor começa a dar dicas.') : tx('Nenhum alerta agora. Seu dinheiro está em ordem.')}</p>
+            <p className="widget-vazio">{c.conselhosSemDados ? tx('Lance mais um mês e o Kairo começa a dar dicas.') : tx('Nenhum alerta agora. Seu dinheiro está em ordem.')}</p>
           )}
         </CartaoWidget>
       )
@@ -296,7 +298,7 @@ export const WIDGETS: Record<IdWidget, DefWidget> = {
   },
 
   nota: {
-    titulo: () => tx('Saúde do dinheiro'), icone: 'escudo', descricao: () => tx('A nota de 0 a 100 do consultor.'),
+    titulo: () => tx('Saúde do dinheiro'), icone: 'escudo', descricao: () => tx('A nota de 0 a 100 do Kairo.'),
     disponivel: ({ c }) => !c.contaNova && c.analise.nota !== null,
     Corpo: ({ c }) => (
       <CartaoWidget className="widget-pequeno">

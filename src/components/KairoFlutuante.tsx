@@ -100,7 +100,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
   const primeira = daqui.find((f) => (f.tom === 'urgente' || f.tom === 'atencao') && !jaFalou.has(f.id))
     ?? [...daqui, ...deOutras].find((f) => f.fixa && !jaFalou.has(f.id))
   const oQueDizer = (): Dito | null => {
-    if (!apresentou) return { titulo: nome ? tx('Oi, {0}! Eu sou o Kairo.', nome) : tx('Oi! Eu sou o Kairo.'), sub: tx('Seu consultor. Estou de olho nos seus números.'), f: null, tom: 'bom', careta: 'feliz' }
+    if (!apresentou) return { titulo: nome ? tx('Oi, {0}! Eu sou o Kairo.', nome) : tx('Oi! Eu sou o Kairo.'), sub: tx('Estou de olho nos seus números.'), f: null, tom: 'bom', careta: 'feliz' }
     if (primeira) return { titulo: primeira.titulo, sub: tx('Toque em mim para ver o que fazer'), f: primeira, tom: primeira.tom, careta: humorDoTom(primeira.tom) }
     return null
   }
@@ -213,7 +213,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
       )}
 
       {aberto && (
-        <div className="kairo-painel" ref={painel} tabIndex={-1} role="dialog" aria-label={tx('Kairo, seu consultor financeiro')}>
+        <div className="kairo-painel" ref={painel} tabIndex={-1} role="dialog" aria-label={tx('Kairo')}>
           <button className="kairo-painel-fechar" onClick={() => setAberto(false)} aria-label={tx('Fechar')}><Icone nome="fechar" tamanho={16} /></button>
           {/* a nota em anel, com ele dentro: quanto mais cheio, melhor */}
           <header className={`kairo-painel-cab tom-${a?.nota != null ? a.tom : 'nenhum'}`}>
@@ -237,7 +237,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
           ) : <p className="kairo-painel-vazio"><Icone nome="check" tamanho={16} /> {tx('Nesta tela, nada pede atenção agora.')}</p>}
 
           <footer className="kairo-painel-pe">
-            <button className="btn primario" onClick={() => irA('analise')}><Icone nome="kairo" tamanho={17} /> {tx('Consultor')}</button>
+            <button className="btn primario" onClick={() => irA('analise')}><Icone nome="kairo" tamanho={17} /> {tx('Kairo')}</button>
             {a?.quadros && <button className="btn" onClick={() => { setAberto(false); aoPlanejar() }}><Icone nome="calendario" tamanho={17} /> {tx('Planejar')}</button>}
             <button className="kairo-esconder" onClick={() => { setAberto(false); aoEsconder() }} aria-label={tx('Esconder o Kairo')} title={tx('Esconder o Kairo')}>
               <Icone nome="olho-fechado" tamanho={17} />
@@ -249,8 +249,8 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
       {/* no canto: a pílula com ele dentro (vazia enquanto ele passeia) */}
       <button ref={doca} className={`kairo-doca ${voando ? 'fora' : ''}`} onClick={abrir} aria-expanded={aberto}
         onPointerEnter={() => setSobre(true)} onPointerLeave={() => setSobre(false)}
-        aria-label={importantes ? (importantes === 1 ? tx('Kairo: 1 coisa para ver nesta tela') : tx('Kairo: {0} coisas para ver nesta tela', importantes)) : tx('Falar com o Kairo, seu consultor')}
-        title={tx('Kairo, seu consultor')}>
+        aria-label={importantes ? (importantes === 1 ? tx('Kairo: 1 coisa para ver nesta tela') : tx('Kairo: {0} coisas para ver nesta tela', importantes)) : tx('Falar com o Kairo')}
+        title={tx('Kairo')}>
         <KairoArrancavel humor={humorDaDoca} careta={sobre || aberto ? 'feliz' : null} tamanho={34} travado />
         <span className="kairo-doca-nome">Kairo</span>
         {importantes > 0 && !aberto && <b className="kairo-ponto" aria-hidden="true">{importantes}</b>}
@@ -261,7 +261,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
         <div className={`kairo-voador ${fase}`} style={{ '--x': `${pos.x}px`, '--y': `${pos.y}px`, '--ang': `${angulo}rad`, '--g': `${grande}px` } as CSSProperties}
           onPointerEnter={() => { sobreOVoador.current = true }}
           onPointerLeave={() => { sobreOVoador.current = false }}>
-          <button className="kairo-voador-bola" onClick={abrir} aria-label={tx('Falar com o Kairo, seu consultor')}>
+          <button className="kairo-voador-bola" onClick={abrir} aria-label={tx('Falar com o Kairo')}>
             <span className="kairo-voador-estica"><KairoArrancavel humor={fala ? (fala.f ? humorDoTom(fala.f.tom) : 'feliz') : humorBase} careta={careta} tamanho={grande} travado /></span>
             {fase === 'pousado' && <span className="kairo-onda" aria-hidden="true" />}
           </button>

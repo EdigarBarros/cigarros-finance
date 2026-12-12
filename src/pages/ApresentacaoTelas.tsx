@@ -32,7 +32,7 @@ const cor = (c: string, extra?: Record<string, string | number>) => ({ '--c': c,
 
 function Lateral({ ativo }: { ativo: number }) {
   const itens = [
-    ['inicio', tx('Início')], ['lista', tx('Lançamentos')], ['bussola', tx('Consultor')], ['investir', tx('Invest')],
+    ['inicio', tx('Início')], ['lista', tx('Lançamentos')], ['bussola', tx('Kairo')], ['investir', tx('Invest')],
     ['calendario', tx('Contas do mês')], ['cartao', tx('Cartões')], ['divida', tx('Dívidas')], ['meta', tx('Metas')],
     ['carteira', tx('Dinheiro guardado')], ['ano', tx('Resumo do ano')],
   ]

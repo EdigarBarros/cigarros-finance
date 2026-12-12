@@ -55,6 +55,9 @@ const pagos = (t) => (t.db.faturas_parciais?.length ?? 0) + (t.db.faturas_pagas?
       await p.goto(t.url + '#/lancamentos'); await p.waitForTimeout(2500)
       await p.locator('.lc-btn-saida').first().click(); await p.waitForTimeout(700)
       await p.locator('.modal input[inputmode="decimal"]').first().fill('10000')
+      // o pagamento da fatura fica em "Mais opções", fechado até a pessoa abrir
+      ok(!(await p.locator('.modal label.campo', { hasText: 'Isso paga ou empresta' }).isVisible()), '"Isso paga…" começa em "Mais opções", fechado')
+      await p.locator('.modal .lf-mais').click(); await p.waitForTimeout(300)
       const campo = p.locator('.modal label.campo', { hasText: 'Isso paga ou empresta' })
       await campo.locator('.escolha-gatilho').click(); await p.waitForTimeout(300)
       const opcao = p.locator('[role=listbox] [role=option]', { hasText: 'Fatura de' }).first()

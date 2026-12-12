@@ -3,7 +3,8 @@ import { dicaDaDescricao } from '../lib/adaptacao'
 import { categoriaPelaDescricao, doTipo } from '../lib/categorias'
 import { gerarParcelas, garantidoDo, hojeLocal, nomeDaFatura, textoParcelamento } from '../lib/cartoes'
 import { aplicarEfeitos, efeitosNoSaldo, guardadoPelaDescricao, mesJaChegou } from '../lib/guardado'
-import { formaDe, formaPelaDescricao, formasDoTipo, type FormaPagamento } from '../lib/formas'
+import { formaDe, formaPelaDescricao, formasDoTipo, infoForma, type FormaPagamento } from '../lib/formas'
+import { chaveDaDescricao, costumeDe } from '../lib/costume'
 import { COR } from '../lib/charts'
 import { calendarioDe, dividaPelaDescricao, inicioPelaProxima, jurosAoAno, jurosEmbutidos, meDevem, mesesAntes, nativoDiv, parcelasDe, somaMesesData, type SituacaoDivida } from '../lib/dividas'
 import type { FaturaAPagar } from '../lib/faturasAPagar'
@@ -31,6 +32,7 @@ import { foiEstornado, totaisDoEstorno } from '../lib/estorno'
 import { crescimentoPorDias, diasEntre, temJurosDeAtraso } from '../lib/jurosAtraso'
 import { deSempre, type DeSempre } from '../lib/deSempre'
 import './revisao.css'
+import './lancamento.css'
 
 type NovoLanc = Omit<Lancamento, 'id'>
 
@@ -43,6 +45,11 @@ interface FormLancProps {
   tipoInicial?: Tipo
   /** Lançamentos já feitos, para sugerir descrição, conta e categoria. */
   historico: Lancamento[]
+  /**
+   * Histórico mais longo para aprender o costume de cada descrição (lib/costume.ts): o ano aberto, os meses recentes de outros
+   * anos e as compras no cartão. Sem ele, vale `historico`.
+   */
+  aprendizado?: Lancamento[]
   /** Dívidas em aberto, para ligar o pagamento. */
   dividas: Divida[]
   /** Decide quais campos aparecem; a dica do formulário pode ligar um módulo na hora. */
@@ -174,12 +181,24 @@ export function FormLancamento(p: FormLancProps) {
     [p.comprasCartao],
   )
 
-  // Última conta/categoria usada para cada descrição — "iFood" já vem como alimentação.
-  const memoria = useMemo(() => {
-    const m = new Map<string, Lancamento>()
-    for (const l of p.historico) if (l.descricao) m.set(chave(l.descricao), l)
+  // O costume de cada descrição (lib/costume.ts) sai deste histórico: "Uber" vem no Pix se é assim que a pessoa costuma pagar.
+  const aprender = p.aprendizado ?? p.historico
+  // separado por descrição uma vez, para não comparar o histórico inteiro a cada letra digitada
+  const porDescricao = useMemo(() => {
+    const m = new Map<string, Lancamento[]>()
+    for (const l of aprender) {
+      if (!l.descricao) continue
+      const k = chaveDaDescricao(l.descricao)
+      const lista = m.get(k)
+      if (lista) lista.push(l)
+      else m.set(k, [l])
+    }
     return m
-  }, [p.historico])
+  }, [aprender])
+  // O que veio do costume ao digitar, para mostrar embaixo da descrição ("Como você costuma lançar: Pix · Nubank").
+  const [doCostume, setDoCostume] = useState<{ vezes: number; resumo: string[] } | null>(null)
+  // "Mais opções" (conta do mês, dívida, dinheiro guardado): fechado até a pessoa abrir ou o app preencher algo ali.
+  const [maisOpcoes, setMaisOpcoes] = useState(false)
   // Categorias do tipo, as mais usadas primeiro.
   const opcoesCategoria = useMemo(() => {
     const uso = new Map<string, number>()
@@ -190,8 +209,8 @@ export function FormLancamento(p: FormLancProps) {
     return doTipo(p.categorias, tipo).sort((a, b) => (uso.get(b.id) ?? 0) - (uso.get(a.id) ?? 0))
   }, [p.historico, p.categorias, tipo]) // eslint-disable-line react-hooks/exhaustive-deps
   const sugestoes = useMemo(
-    () => [...new Set(p.historico.filter((l) => l.tipo === tipo).map((l) => l.descricao).filter(Boolean))].slice(-300),
-    [p.historico, tipo],
+    () => [...new Set(aprender.filter((l) => l.tipo === tipo).map((l) => l.descricao).filter(Boolean))].slice(-300),
+    [aprender, tipo],
   )
   // A dívida ligada pode já ter sido quitada; continua na lista para não sumir da edição.
   const extra: Divida[] = ini.divida_id && !p.dividas.some((d) => d.id === ini.divida_id) ? [{ id: ini.divida_id, descricao: ini.tipo === 'entrada' ? tx('Já recebida') : tx('Dívida quitada'), valor_parcela: null }] : []
@@ -253,6 +272,8 @@ export function FormLancamento(p: FormLancProps) {
       setCategoriaId(categoriaPelaDescricao(descricao, t, p.categorias)?.id ?? outrosDe(t))
       setMexeuCategoria(false)
     }
+    // digitou "Salário" e só depois trocou para entrada: preenche com o costume da entrada
+    if (t !== tipo && descricao.trim()) preencher(descricao, t, forma && formasDoTipo(t).some((f) => f.id === forma) ? forma : '')
   }
 
   const aceitarDica = () => {
@@ -290,47 +311,76 @@ export function FormLancamento(p: FormLancProps) {
 
   const aoDigitarDescricao = (texto: string) => {
     setDescricao(texto)
-    const anterior = memoria.get(chave(texto))
-    // Forma de pagamento: a que você usou da última vez para essa descrição ou, sem histórico, a que o texto diz ("Pix João").
+    preencher(texto, tipo, forma)
+  }
+
+  /**
+   * Preenche o resto pela descrição: o que está escrito nela ("Uber pix", "(Next)") vale mais; depois, o costume dessa
+   * descrição (lib/costume.ts); sem costume, o que a descrição sugere. Campo que a pessoa já mexeu não muda.
+   */
+  const preencher = (texto: string, t: Tipo, formaAtual: FormaPagamento | '') => {
+    const c = costumeDe(porDescricao.get(chaveDaDescricao(texto)) ?? [], texto, t, (l) => p.categoriaDe(l)?.id)
+    const resumo: string[] = []
+    // Forma de pagamento: a escrita na descrição ou a de costume. Crédito só com o cartão de costume ainda ativo.
+    let formaFinal = formaAtual
     if (!mexeuForma) {
-      const daMemoria = anterior && anterior.tipo === tipo ? formaDe(anterior) : null
-      const cartaoDaMemoria = daMemoria === 'credito' ? cartoesAtivos.find((c) => c.id === anterior?.cartao_id) : undefined
-      if (daMemoria === 'credito' && !(cartaoDaMemoria && !p.inicial && p.aoSalvarCompra)) setForma('')
-      else if (daMemoria === 'credito') { setForma('credito'); setCartaoId(cartaoDaMemoria!.id) }
-      else setForma(daMemoria ?? formaPelaDescricao(texto, tipo) ?? '')
+      const escrita = formaPelaDescricao(texto, t)
+      const f = escrita ?? c?.forma ?? null
+      if (f === 'credito') {
+        const cartaoDoCostume = cartoesAtivos.find((x) => x.id === c?.cartaoId)
+        if (cartaoDoCostume && !p.inicial && p.aoSalvarCompra && t === 'saida') {
+          formaFinal = 'credito'
+          setCartaoId(cartaoDoCostume.id)
+          resumo.push(infoForma('credito').nome, cartaoDoCostume.nome)
+        } else formaFinal = ''
+      } else {
+        formaFinal = f ?? ''
+        if (f && !escrita) resumo.push(infoForma(f).nome)
+      }
+      setForma(formaFinal)
     }
-    // Categoria: a que você usou da última vez para essa descrição ou, sem histórico, a que a descrição sugere.
+    // Categoria: a de costume (se ainda existe) ou a que a descrição sugere.
     if (!mexeuCategoria) {
-      const daMemoria = anterior && anterior.tipo === tipo ? p.categoriaDe(anterior)?.id : undefined
-      const sugerida = daMemoria ?? categoriaPelaDescricao(texto, tipo, p.categorias)?.id
+      const daMemoria = c?.categoriaId ? p.categorias.find((x) => x.id === c.categoriaId && x.tipo === t) : undefined
+      const sugerida = daMemoria?.id ?? categoriaPelaDescricao(texto, t, p.categorias)?.id
       if (sugerida) setCategoriaId(sugerida)
+      if (daMemoria) resumo.push(daMemoria.nome)
     }
-    // Banco: o que estiver escrito na descrição, "(Next)", ou o que você usou da última vez.
+    // Banco: o escrito na descrição, "(Next)", ou o de costume com essa forma de pagamento (o Pix do Nubank).
     let origem = bancoId
     if (!mexeuBanco && v.bancos) {
       const escrito = bancoNaDescricao(texto, p.bancos)
       const doNome = escrito ? p.bancos.find((b) => mesmoNome(b.nome, escrito)) : undefined
-      origem = doNome?.id ?? anterior?.banco_id ?? ''
+      const formaDoBanco = formaFinal && formaFinal !== 'credito' ? formaFinal : null
+      const idDoCostume = c ? (formaDoBanco ? c.bancoPorForma[formaDoBanco] : undefined) ?? c.bancoId : null
+      const doCostume = formaFinal === 'credito' ? undefined : p.bancos.find((b) => b.id === idDoCostume)
+      origem = doNome?.id ?? doCostume?.id ?? ''
       setBancoId(origem)
+      if (!doNome && doCostume) resumo.push(doCostume.nome)
     }
     // "Porquinho PicPay" (ou o que você fez da última vez com essa descrição): já marca como dinheiro guardado.
-    if (!mexeuGuardado && tipo === 'saida' && v.bancos) {
-      const daMemoria = anterior && anterior.tipo === 'saida' && anterior.guardado_banco_id && p.bancos.some((b) => b.id === anterior.guardado_banco_id) ? anterior : undefined
+    if (!mexeuGuardado && t === 'saida' && v.bancos) {
+      const daMemoria = c?.guardado ? p.bancos.find((b) => b.id === c.guardado!.bancoId) : undefined
       const escrito = daMemoria ? null : guardadoPelaDescricao(texto, p.bancos, origem || undefined)
-      setGuardadoBanco(daMemoria?.guardado_banco_id ?? escrito?.banco.id ?? '')
-      if (daMemoria?.guardado_tipo || escrito) setGuardadoTipo(daMemoria?.guardado_tipo ?? escrito!.tipo)
+      setGuardadoBanco(daMemoria?.id ?? escrito?.banco.id ?? '')
+      if (daMemoria) setGuardadoTipo(c!.guardado!.tipo)
+      else if (escrito) setGuardadoTipo(escrito.tipo)
+      if (daMemoria) resumo.push(tx('Guardei em {0}', daMemoria.nome))
     }
     // "Pix de João Silva" já ligado antes à pensão: escolhe a conta sozinho (se ela ainda não tem lançamento neste mês).
     if (!mexeuConta && p.contasFixas && p.memoriaContas) {
-      const k = contaPeloNome(texto, tipo, p.contasFixas, p.memoriaContas)
+      const k = contaPeloNome(texto, t, p.contasFixas, p.memoriaContas)
       setContaId(k && !ocupada(k.id) ? k.id : '')
     }
     // "Notebook – parcela" já se liga à dívida do notebook.
-    if (!mexeuDivida && tipo === 'saida' && v.dividas) {
+    if (!mexeuDivida && t === 'saida' && v.dividas) {
       const d = dividaPelaDescricao(texto, p.dividas.filter((x) => !meDevem(x)))
       setDividaId(d?.id ?? '')
       if (d && !mexeuCategoria && catDivida) setCategoriaId(catDivida.id)
     }
+    // "Fatura do Nubank": o pagamento da fatura fica em "Mais opções", que já abre
+    if (t === 'saida' && faturas.length && /\bfatura\b/i.test(texto)) setMaisOpcoes(true)
+    setDoCostume(c && resumo.length ? { vezes: c.vezes, resumo } : null)
   }
 
   // "Guardei no PicPay": só vale numa saída comum (sem cartão e sem dívida) e com o banco de destino ainda existindo.
@@ -463,6 +513,8 @@ export function FormLancamento(p: FormLancProps) {
     setGuardadoBanco('')
     setGuardadoTipo('caixinha')
     setAcertarSaldos(true)
+    setDoCostume(null)
+    setMaisOpcoes(false)
     setErro(null)
     setSalvos((s) => s + 1)
     campoValor.current?.focus()
@@ -474,7 +526,7 @@ export function FormLancamento(p: FormLancProps) {
   const [[hoje, ontem]] = useState(() => { const d = new Date(); const h = hojeLocal(d); d.setDate(d.getDate() - 1); return [h, hojeLocal(d)] })
   // "Os de sempre" (lib/deSempre.ts): o que a pessoa repete, para lançar em um toque. Só em lançamento novo e comum.
   const comAtalhos = !p.inicial && !p.preset && !p.cartaoInicial
-  const atalhos = useMemo(() => (comAtalhos ? deSempre(p.historico, tipo, hoje) : []), [comAtalhos, p.historico, tipo, hoje])
+  const atalhos = useMemo(() => (comAtalhos ? deSempre(aprender, tipo, hoje) : []), [comAtalhos, aprender, tipo, hoje])
   const repetir = (x: DeSempre) => {
     // a descrição traz a categoria, a forma e o banco da última vez; o valor vem só se o campo estiver vazio (e na moeda principal)
     aoDigitarDescricao(x.descricao)
@@ -482,8 +534,25 @@ export function FormLancamento(p: FormLancProps) {
     setErro(null)
   }
 
-  // Palco: entrada ou saída, a categoria em destaque e o valor grande. Os campos daqui pertencem ao formulário
-  // pelo atributo form (Enter no valor salva).
+  // "Mais opções": o que poucas vezes vale (conta do mês, dívida, fatura, dinheiro guardado). Fica fechado e abre sozinho quando
+  // o app preenche algo ali (pela descrição ou ao editar).
+  const mostraConta = !cartao && contasDoTipo.length > 0
+  const mostraDividaSaida = tipo === 'saida' && !cartao && Boolean(v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida || faturas.length > 0)
+  const mostraGuardado = tipo === 'saida' && !cartao && !ehParcela && !dividaId && !novoEmprestimo && v.bancos && p.bancos.length > 0
+  const mostraDividaEntrada = tipo === 'entrada' && Boolean(v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida)
+  const itensMais = [
+    mostraConta && (tipo === 'entrada' ? tx('Entrada fixa') : tx('Conta do mês')),
+    mostraDividaSaida && (faturas.length ? tx('Fatura, dívida ou empréstimo') : tx('Dívida ou empréstimo')),
+    mostraGuardado && tx('Dinheiro guardado'),
+    mostraDividaEntrada && tx('Dívida ou empréstimo'),
+  ].filter((x): x is string => Boolean(x))
+  const temMais = itensMais.length > 0
+  const preenchidoMais = Boolean(contaEscolhida || (!cartao && (dividaId || novoEmprestimo || fatura)) || bancoGuardado)
+  const abertoMais = maisOpcoes || preenchidoMais
+
+  // Palco: entrada ou saída, a categoria em destaque, o valor grande e o que a pessoa escreve (os de sempre, a descrição e a
+  // data). No computador fica tudo na coluna da esquerda e as escolhas na da direita; no celular, um embaixo do outro. Os
+  // campos daqui pertencem ao formulário pelo atributo form (Enter no valor ou na descrição salva).
   const palco = (
     <div className="palco lf-palco" style={{ '--c': cor } as React.CSSProperties}>
       {ehParcela ? (
@@ -536,14 +605,7 @@ export function FormLancamento(p: FormLancProps) {
           </span>
         </div>
       )}
-    </div>
-  )
-
-  return (
-    <Modal titulo={p.inicial ? tx('Editar lançamento') : p.preset?.divida_id ? (p.preset.tipo === 'entrada' ? tx('Receber') : tx('Pagar dívida')) : tx('Novo lançamento')}
-      aoFechar={p.aoFechar} tamanho="tela" cor={cor} palco={palco}>
-      <form id={idForm} className="form" onSubmit={(e) => { e.preventDefault(); void salvar(false) }}>
-        {p.estorno && p.inicial && <EstornoNoForm estorno={p.estorno} moeda={principal} aoFechar={p.aoFechar} />}
+      <div className="lf-topo">
         {atalhos.length > 0 && !descricao.trim() && (
           <div className="lf-sempre">
             <span className="lf-sempre-rotulo">{tx('Os de sempre: toque para repetir')}</span>
@@ -560,6 +622,7 @@ export function FormLancamento(p: FormLancProps) {
         <label className="campo-ic">
           <Icone nome="lapis" tamanho={18} />
           <CampoSugestoes
+            form={idForm}
             valor={descricao}
             aoMudar={aoDigitarDescricao}
             sugestoes={sugestoes}
@@ -567,7 +630,13 @@ export function FormLancamento(p: FormLancProps) {
             rotulo={tx('Descrição')}
           />
         </label>
-        {comAtalhos && <p className="lf-minimo">{tx('Só o valor é obrigatório. O resto você completa agora ou depois.')}</p>}
+        {doCostume && descricao.trim() && (
+          <p className="lf-costume" role="status">
+            <Icone nome="historico" tamanho={14} />
+            <span>{doCostume.vezes === 1 ? tx('Como da última vez: {0}', doCostume.resumo.join(' · ')) : tx('Como você costuma lançar: {0}', doCostume.resumo.join(' · '))}</span>
+          </p>
+        )}
+        {comAtalhos && !descricao.trim() && <p className="lf-minimo">{tx('Só o valor é obrigatório. O resto você completa agora ou depois.')}</p>}
         {tipo === 'entrada' && !p.inicial && !p.preset?.divida_id && (p.aoEntradaFixa || p.aoAReceberParcelado) && (
           <div className="form-dica lf-recorrente" role="note">
             <Icone nome="calendario" tamanho={16} />
@@ -591,10 +660,19 @@ export function FormLancamento(p: FormLancProps) {
           ))}
           <label className="campo-ic">
             <Icone nome="calendario" tamanho={18} />
-            <CampoData valor={data} aoMudar={setData} obrigatorio
+            <CampoData form={idForm} valor={data} aoMudar={setData} obrigatorio
               rotulo={cartao ? tx('Data da compra') : ehParcela ? tx('Vencimento da parcela') : tx('Data')} />
           </label>
         </div>
+      </div>
+    </div>
+  )
+
+  return (
+    <Modal titulo={p.inicial ? tx('Editar lançamento') : p.preset?.divida_id ? (p.preset.tipo === 'entrada' ? tx('Receber') : tx('Pagar dívida')) : tx('Novo lançamento')}
+      aoFechar={p.aoFechar} tamanho="tela" cor={cor} palco={palco}>
+      <form id={idForm} className="form lf-form" onSubmit={(e) => { e.preventDefault(); void salvar(false) }}>
+        {p.estorno && p.inicial && <EstornoNoForm estorno={p.estorno} moeda={principal} aoFechar={p.aoFechar} />}
         {!ehParcela && (
           <div className="campo">
             <span className="campo-rotulo"><Icone nome="enviar" tamanho={15} />{tipo === 'saida' ? tx('Como pagou?') : tx('Como recebeu?')} <small>(opcional)</small></span>
@@ -685,155 +763,169 @@ export function FormLancamento(p: FormLancProps) {
           aoMudar={(id) => { setCategoriaId(id); setMexeuCategoria(true) }}
           aoCriar={p.aoNovaCategoria}
         />
-        {!cartao && contasDoTipo.length > 0 && (
-          <label className="campo">
-            <span className="campo-rotulo">{tipo === 'entrada' ? tx('É de uma entrada fixa?') : tx('É de uma conta do mês?')} <small>(opcional)</small></span>
-            <Seletor valor={contaEscolhida?.id ?? ''} aoMudar={escolherConta}
-              rotulo={tipo === 'entrada' ? tx('É de uma entrada fixa?') : tx('É de uma conta do mês?')}
-              opcoes={[
-                { valor: '', rotulo: tx('Não') },
-                ...contasDoTipo.map((k) => ({
-                  // já lançada neste mês: um lançamento novo vira a parcela do mês seguinte, adiantada
-                  valor: k.id, rotulo: k.descricao, desativado: ocupada(k.id) && k.id !== contaId && (Boolean(p.inicial) || !proximoMesEmAberto(k, p.historico, anoData, mesData)),
-                  detalhe: ocupada(k.id) ? (p.inicial ? tx('já tem lançamento neste mês') : tx('já tem lançamento neste mês: entra como adiantada')) : undefined,
-                })),
-              ]} />
-            {contaEscolhida && adiantarPara && (
-              <span className="campo-ajuda">
-                {tipo === 'entrada'
-                  ? tx('{0} já foi recebida neste mês. Este valor fica como a de {1}, recebida adiantada: ele conta neste mês e {1} já aparece como recebida.', contaEscolhida.descricao, mesEAno(adiantarPara.ano, adiantarPara.mes))
-                  : tx('{0} já foi paga neste mês. Este valor fica como a de {1}, paga adiantada: ele conta neste mês e {1} já aparece como paga.', contaEscolhida.descricao, mesEAno(adiantarPara.ano, adiantarPara.mes))}
-              </span>
-            )}
-            {contaEscolhida && !adiantarPara && (
-              <span className="campo-ajuda">
-                {tx('{0} fica como {1} neste mês, sem precisar tocar em “', contaEscolhida.descricao, tipo === 'entrada' ? tx('recebida') : tx('paga'))}{tipo === 'entrada' ? tx('Recebi') : tx('Paguei')}”.
-                {!ini.conta_fixa_id && (' ' + tx('Depois o app procura os parecidos dos outros meses.'))}
-              </span>
-            )}
-          </label>
+        {temMais && !preenchidoMais && (
+          <button type="button" className={`lf-mais ${abertoMais ? 'aberto' : ''}`} aria-expanded={abertoMais} onClick={() => setMaisOpcoes(!abertoMais)}>
+            <span className="chip-icone"><Icone nome={abertoMais ? 'fechar' : 'mais'} tamanho={16} /></span>
+            <span className="lf-mais-texto">
+              <b>{abertoMais ? tx('Menos opções') : tx('Mais opções')}</b>
+              {!abertoMais && <small>{itensMais.join(' · ')}</small>}
+            </span>
+          </button>
         )}
-        {tipo === 'saida' && !cartao && (
-          <>
-            {(v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida || faturas.length > 0) && (
+        {temMais && abertoMais && (
+          // mexeu aqui dentro: fica aberto (escolher "Não" não faz o bloco sumir debaixo do dedo)
+          <div className="lf-avancado" onClickCapture={() => setMaisOpcoes(true)}>
+            {!cartao && contasDoTipo.length > 0 && (
               <label className="campo">
-                <span className="campo-rotulo">{tx('Isso paga ou empresta para alguém?')} <small>(opcional)</small></span>
-                <Seletor valor={fatura ? `fatura:${fatura}` : novoEmprestimo ? NOVO : [...devo, ...jaEmprestei].some((d) => d.id === dividaId) ? dividaId : ''}
-                  rotulo={tx('Isso paga ou empresta para alguém?')}
-                  aoMudar={(id) => {
-                    if (id.startsWith('fatura:')) { setFatura(id.slice(7)); setNovoEmprestimo(false); setDividaId(''); return }
-                    setFatura('')
-                    setNovoEmprestimo(id === NOVO)
-                    if (id === NOVO) { setDividaId(''); setMexeuDivida(true) } else if (jaEmprestei.some((d) => d.id === id)) { setDividaId(id); setMexeuDivida(true) } else escolherDivida(id)
-                  }}
+                <span className="campo-rotulo">{tipo === 'entrada' ? tx('É de uma entrada fixa?') : tx('É de uma conta do mês?')} <small>(opcional)</small></span>
+                <Seletor valor={contaEscolhida?.id ?? ''} aoMudar={escolherConta}
+                  rotulo={tipo === 'entrada' ? tx('É de uma entrada fixa?') : tx('É de uma conta do mês?')}
                   opcoes={[
-                    { valor: '', rotulo: tx('Nenhuma (só entra como gasto)') },
-                    ...(p.aoNovaDivida ? [{ valor: NOVO, rotulo: tx('Emprestei para alguém (criar o que me devem)') }] : []),
-                    ...faturas.map((x) => ({
-                      valor: `fatura:${x.chave}`,
-                      rotulo: `${tx('Fatura de {0} do {1}', nomeDaFatura(x.f.ano, x.f.mes), x.cartao.nome)} · ${tx('vence {0}', fmtDataCurta(x.f.vencimento))} · ${tx('falta {0}', fmtValor(x.f.falta))}`,
-                      grupo: tx('Estou pagando a fatura do cartão'),
-                    })),
-                    ...devo.map((d) => ({ valor: d.id, rotulo: nomeComParcela(d), grupo: tx('Estou pagando uma dívida (ela diminui)') })),
-                    ...jaEmprestei.map((d) => ({
-                      valor: d.id, rotulo: `${d.descricao}${d.pessoa && !d.descricao.includes(d.pessoa) ? ` · ${d.pessoa}` : ''}`,
-                      grupo: tx('Emprestei mais para quem já me devia (o que falta receber aumenta)'),
+                    { valor: '', rotulo: tx('Não') },
+                    ...contasDoTipo.map((k) => ({
+                      // já lançada neste mês: um lançamento novo vira a parcela do mês seguinte, adiantada
+                      valor: k.id, rotulo: k.descricao, desativado: ocupada(k.id) && k.id !== contaId && (Boolean(p.inicial) || !proximoMesEmAberto(k, p.historico, anoData, mesData)),
+                      detalhe: ocupada(k.id) ? (p.inicial ? tx('já tem lançamento neste mês') : tx('já tem lançamento neste mês: entra como adiantada')) : undefined,
                     })),
                   ]} />
-                {fatura && <span className="campo-ajuda">{tx('Ao salvar, isto vira o pagamento desta fatura, igual ao da aba Cartões. Não entra como gasto de novo: as compras do cartão já contam.')}</span>}
-                {dividaId && devo.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('A dívida diminui sozinha com este pagamento.')}</span>}
-                {dividaId && jaEmprestei.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('O que falta receber aumenta sozinho com este dinheiro que você emprestou.')}</span>}
+                {contaEscolhida && adiantarPara && (
+                  <span className="campo-ajuda">
+                    {tipo === 'entrada'
+                      ? tx('{0} já foi recebida neste mês. Este valor fica como a de {1}, recebida adiantada: ele conta neste mês e {1} já aparece como recebida.', contaEscolhida.descricao, mesEAno(adiantarPara.ano, adiantarPara.mes))
+                      : tx('{0} já foi paga neste mês. Este valor fica como a de {1}, paga adiantada: ele conta neste mês e {1} já aparece como paga.', contaEscolhida.descricao, mesEAno(adiantarPara.ano, adiantarPara.mes))}
+                  </span>
+                )}
+                {contaEscolhida && !adiantarPara && (
+                  <span className="campo-ajuda">
+                    {tx('{0} fica como {1} neste mês, sem precisar tocar em “', contaEscolhida.descricao, tipo === 'entrada' ? tx('recebida') : tx('paga'))}{tipo === 'entrada' ? tx('Recebi') : tx('Paguei')}”.
+                    {!ini.conta_fixa_id && (' ' + tx('Depois o app procura os parecidos dos outros meses.'))}
+                  </span>
+                )}
+              </label>
+            )}
+            {tipo === 'saida' && !cartao && (
+              <>
+                {(v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida || faturas.length > 0) && (
+                  <label className="campo">
+                    <span className="campo-rotulo">{tx('Isso paga ou empresta para alguém?')} <small>(opcional)</small></span>
+                    <Seletor valor={fatura ? `fatura:${fatura}` : novoEmprestimo ? NOVO : [...devo, ...jaEmprestei].some((d) => d.id === dividaId) ? dividaId : ''}
+                      rotulo={tx('Isso paga ou empresta para alguém?')}
+                      aoMudar={(id) => {
+                        if (id.startsWith('fatura:')) { setFatura(id.slice(7)); setNovoEmprestimo(false); setDividaId(''); return }
+                        setFatura('')
+                        setNovoEmprestimo(id === NOVO)
+                        if (id === NOVO) { setDividaId(''); setMexeuDivida(true) } else if (jaEmprestei.some((d) => d.id === id)) { setDividaId(id); setMexeuDivida(true) } else escolherDivida(id)
+                      }}
+                      opcoes={[
+                        { valor: '', rotulo: tx('Nenhuma (só entra como gasto)') },
+                        ...(p.aoNovaDivida ? [{ valor: NOVO, rotulo: tx('Emprestei para alguém (criar o que me devem)') }] : []),
+                        ...faturas.map((x) => ({
+                          valor: `fatura:${x.chave}`,
+                          rotulo: `${tx('Fatura de {0} do {1}', nomeDaFatura(x.f.ano, x.f.mes), x.cartao.nome)} · ${tx('vence {0}', fmtDataCurta(x.f.vencimento))} · ${tx('falta {0}', fmtValor(x.f.falta))}`,
+                          grupo: tx('Estou pagando a fatura do cartão'),
+                        })),
+                        ...devo.map((d) => ({ valor: d.id, rotulo: nomeComParcela(d), grupo: tx('Estou pagando uma dívida (ela diminui)') })),
+                        ...jaEmprestei.map((d) => ({
+                          valor: d.id, rotulo: `${d.descricao}${d.pessoa && !d.descricao.includes(d.pessoa) ? ` · ${d.pessoa}` : ''}`,
+                          grupo: tx('Emprestei mais para quem já me devia (o que falta receber aumenta)'),
+                        })),
+                      ]} />
+                    {fatura && <span className="campo-ajuda">{tx('Ao salvar, isto vira o pagamento desta fatura, igual ao da aba Cartões. Não entra como gasto de novo: as compras do cartão já contam.')}</span>}
+                    {dividaId && devo.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('A dívida diminui sozinha com este pagamento.')}</span>}
+                    {dividaId && jaEmprestei.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('O que falta receber aumenta sozinho com este dinheiro que você emprestou.')}</span>}
+                    {novoEmprestimo && (
+                      <>
+                        <input type="text" value={quemEmprestou} onChange={(e) => setQuemEmprestou(e.target.value)} maxLength={60}
+                          placeholder={tx('Para quem? Ex.: Rafael')} aria-label={tx('Para quem você emprestou?')} autoFocus />
+                        <span className="campo-ajuda">{tx('Aparece na aba Dívidas, em “Me devem”. Quando a pessoa devolver, lance uma entrada e escolha esta dívida.')}</span>
+                      </>
+                    )}
+                  </label>
+                )}
+              </>
+            )}
+            {tipo === 'saida' && !cartao && !ehParcela && !dividaId && !novoEmprestimo && v.bancos && p.bancos.length > 0 && (
+              <div className="campo lf-guardado">
+                <span className="campo-rotulo"><Icone nome="cofre" tamanho={15} />{tx('Foi guardar dinheiro?')} <small>(opcional)</small></span>
+                <Seletor valor={bancoGuardado?.id ?? ''} rotulo={tx('Foi guardar dinheiro?')}
+                  aoMudar={(id) => { setGuardadoBanco(id); setMexeuGuardado(true) }}
+                  opcoes={[
+                    { valor: '', rotulo: tx('Não, foi um gasto') },
+                    ...p.bancos.map((b) => ({ valor: b.id, rotulo: tx('Guardei em {0}', b.nome), cor: b.cor })),
+                  ]} />
+                {bancoGuardado && (
+                  <>
+                    <Segmentado rotulo={tx('Onde fica')} valor={guardadoTipo} aoMudar={(t) => { setGuardadoTipo(t); setMexeuGuardado(true) }}
+                      opcoes={TIPOS_CAIXA.map((t) => ({ id: t, nome: t === 'caixinha' ? tx('Porquinho (caixinha)') : NOME_TIPO_CAIXA[t] }))} />
+                    <span className="campo-ajuda">
+                      {tx('Não conta como gasto: o dinheiro só mudou de lugar.')}
+                      {!bancoOrigem && (' ' + tx('Escolha de qual banco saiu para o app tirar de lá também.'))}
+                    </span>
+                    {p.saldoDoMes && (mesChegou ? (
+                      <>
+                        <label className="lf-acertar">
+                          <input type="checkbox" checked={acertarSaldos} onChange={(e) => setAcertarSaldos(e.target.checked)} />
+                          <span>{tx('Acertar os saldos sozinho')}</span>
+                        </label>
+                        {previa && (
+                          <ul className="lf-previa" aria-label={tx('Como ficam os saldos')}>
+                            {previa.efeitos.map((e) => {
+                              const b = p.bancos.find((x) => x.id === e.banco)
+                              return (
+                                <li key={`${e.banco}-${e.tipo}`}>
+                                  <b>{b?.nome}</b> · {NOME_TIPO_CAIXA[e.tipo].toLowerCase()}: {fmtValor(saldoDe(previa.antes, e.banco, e.tipo))} → <b>{fmtValor(saldoDe(previa.depois, e.banco, e.tipo))}</b>
+                                </li>
+                              )
+                            })}
+                            {cartaoDoLimite && (
+                              <li className="lf-previa-limite">
+                                {tx('O limite garantido do cartão {0} sobe de {1} para {2}.', cartaoDoLimite.nome,
+                                  fmtValor(garantidoDo(cartaoDoLimite, saldoDe(previa.antes, bancoGuardado.id, 'caixinha'))), fmtValor(garantidoDo(cartaoDoLimite, saldoDe(previa.depois, bancoGuardado.id, 'caixinha'))))}
+                              </li>
+                            )}
+                          </ul>
+                        )}
+                        {acertarSaldos && <span className="campo-ajuda">{tx('Se apagar ou mudar este lançamento, o saldo volta sozinho. Se você já digitou o saldo novo à mão, desligue acima para não somar duas vezes.')}</span>}
+                      </>
+                    ) : (
+                      <span className="campo-ajuda">{tx('Este mês ainda não chegou: o app só registra e não mexe nos saldos.')}</span>
+                    ))}
+                  </>
+                )}
+              </div>
+            )}
+            {tipo === 'entrada' && (v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida) && (
+              <label className="campo">
+                <span className="campo-rotulo">{tx('Isso tem a ver com uma dívida?')} <small>(opcional)</small></span>
+                <Seletor valor={novoEmprestimo ? NOVO : [...aReceber, ...emprestimos].some((d) => d.id === dividaId) ? dividaId : ''}
+                  rotulo={tx('Isso tem a ver com uma dívida?')}
+                  aoMudar={(v) => {
+                    const novo = v === NOVO
+                    setNovoEmprestimo(novo)
+                    setDividaId(novo ? '' : v)
+                    setMexeuDivida(true)
+                  }}
+                  opcoes={[
+                    { valor: '', rotulo: tx('Não') },
+                    ...(p.aoNovaDivida ? [{ valor: NOVO, rotulo: tx('Peguei emprestado de alguém (criar dívida)') }] : []),
+                    ...emprestimos.map((d) => ({
+                      valor: d.id, rotulo: `${d.descricao}${d.pessoa && !d.descricao.includes(d.pessoa) ? ` · ${d.pessoa}` : ''}`,
+                      grupo: tx('Peguei emprestado (a dívida aumenta)'),
+                    })),
+                    ...aReceber.map((d) => ({ valor: d.id, rotulo: nomeComParcela(d), grupo: tx('Recebi de quem me devia (o que falta receber diminui)') })),
+                  ]} />
+                {dividaId && aReceber.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('O que falta receber diminui sozinho com esta entrada.')}</span>}
+                {dividaId && emprestimos.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('A dívida aumenta sozinha com este dinheiro que você pegou.')}</span>}
                 {novoEmprestimo && (
                   <>
                     <input type="text" value={quemEmprestou} onChange={(e) => setQuemEmprestou(e.target.value)} maxLength={60}
-                      placeholder={tx('Para quem? Ex.: Rafael')} aria-label={tx('Para quem você emprestou?')} autoFocus />
-                    <span className="campo-ajuda">{tx('Aparece na aba Dívidas, em “Me devem”. Quando a pessoa devolver, lance uma entrada e escolha esta dívida.')}</span>
+                      placeholder={tx('Quem emprestou? Ex.: Matheus')} aria-label={tx('Quem emprestou?')} autoFocus />
+                    <span className="campo-ajuda">{tx('A dívida aparece na aba Dívidas com este valor. Quando devolver, lance uma saída e escolha esta dívida.')}</span>
                   </>
                 )}
               </label>
             )}
-          </>
-        )}
-        {tipo === 'saida' && !cartao && !ehParcela && !dividaId && !novoEmprestimo && v.bancos && p.bancos.length > 0 && (
-          <div className="campo lf-guardado">
-            <span className="campo-rotulo"><Icone nome="cofre" tamanho={15} />{tx('Foi guardar dinheiro?')} <small>(opcional)</small></span>
-            <Seletor valor={bancoGuardado?.id ?? ''} rotulo={tx('Foi guardar dinheiro?')}
-              aoMudar={(id) => { setGuardadoBanco(id); setMexeuGuardado(true) }}
-              opcoes={[
-                { valor: '', rotulo: tx('Não, foi um gasto') },
-                ...p.bancos.map((b) => ({ valor: b.id, rotulo: tx('Guardei em {0}', b.nome), cor: b.cor })),
-              ]} />
-            {bancoGuardado && (
-              <>
-                <Segmentado rotulo={tx('Onde fica')} valor={guardadoTipo} aoMudar={(t) => { setGuardadoTipo(t); setMexeuGuardado(true) }}
-                  opcoes={TIPOS_CAIXA.map((t) => ({ id: t, nome: t === 'caixinha' ? tx('Porquinho (caixinha)') : NOME_TIPO_CAIXA[t] }))} />
-                <span className="campo-ajuda">
-                  {tx('Não conta como gasto: o dinheiro só mudou de lugar.')}
-                  {!bancoOrigem && (' ' + tx('Escolha de qual banco saiu para o app tirar de lá também.'))}
-                </span>
-                {p.saldoDoMes && (mesChegou ? (
-                  <>
-                    <label className="lf-acertar">
-                      <input type="checkbox" checked={acertarSaldos} onChange={(e) => setAcertarSaldos(e.target.checked)} />
-                      <span>{tx('Acertar os saldos sozinho')}</span>
-                    </label>
-                    {previa && (
-                      <ul className="lf-previa" aria-label={tx('Como ficam os saldos')}>
-                        {previa.efeitos.map((e) => {
-                          const b = p.bancos.find((x) => x.id === e.banco)
-                          return (
-                            <li key={`${e.banco}-${e.tipo}`}>
-                              <b>{b?.nome}</b> · {NOME_TIPO_CAIXA[e.tipo].toLowerCase()}: {fmtValor(saldoDe(previa.antes, e.banco, e.tipo))} → <b>{fmtValor(saldoDe(previa.depois, e.banco, e.tipo))}</b>
-                            </li>
-                          )
-                        })}
-                        {cartaoDoLimite && (
-                          <li className="lf-previa-limite">
-                            {tx('O limite garantido do cartão {0} sobe de {1} para {2}.', cartaoDoLimite.nome,
-                              fmtValor(garantidoDo(cartaoDoLimite, saldoDe(previa.antes, bancoGuardado.id, 'caixinha'))), fmtValor(garantidoDo(cartaoDoLimite, saldoDe(previa.depois, bancoGuardado.id, 'caixinha'))))}
-                          </li>
-                        )}
-                      </ul>
-                    )}
-                    {acertarSaldos && <span className="campo-ajuda">{tx('Se apagar ou mudar este lançamento, o saldo volta sozinho. Se você já digitou o saldo novo à mão, desligue acima para não somar duas vezes.')}</span>}
-                  </>
-                ) : (
-                  <span className="campo-ajuda">{tx('Este mês ainda não chegou: o app só registra e não mexe nos saldos.')}</span>
-                ))}
-              </>
-            )}
           </div>
-        )}
-        {tipo === 'entrada' && (v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida) && (
-          <label className="campo">
-            <span className="campo-rotulo">{tx('Isso tem a ver com uma dívida?')} <small>(opcional)</small></span>
-            <Seletor valor={novoEmprestimo ? NOVO : [...aReceber, ...emprestimos].some((d) => d.id === dividaId) ? dividaId : ''}
-              rotulo={tx('Isso tem a ver com uma dívida?')}
-              aoMudar={(v) => {
-                const novo = v === NOVO
-                setNovoEmprestimo(novo)
-                setDividaId(novo ? '' : v)
-                setMexeuDivida(true)
-              }}
-              opcoes={[
-                { valor: '', rotulo: tx('Não') },
-                ...(p.aoNovaDivida ? [{ valor: NOVO, rotulo: tx('Peguei emprestado de alguém (criar dívida)') }] : []),
-                ...emprestimos.map((d) => ({
-                  valor: d.id, rotulo: `${d.descricao}${d.pessoa && !d.descricao.includes(d.pessoa) ? ` · ${d.pessoa}` : ''}`,
-                  grupo: tx('Peguei emprestado (a dívida aumenta)'),
-                })),
-                ...aReceber.map((d) => ({ valor: d.id, rotulo: nomeComParcela(d), grupo: tx('Recebi de quem me devia (o que falta receber diminui)') })),
-              ]} />
-            {dividaId && aReceber.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('O que falta receber diminui sozinho com esta entrada.')}</span>}
-            {dividaId && emprestimos.some((d) => d.id === dividaId) && <span className="campo-ajuda">{tx('A dívida aumenta sozinha com este dinheiro que você pegou.')}</span>}
-            {novoEmprestimo && (
-              <>
-                <input type="text" value={quemEmprestou} onChange={(e) => setQuemEmprestou(e.target.value)} maxLength={60}
-                  placeholder={tx('Quem emprestou? Ex.: Matheus')} aria-label={tx('Quem emprestou?')} autoFocus />
-                <span className="campo-ajuda">{tx('A dívida aparece na aba Dívidas com este valor. Quando devolver, lance uma saída e escolha esta dívida.')}</span>
-              </>
-            )}
-          </label>
         )}
         {inicioLigada && !cartao && data < inicioLigada && (
           <div className="form-dica fixa" role="status">
@@ -991,8 +1083,6 @@ function dividirNaMoeda(valor: number, n: number, casas: number): number[] {
   const resto = total - base * n
   return Array.from({ length: n }, (_, i) => (i === 0 ? base + resto : base) / f)
 }
-
-const chave = (s: string) => s.trim().toLowerCase().replace(/\s+[–-]\s+\d+x$/, '')
 
 interface FormDividaProps {
   ano: number
