@@ -31,8 +31,8 @@ contrato (as personas de `scripts/cairo/personas.ts` passam por `lerCairo`).
 - Migrações 50 e 51 já existem (limite conferido, revisão). **52** (declarações do planejador, pedidos 1–3) e **47**
   (versão por linha) estão escritas e **ainda não aplicadas** (o dono roda no Supabase depois do PR revisado). 48 e 49 seguem
   reservadas. Plano completo: `docs/cairo/plano-migracoes-47-49.md`.
-- **53** (caixinhas e banco principal: `bancos.cofres` e `bancos.principal`) está escrita e ainda não aplicada. Sem ela o
-  app guarda a configuração das caixinhas no aparelho e sobe sozinho quando a coluna existir.
+- **53** (caixinhas e banco principal: `bancos.cofres` e `bancos.principal`) foi aplicada no Supabase em 13/12/2026. Quem
+  usou o app antes dela tem a configuração no aparelho, que sobe sozinha na próxima leitura.
 - (Texto antigo) Última migração no repositório era a **46**.
 - Esta etapa do Cairo **não criou migração**: tudo funciona com o banco atual.
 - Próximas, reservadas para o Cairo (números em ordem de pedido; quem precisar pede aqui):
