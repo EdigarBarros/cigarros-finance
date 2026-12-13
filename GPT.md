@@ -3319,7 +3319,10 @@ soma as sobras do mês; o desconto da conta aparece no saldo do banco em Dinheir
 de lá) e prepara as dependências com `npm ci` ao abrir uma sessão (ainda não testado numa sessão nova).
 
 **Pendências.**
-- Rodar a migração 53 no Supabase (o app funciona sem ela, guardando a configuração no aparelho).
+- ~~Rodar a migração 53 no Supabase~~ **resolvido em 13/12/2026**: aplicada pelo Claude a pedido do dono (projeto
+  `controle-financeiro`, migração `migracao_53_caixinhas_e_banco_principal`). Conferido depois: `bancos.principal` (boolean,
+  padrão false), `bancos.cofres` (jsonb), `bancos_cofres_check`, índice único `bancos_um_principal`; RLS ligado e a política
+  de `bancos` igual a antes.
 - App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas, textos e banco mudaram: precisa de
   `versionCode` novo (hoje 43) e `.aab` assinado.
 - Novidade: rascunho oferecido ao dono, não publicado.
