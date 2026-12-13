@@ -504,6 +504,9 @@ function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado
   const [resgate, setResgate] = useState<Resgate>(cofre?.resgate ?? 'livre')
   const [presoTexto, setPresoTexto] = useState(paraCampo(cofre?.preso ?? 0))
   const [presoAte, setPresoAte] = useState(cofre?.presoAte ?? '')
+  // O saldo de agora, para quem anotou o que tem e não lançou cada vez que guardou ou tirou: muda só o número, sem lançamento.
+  const saldoAntes = g.caixa[banco.id]?.[tipo] ?? 0
+  const [saldoTexto, setSaldoTexto] = useState(paraCampo(saldoAntes))
   const [erro, setErro] = useState<string | null>(null)
   const garantias = tipo === 'caixinha' ? g.garantias(banco.id) : []
   const v = g.vistaDe(banco.id, tipo)
@@ -517,9 +520,15 @@ function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado
     if ((rende === 'mes' && t !== null && t > 10) || (rende === 'ano' && t !== null && t > 200)) return setErro(tx('Essa taxa parece alta demais. Confira.'))
     const preso = parseNumero(presoTexto) ?? 0
     if (resgate === 'parte' && !(preso > 0)) return setErro(tx('Digite quanto está preso.'))
+    const saldo = parseNumero(saldoTexto)
+    if (saldo === null || saldo < 0) return setErro(tx('Digite quanto tem aqui (pode ser 0).'))
+    const mudouSaldo = Math.abs(centavos(saldo) - saldoAntes) >= 0.005
+    if (mudouSaldo && !(await g.salvarCaixa(banco.id, tipo, centavos(saldo)))) return setErro(tx('Não consegui gravar agora. Tente de novo.'))
+    // Com o saldo acertado à mão, as conferências de antes não fecham mais com ele: o app recomeça a aprender daqui.
     const novo: Cofre = {
-      ...(cofre?.leituras ? { leituras: cofre.leituras } : {}),
-      ...(cofre?.rendimentoAte ? { rendimentoAte: cofre.rendimentoAte } : {}),
+      ...(mudouSaldo
+        ? (g.deHoje ? { leituras: [[g.hojeIso, centavos(saldo), Date.now()]] as Cofre['leituras'], rendimentoAte: g.hojeIso } : {})
+        : { ...(cofre?.leituras ? { leituras: cofre.leituras } : {}), ...(cofre?.rendimentoAte ? { rendimentoAte: cofre.rendimentoAte } : {}) }),
       ...(nome.trim() ? { nome: nome.trim() } : {}),
       rende,
       ...(precisaTaxa && t !== null ? { taxa: t } : {}),
@@ -542,6 +551,9 @@ function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado
           <span className="campo-rotulo">{tx('Nome')} <small>(opcional)</small></span>
           <input value={nome} maxLength={40} placeholder={tipo === 'reserva' ? tx('Ex.: Reserva de emergência') : tx('Ex.: Cofrinho da viagem')} onChange={(e) => setNome(e.target.value)} />
         </label>
+
+        <CampoDinheiro rotulo={tx('Quanto tem aqui')} texto={saldoTexto} aoMudar={(t) => { setSaldoTexto(t); setErro(null) }}
+          ajuda={tx('Muda só o valor, sem criar lançamento. Use quando você guardou ou tirou dinheiro sem lançar no app.')} />
 
         <div className="campo">
           <span className="campo-rotulo">{tx('Quanto rende?')}</span>

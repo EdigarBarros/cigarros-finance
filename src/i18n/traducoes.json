@@ -24166,5 +24166,17 @@
   "{0} · principal": {
     "en": "{0} · main",
     "es": "{0} · principal"
+  },
+  "Quanto tem aqui": {
+    "en": "How much is in here",
+    "es": "Cuánto hay aquí"
+  },
+  "Digite quanto tem aqui (pode ser 0).": {
+    "en": "Enter how much is in here (it can be 0).",
+    "es": "Escribe cuánto hay aquí (puede ser 0)."
+  },
+  "Muda só o valor, sem criar lançamento. Use quando você guardou ou tirou dinheiro sem lançar no app.": {
+    "en": "Changes only the amount, without creating an entry. Use it when you saved or took out money without entering it in the app.",
+    "es": "Cambia solo el valor, sin crear un movimiento. Úsalo cuando ahorraste o sacaste dinero sin registrarlo en la app."
   }
 }

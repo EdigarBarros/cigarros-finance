@@ -1566,7 +1566,8 @@ no avatar do topo e das Configurações. Fica guardada neste aparelho e, com a m
   nenhuma" só soma no lugar (dinheiro que estava fora do app). Por padrão sai da conta do próprio banco ou do principal.
   Em Lançamentos, o resgate tem a etiqueta "Resgatado".
 - **Configurar o lugar** (`bancos.cofres`, migração 53; sem ela, fica no aparelho em `opuscash-cofres-<usuário>` e sobe
-  sozinho quando a coluna existir): nome; **quanto rende** — "Não sei: o app aprende", "Uma porcentagem do CDI" (o app busca
+  sozinho quando a coluna existir): nome; **quanto tem aqui** (acerta o saldo à mão, sem lançamento, para quem guardou ou
+  tirou sem lançar; as conferências de antes saem e o app recomeça a aprender daí); **quanto rende** — "Não sei: o app aprende", "Uma porcentagem do CDI" (o app busca
   o CDI diário no Banco Central, `useIndices`), "Uma taxa ao mês", "Uma taxa ao ano" ou "Não rende"; **dá para tirar** —
   tudo, só uma parte (quanto está preso) ou nada até uma data. A caixinha que garante limite de cartão (PicPay: o cofrinho
   do cartão só libera depois da fatura paga) fica presa, sem a pessoa dizer, na parte que o cartão usa além do limite
