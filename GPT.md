@@ -3298,10 +3298,25 @@ soma as sobras do mês; o desconto da conta aparece no saldo do banco em Dinheir
 `node scripts/painel/testar.mjs` 105/105 (casos novos: guardar/resgatar, caixinhas, reserva sem o preso);
 `node scripts/cairo/testar.mjs` 177 verificações, 0 falhas (casos novos de rendimento, lugares e classificação);
 `node scripts/decisoes/testar.mjs` 23/23; `node scripts/cairo/integracao/testar.mjs` 9/9; `node scripts/invest/testar.mjs`
-27/27; todas as chamadas `tx('…')` do `src` com en e es. App de demonstração: RESULTADO_DEMO
+27/27; todas as chamadas `tx('…')` do `src` com en e es. App de demonstração (todos os 39 testes rodados):
+- `testar-guardado.cjs` (novo) 3/3: computador (configurar 100% do CDI, guardar saindo do Itaú, resgatar voltando para o
+  Itaú, conferir com o rendimento estimado, banco principal com estrela e já marcado no lançamento novo), computador sem
+  a migração 53 (tudo no aparelho) e celular (guardar pelo topo sem conta; o banco com os três lugares).
+- `testar-movel` 380 OK (seletores da tela nova), `testar-jornada` 80, `testar-painel-do-kairo` 66, `testar-analise-do-ano`
+  65, `testar-periodo` 65, `testar-planejamento` 56, `testar-revisao` 41, `testar-cairo` 34, `testar-lancamento` 18,
+  `testar-decisoes` 14, `testar-kairo-arrancavel` 76, `testar-limite-conferido` 5, `testar-cofrinho-no-limite` 2 e os
+  demais sem falha.
+- Falham **igual na produção atual** (mesmo teste no commit `04d2423`, antes desta entrega), não por esta mudança:
+  `testar-arrasto` (com o dedo no topo, o Kairo voando de volta para o canto conta como mudança na tela: 16 a 150),
+  `testar-divida-paga-antes` (o botão "Editar" da dívida não aparece depois de abrir a MOTO HUNTER) e
+  `testar-pular-e-pagar-parte` (o aviso do efeito do lançamento, `aside.efeito`, fica por cima da compra "Amazon Prime").
+  `testar-obra-do-kairo` é instável nas duas versões (rodado 2× em cada: uma vez 57/58, a fala do Kairo saindo da tela no
+  celular, e uma vez 58/58).
 
 **Pendências.**
 - Rodar a migração 53 no Supabase (o app funciona sem ela, guardando a configuração no aparelho).
 - App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas, textos e banco mudaram: precisa de
   `versionCode` novo (hoje 43) e `.aab` assinado.
 - Novidade: rascunho oferecido ao dono, não publicado.
+- Testes do app de demonstração que já falhavam antes (acima): `testar-arrasto`, `testar-divida-paga-antes`,
+  `testar-pular-e-pagar-parte`, e a instabilidade de `testar-obra-do-kairo`.
