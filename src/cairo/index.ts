@@ -5,7 +5,7 @@
  * Contrato: docs/cairo/contrato.md. Puro: sem React, sem banco, sem relógio, sem texto (só códigos em `Motivo`).
  * `scripts/cairo/testar.mjs` confere que este arquivo carrega no Node sem navegador.
  */
-import { CONTRATO_VERSAO, type CondicaoDeCusto, type Fluxo, type GeradorDeCenarios, type Motivo, type QualidadeDosDados } from './contrato/tipos'
+import { CONTRATO_VERSAO, type CondicaoDeCusto, type Fluxo, type GeradorDeCenarios, type GuardadoDoCairo, type Motivo, type QualidadeDosDados } from './contrato/tipos'
 import { REGRAS } from './contrato/politicas'
 import { diasNoMes, diaIso, lerDia, numero, type DiaISO } from './contrato/unidades'
 import type { EntradaCairo } from './entrada'
@@ -18,8 +18,9 @@ import { aprenderCartao } from './aprendizado/cartao'
 import { condicoesDeCusto } from './custos/condicoes'
 import { criarGerador } from './cenarios/gerador'
 import { prever, type Previsoes } from './previsao/previsao'
+import { avaliarGuardados } from './fatos/guardado'
 
-export const CAIRO_DADOS_VERSAO = '1.1.0'
+export const CAIRO_DADOS_VERSAO = '1.2.0'
 
 export interface LeituraDoCairo {
   versao: { contrato: string; dados: string }
@@ -38,6 +39,12 @@ export interface LeituraDoCairo {
   cenarios: GeradorDeCenarios & { esperados: Fluxo[] }
   /** As faixas do gasto do dia a dia (400 cenários). Calculadas na primeira chamada e guardadas. */
   previsoes: () => Previsoes
+  /**
+   * (1.2) O dinheiro guardado: cada conta, caixinha e reserva com o saldo, o que dá para tirar hoje, o que está preso (pela
+   * pessoa ou pelo cartão que a caixinha garante) e quanto rende (declarado ou aprendido nas conferências com o banco).
+   * null quando o app não mandou `guardados`.
+   */
+  guardado: GuardadoDoCairo | null
   avisos: Motivo[]
 }
 
@@ -98,11 +105,12 @@ export function lerCairo(e: EntradaCairo): LeituraDoCairo {
     condicoes: custos.condicoes,
     cenarios,
     previsoes,
+    guardado: e.guardados ? avaliarGuardados(e.guardados, h.hoje, h.moeda) : null,
     avisos: [...h.avisos, ...custos.avisos, ...qualidade.avisos, ...diaADia?.motivos ?? []],
   }
 }
 
-export type { CompromissoBruto, EntradaCairo } from './entrada'
+export type { CompromissoBruto, EntradaCairo, GuardadoBruto } from './entrada'
 export * from './contrato/tipos'
 export * from './contrato/unidades'
 export { REGRAS } from './contrato/politicas'
@@ -111,3 +119,5 @@ export { declaracoesDosMeses, declararMes, marcaDoMes, qualidadeDosMeses, mesEnt
 export { contasDoMes } from './fatos/historico'
 export { classeDoLancamento, contaComoFluxo, type ClasseDoLancamento } from './fatos/movimentos'
 export { contaValeNoMes } from './fatos/historico'
+export { avaliarGuardados, avaliarLugar, valorDoDado } from './fatos/guardado'
+export { aprenderRendimento, type LeituraDeSaldo, type MovimentoDoLugar } from './aprendizado/rendimento'

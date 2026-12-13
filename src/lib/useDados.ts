@@ -7,7 +7,8 @@ import { normPlanejamentos, type Planejamentos } from './planejamento'
 import { maisRecente, normCelular, type Celular } from './widgets'
 import { lerTudo, supabase } from './supabase'
 import type { EscolhaZerar, ParteZerar } from './zerar'
-import type { Banco, Categoria, ConferenciaDivida, Divida, Lancamento, Mes, Meta, MovimentoMeta, Pagamento, ParteDivida, Perfil, PromessaDivida, SaldoDivida, SaldoInicial } from './types'
+import type { Banco, Categoria, Cofre, Cofres, ConferenciaDivida, Divida, Lancamento, Mes, Meta, MovimentoMeta, Pagamento, ParteDivida, Perfil, PromessaDivida, SaldoDivida, SaldoInicial, TipoCaixa } from './types'
+import { normCofres } from './caixinhas'
 import { fmtDataLonga } from './format'
 import { mesesDaAnalise } from './conselheiro'
 import { moedaDaDivida, nativoDiv, type Calendario, type SituacaoDivida } from './dividas'
@@ -73,6 +74,26 @@ const revisaoLocal = (userId: string): Revisao | null => {
   } catch {
     return null
   }
+}
+/**
+ * O banco principal e as caixinhas de cada banco (migração 53): sem a migração, ficam só no aparelho; quando a migração roda,
+ * o que estava aqui sobe para o banco de dados na próxima leitura.
+ */
+const chaveCofres = (userId: string) => `opuscash-cofres-${userId}`
+type CofresLocais = Record<string, { principal?: boolean; cofres?: Cofres | null }>
+const cofresLocais = (userId: string): CofresLocais => {
+  try {
+    const t = JSON.parse(localStorage.getItem(chaveCofres(userId)) ?? '{}') as Record<string, { principal?: unknown; cofres?: unknown }>
+    return Object.fromEntries(Object.entries(t && typeof t === 'object' ? t : {}).map(([id, x]) => [id, { principal: x?.principal === true, cofres: normCofres(x?.cofres) }]))
+  } catch {
+    return {}
+  }
+}
+const gravarCofresLocais = (userId: string, c: CofresLocais) => {
+  try {
+    if (Object.keys(c).length) localStorage.setItem(chaveCofres(userId), JSON.stringify(c))
+    else localStorage.removeItem(chaveCofres(userId))
+  } catch { /* sem armazenamento: vale só nesta visita */ }
 }
 const chaveSaldoInicial = (userId: string) => `opuscash-saldo-inicial-${userId}`
 const saldoInicialLocal = (userId: string): SaldoInicial | null => {
@@ -206,6 +227,10 @@ export function useDados(userId: string, ano: number) {
   const [conferenciasSemPista, setConferenciasSemPista] = useState(false)
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([])
   const [bancos, setBancos] = useState<Banco[]>([])
+  /** Sem a migração 53: o banco principal e as caixinhas ficam no aparelho (`cofresLocais`). */
+  const [bancosSemCofres, setBancosSemCofres] = useState(false)
+  const [locais, setLocais] = useState<CofresLocais>(() => cofresLocais(userId))
+  const locaisAgora = useRef(locais)
   /** undefined = carregando; null = a pessoa ainda não tem perfil salvo. */
   const [perfil, setPerfil] = useState<Perfil | null | undefined>(undefined)
   const [perfilSemTabela, setPerfilSemTabela] = useState(false)
@@ -338,7 +363,11 @@ export function useDados(userId: string, ano: number) {
       setDividasSemEspera(Boolean((d.data as Divida[]).length) && !('em_espera' in (d.data as Divida[])[0]))
       setSaldos((s.data as SaldoDivida[]).map(normSaldo))
       setPagamentos((p.data as Pagamento[]).map((x) => ({ ...x, valor: num(x.valor), valor_original: x.valor_original == null ? null : num(x.valor_original) })))
-      setBancos(b.data as Banco[])
+      const lidos = b.data as Banco[]
+      setBancos(lidos)
+      // sem a migração 53 a coluna não vem; com ela, o que ficou no aparelho antes sobe agora
+      const semColuna = lidos.length > 0 && !('cofres' in lidos[0])
+      setBancosSemCofres(semColuna)
     }
     if (pf.error && faltaTabela(pf.error)) {
       setPerfilSemTabela(true)
@@ -825,6 +854,87 @@ export function useDados(userId: string, ano: number) {
     const { error } = await supabase.from('bancos').update(patch).eq('id', id)
     if (error) falhou(error.message)
   }
+
+  // ---------- banco principal e caixinhas (migração 53; sem ela, no aparelho) ----------
+  const mudarLocais = (f: (c: CofresLocais) => CofresLocais) => {
+    const novo = f(locaisAgora.current)
+    locaisAgora.current = novo
+    setLocais(novo)
+    gravarCofresLocais(userId, novo)
+  }
+  /** O que ficou no aparelho antes da migração 53 sobe para o banco de dados (só onde lá ainda está vazio). */
+  async function subirCofresLocais(lidos: Banco[]) {
+    const loc = locaisAgora.current
+    if (!Object.keys(loc).length) return
+    const temPrincipal = lidos.some((x) => x.principal)
+    let ok = true
+    for (const x of lidos) {
+      const l = loc[x.id]
+      if (!l) continue
+      const patch: Partial<Banco> = {}
+      if (l.cofres && !normCofres(x.cofres)) patch.cofres = l.cofres
+      if (l.principal && !temPrincipal) patch.principal = true
+      if (!Object.keys(patch).length) continue
+      const { error } = await supabase.from('bancos').update(patch).eq('id', x.id)
+      if (error) ok = false
+      else setBancos((xs) => xs.map((y) => (y.id === x.id ? { ...y, ...patch } : y)))
+    }
+    if (ok) mudarLocais(() => ({}))
+  }
+  // com a coluna lida, o que ficou no aparelho antes da migração sobe (uma vez; depois o aparelho fica vazio)
+  const temLocais = Object.keys(locais).length > 0
+  useEffect(() => {
+    if (!bancosSemCofres && temLocais && bancos.length && 'cofres' in bancos[0]) void subirCofresLocais(bancos)
+  }, [bancosSemCofres, temLocais, bancos.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  /** Grava no banco de dados; sem a coluna (migração 53 pendente), passa a guardar no aparelho e devolve false. */
+  const gravarNoBanco = async (id: string, patch: Partial<Banco>) => {
+    const { error } = await supabase.from('bancos').update(patch).eq('id', id)
+    if (error && faltaColuna(error)) { setBancosSemCofres(true); return false }
+    if (error) falhou(error.message)
+    return true
+  }
+  /** Como cada lugar do banco rende e se dá para tirar (null apaga a configuração do lugar). */
+  const salvarCofre = async (bancoId: string, tipo: TipoCaixa, cofre: Cofre | null) => {
+    const banco = bancosVistos.find((x) => x.id === bancoId)
+    if (!banco) return
+    const atual: Cofres = { ...(banco.cofres ?? {}) }
+    if (cofre) atual[tipo] = cofre
+    else delete atual[tipo]
+    const cofres = normCofres(atual)
+    if (!bancosSemCofres) {
+      setBancos((xs) => xs.map((x) => (x.id === bancoId ? { ...x, cofres } : x)))
+      if (await gravarNoBanco(bancoId, { cofres })) return
+    }
+    mudarLocais((c) => ({ ...c, [bancoId]: { ...c[bancoId], cofres } }))
+  }
+  /** O banco que a pessoa mais usa (null: nenhum). Um só por pessoa. */
+  const definirPrincipal = async (bancoId: string | null) => {
+    if (!bancosSemCofres) {
+      const antes = bancos.filter((x) => x.principal && x.id !== bancoId)
+      setBancos((xs) => xs.map((x) => ({ ...x, principal: x.id === bancoId })))
+      let ok = true
+      // tira o antigo antes de marcar o novo (o índice só aceita um por pessoa)
+      for (const x of antes) ok = (await gravarNoBanco(x.id, { principal: false })) && ok
+      if (ok && bancoId) ok = await gravarNoBanco(bancoId, { principal: true })
+      if (ok) return
+    }
+    // (o banco recém-criado ainda não está em `bancos`: marca pelo id)
+    mudarLocais((c) => {
+      const novo: CofresLocais = Object.fromEntries([...new Set([...Object.keys(c), ...bancos.map((x) => x.id)])].map((id) => [id, { ...c[id], principal: false }]))
+      if (bancoId) novo[bancoId] = { ...c[bancoId], principal: true }
+      return novo
+    })
+  }
+  /** Os bancos como as telas usam: com o principal e as caixinhas (do banco de dados ou, sem a migração, do aparelho). */
+  const bancosVistos = useMemo(
+    () => bancos.map((x) => {
+      const l = locais[x.id]
+      return bancosSemCofres
+        ? { ...x, principal: Boolean(l?.principal), cofres: l?.cofres ?? null }
+        : { ...x, principal: Boolean(x.principal), cofres: normCofres(x.cofres) }
+    }),
+    [bancos, locais, bancosSemCofres],
+  )
   /** Os lançamentos do banco continuam existindo, só ficam "sem banco". */
   const delBanco = async (id: string) => {
     setBancos((xs) => xs.filter((x) => x.id !== id))
@@ -1074,6 +1184,14 @@ export function useDados(userId: string, ano: number) {
     if (tem('dividas')) { await apagar('divida_partes'); await apagar('divida_saldos'); await apagar('dividas') }
     if (todo) await apagar('meses')
     else if (e.guardado) checar((await tab('meses').update({ investimentos: 0, moedas: {}, caixa: {} }).eq('user_id', userId)).error)
+    // as caixinhas (como rendem e as conferências) vão junto com o guardado; sem a migração 53, a coluna não existe
+    if (tem('guardado') && !todo) {
+      const r = await tab('bancos').update({ cofres: null }).eq('user_id', userId)
+      if (r.error && !faltaColuna(r.error)) checar(r.error)
+      if (!r.error) setBancos((xs) => xs.map((x) => ({ ...x, cofres: null })))
+    }
+    if (tem('guardado')) mudarLocais((c) => Object.fromEntries(Object.entries(c).map(([id, x]) => [id, { ...x, cofres: null }])))
+    if (todo) mudarLocais(() => ({}))
     if (todo) for (const t of ['bancos', 'categorias', 'perfis']) await apagar(t)
     // o que o consultor aprendeu sai junto com os dados (o banco já foi com a linha do perfil)
     if (todo) {
@@ -1094,7 +1212,7 @@ export function useDados(userId: string, ano: number) {
     categorias, categoriasAntigas, addCategoria, updCategoria, delCategoria,
     perfil, perfilSemTabela, salvarPerfil, foto, salvarFoto, memoria, salvarMemoria, gosto, salvarGosto, planejamento, salvarPlanejamento,
     saldoInicial, salvarSaldoInicial, celular, salvarCelular, revisao: revisao ?? REVISAO_INICIAL, salvarRevisao, lancsAntesDoAno,
-    bancos, addBanco, updBanco, delBanco,
+    bancos: bancosVistos, addBanco, updBanco, delBanco, salvarCofre, definirPrincipal, bancosSemCofres,
     dividasSemExtras,
     dividasSemMoeda,
     dividasSemJuros,

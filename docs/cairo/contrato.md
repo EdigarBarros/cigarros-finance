@@ -1,6 +1,6 @@
 # Cairo: contrato entre a parte de dados e a parte de decisão
 
-Versão do contrato: **1.1.0** (compatível com 1.0: só campos opcionais e valores novos) (`CONTRATO_VERSAO` em `src/cairo/contrato/tipos.ts`). Dono: parte de dados (Claude 1).
+Versão do contrato: **1.2.0** (compatível com 1.0 e 1.1: só campos opcionais e valores novos) (`CONTRATO_VERSAO` em `src/cairo/contrato/tipos.ts`). Dono: parte de dados (Claude 1).
 Coordenação, quem faz o quê e migrações: [`coordenacao.md`](coordenacao.md).
 
 O Cairo é o motor financeiro novo do OpusCash, em `src/cairo/`. Ele tem duas partes:
@@ -164,6 +164,34 @@ Cada parâmetro parte de uma referência explícita (`contrato/politicas.ts`) e 
 
 Os parâmetros são **recalculados** a cada leitura a partir dos registros (que já sincronizam entre aparelhos pelo banco): o
 mesmo histórico dá o mesmo aprendizado em qualquer aparelho, sem conflito.
+
+### 10.1 Rendimento das caixinhas (1.2, `aprendizado/rendimento.ts`)
+
+`aprenderRendimento(leituras, movimentos, hoje)`: a pessoa confere de vez em quando o valor que o banco mostra (leituras
+`{dia, valor}`); entre duas leituras, o que mudou além dos lançamentos de guardar e resgatar (`movimentos`) é o que rendeu.
+Cada intervalo dá uma taxa composta ao dia (dia corrido), pesada pelo tamanho do intervalo e pela idade (meia-vida de 60 dias,
+janela de 180). Intervalo que não fecha (taxa negativa ou absurda: dinheiro que entrou ou saiu sem lançamento, valor digitado
+errado) fica de fora e é contado em `descartados`. Sai `RendimentoAprendido` com `confianca` (`baixa` com menos de 14 dias,
+`alta` com 60 dias e 3 intervalos) ou `null` sem dados.
+
+### 10.2 Dinheiro guardado (1.2, `fatos/guardado.ts`)
+
+Entrada: `EntradaCairo.guardados?: GuardadoBruto[]` (um por banco e lugar: `cc`, `caixinha`, `reserva`), montada pela ponte
+(`lib/caixinhas.ts`, `guardadosBrutos`) com o saldo do mês, o que a pessoa configurou (`bancos.cofres`, migração 53: nome,
+quanto rende, se dá para tirar), as conferências e quanto o cartão garantido pela caixinha está usando. Saída:
+`LeituraDoCairo.guardado: GuardadoDoCairo | null`, com `lugares: LugarGuardado[]` e os totais (`total`, `livre`, `preso`,
+`incerto`, `rendeNoMes`).
+
+- **Dá para tirar** (`livre`): `declarado` quando a pessoa disse (tudo, só uma parte, nada até tal dia); `estimativa` quando a
+  caixinha garante o limite de um cartão e a pessoa não disse (fica preso o que o cartão usa além do limite aprovado; motivo
+  `guardado.preso-pelo-cartao` com `cartao` e `valor` em centavos); `fato` quando nada prende.
+- **Rende** (`rende`, taxa ao dia): `declarado` (CDI já convertido pelo índice do Banco Central, ao mês ou ao ano), `estimativa`
+  (aprendido nas conferências) ou `desconhecido` (`guardado.sem-indice` sem o CDI, `guardado.rende-nao-informado`). Com taxa
+  declarada e aprendida muito diferentes: `guardado.aprendido-diferente`. Conferências descartadas:
+  `guardado.conferencias-que-nao-fecham` com `n`.
+- Lançamento com `guardado_banco_id` (guardar ou resgatar) é `transferencia_propria`: nunca soma como renda nem como gasto.
+- Consumidores: a reserva de emergência (`lib/analise.ts`) desconta o que está preso pela pessoa; o planejador usa só o que dá
+  para tirar como dinheiro guardado disponível; o Kairo comenta rendimento, dinheiro preso pelo cartão e conferência atrasada.
 
 ## 11. Previsões
 

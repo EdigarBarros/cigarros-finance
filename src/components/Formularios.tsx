@@ -133,7 +133,9 @@ export function FormLancamento(p: FormLancProps) {
   const [cotacao, setCotacao] = useState<number | null>(original && ini.valor ? ini.valor / original.valor : null)
   const [descricao, setDescricao] = useState(ini.descricao ?? '')
   const [data, setData] = useState(ini.data ?? dataPadrao(p.ano, p.mes))
-  const [bancoId, setBancoId] = useState<string>(ini.banco_id ?? '')
+  // Lançamento novo já sai do banco principal (o que a pessoa mais usa); o costume da descrição ou o banco escrito nela mudam isso.
+  const bancoPrincipal = v.bancos ? p.bancos.find((b) => b.principal)?.id ?? '' : ''
+  const [bancoId, setBancoId] = useState<string>('banco_id' in ini ? ini.banco_id ?? '' : p.inicial ? '' : bancoPrincipal)
   const [mexeuBanco, setMexeuBanco] = useState(Boolean(p.inicial))
   // Saída que é dinheiro indo para o seu dinheiro guardado (Itaú → porquinho do PicPay): banco que recebeu, onde fica e se o app
   // acerta os saldos sozinho.
@@ -359,7 +361,7 @@ export function FormLancamento(p: FormLancProps) {
       const formaDoBanco = formaFinal && formaFinal !== 'credito' ? formaFinal : null
       const idDoCostume = c ? (formaDoBanco ? c.bancoPorForma[formaDoBanco] : undefined) ?? c.bancoId : null
       const doCostume = formaFinal === 'credito' ? undefined : p.bancos.find((b) => b.id === idDoCostume)
-      origem = doNome?.id ?? doCostume?.id ?? ''
+      origem = doNome?.id ?? doCostume?.id ?? (p.inicial || formaFinal === 'credito' ? '' : bancoPrincipal)
       setBancoId(origem)
       if (!doNome && doCostume) resumo.push(doCostume.nome)
     }
@@ -388,8 +390,10 @@ export function FormLancamento(p: FormLancProps) {
     setDoCostume(c && resumo.length ? { vezes: c.vezes, resumo } : null)
   }
 
-  // "Guardei no PicPay": só vale numa saída comum (sem cartão e sem dívida) e com o banco de destino ainda existindo.
-  const bancoGuardado = tipo === 'saida' && !cartao && !dividaId && !novoEmprestimo ? p.bancos.find((b) => b.id === guardadoBanco) : undefined
+  // "Guardei no PicPay" (saída) ou "Resgatei do cofrinho" (entrada): só vale sem cartão e sem dívida, e com o banco do
+  // dinheiro guardado ainda existindo.
+  const bancoGuardado = !cartao && !dividaId && !novoEmprestimo ? p.bancos.find((b) => b.id === guardadoBanco) : undefined
+  const resgate = tipo === 'entrada'
   const bancoOrigem = p.bancos.find((b) => b.id === bancoId)
   const mesChegou = mesJaChegou(anoData, mesData)
   const valorGuardado = numero && numero > 0 ? (estrangeira ? (taxa ? Math.round(numero * taxa * 100) / 100 : 0) : numero) : 0
@@ -397,7 +401,7 @@ export function FormLancamento(p: FormLancProps) {
   const previa = (() => {
     if (!bancoGuardado || !p.saldoDoMes || !acertarSaldos || !mesChegou || valorGuardado <= 0) return null
     const antes = p.saldoDoMes(anoData, mesData, p.inicial?.guardado_saldo ? p.inicial : undefined)
-    const efeitos = efeitosNoSaldo({ valor: valorGuardado, banco_id: bancoId || null, guardado_banco_id: bancoGuardado.id, guardado_tipo: guardadoTipo, guardado_saldo: true })
+    const efeitos = efeitosNoSaldo({ tipo, valor: valorGuardado, banco_id: bancoId || null, guardado_banco_id: bancoGuardado.id, guardado_tipo: guardadoTipo, guardado_saldo: true })
     return { antes, depois: aplicarEfeitos(antes, efeitos), efeitos }
   })()
   // O cartão do banco que usa a caixinha como limite garantido: o limite sobe junto.
@@ -552,12 +556,12 @@ export function FormLancamento(p: FormLancProps) {
   // o app preenche algo ali (pela descrição ou ao editar).
   const mostraConta = !cartao && contasDoTipo.length > 0
   const mostraDividaSaida = tipo === 'saida' && !cartao && Boolean(v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida || faturas.length > 0)
-  const mostraGuardado = tipo === 'saida' && !cartao && !ehParcela && !dividaId && !novoEmprestimo && v.bancos && p.bancos.length > 0
+  const mostraGuardado = !cartao && !ehParcela && !dividaId && !novoEmprestimo && v.bancos && p.bancos.length > 0
   const mostraDividaEntrada = tipo === 'entrada' && Boolean(v.dividas || dividaId || novoEmprestimo || p.aoNovaDivida)
   const itensMais = [
     mostraConta && (tipo === 'entrada' ? tx('Entrada fixa') : tx('Conta do mês')),
     mostraDividaSaida && (faturas.length ? tx('Fatura, dívida ou empréstimo') : tx('Dívida ou empréstimo')),
-    mostraGuardado && tx('Dinheiro guardado'),
+    mostraGuardado && (resgate ? tx('Resgate do guardado') : tx('Dinheiro guardado')),
     mostraDividaEntrada && tx('Dívida ou empréstimo'),
   ].filter((x): x is string => Boolean(x))
   const temMais = itensMais.length > 0
@@ -859,22 +863,22 @@ export function FormLancamento(p: FormLancProps) {
                 )}
               </>
             )}
-            {tipo === 'saida' && !cartao && !ehParcela && !dividaId && !novoEmprestimo && v.bancos && p.bancos.length > 0 && (
+            {mostraGuardado && (
               <div className="campo lf-guardado">
-                <span className="campo-rotulo"><Icone nome="cofre" tamanho={15} />{tx('Foi guardar dinheiro?')} <small>(opcional)</small></span>
-                <Seletor valor={bancoGuardado?.id ?? ''} rotulo={tx('Foi guardar dinheiro?')}
+                <span className="campo-rotulo"><Icone nome="cofre" tamanho={15} />{resgate ? tx('Veio do dinheiro guardado?') : tx('Foi guardar dinheiro?')} <small>(opcional)</small></span>
+                <Seletor valor={bancoGuardado?.id ?? ''} rotulo={resgate ? tx('Veio do dinheiro guardado?') : tx('Foi guardar dinheiro?')}
                   aoMudar={(id) => { setGuardadoBanco(id); setMexeuGuardado(true) }}
                   opcoes={[
-                    { valor: '', rotulo: tx('Não, foi um gasto') },
-                    ...p.bancos.map((b) => ({ valor: b.id, rotulo: tx('Guardei em {0}', b.nome), cor: b.cor })),
+                    { valor: '', rotulo: resgate ? tx('Não, é dinheiro que entrou') : tx('Não, foi um gasto') },
+                    ...p.bancos.map((b) => ({ valor: b.id, rotulo: resgate ? tx('Resgatei de {0}', b.nome) : tx('Guardei em {0}', b.nome), cor: b.cor })),
                   ]} />
                 {bancoGuardado && (
                   <>
-                    <Segmentado rotulo={tx('Onde fica')} valor={guardadoTipo} aoMudar={(t) => { setGuardadoTipo(t); setMexeuGuardado(true) }}
+                    <Segmentado rotulo={resgate ? tx('De onde saiu') : tx('Onde fica')} valor={guardadoTipo} aoMudar={(t) => { setGuardadoTipo(t); setMexeuGuardado(true) }}
                       opcoes={TIPOS_CAIXA.map((t) => ({ id: t, nome: t === 'caixinha' ? tx('Porquinho (caixinha)') : NOME_TIPO_CAIXA[t] }))} />
                     <span className="campo-ajuda">
-                      {tx('Não conta como gasto: o dinheiro só mudou de lugar.')}
-                      {!bancoOrigem && (' ' + tx('Escolha de qual banco saiu para o app tirar de lá também.'))}
+                      {resgate ? tx('Não conta como entrada: o dinheiro só voltou para a conta.') : tx('Não conta como gasto: o dinheiro só mudou de lugar.')}
+                      {!bancoOrigem && (' ' + (resgate ? tx('Escolha em qual banco o dinheiro caiu para o app somar lá também.') : tx('Escolha de qual banco saiu para o app tirar de lá também.')))}
                     </span>
                     {p.saldoDoMes && (mesChegou ? (
                       <>
@@ -894,8 +898,12 @@ export function FormLancamento(p: FormLancProps) {
                             })}
                             {cartaoDoLimite && (
                               <li className="lf-previa-limite">
-                                {tx('O limite garantido do cartão {0} sobe de {1} para {2}.', cartaoDoLimite.nome,
-                                  fmtValor(garantidoDo(cartaoDoLimite, saldoDe(previa.antes, bancoGuardado.id, 'caixinha'))), fmtValor(garantidoDo(cartaoDoLimite, saldoDe(previa.depois, bancoGuardado.id, 'caixinha'))))}
+                                {(() => {
+                                  const [de, para] = [previa.antes, previa.depois].map((x) => fmtValor(garantidoDo(cartaoDoLimite, saldoDe(x, bancoGuardado.id, 'caixinha'))))
+                                  return resgate
+                                    ? tx('O limite garantido do cartão {0} cai de {1} para {2}.', cartaoDoLimite.nome, de, para)
+                                    : tx('O limite garantido do cartão {0} sobe de {1} para {2}.', cartaoDoLimite.nome, de, para)
+                                })()}
                               </li>
                             )}
                           </ul>
@@ -1690,6 +1698,7 @@ export function EscolhaBanco({ bancos, valor, aoMudar, aoNovoBanco, grade }: {
           <button key={b.id} type="button" className={`chip ${valor === b.id ? 'ativo' : ''}`} onClick={() => aoMudar(b.id)}
             style={{ '--c': b.cor } as React.CSSProperties}>
             {grade ? <BancoIcone nome={b.nome} cor={b.cor} tamanho={34} /> : <i className="marcador" />}{b.nome}
+            {b.principal && <span className="chip-principal" title={tx('Banco principal')} aria-label={tx('Banco principal')}><Icone nome="estrela" tamanho={11} /></span>}
           </button>
         ))}
         <button type="button" className="chip novo" onClick={novo}>

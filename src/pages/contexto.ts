@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { SaldoCorrido } from '../lib/saldoCorrido'
 import type { EfeitoDatado } from '../lib/guardado'
+import type { Indices } from '../lib/invest/indices'
 import type { Sugestao } from '../lib/adaptacao'
 import type { MesEfetivo, Resumo } from '../lib/calc'
 import type { SituacaoCartao } from '../lib/cartoes'
@@ -20,13 +21,25 @@ import type { Visao } from '../lib/perfil'
 import type { DadosCartoes } from '../lib/useCartoes'
 import type { ContasFixas } from '../lib/useContasFixas'
 import type { Dados } from '../lib/useDados'
-import type { Categoria, Detalhe, Lancamento, Modulo, Perfil, Tipo } from '../lib/types'
+import type { Categoria, Detalhe, Lancamento, Modulo, Perfil, Tipo, TipoCaixa } from '../lib/types'
 import type { Invest } from '../lib/useInvest'
 import type { Operacao } from '../lib/invest/tipos'
 import type { Celular } from '../lib/widgets'
 import type { EstadoDaRevisao, Revisao } from '../lib/revisao'
 
 export type Pagina = 'inicio' | 'lancamentos' | 'analise' | 'invest' | 'contas' | 'cartoes' | 'dividas' | 'metas' | 'patrimonio' | 'ano'
+
+/** Guardar (sai da `conta` e vai para o lugar) ou resgatar (sai do lugar e volta para a `conta`); `conta` null: nenhuma. */
+export interface MovimentoDoGuardado {
+  tipo: 'guardar' | 'resgatar'
+  banco: string
+  lugar: TipoCaixa
+  valor: number
+  /** AAAA-MM-DD */
+  data: string
+  conta: string | null
+  descricao: string
+}
 
 /** Tudo que as páginas precisam do mês aberto. */
 export interface Ctx {
@@ -99,6 +112,10 @@ export interface Ctx {
   ajustarSaldosDaOperacao: (antes?: Operacao, depois?: Operacao) => void
   /** Fatura paga com o cofrinho: tira (ou devolve) o valor da caixinha do banco, no mês do pagamento. False se não gravou. */
   ajustarCaixinha: (efeitos: EfeitoDatado[]) => Promise<boolean>
+  /** Guardar ou resgatar pela tela Dinheiro guardado: um lançamento ligado ao lugar, que mexe nos saldos. False se não gravou. */
+  moverGuardado: (m: MovimentoDoGuardado) => Promise<boolean>
+  /** CDI do Banco Central, quando alguma caixinha rende "% do CDI" (undefined sem ele). */
+  indices?: Indices
   /** A análise completa do consultor (lib/analise.ts), refeita a cada mudança nos dados. */
   analise: Analise
   /** O saldo que passa de um mês para o outro (lib/saldoCorrido.ts): o de cada mês do ano aberto e o ponto de partida. */

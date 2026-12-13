@@ -26,8 +26,10 @@ import { situacoesDoMes as situacoesDasContas } from './contasFixas'
 import { aReceberPrevisto, atrasadoHoje, aumentaDivida, calendarioDe, jurosAoAno, jurosQuePesam, meDevem, projecaoMensal, situacaoDividas, type SituacaoDivida } from './dividas'
 import { fmtDataCurta, fmtMesAno, fmtMoeda, fmtPct, fmtTaxa, fmtTaxaAno, fmtValor, LOCAL_DAS_DATAS, MESES_NOME, noMeioDaFrase } from './format'
 import { situacaoMeta } from './metas'
-import { classeDoLancamento, contaComoFluxo, mesEntraNoFluxo, qualidadeDosMeses, type ClasseDoLancamento, type LeituraDoCairo } from '../cairo'
+import { avaliarGuardados, classeDoLancamento, contaComoFluxo, mesEntraNoFluxo, qualidadeDosMeses, valorDoDado, type ClasseDoLancamento, type GuardadoBruto, type GuardadoDoCairo, type LeituraDoCairo } from '../cairo'
 import { leituraDoCairo, resumosDosMeses } from './cairo'
+import { guardadosBrutos } from './caixinhas'
+import type { Indices } from './invest/indices'
 import { fraseDoResultado, licaoDe, type MemoriaConsultor, type Objetivo } from './memoria'
 import { converter, totalConvertido, type Taxas } from './moedas'
 import { visao } from './perfil'
@@ -601,6 +603,8 @@ export interface EntradaAnalise {
   bancos?: Banco[]
   /** As conferências das dívidas com o banco (migração 37): o consultor aprende com elas quanto o banco cobra de verdade. */
   conferencias?: ConferenciaDivida[]
+  /** CDI do Banco Central (para a caixinha que rende "% do CDI"); sem ele, a taxa dela fica desconhecida ou aprendida. */
+  indices?: Indices
 }
 
 // ---------- apoio ----------
@@ -1317,7 +1321,20 @@ export function analisar(e: EntradaAnalise): Analise {
   // A conta corrente guarda também o dinheiro das contas que ainda vencem no mês: só o que sobra depois delas é reserva
   // (no dia em que o salário cai, a conta cheia não é 1 mês a mais de reserva). Caixinha, reserva e investido contam inteiros.
   const naConta = soma(Object.values(ef.caixa).map((b) => b?.cc ?? 0))
-  const foraDaConta = soma(Object.keys(ef.caixa).map((id) => caixaDoBanco(ef.caixa, id))) - naConta
+  // cada caixinha e reserva pelo Cairo (lib/caixinhas.ts): quanto dá para tirar, o que está preso e quanto rende
+  const brutosGuardados: GuardadoBruto[] | null = v.bancos && e.bancos?.length
+    ? guardadosBrutos({
+        bancos: e.bancos, caixa: ef.caixa, lancs: e.lancs, faturasPagas: e.faturasPagas, faturasParciais: e.faturasParciais,
+        mes: ef.herdadoDe ? `${ef.herdadoDe[0]}-${String(ef.herdadoDe[1]).padStart(2, '0')}` : `${ano}-${String(mes).padStart(2, '0')}`,
+        cartoes: v.cartoes ? e.cartoes : [], indices: e.indices,
+        usadoDoCartao: (c) => limiteDoCartao(c, e.compras, e.faturasPagas, hojeIso, garantidoDo(c, c.banco_id ? ef.caixa[c.banco_id]?.caixinha : 0), e.faturasParciais ?? []).usado,
+      })
+    : null
+  const guardado: GuardadoDoCairo | null = brutosGuardados ? avaliarGuardados(brutosGuardados, hojeIso as Parameters<typeof avaliarGuardados>[1], e.perfil.moeda as Parameters<typeof avaliarGuardados>[2]) : null
+  // O que a pessoa disse que está preso (cofrinho que o banco bloqueia, dinheiro com data para sair) não é reserva. O que o
+  // cartão segura sem ela ter dito fica: a fatura que ele garante já pesa no que vence no mês, e contar duas vezes erraria.
+  const presoPelaPessoa = guardado ? soma(guardado.lugares.filter((l) => l.tipo !== 'cc' && l.preso.por === 'pessoa').map((l) => l.preso.valor.centavos / 100)) : 0
+  const foraDaConta = soma(Object.keys(ef.caixa).map((id) => caixaDoBanco(ef.caixa, id))) - naConta - presoPelaPessoa
   const guardadoBancos = centavos(Math.max(0, foraDaConta + investido + Math.min(naConta, Math.max(0, naConta - comprometidoNoMes))))
   const naPrincipal = (valor: number, moeda: string) => (moeda === e.perfil.moeda ? valor : converter(valor, moeda, e.taxas) ?? 0)
   const metaReserva = v.metas ? e.metas.find((m) => /reserva|emergenc|emergency|imprevist/.test(normal(m.nome))) : undefined
@@ -1497,6 +1514,7 @@ export function analisar(e: EntradaAnalise): Analise {
     contas: contasAtivas, dividas: e.dividas, saldos: e.saldos, pagamentos: e.pagamentos, conferencias: e.conferencias ?? [],
     faturasPagas: e.faturasPagas, taxas: e.taxas, saldoContaCorrente: saldoDaAgenda, eventos: eventosDaAgenda, comDividas: v.dividas,
     marcas: e.perfil.dispensadas ?? [], essencialDaCategoria, compras: e.compras, cartoes: e.cartoes,
+    ...(brutosGuardados ? { guardados: brutosGuardados } : {}),
   })
   {
     const prox = doMesChave(atual + 1)
@@ -1814,10 +1832,15 @@ export function analisar(e: EntradaAnalise): Analise {
       metas: [...e.metas].sort((a, b) => a.ordem - b.ordem).map((m) => ({ id: m.id, nome: m.nome })),
       // o dinheiro guardado (caixinha e reserva de cada banco, e os investimentos), que a pessoa pode escolher usar no
       // plano: a conta corrente já entra como "O que está na conta"
+      // (só o que dá para tirar hoje: o cofrinho que o banco prende, ou que segura o limite do cartão, fica de fora)
       guardados: [
-        ...(v.bancos ? Object.entries(ef.caixa).map(([id, b]) => ({
-          id, nome: tx('Guardado: {0}', e.bancos?.find((x) => x.id === id)?.nome ?? tx('banco')), valor: (b?.caixinha ?? 0) + (b?.reserva ?? 0),
-        })) : []),
+        ...(v.bancos ? Object.entries(ef.caixa).map(([id, b]) => {
+          const lugares = guardado?.lugares.filter((l) => l.banco === id && l.tipo !== 'cc') ?? []
+          const livre = lugares.length
+            ? soma(lugares.map((l) => (valorDoDado(l.livre)?.centavos ?? 0) / 100))
+            : (b?.caixinha ?? 0) + (b?.reserva ?? 0)
+          return { id, nome: tx('Guardado: {0}', e.bancos?.find((x) => x.id === id)?.nome ?? tx('banco')), valor: centavos(livre) }
+        }) : []),
         ...(investido > 0 ? [{ id: 'investimentos', nome: tx('Investimentos'), valor: investido }] : []),
       ],
       // o que te devem ("me devem") e deve cair até o fim do mês que vem: a pessoa escolhe se conta com ele no plano

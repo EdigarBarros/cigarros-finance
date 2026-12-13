@@ -8,7 +8,7 @@
  */
 import type { DiaISO, MesISO, Moeda, Taxa, Valor } from './unidades'
 
-export const CONTRATO_VERSAO = '1.1.0'
+export const CONTRATO_VERSAO = '1.2.0'
 
 // ---------- de onde veio cada informação ----------
 
@@ -213,3 +213,65 @@ export interface Parametro<T> {
   metodo: string
 }
 
+
+// ---------- (1.2) dinheiro guardado: caixinhas, reservas e contas ----------
+
+/** (1.2) Quanto uma caixinha rende, aprendido pelos valores que a pessoa conferiu no banco (aprendizado/rendimento.ts). */
+export interface RendimentoAprendido {
+  /** Taxa composta ao dia (dia corrido). */
+  taxa: Taxa
+  /** Dias corridos cobertos pelos intervalos que entraram na conta. */
+  dias: number
+  /** Quantos intervalos entre conferências entraram. */
+  intervalos: number
+  /** Quantos ficaram de fora porque não fecharam (dinheiro que entrou ou saiu sem lançamento, valor digitado errado). */
+  descartados: number
+  /** Quanto rendeu nos intervalos que entraram (na unidade da moeda, não em centavos). */
+  ganho: number
+  desde: DiaISO
+  ate: DiaISO
+  nEf: number
+  pesoDoHistorico: number
+  confianca: 'baixa' | 'media' | 'alta'
+}
+
+/**
+ * (1.2) Um lugar do dinheiro guardado (a conta, a caixinha ou a reserva de um banco) como o Cairo entende: quanto tem, quanto
+ * dá para tirar hoje, o que está preso (pela pessoa ou pelo cartão que a caixinha garante) e quanto rende.
+ */
+export interface LugarGuardado {
+  banco: string
+  tipo: 'cc' | 'caixinha' | 'reserva'
+  nome: string | null
+  /** O saldo registrado no mês (vale, com certeza, até o fim dele). */
+  saldo: Fato<Valor>
+  /**
+   * O que dá para tirar hoje: `declarado` (a pessoa disse), `fato` (nada prende), `estimativa` (o cartão que a caixinha
+   * garante segura a parte em uso até a fatura ser paga) ou `desconhecido`.
+   */
+  livre: Dado<Valor>
+  /** O que está preso, até quando (null = sem data) e por quê; zero quando nada prende. */
+  preso: { valor: Valor; ate: DiaISO | null; por: 'pessoa' | 'cartao' | null }
+  /** Taxa ao dia: `declarado` (a pessoa disse, o CDI já convertido), `estimativa` (aprendida) ou `desconhecido`. */
+  rende: Dado<Taxa>
+  /** O aprendido nas conferências, quando há (mesmo com a taxa declarada: serve para comparar). */
+  aprendido: RendimentoAprendido | null
+  /** Quanto rende em 30 dias com o saldo de agora (antes do imposto). */
+  rendeNoMes: Dado<Valor>
+  /** A última vez que a pessoa conferiu o valor com o banco. */
+  conferidoEm: DiaISO | null
+  motivos: Motivo[]
+}
+
+/** (1.2) O dinheiro guardado somado: o total, o que dá para tirar, o que está preso e quanto rende por mês. */
+export interface GuardadoDoCairo {
+  lugares: LugarGuardado[]
+  total: Valor
+  /** O que dá para tirar hoje (declarado, fato ou estimado). */
+  livre: Valor
+  preso: Valor
+  /** O que não se sabe se dá para tirar. */
+  incerto: Valor
+  /** O rendimento de 30 dias dos lugares cuja taxa se sabe ou foi aprendida. */
+  rendeNoMes: Valor
+}

@@ -34,7 +34,8 @@ export interface LancParaClasse {
 export type SentidoDaDivida = (id: string) => 'devo' | 'me_devem' | undefined
 
 export function classeDoLancamento(l: LancParaClasse, nomeDaCategoria: string, sentido: SentidoDaDivida): ClasseDoLancamento {
-  if (l.tipo === 'saida' && l.guardado_banco_id) return 'transferencia_propria'
+  // guardar (saída para a caixinha) e resgatar (entrada que voltou da caixinha): dinheiro mudando de bolso
+  if (l.guardado_banco_id) return 'transferencia_propria'
   if (l.pago_por && l.pago_por.trim()) return 'pago_por_outro'
   if (l.divida_id) {
     const s = sentido(l.divida_id)

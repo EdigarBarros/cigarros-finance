@@ -202,9 +202,45 @@ export interface Banco {
   nome: string
   cor: string
   ordem: number
+  /** O banco que a pessoa mais usa (migração 53; sem ela, só no aparelho): os lançamentos já vêm nele. */
+  principal?: boolean
+  /** Como cada lugar do banco (conta, caixinha, reserva) rende e se dá para tirar (migração 53; sem ela, só no aparelho). */
+  cofres?: Cofres | null
 }
 
 export type TipoCaixa = 'cc' | 'caixinha' | 'reserva'
+
+/**
+ * Como o dinheiro rende: 'nao' (não rende), 'cdi' (% do CDI), 'mes' (% ao mês), 'ano' (% ao ano) ou 'aprender' (a pessoa
+ * não sabe: o app aprende pelos valores que ela confere no banco).
+ */
+export type Rende = 'nao' | 'cdi' | 'mes' | 'ano' | 'aprender'
+/** Quanto dá para tirar: tudo a qualquer hora, só uma parte (o resto fica preso) ou nada por enquanto. */
+export type Resgate = 'livre' | 'parte' | 'preso'
+
+/** Um lugar de um banco (a conta, a caixinha ou a reserva): o nome, como rende, se dá para tirar e os valores conferidos. */
+export interface Cofre {
+  /** "Cofrinhos", "Caixinha Turbo"; vazio = o nome do tipo. */
+  nome?: string | null
+  /** null = a pessoa não disse. */
+  rende?: Rende | null
+  /** Com 'cdi': % do CDI (100 = 100%); 'mes': % ao mês; 'ano': % ao ano. */
+  taxa?: number | null
+  /** null = a pessoa não disse (vale "livre", menos na caixinha que garante limite de cartão). */
+  resgate?: Resgate | null
+  /** Com 'parte': quanto fica preso. */
+  preso?: number | null
+  /** Preso até este dia (carência, vencimento), AAAA-MM-DD; null = sem data. */
+  presoAte?: string | null
+  /** O valor que o app do banco mostrava: [dia AAAA-MM-DD, valor, quando foi digitado (ms)]. Do mais antigo ao mais novo. */
+  leituras?: [string, number, number?][]
+  /**
+   * Até que dia o saldo já conta o rendimento (a última conferência, ou o dia em que a pessoa somou o rendimento estimado):
+   * o "rendeu desde então" parte daqui, para o mesmo rendimento não ser somado duas vezes.
+   */
+  rendimentoAte?: string | null
+}
+export type Cofres = Partial<Record<TipoCaixa, Cofre>>
 /** Saldo guardado em cada banco no mês, pelo id do banco. */
 export type Caixa = Record<string, Partial<Record<TipoCaixa, number>> | undefined>
 

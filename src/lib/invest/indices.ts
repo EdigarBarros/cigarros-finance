@@ -215,7 +215,8 @@ export function useIndices(desde: string | null) {
     const pedido = desde < somarMeses(hoje, -3) ? desde : somarMeses(hoje, -3)
     const inicio = pedido < somarMeses(hoje, -119) ? somarMeses(hoje, -119) : `${pedido.slice(0, 7)}-01`
     const g = lerGuardado()
-    if (g && g.desde <= inicio && Date.now() - g.em < VALIDADE) return
+    // já baixado (por esta tela ou por outra que usa os índices, como o Invest): usa o que está guardado
+    if (g && g.desde <= inicio && Date.now() - g.em < VALIDADE) { setIndices((x) => (x?.baixadoEm === g.em ? x : montar(g))); return }
     let vivo = true
     Promise.all([serieDoBC(12, inicio, hoje), serieDoBC(11, inicio, hoje), serieDoBC(433, inicio, hoje)])
       .then(([cdi, selic, ipca]) => {

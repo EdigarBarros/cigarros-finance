@@ -3249,3 +3249,74 @@ com Animações reduzidas os planetas sumiam atrás do sol (posição fixa sem a
   `versionCode` novo (hoje 43) e `.aab` assinado.
 - Sem migração no Supabase.
 - Novidade: rascunho oferecido ao dono, não publicado.
+
+### 12/12/2026 — Claude — Dinheiro guardado refeito: caixinhas que rendem, dinheiro preso, guardar/resgatar ligado à conta e banco principal
+**Pedido do dono.** Refazer a tela "Guardado" (mais útil, mais funções, mais bonita no computador e no celular), com:
+guardar numa caixinha descontando da conta (sem obrigar a escolher a conta: o dinheiro pode estar em outro lugar); dizer se
+dá para resgatar e quanto (o cofrinho do cartão do PicPay vira limite e fica preso até a fatura); quanto rende, informado
+pela pessoa ou aprendido pelo app quando ela confere o valor no banco de vez em quando; tudo como fonte do Cairo; e um banco
+principal (o que a pessoa mais usa), já marcado nos lançamentos, com o cartão de crédito perguntando qual.
+
+**Estado.** Implementado e validado localmente; publicação no fim desta entrada.
+
+**Pesquisa (para os textos e exemplos).** Caixinhas do Nubank: 100% do CDI com resgate a qualquer hora; Caixinha Turbo: até
+120% do CDI com condições. Cofrinhos do Itaú: CDB a 100% do CDI, rendem em dia útil, IR regressivo. Cofrinho do cartão do
+PicPay: 102% do CDI, vira limite e fica bloqueado enquanto a fatura não é paga. Por isso nada é configuração pronta de
+banco: a pessoa escolhe "porcentagem do CDI", "taxa ao mês", "taxa ao ano", "não rende" ou "não sei: o app aprende".
+
+**O que mudou.**
+- Migração **53** (`supabase/migracao-53-caixinhas-e-banco-principal.sql`, ainda não aplicada): `bancos.principal` (um por
+  pessoa, índice único parcial) e `bancos.cofres` (jsonb por lugar: nome, rende, taxa, resgate, preso, presoAte, leituras,
+  rendimentoAte). Sem ela, `useDados` guarda no aparelho (`opuscash-cofres-<usuário>`) e sobe sozinho quando a coluna existir.
+- Lógica pura: `lib/caixinhas.ts` (conferências, taxa informada ↔ ao dia, CDI do Banco Central, movimentos do lugar, o que o
+  cartão segura, `guardadosBrutos`, `lerGuardados`, `vistaDoLugar`); Cairo 1.2: `aprendizado/rendimento.ts` (taxa aprendida
+  com conferências, meia-vida 60 dias, descarta intervalo que não fecha) e `fatos/guardado.ts` (`LeituraDoCairo.guardado`).
+  `fatos/movimentos.ts`: todo lançamento com `guardado_banco_id` é `transferencia_propria`.
+- Resgate como lançamento: entrada com `guardado_banco_id` tira do lugar e devolve à conta (`lib/guardado.ts`), não é renda
+  (`periodo.ts` desconta do "Guardou", `kairoDiz.ts`); etiqueta "Resgatado" em Lançamentos (computador e celular) e
+  `FormLancamento` aceita resgate ("Veio do dinheiro guardado?").
+- Tela: `pages/guardado/Caixinhas.tsx` + `guardado.css` (cartão de cada lugar, resumo "Dá para tirar hoje / Preso agora /
+  Rende por mês", estrela do principal, janelas Guardar/Resgatar, Conferir e Configurar), `pages/Patrimonio.tsx` (visão
+  geral com cartões de banco, detalhe com os lugares e "Guardado e resgatado no mês"; Editar banco com "É o banco que eu
+  mais uso") e `movel/telas/GuardadoMovel.tsx`. Painel: `moverGuardado` (grava pela fila) e `useIndices` só quando algum
+  lugar rende pelo CDI.
+- `lib/analise.ts`: a reserva de emergência desconta o que a pessoa disse estar preso (o preso pelo cartão não, para não
+  contar duas vezes com a fatura); o planejador recebe só o que dá para tirar. `kairoDiz.ts`: comentários de rendimento,
+  dinheiro preso pelo cartão, quanto dá para tirar, taxa aprendida diferente e conferência esquecida.
+- `FormLancamento`: lançamento novo vem com o banco principal (o banco escrito na descrição ou o de costume vencem; crédito
+  continua pedindo o cartão) e a estrela aparece no seletor de banco.
+- `lib/invest/indices.ts` (correção): com o cache dos índices válido, o hook não preenchia o estado; uma segunda tela usando
+  `useIndices` (Dinheiro guardado depois do Invest) ficava sem o CDI.
+- Traduções: 127 textos novos em `src/i18n/traducoes.json` (en e es); 3 que deixaram de ser usados saíram.
+- Documentação: `docs/arquitetura-do-painel.md` 4.15, `docs/cairo/contrato.md` (1.2.0, seções 10.1 e 10.2),
+  `docs/cairo/coordenacao.md`, README (migração 53).
+
+**Decisão mantida.** O "Saldo de um mês para o outro" (`saldoCorrido.ts`) continua sem contar o dinheiro só guardado: ele
+soma as sobras do mês; o desconto da conta aparece no saldo do banco em Dinheiro guardado.
+
+**Validação.** `npx tsc -b` ok; `npm run lint` saída 0 (só avisos); build com Supabase fictício ok;
+`node scripts/painel/testar.mjs` 105/105 (casos novos: guardar/resgatar, caixinhas, reserva sem o preso);
+`node scripts/cairo/testar.mjs` 177 verificações, 0 falhas (casos novos de rendimento, lugares e classificação);
+`node scripts/decisoes/testar.mjs` 23/23; `node scripts/cairo/integracao/testar.mjs` 9/9; `node scripts/invest/testar.mjs`
+27/27; todas as chamadas `tx('…')` do `src` com en e es. App de demonstração (todos os 39 testes rodados):
+- `testar-guardado.cjs` (novo) 3/3: computador (configurar 100% do CDI, guardar saindo do Itaú, resgatar voltando para o
+  Itaú, conferir com o rendimento estimado, banco principal com estrela e já marcado no lançamento novo), computador sem
+  a migração 53 (tudo no aparelho) e celular (guardar pelo topo sem conta; o banco com os três lugares).
+- `testar-movel` 380 OK (seletores da tela nova), `testar-jornada` 80, `testar-painel-do-kairo` 66, `testar-analise-do-ano`
+  65, `testar-periodo` 65, `testar-planejamento` 56, `testar-revisao` 41, `testar-cairo` 34, `testar-lancamento` 18,
+  `testar-decisoes` 14, `testar-kairo-arrancavel` 76, `testar-limite-conferido` 5, `testar-cofrinho-no-limite` 2 e os
+  demais sem falha.
+- Falham **igual na produção atual** (mesmo teste no commit `04d2423`, antes desta entrega), não por esta mudança:
+  `testar-arrasto` (com o dedo no topo, o Kairo voando de volta para o canto conta como mudança na tela: 16 a 150),
+  `testar-divida-paga-antes` (o botão "Editar" da dívida não aparece depois de abrir a MOTO HUNTER) e
+  `testar-pular-e-pagar-parte` (o aviso do efeito do lançamento, `aside.efeito`, fica por cima da compra "Amazon Prime").
+  `testar-obra-do-kairo` é instável nas duas versões (rodado 2× em cada: uma vez 57/58, a fala do Kairo saindo da tela no
+  celular, e uma vez 58/58).
+
+**Pendências.**
+- Rodar a migração 53 no Supabase (o app funciona sem ela, guardando a configuração no aparelho).
+- App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas, textos e banco mudaram: precisa de
+  `versionCode` novo (hoje 43) e `.aab` assinado.
+- Novidade: rascunho oferecido ao dono, não publicado.
+- Testes do app de demonstração que já falhavam antes (acima): `testar-arrasto`, `testar-divida-paga-antes`,
+  `testar-pular-e-pagar-parte`, e a instabilidade de `testar-obra-do-kairo`.

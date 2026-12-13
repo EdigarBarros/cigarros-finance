@@ -169,9 +169,9 @@ const medir=()=>{
     await p.locator('.hero-movel-pontos button').nth(1).click(); await esperar(p,1400)
     ok(await p.evaluate(()=>document.querySelector('.movel-fundo i.ativo')?.dataset.t)==='cor', 'a página do banco tem a cor dele')
     await p.locator('.guardado-movel .widget .linha-movel').first().click(); await esperar(p,1200)
-    ok(await p.locator('.gd-tipos .gd-tipo').count()===3, 'abrir o banco mostra conta, caixinha e reserva para atualizar')
+    ok(await p.locator('.gd-lugares .gd-lugar').count()===3, 'abrir o banco mostra conta, caixinha e reserva para atualizar')
     await p.locator('.acoes-movel button', { hasText: 'Todos' }).click(); await esperar(p,900)
-    ok(await p.locator('.gd-tipos').count()===0 && await p.locator('.hero-movel-pagina').count()===nPag, '"Todos" volta para todos os bancos')
+    ok(await p.locator('.gd-lugares').count()===0 && await p.locator('.hero-movel-pagina').count()===nPag, '"Todos" volta para todos os bancos')
     // Resumo do ano: sobrou, entrou e saiu; os botões trocam o ano e tocar num mês abre a Início nele
     await abrir(p, `${t.url}#/ano`)
     ok(await p.locator('.ano-movel .hero-movel-pagina').count()===3 && await p.locator('.ano-movel .widget').count()>=3, 'Ano: topo com sobrou, entrou e saiu e os cartões do ano')

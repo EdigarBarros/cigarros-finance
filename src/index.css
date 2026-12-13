@@ -2123,24 +2123,16 @@ button.ex-tipo:hover { transform: scale(1.1); }
 
 /* detalhe de um banco */
 .gd-titulo-banco { gap: 12px; }
-.gd-tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.gd-tipo {
-  display: grid; gap: 12px; align-content: start; animation: surgir .7s var(--mola) backwards;
-  background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--t) 13%, transparent), transparent 60%), var(--superficie);
-}
 .gd-tipo-icone { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; color: var(--t); background: color-mix(in srgb, var(--t) 15%, transparent); }
 .gd-tipo-texto { display: grid; }
 .gd-tipo-texto strong { font-size: 16px; }
 .gd-tipo-texto small { font-size: 12.5px; color: var(--texto-2); }
-.gd-tipo .campo-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.gd-tipo .chip-info { justify-self: start; }
 .gd-cartoes-lista { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 6px; }
 .gd-cartao-mini { flex: none; width: 220px; padding: 0; border: 0; background: none; }
 
 @media (max-width: 1000px) {
 }
 @media (max-width: 860px) {
-  .gd-tipos { grid-template-columns: minmax(0, 1fr); }
   .gd-bancos { grid-template-columns: minmax(0, 1fr); }
   .gd-reserva-corpo { gap: 14px; }
 }
@@ -4012,6 +4004,9 @@ button.ex-tipo:hover { transform: scale(1.1); }
   background: color-mix(in srgb, var(--superficie-2) 70%, transparent);
   transition: transform .35s var(--mola-salto), border-color .2s, background .2s, box-shadow .3s;
 }
+.chip .chip-principal { display: inline-flex; margin-left: 4px; color: #f5b544; }
+.chip .chip-principal svg { fill: currentColor; }
+.chips.grade .chip .chip-principal { position: absolute; top: 7px; right: 8px; margin: 0; }
 .chips.grade .chip:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c, var(--destaque)) 45%, var(--borda)); color: var(--texto); }
 .chips.grade .chip:active { transform: scale(.95); }
 .chips.grade .chip.ativo {

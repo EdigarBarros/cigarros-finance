@@ -9,7 +9,7 @@ const cats=[
  ['entrada','Salário','💼','#30d158',null],['entrada','Renda extra','🧑‍💻','#63e6e2',null],['entrada','Rendimentos','📈','#bf5af2',null]]
 const categorias=cats.map(([tipo,nome,icone,cor,papel],i)=>({id:id('c',i+1),user_id:U,tipo,nome,icone,cor,papel,ordem:i+1}))
 const C=n=>categorias.find(c=>c.nome===n).id
-const bancos=[{id:id('b',1),user_id:U,nome:'Nubank',cor:'#820ad1',ordem:0},{id:id('b',2),user_id:U,nome:'Itaú',cor:'#ec7000',ordem:1},{id:id('b',3),user_id:U,nome:'Carteira (dinheiro vivo)',cor:'#30d158',ordem:2}]
+const bancos=[{id:id('b',1),user_id:U,nome:'Nubank',cor:'#820ad1',ordem:0,principal:false,cofres:null},{id:id('b',2),user_id:U,nome:'Itaú',cor:'#ec7000',ordem:1,principal:false,cofres:null},{id:id('b',3),user_id:U,nome:'Carteira (dinheiro vivo)',cor:'#30d158',ordem:2,principal:false,cofres:null}]
 const [NU,IT,CA]=bancos.map(b=>b.id)
 const cartoes=[
  {id:id('k',1),user_id:U,nome:'Nubank',cor:'#820ad1',banco_id:NU,limite:9000,dia_fechamento:3,dia_vencimento:10,ativo:true},

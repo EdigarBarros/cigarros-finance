@@ -43,10 +43,11 @@ import { diaADiaDoMes, faturaEmAberto, previsaoDoAno } from '../lib/previsao'
 import { useCartoes } from '../lib/useCartoes'
 import { useContasFixas } from '../lib/useContasFixas'
 import { useDados } from '../lib/useDados'
+import { useIndices } from '../lib/invest/indices'
 import { useCarteira, useInvestDados } from '../lib/useInvest'
 import { efeitosDaOperacao, mesesComCarteira } from '../lib/invest/saldos'
 import type { Operacao } from '../lib/invest/tipos'
-import type { Ctx, Pagina } from '../pages/contexto'
+import type { Ctx, MovimentoDoGuardado, Pagina } from '../pages/contexto'
 import { BlocoCartoes } from './BlocoCartoes'
 import { BlocoContasDoMes } from './BlocoContas'
 import { Kpi } from './ui'
@@ -658,14 +659,17 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
   // dívida, conta do mês, meta, saldo de banco). Lê os 12 meses fechados e o atual, sem depender do mês aberto na tela.
   // as respostas "o mês está completo?" (marcas em perfil.dispensadas) mudam os meses das médias
   const marcasDosMeses = perfil.dispensadas.filter((x) => x.startsWith('mes-')).join('|')
+  // o CDI do Banco Central, só quando alguma caixinha rende "% do CDI" (a tela Dinheiro guardado e o Cairo usam)
+  const rendeNoCdi = d.bancos.some((b) => Object.values(b.cofres ?? {}).some((c) => c?.rende === 'cdi'))
+  const { indices } = useIndices(rendeNoCdi ? `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-01` : null)
   const analise = useMemo(() => analisar({
     hoje, lancs: lancsDosConselhos, categorias: d.categorias, categoriaDe: idCategoria, dividas: d.dividas, saldos: d.saldos,
     pagamentos: d.pagamentos, taxas, meses: mesesVistos, metas: d.metas, movimentosMeta: d.movimentosMeta, perfil,
     dividasSemJuros: d.dividasSemJuros, contas: comContasFixas ? contas.contas : [],
     compras: comFaturas ? cartoes.compras.filter(contaNasSaidas(cartoes.faturasPagas)) : [],
     cartoes: comFaturas ? cartoes.cartoes : [], faturasPagas: comFaturas ? cartoes.faturasPagas : [], faturasParciais: comFaturas ? cartoes.parciais : [],
-    memoria: d.memoria, planejamento: d.planejamento, bancos: d.bancos, conferencias: d.conferencias,
-  }), [d.memoria, d.planejamento, d.bancos, d.conferencias, lancsDosConselhos, d.categorias, d.dividas, d.saldos, d.pagamentos, taxas, mesesVistos, d.metas, d.movimentosMeta, d.dividasSemJuros, perfil.modulos, perfil.moedas, perfil.moeda, comFaturas, cartoes.compras, cartoes.cartoes, cartoes.faturasPagas, cartoes.parciais, comContasFixas, contas.contas, hoje, marcasDosMeses]) // eslint-disable-line react-hooks/exhaustive-deps
+    memoria: d.memoria, planejamento: d.planejamento, bancos: d.bancos, conferencias: d.conferencias, indices: rendeNoCdi ? indices : undefined,
+  }), [d.memoria, d.planejamento, d.bancos, d.conferencias, rendeNoCdi, indices, lancsDosConselhos, d.categorias, d.dividas, d.saldos, d.pagamentos, taxas, mesesVistos, d.metas, d.movimentosMeta, d.dividasSemJuros, perfil.modulos, perfil.moedas, perfil.moeda, comFaturas, cartoes.compras, cartoes.cartoes, cartoes.faturasPagas, cartoes.parciais, comContasFixas, contas.contas, hoje, marcasDosMeses]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // O que o Kairo lê para comentar (lib/kairoDiz.ts e lib/naHora.ts): os lançamentos da análise e as compras no cartão de
   // todos os anos (a compra conta no dia em que foi feita), sem repetir
@@ -862,6 +866,20 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     fim(ok)
   }))
 
+  /**
+   * Guardar ou resgatar pela tela Dinheiro guardado: vira um lançamento ligado ao lugar (como "Dinheiro guardado" do
+   * formulário), então sai da conta escolhida (ou volta para ela) e não conta como gasto nem como entrada. Sem conta, só o
+   * lugar muda. Na mesma fila dos lançamentos. Devolve false se não gravou.
+   */
+  const moverGuardado = (m: MovimentoDoGuardado) => new Promise<boolean>((fim) => emFila(async () => {
+    const [ano, mes] = [Number(m.data.slice(0, 4)), Number(m.data.slice(5, 7))]
+    const salvo = await salvarLancamento({
+      ano, mes, data: m.data, tipo: m.tipo === 'guardar' ? 'saida' : 'entrada', valor: Math.round(m.valor * 100) / 100,
+      descricao: m.descricao, categoria_id: null, banco_id: m.conta, guardado_banco_id: m.banco, guardado_tipo: m.lugar, guardado_saldo: true,
+    })
+    fim(Boolean(salvo))
+  }))
+
   // ---------- estorno (migração 40): a compra ou o gasto que voltou, inteiro ou em parte ----------
   const semEstorno = useSemEstorno()
   /** As parcelas da compra (de qualquer ano) ou o lançamento sozinho. */
@@ -986,7 +1004,7 @@ export function Painel({ userId, email, nome: nomeConta, assinatura, confirmando
     conselhos, dispensarConselho,
     conselhosSemDados: faltamDadosParaConselhos({ lancs: lancsDosConselhos, dividas: d.dividas, hoje, categorias: d.categorias, categoriaDe: idCategoria, contas: comContasFixas ? contas.contas : [], marcas: perfil.dispensadas }),
     conselhosDispensados: avisosDispensadosNoMes(perfil.dispensadas, hoje),
-    invest, ajustarSaldosDaOperacao, ajustarCaixinha,
+    invest, ajustarSaldosDaOperacao, ajustarCaixinha, moverGuardado, indices: rendeNoCdi ? indices : undefined,
     analise, analiseDoAno: estadoDoAno, reanalise, atualizarDados, idUsuario: userId, avisosDaAnalise, mudarAvisosDaAnalise, kairoVisivel, mudarKairo, faseVista, memoria: d.memoria, escolherObjetivo, escolherFirmeza, responderMes,
     abrirPlanejamento, planejarAoAbrir, planejamentoAberto: () => setPlanejarAoAbrir(false), gosto: d.gosto, salvarGosto: d.salvarGosto, planejamento: d.planejamento, salvarPlanejamento: d.salvarPlanejamento,
     ligarModulo,

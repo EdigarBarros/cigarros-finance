@@ -114,7 +114,7 @@ export function mesesDaRenda(lancs: Lancamento[]): Map<string, number> {
 export const ehGasto = (l: Lancamento) => l.tipo === 'saida' && l.valor > 0 && !l.guardado_banco_id && !l.divida_id && !l.pago_por
   && (!l.compra_id || (l.parcela ?? 1) === 1) && !RE_BOLSO.test(normal(l.descricao))
 /** Entrada que é renda (sem empréstimo, sem dinheiro voltando do guardado). */
-export const ehRenda = (l: Lancamento) => l.tipo === 'entrada' && l.valor > 0 && !l.divida_id && !RE_BOLSO.test(normal(l.descricao))
+export const ehRenda = (l: Lancamento) => l.tipo === 'entrada' && l.valor > 0 && !l.guardado_banco_id && !l.divida_id && !RE_BOLSO.test(normal(l.descricao))
 /** O valor da compra inteira (no cartão, todas as parcelas). */
 export const valorDaCompra = (l: Lancamento) => (l.compra_id && (l.parcelas ?? 1) > 1 ? Math.round(l.valor * (l.parcelas ?? 1) * 100) / 100 : l.valor)
 
@@ -535,6 +535,33 @@ const guardado: Detector = (e) => {
   if (p && p.em12 > p.hoje + 100) out.push({ id: 'guardado:em12', tom: 'bom', cara: 'piscadela', peso: 34, frases: [tx('Se seguir assim, em 12 meses são {0}.', fmtValor(p.em12)), tx('Mantendo o ritmo, daqui a um ano: {0}.', fmtValor(p.em12))] })
   const atual = a.trajetoria[a.trajetoria.length - 1]
   if ((atual?.guardou ?? 0) > 0) out.push({ id: `guardado:mes:${a.hoje.ano}-${a.hoje.mes}`, tom: 'bom', cara: 'feliz', peso: 40, frases: [tx('Este mês você já guardou {0}.', fmtValor(atual.guardou)), tx('{0} guardados só este mês. Assim que se faz.', fmtValor(atual.guardou))] })
+  // as caixinhas pelo Cairo: quanto rendem, o que está preso e se a conferência com o banco está em dia
+  const g = a.cairo?.guardado
+  if (g) {
+    const reais = (v: { centavos: number }) => v.centavos / 100
+    const rende = reais(g.rendeNoMes)
+    if (rende >= 1) out.push({ id: `guardado:rende:${a.hoje.ano}-${a.hoje.mes}`, tom: 'bom', cara: 'feliz', peso: 42, frases: [
+      tx('As suas caixinhas rendem uns {0} por mês.', fmtValor(rende)),
+      tx('Parado na caixinha, o dinheiro trabalha: cerca de {0} por mês.', fmtValor(rende)),
+    ] })
+    const peloCartao = reais({ centavos: g.lugares.reduce((t, l) => t + (l.preso.por === 'cartao' ? l.preso.valor.centavos : 0), 0) })
+    if (peloCartao >= 1) out.push({ id: 'guardado:preso-cartao', tom: 'info', cara: 'pensando', peso: 46, frases: [
+      tx('{0} da caixinha estão segurando o limite do cartão: só voltam depois da fatura paga.', fmtValor(peloCartao)),
+      tx('O cartão está usando {0} do cofrinho como garantia. Pagando a fatura, esse dinheiro volta a ser seu.', fmtValor(peloCartao)),
+    ] })
+    const total = reais(g.total), livre = reais(g.livre)
+    if (total > 0 && livre < total - 1 && reais(g.preso) > peloCartao) out.push({ id: 'guardado:livre', tom: 'info', cara: 'pensando', peso: 36, frases: [
+      tx('Dos {0} guardados, {1} dá para tirar hoje.', fmtValor(total), fmtValor(livre)),
+    ] })
+    if (g.lugares.some((l) => l.motivos.some((m) => m.codigo === 'guardado.aprendido-diferente'))) out.push({ id: 'guardado:diferente', tom: 'medio', cara: 'curioso', peso: 48, frases: [
+      tx('Pelas suas conferências, uma caixinha está rendendo diferente do que você informou. Vale olhar.'),
+    ] })
+    const esquecida = g.lugares.filter((l) => l.conferidoEm && l.rende.tipo !== 'declarado')
+      .map((l) => Math.round((utc(e.hojeIso) - utc(l.conferidoEm!)) / 86400000)).filter((d) => d >= 30).sort((x, y) => y - x)[0]
+    if (esquecida) out.push({ id: 'guardado:conferir', tom: 'info', cara: 'curioso', peso: 30, frases: [
+      tx('Faz {0} dias que você não confere a caixinha com o banco. Cada conferência me ensina quanto ela rende.', esquecida),
+    ] })
+  }
   return out
 }
 
