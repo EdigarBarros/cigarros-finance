@@ -3313,6 +3313,11 @@ soma as sobras do mês; o desconto da conta aparece no saldo do banco em Dinheir
   `testar-obra-do-kairo` é instável nas duas versões (rodado 2× em cada: uma vez 57/58, a fala do Kairo saindo da tela no
   celular, e uma vez 58/58).
 
+**Publicação.** PR #366 (squash `383e54a`) no branch de produção; Vercel `success` (deploy concluído) e
+`www.opuscash.com.br/versao.json` = `383e54af26b3`. Para conferir o site, a sessão passou a usar um ambiente pessoal novo
+("cigarros-finance", aprovado pelo dono) que libera `www.opuscash.com.br` e `cdn.sheetjs.com` (o `npm ci` baixa o `xlsx`
+de lá) e prepara as dependências com `npm ci` ao abrir uma sessão (ainda não testado numa sessão nova).
+
 **Pendências.**
 - Rodar a migração 53 no Supabase (o app funciona sem ela, guardando a configuração no aparelho).
 - App Android: não gerado (sem a chave de assinatura nem o SDK neste ambiente). Telas, textos e banco mudaram: precisa de
