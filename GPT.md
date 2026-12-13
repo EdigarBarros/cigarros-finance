@@ -3328,3 +3328,12 @@ de lá) e prepara as dependências com `npm ci` ao abrir uma sessão (ainda não
 - Novidade: rascunho oferecido ao dono, não publicado.
 - Testes do app de demonstração que já falhavam antes (acima): `testar-arrasto`, `testar-divida-paga-antes`,
   `testar-pular-e-pagar-parte`, e a instabilidade de `testar-obra-do-kairo`.
+
+### 13/12/2026 — Claude — Configurar a caixinha: acertar o valor sem lançamento
+**Pedido do dono.** Na configuração do cofrinho, poder mudar o valor que aparece sem lançar guardar/resgatar (quem anotou
+quanto tem, ou usou o dinheiro e não lançou, não quer bagunçar a lista de lançamentos).
+**O que mudou.** `JanelaConfigurar` (`pages/guardado/Caixinhas.tsx`) ganhou "Quanto tem aqui", já com o saldo. Mudando, grava
+só o saldo do mês (`salvarCaixa`, sem lançamento) e as conferências antigas saem (não fechariam com o valor novo): no mês de
+hoje, o valor vira a primeira conferência e o rendimento estimado recomeça dali. 3 textos novos com en e es.
+**Validação.** tsc, lint (saída 0), build; `testar-guardado.cjs` 3/3 com o caso novo (Reserva do Nubank acertada para
+R$ 250,00 pela engrenagem: o saldo do mês muda e nenhum lançamento é criado).

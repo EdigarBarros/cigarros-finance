@@ -76,6 +76,18 @@ async function computador({ semMigracao = false } = {}) {
     await expect(turbo).toContainText('R$ 500,00 presos')
     await expect(turbo).toContainText(/Rende uns R\$\s[\d.,]+ por mês/)
 
+    // ---------- acertar o valor à mão pela configuração: muda o saldo, sem lançamento ----------
+    const lancsAntes = db.lancamentos.length
+    const reserva = page.locator('.gd-lugar', { hasText: 'Reserva de emergência' })
+    await reserva.getByRole('button', { name: /^Configurar/ }).click()
+    dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox', { name: /Quanto tem aqui/ }).fill('250,00')
+    await dialog.getByRole('button', { name: 'Salvar' }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect.poll(() => doMes(db)?.caixa[NU].reserva).toBe(250)
+    assert.equal(db.lancamentos.length, lancsAntes, 'acertar o valor não cria lançamento')
+    await expect(reserva).toContainText('250,00')
+
     // ---------- guardar 200: sai da conta do Nubank e entra na caixinha ----------
     await turbo.getByRole('button', { name: 'Guardar', exact: true }).click()
     dialog = page.getByRole('dialog')
