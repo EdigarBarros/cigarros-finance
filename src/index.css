@@ -2071,7 +2071,7 @@ button.ex-tipo:hover { transform: scale(1.1); }
 
 .gd-bancos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 16px; }
 .gd-banco {
-  position: relative; display: grid; gap: 12px; align-content: start; padding: 18px; text-align: left; color: var(--texto); cursor: pointer;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; align-content: start; padding: 18px; text-align: left; color: var(--texto); cursor: pointer;
   background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%), var(--superficie);
   animation: surgir .8s var(--mola) backwards; transition: transform .45s var(--mola), box-shadow .45s var(--mola), border-color .3s;
 }
