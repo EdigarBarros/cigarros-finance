@@ -1,6 +1,8 @@
 // A tela Dinheiro guardado nova (12/12/2026): guardar sai da conta e entra na caixinha (sem virar gasto), resgatar volta
 // para a conta (sem virar entrada), conferir com o banco guarda o valor e ensina quanto rende, configurar diz quanto rende e
 // o que está preso, e a estrela marca o banco principal. No computador e no celular; com e sem a migração 53.
+// Caixinhas criadas pela pessoa (19/12/2026): criar, guardar, não apagar com dinheiro, resgatar e apagar; e o valor de saídas
+// do cartão do banco não vaza com 4 bancos por linha.
 // Antes: build com fake.supabase.co (ver README desta pasta). Rodar: node scripts/app-de-demonstracao/testar-guardado.cjs
 // FOTOS=pasta guarda as telas de cada passo.
 const assert = require('node:assert/strict')
@@ -184,6 +186,7 @@ async function celular() {
     await page.locator('.guardado-movel .widget .linha-movel').first().click()
     await page.waitForTimeout(1200)
     await expect(page.locator('.gd-lugares .gd-lugar')).toHaveCount(3)
+    await expect(page.getByRole('button', { name: /Nova caixinha/ })).toBeVisible()
     await foto(page, 'c3-banco')
     semErros(t)
     console.log('✓ celular: guardar pelo topo (sem conta) e o banco com os três lugares')
@@ -192,8 +195,105 @@ async function celular() {
   }
 }
 
+async function caixinhasCriadas() {
+  const t = await iniciar({ perfil: demo.perfil, dados: structuredClone(demo.dados), porta: 4833, dpr: fotos ? 2 : 1 })
+  const { page, db } = t
+  try {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await cdiFalso(page)
+    await abrirGuardado(page, t.url)
+    // com 4 bancos por linha o cartão fica estreito: entradas e saídas cabem dentro dele
+    await page.waitForTimeout(1000)
+    const vaza = await page.$$eval('.gd-banco', (cs) => cs.filter((c) => c.querySelector('.gd-banco-mov')).map((c) => {
+      const borda = c.getBoundingClientRect().right
+      return Math.max(...[...c.querySelectorAll('.gd-banco-mov > *')].map((x) => x.getBoundingClientRect().right - borda))
+    }))
+    assert.ok(vaza.length && vaza.every((x) => x <= 0), `nada sai do cartão do banco: ${vaza}`)
+
+    await page.locator('.gd-banco', { hasText: 'Itaú' }).locator('.gd-banco-abrir').click()
+    await expect(page.locator('.gd-lugares .gd-lugar')).toHaveCount(3)
+    const antes = structuredClone(doMes(db)?.caixa ?? demo.dados.meses[MES - 1].caixa)
+
+    // ---------- criar: sem nome não dá; com nome, 100% do CDI e R$ 400 que já estavam lá ----------
+    await page.getByRole('button', { name: /Nova caixinha/ }).click()
+    let dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Nova caixinha')
+    await dialog.getByRole('button', { name: 'Criar caixinha' }).click()
+    await expect(dialog.getByRole('alert')).toContainText('Dê um nome para a caixinha.')
+    await dialog.getByRole('textbox', { name: /Nome/ }).fill('Pedido de namoro')
+    await dialog.getByRole('textbox', { name: /Quanto tem aqui/ }).fill('400,00')
+    await dialog.getByRole('radio', { name: /Uma porcentagem do CDI/ }).click()
+    await dialog.getByRole('textbox', { name: /Quantos % do CDI/ }).fill('100')
+    await foto(page, 'd1-nova-caixinha')
+    await dialog.getByRole('button', { name: 'Criar caixinha' }).click()
+    await expect(dialog).toHaveCount(0)
+    const idDela = () => Object.keys(db.bancos.find((b) => b.id === IT).cofres ?? {}).find((k) => k.startsWith('cx-'))
+    await expect.poll(idDela).toMatch(/^cx-[a-z0-9]{1,16}$/)
+    const CX = idDela()
+    assert.deepEqual(db.bancos.find((b) => b.id === IT).cofres[CX], { nome: 'Pedido de namoro', rende: 'cdi', taxa: 100, leituras: db.bancos.find((b) => b.id === IT).cofres[CX].leituras, rendimentoAte: HOJE })
+    await expect.poll(() => doMes(db)?.caixa[IT][CX]).toBe(400)
+    const namoro = page.locator('.gd-lugar', { hasText: 'Pedido de namoro' })
+    await expect(page.locator('.gd-lugares .gd-lugar')).toHaveCount(4)
+    await expect(namoro).toContainText('100% do CDI')
+    await expect(namoro).toContainText('400,00')
+
+    // ---------- guardar 50 nela, saindo da conta do Itaú ----------
+    await namoro.getByRole('button', { name: 'Guardar', exact: true }).click()
+    dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox', { name: /Quanto vai guardar/ }).fill('50,00')
+    await expect(dialog.getByRole('radio', { name: /Itaú/ })).toHaveAttribute('aria-checked', 'true')
+    await dialog.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect.poll(() => db.lancamentos.find((l) => l.guardado_tipo === CX && l.valor === 50)).toBeTruthy()
+    await expect.poll(() => doMes(db)?.caixa[IT][CX]).toBe(450)
+    assert.equal(doMes(db).caixa[IT].cc, antes[IT].cc - 50)
+    await expect(page.locator('.cartao', { hasText: 'Guardado e resgatado no mês' })).toContainText('Pedido de namoro')
+
+    // ---------- na visão geral: aparece no cartão do Itaú e soma no guardado ----------
+    await page.getByRole('button', { name: 'Todos os bancos' }).click()
+    const itau = page.locator('.gd-banco', { hasText: 'Itaú' })
+    await expect(itau.locator('.gd-banco-lugares')).toContainText('Pedido de namoro')
+    await expect(itau.locator('.gd-banco-lugares')).toContainText('100% do CDI')
+    await foto(page, 'd2-visao-geral')
+    // o Guardar do topo oferece a caixinha nova quando o banco é o Itaú
+    await page.getByRole('button', { name: 'Guardar dinheiro' }).click()
+    dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: /Onde vai guardar/ }).click()
+    await page.getByRole('option', { name: /Itaú/ }).click()
+    await expect(dialog.getByRole('radio', { name: /Pedido de namoro/ })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancelar' }).click()
+    await itau.locator('.gd-banco-abrir').click()
+
+    // ---------- apagar: com dinheiro não deixa; resgatado tudo, apaga ----------
+    await namoro.getByRole('button', { name: /^Configurar/ }).click()
+    dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Apagar a caixinha' }).click()
+    await expect(dialog.getByRole('alert')).toContainText('Ainda tem R$ 450,00 aqui')
+    await dialog.getByRole('button', { name: 'Cancelar' }).click()
+    await namoro.getByRole('button', { name: 'Resgatar', exact: true }).click()
+    dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox', { name: /Quanto vai resgatar/ }).fill('450,00')
+    await dialog.getByRole('button', { name: 'Resgatar', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect.poll(() => doMes(db)?.caixa[IT][CX]).toBe(0)
+    await namoro.getByRole('button', { name: /^Configurar/ }).click()
+    dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Apagar a caixinha' }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Apagar a caixinha' }).click()
+    await expect.poll(() => db.bancos.find((b) => b.id === IT).cofres?.[CX] ?? null).toBe(null)
+    await expect(page.locator('.gd-lugares .gd-lugar')).toHaveCount(3)
+    // os lançamentos dela continuam
+    assert.equal(db.lancamentos.filter((l) => l.guardado_tipo === CX).length, 2)
+    semErros(t)
+    console.log('✓ caixinhas criadas: criar, guardar, aparecer na visão geral, não apagar com dinheiro, resgatar e apagar; e nada vaza do cartão do banco')
+  } finally {
+    await t.fechar()
+  }
+}
+
 ;(async () => {
   await computador()
+  await caixinhasCriadas()
   await computador({ semMigracao: true })
   await celular()
 })().catch((e) => { console.error(e); process.exit(1) })

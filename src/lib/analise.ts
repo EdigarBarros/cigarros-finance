@@ -46,7 +46,7 @@ import { capituloDe, direcaoDoCapitulo, infoCapitulo, type IdCapitulo, type Tran
 import type {
   Banco, CartaoCredito, Categoria, ConferenciaDivida, ContaFixa, Divida, FaturaPaga, FaturaParcial, Lancamento, Mes, Meta, MovimentoMeta, Pagamento, Perfil, SaldoDivida,
 } from './types'
-import { TIPOS_CAIXA } from './types'
+import { caixaTemValor, valoresDoBanco } from './types'
 
 // ---------- limites ----------
 
@@ -1316,7 +1316,7 @@ export function analisar(e: EntradaAnalise): Analise {
 
   // ----- reserva -----
   const ef = mesEfetivo(e.meses, ano, mes, hoje)
-  const preencheuBancos = Object.values(ef.caixa).some((b) => TIPOS_CAIXA.some((t) => typeof b?.[t] === 'number'))
+  const preencheuBancos = caixaTemValor(ef.caixa)
   const investido = v.investimentos ? Math.max(0, ef.investimentos || 0) : 0
   // A conta corrente guarda também o dinheiro das contas que ainda vencem no mês: só o que sobra depois delas é reserva
   // (no dia em que o salário cai, a conta cheia não é 1 mês a mais de reserva). Caixinha, reserva e investido contam inteiros.
@@ -1429,14 +1429,14 @@ export function analisar(e: EntradaAnalise): Analise {
 
   // ----- patrimônio -----
   let patrimonio: Patrimonio | null = null
-  const temAtivos = e.meses.some((m) => Object.values(m.caixa ?? {}).some((b) => TIPOS_CAIXA.some((t) => typeof b?.[t] === 'number')) || (v.investimentos && m.investimentos > 0))
+  const temAtivos = e.meses.some((m) => caixaTemValor(m.caixa) || (v.investimentos && m.investimentos > 0))
   if (temAtivos && (v.bancos || v.investimentos || v.moedas)) {
     const pontos = [...fechados, atual].map((k) => {
       const { ano: a, mes: m } = doMesChave(k)
       const efk = mesEfetivo(e.meses, a, m, hoje)
       const ativos = soma(Object.keys(efk.caixa).map((id) => caixaDoBanco(efk.caixa, id))) + (v.investimentos ? efk.investimentos || 0 : 0) + (v.moedas ? totalConvertido(efk.moedas, e.taxas) : 0)
       const passivo = v.dividas ? soma(situacaoDividas(devo, e.saldos, e.pagamentos, a, m, e.taxas, hojeIso).filter((s) => !s.semCotacao).map((s) => Math.max(0, s.restanteHoje))) : 0
-      const informado = Object.values(efk.caixa).some((b) => TIPOS_CAIXA.some((t) => typeof b?.[t] === 'number')) || efk.investimentos > 0
+      const informado = caixaTemValor(efk.caixa) || efk.investimentos > 0
       return { ano: a, mes: m, valor: centavos(ativos - passivo), ativos, passivo, informado }
     }).filter((p) => p.informado)
     const ultimo = pontos[pontos.length - 1]
@@ -1838,7 +1838,7 @@ export function analisar(e: EntradaAnalise): Analise {
           const lugares = guardado?.lugares.filter((l) => l.banco === id && l.tipo !== 'cc') ?? []
           const livre = lugares.length
             ? soma(lugares.map((l) => (valorDoDado(l.livre)?.centavos ?? 0) / 100))
-            : (b?.caixinha ?? 0) + (b?.reserva ?? 0)
+            : soma(valoresDoBanco(b).filter(([t]) => t !== 'cc').map(([, v]) => v))
           return { id, nome: tx('Guardado: {0}', e.bancos?.find((x) => x.id === id)?.nome ?? tx('banco')), valor: centavos(livre) }
         }) : []),
         ...(investido > 0 ? [{ id: 'investimentos', nome: tx('Investimentos'), valor: investido }] : []),

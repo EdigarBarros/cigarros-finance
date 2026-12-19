@@ -33,6 +33,8 @@ contrato (as personas de `scripts/cairo/personas.ts` passam por `lerCairo`).
   reservadas. Plano completo: `docs/cairo/plano-migracoes-47-49.md`.
 - **53** (caixinhas e banco principal: `bancos.cofres` e `bancos.principal`) foi aplicada no Supabase em 13/12/2026. Quem
   usou o app antes dela tem a configuração no aparelho, que sobe sozinha na próxima leitura.
+- **54** (caixinhas criadas pela pessoa: `lancamentos.guardado_tipo` aceita `cx-…`), 19/12/2026. O Cairo (contrato
+  1.3.0) recebe essas caixinhas em `GuardadoBruto.tipo` e as trata como qualquer lugar que não é a conta.
 - (Texto antigo) Última migração no repositório era a **46**.
 - Esta etapa do Cairo **não criou migração**: tudo funciona com o banco atual.
 - Próximas, reservadas para o Cairo (números em ordem de pedido; quem precisar pede aqui):

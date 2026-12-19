@@ -1,6 +1,6 @@
 # Cairo: contrato entre a parte de dados e a parte de decisão
 
-Versão do contrato: **1.2.0** (compatível com 1.0 e 1.1: só campos opcionais e valores novos) (`CONTRATO_VERSAO` em `src/cairo/contrato/tipos.ts`). Dono: parte de dados (Claude 1).
+Versão do contrato: **1.3.0** (compatível com 1.0, 1.1 e 1.2: só campos opcionais e valores novos) (`CONTRATO_VERSAO` em `src/cairo/contrato/tipos.ts`). Dono: parte de dados (Claude 1).
 Coordenação, quem faz o quê e migrações: [`coordenacao.md`](coordenacao.md).
 
 O Cairo é o motor financeiro novo do OpusCash, em `src/cairo/`. Ele tem duas partes:
@@ -176,7 +176,8 @@ errado) fica de fora e é contado em `descartados`. Sai `RendimentoAprendido` co
 
 ### 10.2 Dinheiro guardado (1.2, `fatos/guardado.ts`)
 
-Entrada: `EntradaCairo.guardados?: GuardadoBruto[]` (um por banco e lugar: `cc`, `caixinha`, `reserva`), montada pela ponte
+Entrada: `EntradaCairo.guardados?: GuardadoBruto[]` (um por banco e lugar: `cc`, `caixinha`, `reserva` e, desde a 1.3, as
+caixinhas criadas pela pessoa, `cx-…`, tratadas como qualquer lugar que não é a conta), montada pela ponte
 (`lib/caixinhas.ts`, `guardadosBrutos`) com o saldo do mês, o que a pessoa configurou (`bancos.cofres`, migração 53: nome,
 quanto rende, se dá para tirar), as conferências e quanto o cartão garantido pela caixinha está usando. Saída:
 `LeituraDoCairo.guardado: GuardadoDoCairo | null`, com `lugares: LugarGuardado[]` e os totais (`total`, `livre`, `preso`,

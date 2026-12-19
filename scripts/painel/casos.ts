@@ -21,7 +21,9 @@ import {
   aprenderFator, contaNasSaidas, efeitoNaCaixinha, faturaDoMes, garantidoDo, lembreteDoLimite, limiteDoCartao, pularParcela, situacaoCartao, taxaParaPular, textoStatus, totalFaturasAPagar, voltarParcela,
   type SituacaoCartao,
 } from '../../src/lib/cartoes'
-import { ajustarMesesComEfeitos, efeitosNoSaldo, ehGuardou, ehResgatou } from '../../src/lib/guardado'
+import { ajustarMesesComEfeitos, efeitosNoSaldo, ehGuardou, ehResgatou, guardadoPelaDescricao } from '../../src/lib/guardado'
+import { caixaDoBanco, somaCaixa } from '../../src/lib/calc'
+import { caixaTemValor, ehLugar, lugaresDoBanco, novoIdDeCaixinha } from '../../src/lib/types'
 import { comLeitura, movimentosDoLugar, normCofres, segurandoPeloCartao, semLeitura, taxaInformada, vistaDoLugar, lerGuardados, diaParaMes } from '../../src/lib/caixinhas'
 import { fmtValor } from '../../src/lib/format'
 import { falasDaTela, falasDoKairo, humorDe } from '../../src/lib/kairo'
@@ -2379,6 +2381,30 @@ export const CASOS: Caso[] = [
       perto('a entrada do mês é só o salário', p.entrou, 3000)
       perto('guardou 200 e tirou 50: guardou 150', p.guardou, 150)
       perto('e nada disso foi gasto', p.gastou, 0)
+    },
+  },
+  {
+    nome: 'guardado: caixinhas criadas pela pessoa contam como qualquer lugar do banco',
+    rodar() {
+      const id = novoIdDeCaixinha(Date.UTC(2026, 11, 19))
+      certo('id novo é válido', ehLugar(id) && /^cx-[a-z0-9]{1,16}$/.test(id))
+      certo('nome qualquer não vira lugar', !ehLugar('cx-') && !ehLugar('outra') && !ehLugar('cx-ABC'))
+      igual('configuração da caixinha criada fica, mesmo vazia; chave estranha sai',
+        normCofres({ 'cx-a1': { nome: 'Viagem', rende: 'cdi', taxa: 100 }, 'cx-b2': {}, 'cx-ABC': { nome: 'x' }, outra: { nome: 'y' } }),
+        { 'cx-a1': { nome: 'Viagem', rende: 'cdi', taxa: 100 }, 'cx-b2': {} })
+      const banco = { id: 'nu', nome: 'Nubank', cor: '#000', ordem: 0, cofres: { 'cx-b2': { nome: 'Pedido de namoro' }, 'cx-a1': { nome: 'Viagem' } } } as Banco
+      igual('lugares: os três de sempre e as criadas pela ordem de criação', lugaresDoBanco(banco), ['cc', 'caixinha', 'reserva', 'cx-a1', 'cx-b2'])
+      igual('caixinha apagada com saldo continua; zerada some', lugaresDoBanco({ cofres: null }, { cc: 10, 'cx-z9': 5, 'cx-y8': 0 }), ['cc', 'caixinha', 'reserva', 'cx-z9'])
+      const caixa = { nu: { cc: 100, caixinha: 50, 'cx-a1': 400.05, 'cx-b2': 119.96 } }
+      perto('o banco soma as criadas', caixaDoBanco(caixa, 'nu'), 670.01)
+      perto('e o total também', somaCaixa(caixa), 670.01)
+      certo('só a caixinha criada já conta como informado', caixaTemValor({ nu: { 'cx-a1': 0 } }))
+      igual('guardar na criada mexe nela e na conta', efeitosNoSaldo({ tipo: 'saida', valor: 30, banco_id: 'it', guardado_banco_id: 'nu', guardado_tipo: 'cx-a1', guardado_saldo: true }),
+        [{ banco: 'nu', tipo: 'cx-a1', delta: 30 }, { banco: 'it', tipo: 'cc', delta: -30 }])
+      igual('o nome da caixinha na descrição escolhe ela', guardadoPelaDescricao('Guardei no Nubank (viagem)', [banco])?.tipo, 'cx-a1')
+      igual('sem o nome, a caixinha de sempre', guardadoPelaDescricao('Guardei no Nubank', [banco])?.tipo, 'caixinha')
+      const g = lerGuardados({ bancos: [banco], caixa, mes: '2026-12', lancs: [] }, '2026-12-19', 'BRL')
+      igual('o Cairo recebe as criadas', g.lugares.map((l) => l.tipo), ['cc', 'caixinha', 'cx-a1', 'cx-b2'])
     },
   },
   {

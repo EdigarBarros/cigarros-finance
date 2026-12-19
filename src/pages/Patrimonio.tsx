@@ -12,7 +12,7 @@ import { fmtTaxa } from '../lib/dinheiro'
 import { converter, infoMoeda } from '../lib/moedas'
 import { CATALOGO_BANCOS, PALETA_BANCOS } from '../lib/bancos'
 import { mesmoNome, NOME_TIPO_CAIXA } from '../lib/rotulos'
-import { TIPOS_CAIXA, type Banco, type Lancamento, type TipoCaixa } from '../lib/types'
+import { grupoDoLugar, lugaresDoBanco, TIPOS_CAIXA, valoresDoBanco, type Banco, type Lancamento, type TipoBase, type TipoCaixa } from '../lib/types'
 import { Icone } from '../components/Icone'
 import { ItemLancamento } from '../components/ItemLancamento'
 import { BancoIcone } from '../components/BancoIcone'
@@ -25,7 +25,7 @@ import { fmtCurto } from '../lib/visuais'
 import { confirmar } from '../lib/avisos'
 import type { Ctx } from './contexto'
 import { tx } from '../lib/textos'
-import { COR_TIPO, EstrelaPrincipal, ICONE_TIPO, LugaresDoBanco, nomeDoLugar, ResumoDasCaixinhas, textoDaTaxa, useAcoesDoGuardado, type AcaoDoLugar } from './guardado/Caixinhas'
+import { corDoLugar, COR_TIPO, EstrelaPrincipal, ICONE_TIPO, LugaresDoBanco, nomeDoLugar, ResumoDasCaixinhas, textoDaTaxa, useAcoesDoGuardado, type AcaoDoLugar } from './guardado/Caixinhas'
 
 const SEM_BANCO = 'sem'
 /** Marcadores para pôr negrito no meio de uma frase traduzida inteira (a ordem das partes muda de um idioma para outro). */
@@ -115,7 +115,9 @@ export function useGuardado(c: Ctx) {
   }
 
   const semBanco = lancsDe(SEM_BANCO)
-  const porTipo = Object.fromEntries(TIPOS_CAIXA.map((t) => [t, bancos.reduce((a, b) => a + (caixa[b.id]?.[t] ?? 0), 0)])) as Record<TipoCaixa, number>
+  // as caixinhas criadas pela pessoa somam junto com a caixinha
+  const porTipo: Record<TipoBase, number> = { cc: 0, caixinha: 0, reserva: 0 }
+  for (const b of bancos) for (const [t, x] of valoresDoBanco(caixa[b.id])) porTipo[grupoDoLugar(t)] += x
   const investido = v.investimentos ? c.r.investimentos : 0
   const emMoedas = v.moedas ? c.r.moedasConvertido : 0
   // só os bancos que ainda existem (excluir um banco não limpa o que ficou guardado nele), como em porTipo
@@ -140,7 +142,8 @@ export type Guardado = ReturnType<typeof useGuardado>
 
 /** O que o banco tem: a soma dos lugares, o que dá para tirar e o que rende por mês (pelo Cairo). */
 export function contasDoBanco(g: Guardado, id: string) {
-  const vs = TIPOS_CAIXA.map((t) => g.vistaDe(id, t)).filter((x) => x !== null)
+  const banco = g.bancos.find((b) => b.id === id)
+  const vs = (banco ? lugaresDoBanco(banco, g.caixa[id]) : TIPOS_CAIXA).map((t) => g.vistaDe(id, t)).filter((x) => x !== null)
   const livre = vs.reduce((a, x) => a + (x.livre ?? 0), 0)
   const rende = vs.reduce((a, x) => a + (x.rendeNoMes ?? 0), 0)
   const preso = vs.reduce((a, x) => a + x.preso, 0)
@@ -281,7 +284,7 @@ export function Patrimonio(c: Ctx) {
         sub={anterior > 0 && Math.abs(total - anterior) >= 0.01
           ? <span className={`gd-variacao ${total > anterior ? 'bom' : 'ruim'}`}><Icone nome={total > anterior ? 'sobe' : 'desce'} tamanho={13} /> {fmtValor(Math.abs(total - anterior))} {total > anterior ? tx('a mais') : tx('a menos')} {tx('que em {0}', noMeioDaFrase(MESES_CURTO[c.mes - 2]))}</span>
           : partes.length === 0 ? tx('Atualize os saldos abaixo para ver tudo junto aqui.') : null}
-        pilulas={partes.map((p) => ({ icone: p.id === 'inv' ? 'investir' : p.id === 'moedas' ? 'globo' : ICONE_TIPO[p.id as TipoCaixa], rotulo: p.nome, valor: fmtValor(p.valor), cor: p.cor }))} />
+        pilulas={partes.map((p) => ({ icone: p.id === 'inv' ? 'investir' : p.id === 'moedas' ? 'globo' : ICONE_TIPO[p.id as TipoBase], rotulo: p.nome, valor: fmtValor(p.valor), cor: p.cor }))} />
 
       <ResumoDasCaixinhas g={g} />
 
@@ -370,16 +373,16 @@ function CartaoDoBanco({ c, g, banco, indice, aoAbrir, abrir, garantias }: {
       </span>
       {guardado > 0 && (
         <span className="gd-banco-barra" aria-hidden="true">
-          {TIPOS_CAIXA.map((t) => (caixa[banco.id]?.[t] ?? 0) > 0 && <i key={t} style={{ flexGrow: caixa[banco.id]?.[t] ?? 0, background: COR_TIPO[t] }} title={NOME_TIPO_CAIXA[t]} />)}
+          {lugaresDoBanco(banco, caixa[banco.id]).map((t) => (caixa[banco.id]?.[t] ?? 0) > 0 && <i key={t} style={{ flexGrow: caixa[banco.id]?.[t] ?? 0, background: corDoLugar(t) }} title={nomeDoLugar(t, banco.cofres?.[t])} />)}
         </span>
       )}
       <ul className="gd-banco-lugares">
-        {TIPOS_CAIXA.filter((t) => (t === 'cc' ? typeof caixa[banco.id]?.[t] === 'number' : (caixa[banco.id]?.[t] ?? 0) !== 0 || banco.cofres?.[t])).map((t) => {
+        {lugaresDoBanco(banco, caixa[banco.id]).filter((t) => (t === 'cc' ? typeof caixa[banco.id]?.[t] === 'number' : (caixa[banco.id]?.[t] ?? 0) !== 0 || banco.cofres?.[t])).map((t) => {
           const cofre = banco.cofres?.[t]
           const vista = g.vistaDe(banco.id, t)
           const taxa = t === 'cc' ? null : textoDaTaxa(vista, cofre, c)
           return (
-            <li key={t} style={{ '--t': COR_TIPO[t] } as React.CSSProperties}>
+            <li key={t} style={{ '--t': corDoLugar(t) } as React.CSSProperties}>
               <i aria-hidden="true" />
               <span>{nomeDoLugar(t, cofre)}{taxa && <small>{taxa}</small>}</span>
               <b>{fmtValor(caixa[banco.id]?.[t] ?? 0)}</b>

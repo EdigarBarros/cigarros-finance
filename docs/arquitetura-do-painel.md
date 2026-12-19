@@ -1553,7 +1553,8 @@ no avatar do topo e das Configurações. Fica guardada neste aparelho e, com a m
   números: **Dá para tirar hoje**, **Preso agora** (só quando há) e **Rende por mês** (só quando alguma caixinha rende).
 - **Bancos** em cartões (o principal, com estrela, vem primeiro): o guardado, a barrinha conta/caixinha/reserva, cada lugar
   com o nome que a pessoa deu e quanto rende ("115% do CDI", "≈ 0,9% ao mês (aprendido)"), o aviso "caixinha vira limite
-  no …" e entrou/Guardar/saiu. Lugar sem saldo e sem configuração não aparece no cartão.
+  no …" e entrou/Guardar/saiu. Lugar sem saldo e sem configuração não aparece no cartão. Cartão estreito (4 bancos por
+  linha) põe o Guardar embaixo de entrou/saiu, para o valor não sair do cartão (container query em `guardado.css`).
 - **Detalhe do banco:** os números (guardado, dá para tirar, rende por mês, entrou, saiu); um cartão por lugar (conta,
   caixinha, reserva) com o saldo, o que está preso e até quando, quanto rende, "Rendeu uns R$ X desde …" com "Somar ao
   saldo", a data da última conferência e os botões **Guardar**, **Resgatar** e **Conferir** (na conta: "Conferir saldo" e
@@ -1576,13 +1577,23 @@ no avatar do topo e das Configurações. Fica guardada neste aparelho e, com a m
   valor vira o saldo do mês e, sendo o de hoje, uma conferência (até 24 por lugar). Entre duas conferências, o que mudou
   além dos lançamentos é o que rendeu: o Cairo aprende a taxa (`aprendizado/rendimento.ts`, contrato 1.2) e diz quanta
   confiança tem; conferência que não fecha (dinheiro sem lançamento) fica de fora e é avisada.
+- **Caixinhas criadas pela pessoa** (pedido do dono em 19/12/2026): além da conta, da caixinha e da reserva, cada banco tem
+  quantas caixinhas a pessoa quiser ("Pedido de namoro", "Viagem de julho"). O cartão tracejado **Nova caixinha**, no fim
+  dos lugares do banco, abre o Configurar pedindo o nome (obrigatório), o que já tem e quanto rende. O id é `cx-` + o
+  instante em base 36 + 2 letras (`novoIdDeCaixinha`, `lib/types.ts`): ordena pela criação e não muda. Saldo em
+  `meses.caixa[banco]['cx-…']`, configuração em `bancos.cofres['cx-…']` e lançamento com `guardado_tipo = 'cx-…'` (migração
+  **54** afrouxa a regra dessa coluna). Contam em tudo como caixinha (totais por tipo, reserva, Cairo: `grupoDoLugar`), com
+  cor própria tirada do id (`corDoLugar`). `lugaresDoBanco` dá a lista: os três de sempre e as criadas que têm configuração
+  ou dinheiro no mês. **Apagar a caixinha** só com o saldo zerado (resgate ou passe antes); os lançamentos dela ficam. O
+  nome dela numa descrição de guardar ("Guardei no Nubank (viagem)") escolhe ela (`guardadoPelaDescricao`).
 - **Banco principal** (`bancos.principal`, migração 53; um por pessoa): estrela no cartão do banco e em Editar banco ("É o
   banco que eu mais uso"). Lançamento novo já vem com ele marcado (o costume da descrição ou o banco escrito nela vencem);
   compra no crédito continua perguntando o cartão.
 - **Cairo e Kairo:** `lib/caixinhas.ts` monta os lugares (`guardadosBrutos`) e o Cairo devolve `analise.cairo.guardado`: a
   reserva de emergência desconta o que a pessoa disse estar preso, o planejador conta só o que dá para tirar e o Kairo
   comenta o rendimento, o dinheiro preso pelo cartão e a conferência esquecida. Teste:
-  `node scripts/app-de-demonstracao/testar-guardado.cjs` (computador, computador sem a migração 53 e celular).
+  `node scripts/app-de-demonstracao/testar-guardado.cjs` (computador, caixinhas criadas, computador sem a migração 53 e
+  celular).
 - Investimentos com a minilinha da evolução; outras moedas com as bandeiras em SVG e o valor convertido.
 - Investimentos passam a valer de um mês para o outro até serem atualizados (como caixa e moedas, em `mesEfetivo`):
   sem isso, o patrimônio parecia cair a zero em todo mês novo.

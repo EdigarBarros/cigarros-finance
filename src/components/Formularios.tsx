@@ -12,9 +12,9 @@ import { dataPadrao, fmtDataCurta, fmtDataLonga, fmtMesAno, fmtMoeda, fmtTaxa, f
 import { casasDaMoeda, dataPlausivel, erroDataFora, erroValorGrande, mascarar, paraCampoMoeda, valorGrandeDemais } from '../lib/dinheiro'
 import { cotacaoInvertida, infoMoeda, moedasUsaveis, type Taxas } from '../lib/moedas'
 import { visao } from '../lib/perfil'
-import { bancoConhecido, bancoNaDescricao, CORES_LIVRES, mesmoNome, NOME_TIPO_CAIXA } from '../lib/rotulos'
+import { bancoConhecido, bancoNaDescricao, CORES_LIVRES, lugarNaFrase, mesmoNome, nomeDoLugar } from '../lib/rotulos'
 import { contaPeloNome, proximoMesEmAberto, type MemoriaConta } from '../lib/contasFixas'
-import { TIPOS_CAIXA, type Banco, type Caixa, type CartaoCredito, type Categoria, type ContaFixa, type Divida, type Lancamento, type Pagamento, type Perfil, type Tipo, type TipoCaixa } from '../lib/types'
+import { lugaresDoBanco, type Banco, type Caixa, type CartaoCredito, type Categoria, type ContaFixa, type Divida, type Lancamento, type Pagamento, type Perfil, type Tipo, type TipoCaixa } from '../lib/types'
 import { EscolhaCategoria } from './Categorias'
 import { IconeCategoria } from './IconeCategoria'
 import { Icone } from './Icone'
@@ -867,7 +867,7 @@ export function FormLancamento(p: FormLancProps) {
               <div className="campo lf-guardado">
                 <span className="campo-rotulo"><Icone nome="cofre" tamanho={15} />{resgate ? tx('Veio do dinheiro guardado?') : tx('Foi guardar dinheiro?')} <small>(opcional)</small></span>
                 <Seletor valor={bancoGuardado?.id ?? ''} rotulo={resgate ? tx('Veio do dinheiro guardado?') : tx('Foi guardar dinheiro?')}
-                  aoMudar={(id) => { setGuardadoBanco(id); setMexeuGuardado(true) }}
+                  aoMudar={(id) => { setGuardadoBanco(id); setMexeuGuardado(true); if (guardadoTipo.startsWith('cx-')) setGuardadoTipo('caixinha') }}
                   opcoes={[
                     { valor: '', rotulo: resgate ? tx('Não, é dinheiro que entrou') : tx('Não, foi um gasto') },
                     ...p.bancos.map((b) => ({ valor: b.id, rotulo: resgate ? tx('Resgatei de {0}', b.nome) : tx('Guardei em {0}', b.nome), cor: b.cor })),
@@ -875,7 +875,7 @@ export function FormLancamento(p: FormLancProps) {
                 {bancoGuardado && (
                   <>
                     <Segmentado rotulo={resgate ? tx('De onde saiu') : tx('Onde fica')} valor={guardadoTipo} aoMudar={(t) => { setGuardadoTipo(t); setMexeuGuardado(true) }}
-                      opcoes={TIPOS_CAIXA.map((t) => ({ id: t, nome: t === 'caixinha' ? tx('Porquinho (caixinha)') : NOME_TIPO_CAIXA[t] }))} />
+                      opcoes={[...new Set([...lugaresDoBanco(bancoGuardado), guardadoTipo])].map((t) => ({ id: t, nome: t === 'caixinha' && !bancoGuardado.cofres?.caixinha?.nome ? tx('Porquinho (caixinha)') : nomeDoLugar(t, bancoGuardado.cofres?.[t]) }))} />
                     <span className="campo-ajuda">
                       {resgate ? tx('Não conta como entrada: o dinheiro só voltou para a conta.') : tx('Não conta como gasto: o dinheiro só mudou de lugar.')}
                       {!bancoOrigem && (' ' + (resgate ? tx('Escolha em qual banco o dinheiro caiu para o app somar lá também.') : tx('Escolha de qual banco saiu para o app tirar de lá também.')))}
@@ -892,7 +892,7 @@ export function FormLancamento(p: FormLancProps) {
                               const b = p.bancos.find((x) => x.id === e.banco)
                               return (
                                 <li key={`${e.banco}-${e.tipo}`}>
-                                  <b>{b?.nome}</b> · {NOME_TIPO_CAIXA[e.tipo].toLowerCase()}: {fmtValor(saldoDe(previa.antes, e.banco, e.tipo))} → <b>{fmtValor(saldoDe(previa.depois, e.banco, e.tipo))}</b>
+                                  <b>{b?.nome}</b> · {lugarNaFrase(e.tipo, b?.cofres?.[e.tipo])}: {fmtValor(saldoDe(previa.antes, e.banco, e.tipo))} → <b>{fmtValor(saldoDe(previa.depois, e.banco, e.tipo))}</b>
                                 </li>
                               )
                             })}

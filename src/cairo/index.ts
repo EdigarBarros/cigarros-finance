@@ -20,7 +20,7 @@ import { criarGerador } from './cenarios/gerador'
 import { prever, type Previsoes } from './previsao/previsao'
 import { avaliarGuardados } from './fatos/guardado'
 
-export const CAIRO_DADOS_VERSAO = '1.2.0'
+export const CAIRO_DADOS_VERSAO = '1.3.0'
 
 export interface LeituraDoCairo {
   versao: { contrato: string; dados: string }

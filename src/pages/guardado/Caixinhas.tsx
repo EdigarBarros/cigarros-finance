@@ -9,6 +9,9 @@
  *    com elas o Cairo aprende quanto o lugar rende (`cairo/aprendizado/rendimento.ts`), sem a pessoa precisar saber a taxa.
  *  - **Configurar**: o nome, quanto rende (se a pessoa souber) e se dá para tirar (tudo, só uma parte, nada até tal dia).
  *
+ * Além da conta, da caixinha e da reserva de sempre, cada banco tem as caixinhas que a pessoa criar (pedido do dono em
+ * 19/12/2026): id `cx-…` (`lib/types.ts`), a mesma configuração e as mesmas ações; apagar só com o saldo zerado.
+ *
  * As contas são do Cairo (`lib/caixinhas.ts` → `cairo/fatos/guardado.ts`); esta tela só mostra e grava.
  */
 import { useState, type ReactNode } from 'react'
@@ -22,20 +25,29 @@ import { diaParaMes, emPctDoCdi, semLeitura, type VistaDoLugar } from '../../lib
 import { COR } from '../../lib/charts'
 import { mascarar } from '../../lib/dinheiro'
 import { fmtDataCurta, fmtTaxa, fmtValor, paraCampo, parseNumero, simbolo } from '../../lib/format'
-import { NOME_TIPO_CAIXA } from '../../lib/rotulos'
+import { nomeDoLugar, rotuloDoTipo } from '../../lib/rotulos'
 import { tx } from '../../lib/textos'
-import { TIPOS_CAIXA, type Banco, type Cofre, type Rende, type Resgate, type TipoCaixa } from '../../lib/types'
+import { ehCaixinhaCriada, grupoDoLugar, lugaresDoBanco, novoIdDeCaixinha, type Banco, type Cofre, type Rende, type Resgate, type TipoBase, type TipoCaixa } from '../../lib/types'
 import type { Ctx } from '../contexto'
 import type { Guardado } from '../Patrimonio'
 import './guardado.css'
 
-export const ICONE_TIPO: Record<TipoCaixa, string> = { cc: 'carteira', caixinha: 'cofre', reserva: 'escudo' }
-export const COR_TIPO: Record<TipoCaixa, string> = { cc: COR.caixa, caixinha: COR.entradas, reserva: COR.divida }
-export const TEXTO_TIPO: Record<TipoCaixa, string> = {
+export const ICONE_TIPO: Record<TipoBase, string> = { cc: 'carteira', caixinha: 'cofre', reserva: 'escudo' }
+export const COR_TIPO: Record<TipoBase, string> = { cc: COR.caixa, caixinha: COR.entradas, reserva: COR.divida }
+export const TEXTO_TIPO: Record<TipoBase, string> = {
   cc: tx('para o dia a dia'), caixinha: tx('rendendo, separado do dia a dia'), reserva: tx('só para imprevistos'),
 }
-/** O nome que a pessoa deu ao lugar ("Cofrinho da viagem") ou o de sempre ("Caixinha"). */
-export const nomeDoLugar = (tipo: TipoCaixa, cofre?: Cofre) => cofre?.nome || NOME_TIPO_CAIXA[tipo]
+export { nomeDoLugar }
+/** Cores das caixinhas criadas (a de cada uma sai do id, então não muda de uma visita para outra). */
+const CORES_CRIADAS = [COR.usd, COR.investimentos, '#e85d9b', '#22b35e', '#5b7cfa', '#d9a21b']
+export function corDoLugar(t: TipoCaixa) {
+  if (!ehCaixinhaCriada(t)) return COR_TIPO[t as TipoBase]
+  let h = 0
+  for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return CORES_CRIADAS[h % CORES_CRIADAS.length]
+}
+export const iconeDoLugar = (t: TipoCaixa) => ICONE_TIPO[grupoDoLugar(t)]
+const textoDoLugar = (t: TipoCaixa) => TEXTO_TIPO[grupoDoLugar(t)]
 const centavos = (n: number) => Math.round(n * 100) / 100
 
 /** Quanto rende, numa frase curta: "100% do CDI", "≈ 0,92% ao mês (aprendido)"; null sem saber. */
@@ -59,6 +71,7 @@ export function textoDaTaxa(v: VistaDoLugar | null, cofre: Cofre | undefined, c:
 export type AcaoDoLugar =
   | { qual: 'guardar' | 'resgatar'; banco: string | null; lugar: TipoCaixa; conta?: string | null }
   | { qual: 'conferir' | 'configurar'; banco: string; lugar: TipoCaixa }
+  | { qual: 'criar'; banco: string }
 
 /** As janelas das ações (as mesmas no computador e no celular). */
 export function useAcoesDoGuardado(c: Ctx, g: Guardado) {
@@ -67,6 +80,9 @@ export function useAcoesDoGuardado(c: Ctx, g: Guardado) {
   let janela: ReactNode = null
   if (acao?.qual === 'guardar' || acao?.qual === 'resgatar') {
     janela = <JanelaMovimento key={`${acao.qual}-${acao.banco}-${acao.lugar}`} c={c} g={g} acao={acao} aoFechar={fechar} />
+  } else if (acao?.qual === 'criar') {
+    const banco = g.bancos.find((b) => b.id === acao.banco)
+    if (banco) janela = <JanelaConfigurar key={`criar-${banco.id}`} c={c} g={g} banco={banco} tipo={novoIdDeCaixinha()} nova aoFechar={fechar} />
   } else if (acao) {
     const banco = g.bancos.find((b) => b.id === acao.banco)
     if (banco) janela = acao.qual === 'conferir'
@@ -93,12 +109,12 @@ export function CartaoDoLugar({ c, g, banco, tipo, abrir, indice = 0 }: {
   const ate = v?.lugar.preso.ate
   const conferido = v?.lugar.conferidoEm
   return (
-    <article className="cartao gd-lugar" style={{ '--t': COR_TIPO[tipo], animationDelay: `${indice * 70}ms` } as React.CSSProperties}>
+    <article className="cartao gd-lugar" style={{ '--t': corDoLugar(tipo), animationDelay: `${indice * 70}ms` } as React.CSSProperties}>
       <header className="gd-lugar-cab">
-        <span className="gd-tipo-icone"><Icone nome={ICONE_TIPO[tipo]} tamanho={22} /></span>
+        <span className="gd-tipo-icone"><Icone nome={iconeDoLugar(tipo)} tamanho={22} /></span>
         <span className="gd-tipo-texto">
           <strong>{nomeDoLugar(tipo, cofre)}</strong>
-          <small>{taxa ?? (cofre?.nome ? NOME_TIPO_CAIXA[tipo] : TEXTO_TIPO[tipo])}</small>
+          <small>{taxa ?? (cofre?.nome ? rotuloDoTipo(tipo) : textoDoLugar(tipo))}</small>
         </span>
         {!cc && (
           <button type="button" className="icone-btn" aria-label={tx('Configurar {0}', nomeDoLugar(tipo, cofre))} title={tx('Configurar')}
@@ -313,9 +329,9 @@ function JanelaMovimento({ c, g, acao, aoFechar }: {
         )}
         {(acao.banco === null || acao.lugar === 'cc') && (
           <div className="chips" role="radiogroup" aria-label={tx('Em qual lugar')}>
-            {TIPOS_CAIXA.filter((t) => t !== 'cc').map((t) => (
+            {(banco ? lugaresDoBanco(banco, g.caixa[banco.id]) : (['caixinha', 'reserva'] as TipoCaixa[])).filter((t) => t !== 'cc').map((t) => (
               <button key={t} type="button" role="radio" aria-checked={lugar === t} className={`chip ${lugar === t ? 'ativo' : ''}`} onClick={() => setLugar(t)}>
-                <Icone nome={ICONE_TIPO[t]} tamanho={14} /> {nomeDoLugar(t, banco?.cofres?.[t])}
+                <Icone nome={iconeDoLugar(t)} tamanho={14} /> {nomeDoLugar(t, banco?.cofres?.[t])}
               </button>
             ))}
           </div>
@@ -496,8 +512,9 @@ const textoDoRende = (r: Rende) => r === 'aprender' ? tx('Confira com o banco de
   : r === 'cdi' ? tx('Como "100% do CDI", que muitas caixinhas e cofrinhos pagam.') : r === 'mes' ? tx('Como "0,9% ao mês".')
     : r === 'ano' ? tx('Como "12% ao ano".') : tx('Dinheiro parado, sem rendimento.')
 
-function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado; banco: Banco; tipo: TipoCaixa; aoFechar: () => void }) {
+function JanelaConfigurar({ c, g, banco, tipo, nova, aoFechar }: { c: Ctx; g: Guardado; banco: Banco; tipo: TipoCaixa; nova?: boolean; aoFechar: () => void }) {
   const cofre = banco.cofres?.[tipo]
+  const criada = ehCaixinhaCriada(tipo)
   const [nome, setNome] = useState(cofre?.nome ?? '')
   const [rende, setRende] = useState<Rende>(cofre?.rende ?? 'aprender')
   const [taxa, setTaxa] = useState(typeof cofre?.taxa === 'number' ? String(cofre.taxa).replace('.', ',') : '')
@@ -514,6 +531,7 @@ function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado
   const precisaTaxa = rende === 'cdi' || rende === 'mes' || rende === 'ano'
 
   const salvar = async () => {
+    if (nova && !nome.trim()) return setErro(tx('Dê um nome para a caixinha.'))
     const t = parseNumero(taxa)
     if (precisaTaxa && (t === null || t <= 0)) return setErro(tx('Digite a taxa (só o número).'))
     if (rende === 'cdi' && t !== null && t > 300) return setErro(tx('Porcentagem do CDI alta demais. Ex.: 100 para 100% do CDI.'))
@@ -539,17 +557,24 @@ function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado
     await c.d.salvarCofre(banco.id, tipo, novo)
     aoFechar()
   }
+  const apagarCaixinha = async () => {
+    if (Math.abs(saldoAntes) >= 0.005) return setErro(tx('Ainda tem {0} aqui. Resgate ou passe para outro lugar antes de apagar.', fmtValor(saldoAntes)))
+    if (!(await confirmar(tx('Apagar a caixinha {0}? Os lançamentos que já foram para ela continuam no app.', nomeDoLugar(tipo, cofre)), { botao: tx('Apagar a caixinha'), perigo: true }))) return
+    if (typeof g.caixa[banco.id]?.[tipo] === 'number' && !(await g.salvarCaixa(banco.id, tipo, 0))) return setErro(tx('Não consegui gravar agora. Tente de novo.'))
+    await c.d.salvarCofre(banco.id, tipo, null)
+    aoFechar()
+  }
 
   return (
-    <Modal titulo={tx('Configurar {0}', nomeDoLugar(tipo, cofre))} aoFechar={aoFechar} cor={banco.cor}>
+    <Modal titulo={nova ? tx('Nova caixinha') : tx('Configurar {0}', nomeDoLugar(tipo, cofre))} aoFechar={aoFechar} cor={banco.cor}>
       <form className="form gd-janela" onSubmit={(e) => { e.preventDefault(); void salvar() }}>
         <p className="gd-janela-onde">
           <BancoIcone nome={banco.nome} cor={banco.cor} tamanho={30} />
-          <span><b>{nomeDoLugar(tipo, cofre)}</b><small>{banco.nome} · {NOME_TIPO_CAIXA[tipo]}</small></span>
+          <span><b>{nova ? (nome.trim() || tx('Nova caixinha')) : nomeDoLugar(tipo, cofre)}</b><small>{banco.nome} · {rotuloDoTipo(tipo)}</small></span>
         </p>
         <label className="campo">
-          <span className="campo-rotulo">{tx('Nome')} <small>(opcional)</small></span>
-          <input value={nome} maxLength={40} placeholder={tipo === 'reserva' ? tx('Ex.: Reserva de emergência') : tx('Ex.: Cofrinho da viagem')} onChange={(e) => setNome(e.target.value)} />
+          <span className="campo-rotulo">{tx('Nome')} {!nova && <small>(opcional)</small>}</span>
+          <input value={nome} maxLength={40} autoFocus={nova} placeholder={tipo === 'reserva' ? tx('Ex.: Reserva de emergência') : tx('Ex.: Cofrinho da viagem')} onChange={(e) => { setNome(e.target.value); setErro(null) }} />
         </label>
 
         <CampoDinheiro rotulo={tx('Quanto tem aqui')} texto={saldoTexto} aoMudar={(t) => { setSaldoTexto(t); setErro(null) }}
@@ -606,7 +631,10 @@ function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado
 
         {erro && <p role="alert" className="gd-erro">{erro}</p>}
         <div className="form-acoes">
-          {cofre && (
+          {criada && !nova && (
+            <button type="button" className="btn perigo" onClick={() => void apagarCaixinha()}>{tx('Apagar a caixinha')}</button>
+          )}
+          {!criada && cofre && (
             <button type="button" className="btn perigo" onClick={async () => {
               if (await confirmar(tx('Voltar {0} ao jeito de antes? O nome, a taxa e as conferências deste lugar são apagados (o saldo fica).', nomeDoLugar(tipo, cofre)), { botao: tx('Apagar a configuração'), perigo: true })) {
                 await c.d.salvarCofre(banco.id, tipo, null)
@@ -616,18 +644,27 @@ function JanelaConfigurar({ c, g, banco, tipo, aoFechar }: { c: Ctx; g: Guardado
           )}
           <span className="espaco" />
           <button type="button" className="btn" onClick={aoFechar}>{tx('Cancelar')}</button>
-          <button type="submit" className="btn primario">{tx('Salvar')}</button>
+          <button type="submit" className="btn primario">{nova ? tx('Criar caixinha') : tx('Salvar')}</button>
         </div>
       </form>
     </Modal>
   )
 }
 
-/** Os lugares de um banco, lado a lado (os três sempre aparecem: dá para começar a guardar em qualquer um). */
+/**
+ * Os lugares de um banco, lado a lado: a conta, a caixinha e a reserva sempre aparecem (dá para começar a guardar em qualquer
+ * um), depois as caixinhas criadas e o botão de criar mais uma.
+ */
 export function LugaresDoBanco({ c, g, banco, abrir }: { c: Ctx; g: Guardado; banco: Banco; abrir: (a: AcaoDoLugar) => void }) {
+  const lugares = lugaresDoBanco(banco, g.caixa[banco.id])
   return (
     <section className="gd-lugares">
-      {TIPOS_CAIXA.map((t, i) => <CartaoDoLugar key={t} c={c} g={g} banco={banco} tipo={t} abrir={abrir} indice={i} />)}
+      {lugares.map((t, i) => <CartaoDoLugar key={t} c={c} g={g} banco={banco} tipo={t} abrir={abrir} indice={i} />)}
+      <button type="button" className="gd-lugar-novo" style={{ animationDelay: `${lugares.length * 70}ms` }} onClick={() => abrir({ qual: 'criar', banco: banco.id })}>
+        <span className="gd-tipo-icone"><Icone nome="mais" tamanho={22} /></span>
+        <strong>{tx('Nova caixinha')}</strong>
+        <small>{tx('Separe dinheiro para um objetivo: viagem, presente, conserto.')}</small>
+      </button>
     </section>
   )
 }

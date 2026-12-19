@@ -16,7 +16,7 @@ import { converter } from '../lib/moedas'
 import { tarefasDoMes, type Tarefa } from '../lib/paraFazer'
 import type { ComposicaoDaPrevisao, DiaADia } from '../lib/previsao'
 import { tx } from '../lib/textos'
-import { TIPOS_CAIXA, type Lancamento } from '../lib/types'
+import { caixaTemValor, type Lancamento } from '../lib/types'
 import { useAcoesDeLancar } from '../lib/botaoMais'
 import type { Ctx } from '../pages/contexto'
 import { Selo } from './Categorias'
@@ -177,7 +177,7 @@ function UltimosLancamentos({ c, hojeIso }: { c: Ctx; hojeIso: string }) {
   )
 }
 
-const caixaInformado = (caixa: Ctx['mesEf']['caixa']) => Object.values(caixa ?? {}).some((b) => TIPOS_CAIXA.some((t) => typeof b?.[t] === 'number'))
+const caixaInformado = (caixa: Ctx['mesEf']['caixa']) => caixaTemValor(caixa)
 
 /** Gastos por categoria, dívidas, metas e contas e investimentos, em cartões curtos: tocar abre a janela ou a página. */
 function acessos(c: Ctx, metas: SituacaoMeta[], aoAbrirGastos?: () => void): ResumoCompacto[] {

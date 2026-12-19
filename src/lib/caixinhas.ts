@@ -11,7 +11,7 @@
 import { avaliarGuardados, type GuardadoBruto, type GuardadoDoCairo, type LugarGuardado } from '../cairo'
 import type { Indices } from './invest/indices'
 import { fatorDa } from './cartoes'
-import { TIPOS_CAIXA, type Banco, type Caixa, type CartaoCredito, type Cofre, type Cofres, type FaturaPaga, type FaturaParcial, type Lancamento, type Rende, type Resgate, type TipoCaixa } from './types'
+import { ehLugar, lugaresDoBanco, type Banco, type Caixa, type CartaoCredito, type Cofre, type Cofres, type FaturaPaga, type FaturaParcial, type Lancamento, type Rende, type Resgate, type TipoCaixa } from './types'
 
 const RENDES: Rende[] = ['nao', 'cdi', 'mes', 'ano', 'aprender']
 const RESGATES: Resgate[] = ['livre', 'parte', 'preso']
@@ -48,9 +48,11 @@ export function normCofres(x: unknown): Cofres | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null
   const o = x as Record<string, unknown>
   const c: Cofres = {}
-  for (const t of TIPOS_CAIXA) {
+  for (const t of Object.keys(o)) {
+    if (!ehLugar(t)) continue
     const k = normCofre(o[t])
-    if (k && Object.keys(k).length) c[t] = k
+    // a caixinha criada sem nada configurado ainda existe: o objeto vazio a mantém na tela
+    if (k && (Object.keys(k).length || t.startsWith('cx-'))) c[t] = k
   }
   return Object.keys(c).length ? c : null
 }
@@ -183,7 +185,7 @@ export interface EntradaGuardados {
 export function guardadosBrutos(e: EntradaGuardados): GuardadoBruto[] {
   const out: GuardadoBruto[] = []
   for (const b of e.bancos) {
-    for (const t of TIPOS_CAIXA) {
+    for (const t of lugaresDoBanco(b, e.caixa[b.id])) {
       const saldo = e.caixa[b.id]?.[t]
       const cofre = b.cofres?.[t]
       if (typeof saldo !== 'number' && !cofre) continue

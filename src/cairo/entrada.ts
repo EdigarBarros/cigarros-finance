@@ -180,7 +180,7 @@ export interface EntradaCairo {
  */
 export interface GuardadoBruto {
   banco: string
-  tipo: 'cc' | 'caixinha' | 'reserva'
+  tipo: 'cc' | 'caixinha' | 'reserva' | `cx-${string}`
   /** O nome que a pessoa deu ("Cofrinhos"); null = o do tipo. */
   nome: string | null
   /** O saldo do mês e o mês de onde ele vem (AAAA-MM; o herdado vale o mês de origem). */

@@ -8,7 +8,7 @@
  */
 import type { DiaISO, MesISO, Moeda, Taxa, Valor } from './unidades'
 
-export const CONTRATO_VERSAO = '1.2.0'
+export const CONTRATO_VERSAO = '1.3.0'
 
 // ---------- de onde veio cada informação ----------
 
@@ -241,7 +241,7 @@ export interface RendimentoAprendido {
  */
 export interface LugarGuardado {
   banco: string
-  tipo: 'cc' | 'caixinha' | 'reserva'
+  tipo: 'cc' | 'caixinha' | 'reserva' | `cx-${string}`
   nome: string | null
   /** O saldo registrado no mês (vale, com certeza, até o fim dele). */
   saldo: Fato<Valor>
