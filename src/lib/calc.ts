@@ -1,15 +1,15 @@
 import type { SituacaoDivida } from './dividas'
 import { totalConvertido, type Taxas } from './moedas'
 import type { Caixa, Lancamento, Mes } from './types'
-import { TIPOS_CAIXA } from './types'
+import { caixaTemValor, valoresDoBanco } from './types'
 
 const soma = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 
 export function somaCaixa(caixa?: Caixa) {
   if (!caixa) return 0
-  return soma(Object.values(caixa).flatMap((b) => TIPOS_CAIXA.map((t) => b?.[t] ?? 0)))
+  return soma(Object.values(caixa).flatMap((b) => valoresDoBanco(b).map(([, v]) => v)))
 }
-export const caixaDoBanco = (caixa: Caixa, id: string) => soma(TIPOS_CAIXA.map((t) => caixa[id]?.[t] ?? 0))
+export const caixaDoBanco = (caixa: Caixa, id: string) => soma(valoresDoBanco(caixa[id]).map(([, v]) => v))
 export const totalCaixa = (m?: Mes) => somaCaixa(m?.caixa)
 
 /** Mês com os valores que valem nele: o que foi informado, ou herdado do último mês informado. */
@@ -22,7 +22,7 @@ export interface MesEfetivo extends Mes {
 // (ou confirmou o mês) cria a chave; a planilha importada e o mês novo não gravam zeros. Então chave presente, mesmo com 0,
 // é valor informado e não herda do mês anterior. Os investimentos são uma coluna número (0 por padrão): lá o 0 de quem
 // nunca preencheu e o de quem zerou são iguais, e separar os dois pede uma migração no banco.
-const caixaInformado = (c?: Caixa) => Object.values(c ?? {}).some((b) => TIPOS_CAIXA.some((t) => typeof b?.[t] === 'number'))
+const caixaInformado = caixaTemValor
 const moedasInformadas = (m?: Record<string, number>) => Object.values(m ?? {}).some((v) => typeof v === 'number')
 /** O mês tem algum saldo (guardado, outras moedas ou investido), próprio ou herdado? */
 export const saldoInformado = (m: Pick<Mes, 'caixa' | 'moedas' | 'investimentos'>) => caixaInformado(m.caixa) || moedasInformadas(m.moedas) || m.investimentos > 0

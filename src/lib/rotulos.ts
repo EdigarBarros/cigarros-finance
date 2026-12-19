@@ -1,11 +1,17 @@
 import { tx } from './textos'
-import type { TipoCaixa } from './types'
+import { grupoDoLugar, type Cofre, type TipoBase, type TipoCaixa } from './types'
 
-export const NOME_TIPO_CAIXA: Record<TipoCaixa, string> = {
+export const NOME_TIPO_CAIXA: Record<TipoBase, string> = {
   cc: tx('Conta corrente'),
   caixinha: tx('Caixinha'),
   reserva: tx('Reserva de emergência'),
 }
+/** O tipo do lugar, por extenso: as caixinhas criadas pela pessoa são "Caixinha". */
+export const rotuloDoTipo = (t: TipoCaixa) => NOME_TIPO_CAIXA[grupoDoLugar(t)]
+/** O nome que a pessoa deu ao lugar ("Cofrinho da viagem") ou o do tipo ("Caixinha"). */
+export const nomeDoLugar = (t: TipoCaixa, cofre?: Cofre | null) => cofre?.nome || rotuloDoTipo(t)
+/** O lugar no meio de uma frase ("Guardado em Itaú (reserva de emergência)"): a caixinha criada vai com o nome dela. */
+export const lugarNaFrase = (t: TipoCaixa, cofre?: Cofre | null) => (t.startsWith('cx-') ? nomeDoLugar(t, cofre) : rotuloDoTipo(t).toLowerCase())
 
 /** Bancos conhecidos e suas cores, para sugerir ao cadastrar e reconhecer "(Next)" nas descrições. */
 export const BANCOS_CONHECIDOS: { nome: string; cor: string; apelidos?: string[] }[] = [

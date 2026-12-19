@@ -24178,5 +24178,33 @@
   "Muda só o valor, sem criar lançamento. Use quando você guardou ou tirou dinheiro sem lançar no app.": {
     "en": "Changes only the amount, without creating an entry. Use it when you saved or took out money without entering it in the app.",
     "es": "Cambia solo el valor, sin crear un movimiento. Úsalo cuando ahorraste o sacaste dinero sin registrarlo en la app."
+  },
+  "Nova caixinha": {
+    "en": "New savings box",
+    "es": "Nueva cajita"
+  },
+  "Criar caixinha": {
+    "en": "Create savings box",
+    "es": "Crear cajita"
+  },
+  "Apagar a caixinha": {
+    "en": "Delete savings box",
+    "es": "Eliminar cajita"
+  },
+  "Dê um nome para a caixinha.": {
+    "en": "Give the savings box a name.",
+    "es": "Ponle un nombre a la cajita."
+  },
+  "Separe dinheiro para um objetivo: viagem, presente, conserto.": {
+    "en": "Set money aside for a goal: a trip, a gift, a repair.",
+    "es": "Aparta dinero para un objetivo: viaje, regalo, reparación."
+  },
+  "Ainda tem {0} aqui. Resgate ou passe para outro lugar antes de apagar.": {
+    "en": "There is still {0} here. Withdraw it or move it elsewhere before deleting.",
+    "es": "Todavía hay {0} aquí. Retíralo o pásalo a otro lugar antes de eliminar."
+  },
+  "Apagar a caixinha {0}? Os lançamentos que já foram para ela continuam no app.": {
+    "en": "Delete the savings box {0}? Entries that went into it stay in the app.",
+    "es": "¿Eliminar la cajita {0}? Los movimientos que fueron a ella siguen en la app."
   }
 }

@@ -4,7 +4,7 @@ import { FORMAS, infoForma, type FormaPagamento } from '../lib/formas'
 import { fmtDataCurta, fmtDataLonga, fmtMoeda, fmtValor, MESES_NOME, noMeioDaFrase } from '../lib/format'
 import { ehEmprestimo } from '../lib/dividas'
 import { ehGuardado } from '../lib/guardado'
-import { NOME_TIPO_CAIXA } from '../lib/rotulos'
+import { lugarNaFrase } from '../lib/rotulos'
 import type { Banco, Categoria, Lancamento } from '../lib/types'
 import { Icone } from '../components/Icone'
 import { CenaLancamentos } from '../components/Vazios'
@@ -223,8 +223,8 @@ function CartaoLancamento({ l, banco, categoria, cartao, emprestimo, guardadoEm,
     l.guardado_banco_id && {
       id: 'gd', cor: guardadoEm?.cor, classe: 'guardado-em',
       texto: entrada
-        ? (guardadoEm ? tx('Resgatado de {0} ({1})', guardadoEm.nome, NOME_TIPO_CAIXA[l.guardado_tipo ?? 'caixinha'].toLowerCase()) : tx('Resgatado'))
-        : (guardadoEm ? tx('Guardado em {0} ({1})', guardadoEm.nome, NOME_TIPO_CAIXA[l.guardado_tipo ?? 'caixinha'].toLowerCase()) : tx('Guardado')),
+        ? (guardadoEm ? tx('Resgatado de {0} ({1})', guardadoEm.nome, lugarNaFrase(l.guardado_tipo ?? 'caixinha', guardadoEm.cofres?.[l.guardado_tipo ?? 'caixinha'])) : tx('Resgatado'))
+        : (guardadoEm ? tx('Guardado em {0} ({1})', guardadoEm.nome, lugarNaFrase(l.guardado_tipo ?? 'caixinha', guardadoEm.cofres?.[l.guardado_tipo ?? 'caixinha'])) : tx('Guardado')),
     },
     l.cartao_id && { id: 'cc', texto: cartao ? tx('Cartão {0}', cartao.nome) : tx('Cartão'), cor: cartao?.cor },
     parcelado && { id: 'pc', texto: tx('Parcela {0} de {1}', l.parcela, l.parcelas) },

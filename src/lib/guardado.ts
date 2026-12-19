@@ -103,7 +103,8 @@ const PALAVRA_DE_GUARDAR = /\b(porquinho|cofrinho|cofre|caixinha|guardar|guardei
 
 /**
  * "Porquinho PicPay", "Guardar no Inter", "Itaú para PicPay (porquinho)": acha o banco que recebeu o dinheiro (o último
- * que aparece no texto, fora o de onde saiu) e onde fica ("reserva" ou, no resto, a caixinha). Sem palavra de guardar, nada.
+ * que aparece no texto, fora o de onde saiu) e onde fica (uma caixinha criada cujo nome aparece, "reserva" ou, no resto, a
+ * caixinha). Sem palavra de guardar, nada.
  */
 export function guardadoPelaDescricao(texto: string, bancos: Banco[], origemId?: string): { banco: Banco; tipo: TipoCaixa } | null {
   const t = normal(texto)
@@ -115,5 +116,9 @@ export function guardadoPelaDescricao(texto: string, bancos: Banco[], origemId?:
     if (m && (!melhor || m.index! > melhor.pos)) melhor = { banco: b, pos: m.index! }
   }
   if (!melhor) return null
+  // uma caixinha criada pela pessoa cujo nome aparece no texto ("Guardei no Nubank (viagem)")
+  const criada = Object.entries(melhor.banco.cofres ?? {}).find(([k, c]) => k.startsWith('cx-') && c?.nome
+    && new RegExp(`(?<![a-z0-9])${normal(c.nome).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`).test(t))
+  if (criada) return { banco: melhor.banco, tipo: criada[0] as TipoCaixa }
   return { banco: melhor.banco, tipo: /\breserva\b/.test(t) ? 'reserva' : 'caixinha' }
 }

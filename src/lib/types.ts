@@ -208,7 +208,12 @@ export interface Banco {
   cofres?: Cofres | null
 }
 
-export type TipoCaixa = 'cc' | 'caixinha' | 'reserva'
+/**
+ * Um lugar de um banco: a conta ('cc'), a caixinha e a reserva de sempre, e as caixinhas que a pessoa cria ('cx-' + id;
+ * migração 54 para o lançamento poder apontar para elas).
+ */
+export type TipoBase = 'cc' | 'caixinha' | 'reserva'
+export type TipoCaixa = TipoBase | `cx-${string}`
 
 /**
  * Como o dinheiro rende: 'nao' (não rende), 'cdi' (% do CDI), 'mes' (% ao mês), 'ano' (% ao ano) ou 'aprender' (a pessoa
@@ -259,7 +264,32 @@ export interface Mes {
   caixa: Caixa
 }
 
-export const TIPOS_CAIXA: TipoCaixa[] = ['cc', 'caixinha', 'reserva']
+/** Os três lugares de sempre de cada banco. As caixinhas criadas pela pessoa vêm de `lugaresDoBanco`. */
+export const TIPOS_CAIXA: TipoBase[] = ['cc', 'caixinha', 'reserva']
+
+/** Uma caixinha criada pela pessoa ('cx-' e até 16 letras minúsculas ou números). */
+export const ehCaixinhaCriada = (k: string): k is `cx-${string}` => /^cx-[a-z0-9]{1,16}$/.test(k)
+/** Um lugar válido de banco (um dos três de sempre ou uma caixinha criada). */
+export const ehLugar = (k: string): k is TipoCaixa => (TIPOS_CAIXA as string[]).includes(k) || ehCaixinhaCriada(k)
+/** Id de uma caixinha nova: o instante em base 36 (ordena pela criação) e um pedaço aleatório. */
+export const novoIdDeCaixinha = (agora = Date.now()): `cx-${string}` => `cx-${agora.toString(36)}${Math.floor(Math.random() * 1296).toString(36).padStart(2, '0')}`
+/** Os valores de cada lugar de um banco no mês (só lugares válidos). */
+export const valoresDoBanco = (b: Partial<Record<TipoCaixa, number>> | undefined): [TipoCaixa, number][] =>
+  Object.entries(b ?? {}).filter((e): e is [TipoCaixa, number] => ehLugar(e[0]) && typeof e[1] === 'number')
+/** Algum lugar de algum banco tem valor informado no mês. */
+export const caixaTemValor = (c: Caixa | undefined) => Object.values(c ?? {}).some((b) => valoresDoBanco(b).length > 0)
+/**
+ * Os lugares de um banco, em ordem: conta, caixinha e reserva, e depois as caixinhas criadas (pela ordem de criação), as que
+ * têm configuração ou dinheiro no mês. A caixinha apagada (sem configuração) com saldo zero some.
+ */
+export function lugaresDoBanco(banco: Pick<Banco, 'cofres'>, saldos?: Partial<Record<TipoCaixa, number>>): TipoCaixa[] {
+  const criadas = new Set<`cx-${string}`>()
+  for (const k of Object.keys(banco.cofres ?? {})) if (ehCaixinhaCriada(k)) criadas.add(k)
+  for (const [k, v] of valoresDoBanco(saldos)) if (ehCaixinhaCriada(k) && Math.abs(v) >= 0.005) criadas.add(k)
+  return [...TIPOS_CAIXA, ...[...criadas].sort()]
+}
+/** Caixinha e reserva somam na mesma conta: as criadas pela pessoa contam como caixinha nos totais por tipo. */
+export const grupoDoLugar = (t: TipoCaixa): TipoBase => (ehCaixinhaCriada(t) ? 'caixinha' : t as TipoBase)
 
 /** Partes do painel que cada pessoa liga ou desliga conforme a vida dela. */
 export type Modulo = 'dividas' | 'contas' | 'cartoes' | 'bancos' | 'investimentos' | 'moedas' | 'metas'

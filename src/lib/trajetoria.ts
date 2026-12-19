@@ -23,6 +23,7 @@ import { inicioDaDivida, situacaoDividas } from './dividas'
 import { converter, totalConvertido, type Taxas } from './moedas'
 import type { MesDaSerie } from './analise'
 import type { Divida, FaturaPaga, Lancamento, Meta, Mes, MovimentoMeta, Pagamento, SaldoDivida } from './types'
+import { caixaTemValor } from './types'
 
 export interface MesDaTrajetoria {
   ano: number
@@ -163,7 +164,7 @@ export function trajetoriaDe(e: EntradaTrajetoria): MesDaTrajetoria[] {
     let guardado: number | null = null
     let naConta: number | null = null
     const ef = mesEfetivo(e.meses, s.ano, s.mes, e.hoje)
-    const informado = Object.keys(ef.caixa).some((id) => ['cc', 'caixinha', 'reserva'].some((t) => typeof ef.caixa[id]?.[t as 'cc'] === 'number'))
+    const informado = caixaTemValor(ef.caixa)
       || (e.comInvestimentos && ef.investimentos > 0)
     if (informado && (e.comBancos || e.comInvestimentos || e.comMoedas)) {
       const cc = e.comBancos ? Object.values(ef.caixa).reduce((t, b) => t + (b?.cc ?? 0), 0) : 0

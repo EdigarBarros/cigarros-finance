@@ -3337,3 +3337,47 @@ só o saldo do mês (`salvarCaixa`, sem lançamento) e as conferências antigas 
 hoje, o valor vira a primeira conferência e o rendimento estimado recomeça dali. 3 textos novos com en e es.
 **Validação.** tsc, lint (saída 0), build; `testar-guardado.cjs` 3/3 com o caso novo (Reserva do Nubank acertada para
 R$ 250,00 pela engrenagem: o saldo do mês muda e nenhum lançamento é criado).
+
+### 19/12/2026 — Claude — Valor de saídas vazando do cartão do banco e caixinhas criadas pela pessoa
+**Pedido do dono.** (1) Em Dinheiro guardado, o número de saídas do cartão do banco saía para fora do cartão. (2) Não dava
+para criar caixinhas: cada banco só tinha conta, caixinha e reserva.
+
+**(1) Número vazando.** Com 4 bancos por linha (tela larga) o cartão fica com ~266px e entrou + Guardar + saiu não cabiam
+numa linha (a saída passava 17px da borda). `guardado.css`: `.gd-banco` virou container (`container: gd-banco /
+inline-size`) e, até 300px de conteúdo, `.gd-banco-mov` vira grade com entrou/saiu numa linha e o Guardar embaixo.
+Publicado sozinho antes (PR #371, squash `84d2735`, Vercel READY em produção).
+
+**(2) Caixinhas criadas.** Sem mexer no formato das colunas: `meses.caixa` e `bancos.cofres` são jsonb e aceitam lugares
+novos. Lugar novo tem id `cx-` + instante em base 36 + 2 letras (`novoIdDeCaixinha`); a única trava era
+`lancamentos_guardado_tipo_check`, afrouxada pela migração **54** (`supabase/migracao-54-caixinhas-livres.sql`).
+- `lib/types.ts`: `TipoBase` (os três de sempre) e `TipoCaixa = TipoBase | \`cx-${string}\``; `ehCaixinhaCriada`, `ehLugar`,
+  `valoresDoBanco`, `caixaTemValor`, `lugaresDoBanco` (os três e as criadas com configuração ou dinheiro no mês; apagada e
+  zerada some) e `grupoDoLugar` (criada conta como caixinha). Os dicionários de nome/ícone/cor passaram a `Record<TipoBase>`
+  para o compilador achar todo uso com `cx-…` (achou Lançamentos, Formulários e a visão geral).
+- Somas que listavam só os três (`calc.ts` `somaCaixa`/`caixaDoBanco`/`saldoInformado`, `analise.ts`, `conselheiro.ts`,
+  `trajetoria.ts`, `InicioSimples.tsx`) usam `valoresDoBanco`/`caixaTemValor`; o guardado livre que vai ao planejador soma
+  tudo que não é a conta. `caixinhas.ts`: `normCofres` aceita `cx-…` (mesmo vazia) e `guardadosBrutos` usa `lugaresDoBanco`.
+- `lib/rotulos.ts`: `rotuloDoTipo`, `nomeDoLugar`, `lugarNaFrase`. `guardadoPelaDescricao`: o nome da caixinha criada na
+  descrição escolhe ela.
+- Tela (`pages/guardado/Caixinhas.tsx`, `Patrimonio.tsx`, `guardado.css`): cartão tracejado **Nova caixinha** no fim dos
+  lugares do banco (computador e celular); Configurar com `nova` (nome obrigatório, "Criar caixinha"); **Apagar a caixinha**
+  só com saldo zero (os lançamentos ficam); cor própria pelo id (`corDoLugar`); a janela Guardar/Resgatar e o formulário de
+  lançamento listam as caixinhas do banco; visão geral e barrinha do cartão do banco mostram as criadas.
+- Cairo: `GuardadoBruto.tipo`/`LugarGuardado.tipo` aceitam `cx-…`; contrato e `CAIRO_DADOS_VERSAO` 1.3.0 (`contrato.md`
+  10.2, `coordenacao.md`). Nada no motor dependia do nome além de `cc`.
+- 7 textos novos com en e es. Docs: `arquitetura-do-painel.md` 4.15, README (migração 54).
+
+**Validação.** `npx tsc -b`; `npm run lint` saída 0 (só avisos antigos); build; `scripts/painel` 106/106 (caso novo:
+ids, normalização, ordem dos lugares, somas, efeitos, descrição e Cairo); `scripts/cairo` 177, `decisoes` 23/23,
+`cairo/integracao` 9/9, `invest` 27/27. App de demonstração: `testar-guardado.cjs` 4/4 (caso novo `caixinhasCriadas`:
+nada vaza do cartão do banco a 1440px; criar sem nome recusa; criar "Pedido de namoro" com R$ 400 e 100% do CDI; guardar
+R$ 50 saindo do Itaú; aparece na visão geral e no Guardar do topo; apagar com R$ 450 recusa; resgatar tudo e apagar; os 2
+lançamentos ficam; celular mostra o botão). Uma rodada com `FOTOS=` deu timeout no caso antigo "sem a migração 53" e as
+duas seguintes passaram inteiras. `testar-movel`, `testar-cairo`, `testar-lancamento`, `testar-decisoes`,
+`testar-cofrinho-no-limite`, `testar-limite-conferido`, `testar-revisao`, `testar-periodo`, `testar-planejamento`,
+`testar-jornada`, `testar-painel-do-kairo`, `testar-analise-do-ano` e `testar-backup` sem falha.
+
+**Pendências.**
+- Migração 54 no Supabase (conferido em 19/12: a regra em produção ainda só aceita os três nomes). Sem ela, criar e
+  configurar a caixinha funciona, mas guardar/resgatar nela dá "Não consegui gravar agora".
+- App Android: tela e banco mudaram; precisa de `versionCode` novo e `.aab` assinado (não gerado neste ambiente).

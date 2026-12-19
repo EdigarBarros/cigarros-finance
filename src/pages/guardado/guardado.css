@@ -68,6 +68,16 @@
   display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 12px; align-content: start; animation: surgir .7s var(--mola) backwards;
   background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--t) 13%, transparent), transparent 60%), var(--superficie);
 }
+/* criar mais uma caixinha no banco: o espaço vazio que convida a separar dinheiro para um objetivo */
+.gd-lugar-novo {
+  --t: var(--entrada); display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 180px; padding: 20px;
+  border: 1.5px dashed var(--borda); border-radius: var(--raio, 18px); background: none; color: var(--texto-2); font: inherit; text-align: center;
+  cursor: pointer; animation: surgir .7s var(--mola) backwards; transition: border-color .25s, background .25s, color .25s;
+}
+.gd-lugar-novo strong { font-size: 15px; color: var(--texto); }
+.gd-lugar-novo small { max-width: 220px; font-size: 12.5px; line-height: 1.4; }
+.gd-lugar-novo:hover { border-color: color-mix(in srgb, var(--t) 55%, var(--borda)); background: color-mix(in srgb, var(--t) 6%, transparent); }
+.gd-lugar-novo:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--foco); }
 .gd-lugar-cab { display: flex; align-items: center; gap: 12px; }
 .gd-lugar-cab .gd-tipo-texto { flex: 1; min-width: 0; }
 .gd-lugar-cab .gd-tipo-texto small { overflow: hidden; text-overflow: ellipsis; }

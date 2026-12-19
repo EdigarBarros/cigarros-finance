@@ -32,7 +32,7 @@ import { resumosDosMeses } from './cairo'
 import { visao } from './perfil'
 import { tx } from './textos'
 import type { Categoria, ConferenciaDivida, ContaFixa, Divida, Lancamento, Mes, Meta, MovimentoMeta, Pagamento, Perfil, SaldoDivida } from './types'
-import { TIPOS_CAIXA } from './types'
+import { caixaTemValor } from './types'
 
 // ---------- limites ----------
 // São referências comuns de educação financeira (regra do dedão), não regra rígida: servem para puxar uma conversa.
@@ -418,7 +418,7 @@ export function conselhos(e: EntradaConselheiro): Conselho[] {
   if (v.bancos && temFluxo && saidasMedia > 0) {
     const ef = mesEfetivo(e.meses, hoje.getFullYear(), hoje.getMonth() + 1, hoje)
     const caixa = ef.caixa
-    const preencheu = Object.values(caixa).some((b) => TIPOS_CAIXA.some((t) => typeof b?.[t] === 'number'))
+    const preencheu = caixaTemValor(caixa)
     const investido = v.investimentos ? Math.max(0, ef.investimentos || 0) : 0
     const guardado = centavos(Math.max(0, soma(Object.keys(caixa).map((id) => caixaDoBanco(caixa, id))) + investido))
     const meses = guardado / saidasMedia

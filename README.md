@@ -188,7 +188,8 @@ Tudo grátis: o site fica na **Vercel** e os dados no **Supabase** (Postgres), p
    recompor as políticas de acesso e as migrações [`41`](supabase/migracao-41-isolamento-de-vinculos.sql),
    [`42`](supabase/migracao-42-pix-eventos-fora-de-ordem.sql), [`43`](supabase/migracao-43-limites-e-privacidade-da-telemetria.sql)
    [`44`](supabase/migracao-44-juros-aprendidos.sql), [`45`](supabase/migracao-45-dividas-em-espera.sql) e
-   [`50`](supabase/migracao-50-limite-conferido.sql) e [`53`](supabase/migracao-53-caixinhas-e-banco-principal.sql)
+   [`50`](supabase/migracao-50-limite-conferido.sql), [`53`](supabase/migracao-53-caixinhas-e-banco-principal.sql) e
+   [`54`](supabase/migracao-54-caixinhas-livres.sql)
    (as 47 a 49 estão reservadas para o Cairo).
    O `schema.sql` sozinho **não** tem cobrança nem bloqueio: sem a 12 e a 20 o painel abre para qualquer conta, paga ou não.
    Não rode as migrações 02 a 08 num banco novo (o `schema.sql` já inclui o que elas fazem) nem a 13 (a 20 a substitui).
