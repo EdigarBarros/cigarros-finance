@@ -47,6 +47,13 @@
 .gd-banco-abrir:focus-visible::after { box-shadow: 0 0 0 3px var(--foco); }
 .gd-banco .gd-estrela, .gd-banco .btn, .gd-banco .chip-info { position: relative; z-index: 1; }
 .gd-banco-mov { align-items: center; }
+.gd-banco-mov > span { white-space: nowrap; }
+/* Cartão estreito (4 por linha no computador): entradas e saídas numa linha, o botão Guardar embaixo, sem o número vazar. */
+.gd-banco { container: gd-banco / inline-size; }
+@container gd-banco (max-width: 300px) {
+  .gd-banco-mov { display: grid; grid-template-columns: auto auto; justify-content: space-between; row-gap: 10px; }
+  .gd-banco-mov > .btn { grid-column: 1 / -1; order: 3; justify-content: center; }
+}
 .gd-banco-lugares { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .gd-banco-lugares li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13.5px; }
 .gd-banco-lugares li > i { width: 8px; height: 8px; border-radius: 50%; background: var(--t); }
