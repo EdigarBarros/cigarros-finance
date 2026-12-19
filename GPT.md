@@ -3378,6 +3378,7 @@ duas seguintes passaram inteiras. `testar-movel`, `testar-cairo`, `testar-lancam
 `testar-jornada`, `testar-painel-do-kairo`, `testar-analise-do-ano` e `testar-backup` sem falha.
 
 **Pendências.**
-- Migração 54 no Supabase (conferido em 19/12: a regra em produção ainda só aceita os três nomes). Sem ela, criar e
-  configurar a caixinha funciona, mas guardar/resgatar nela dá "Não consegui gravar agora".
+- ~~Migração 54 no Supabase~~ **resolvido em 19/12/2026**: aplicada pelo Claude a pedido do dono (projeto
+  `controle-financeiro`, migração `migracao_54_caixinhas_livres`) antes de publicar. Conferido depois:
+  `lancamentos_guardado_tipo_check` aceita os três nomes e `^cx-[a-z0-9]{1,16}$`, validada.
 - App Android: tela e banco mudaram; precisa de `versionCode` novo e `.aab` assinado (não gerado neste ambiente).
