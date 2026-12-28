@@ -3382,3 +3382,27 @@ duas seguintes passaram inteiras. `testar-movel`, `testar-cairo`, `testar-lancam
   `controle-financeiro`, migração `migracao_54_caixinhas_livres`) antes de publicar. Conferido depois:
   `lancamentos_guardado_tipo_check` aceita os três nomes e `^cx-[a-z0-9]{1,16}$`, validada.
 - App Android: tela e banco mudaram; precisa de `versionCode` novo e `.aab` assinado (não gerado neste ambiente).
+
+### 28/12/2026 — Claude — Supabase no plano grátis: projeto acordado e backup próprio
+
+**Contexto.** O dono vai cancelar o Pro do Supabase em 28/12/2026 e voltar ao plano grátis (projeto `controle-financeiro`).
+
+**O que foi conferido no projeto.** Banco com 22 MB (grátis: 500 MB), 23 usuários, storage vazio, 7 funções (cabem no
+grátis), extensões `pg_cron`, `pgcrypto`, `uuid-ossp`, `pg_stat_statements` e Vault (todas no grátis). O Site URL já é o
+`supabase.co` (sem domínio próprio). "Leaked password protection" já estava desligado. O prazo de 30 dias das sessões é
+nosso (migração 46, `pg_cron`), não o "time-boxing" do Pro, então continua valendo. Mudam com o grátis: pausa depois de 7
+dias com pouco uso (só 1 pessoa entrou nos últimos 7 dias), fim dos backups diários, compute Nano (reinício de ~1 min se o
+projeto estiver em Micro) e, se o login não usar SMTP próprio, os templates de e-mail podem voltar ao padrão.
+
+**O que mudou.** `.github/workflows/supabase-acordado.yml` (consulta leve diária com a chave publicável; o RLS devolve
+lista vazia) e `.github/workflows/supabase-backup.yml` (dump diário pelo Supabase CLI: papéis, estrutura, dados, auth/storage
+e agendamentos do `pg_cron`; criptografado com `BACKUP_SENHA` porque o repositório é público; 30 dias em Artifacts).
+README → Bom saber.
+
+**Validação.** YAML confere. Não rodou de verdade: precisa do merge no branch padrão e dos segredos `SUPABASE_DB_URL`
+(Session pooler) e `BACKUP_SENHA`. Depois, rodar as duas Actions uma vez por Actions → Run workflow e conferir.
+
+**Pendências.**
+- Cadastrar os segredos e rodar as duas Actions uma vez.
+- Conferir em Authentication → Emails → SMTP Settings se há SMTP próprio; se não houver, colar de novo os templates de
+  `supabase/emails/` depois da mudança de plano.

@@ -1,0 +1,103 @@
+# Backup diário do banco do OpusCash (o plano grátis do Supabase não guarda backups).
+#
+# Faz o dump do jeito que o Supabase recomenda (papéis, estrutura, dados e os agendamentos do pg_cron), junta tudo num
+# arquivo e CRIPTOGRAFA com uma senha sua antes de guardar. Este repositório é público e qualquer pessoa logada no GitHub
+# consegue baixar os arquivos das Actions, por isso o dump nunca é guardado nem impresso sem criptografia: ele tem os
+# dados financeiros e os hashes de senha de todos os usuários.
+#
+# Segredos (Settings → Secrets and variables → Actions → New repository secret):
+#   SUPABASE_DB_URL   a connection string do "Session pooler" (Supabase → Connect), com a senha do banco no lugar de
+#                     [YOUR-PASSWORD]. Use o pooler: os servidores do GitHub não alcançam a conexão direta (só IPv6).
+#   BACKUP_SENHA      uma senha longa só para os backups. Guarde num lugar seguro: sem ela o backup não abre.
+#
+# Cada backup fica 30 dias em Actions → Backup do banco → (execução) → Artifacts.
+# Para abrir:  gpg -d opuscash-banco-AAAA-MM-DD.tar.gz.gpg | tar xz
+# Para restaurar, siga https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: '41 6 * * *' # todo dia às 03:41 em Belém
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-do-banco
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+    steps:
+      - name: Conferir os segredos
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_SENHA" ]; then
+            echo "::error::Cadastre SUPABASE_DB_URL e BACKUP_SENHA em Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dump (papéis, estrutura, dados e agendamentos)
+        run: |
+          set -euo pipefail
+          umask 077
+          dia=$(date -u +%F)
+          pasta="$RUNNER_TEMP/opuscash-banco-$dia"
+          mkdir -p "$pasta"
+          echo "PASTA=$pasta" >> "$GITHUB_ENV"
+          echo "DIA=$dia" >> "$GITHUB_ENV"
+          sb() { npx --yes supabase@latest "$@"; }
+          sb db dump -f "$pasta/roles.sql" --role-only --remote="$SUPABASE_DB_URL"
+          sb db dump -f "$pasta/schema.sql" --remote="$SUPABASE_DB_URL"
+          sb db dump -f "$pasta/data.sql" --use-copy --data-only --remote="$SUPABASE_DB_URL"
+          # políticas e gatilhos que o projeto pôs em auth e storage (o dump de estrutura deixa esses esquemas de fora)
+          sb db dump -f "$pasta/auth_storage.sql" --schema auth,storage --remote="$SUPABASE_DB_URL"
+          # os agendamentos do pg_cron (ex.: encerrar-sessoes-vencidas) também ficam fora do dump
+          psql --no-psqlrc --tuples-only --no-align --dbname "$SUPABASE_DB_URL" --command "
+            select format(
+              case when active then 'select %s;' else 'select cron.alter_job(%s, active := false);' end,
+              case when jobname is null then format('cron.schedule(%L, %L)', schedule, command)
+                   else format('cron.schedule(%L, %L, %L)', jobname, schedule, command) end)
+            from cron.job" > "$pasta/cron.sql"
+          # o dump precisa ter dado de verdade: um arquivo vazio aqui quer dizer backup quebrado
+          for f in roles schema data cron; do
+            test -s "$pasta/$f.sql" || { echo "::error::$f.sql saiu vazio"; exit 1; }
+          done
+          grep -Eq 'COPY "?auth"?\."?users"?' "$pasta/data.sql" || { echo "::error::data.sql não tem os usuários"; exit 1; }
+          ls -l "$pasta" | awk '{print $5, $9}'
+
+      - name: Criptografar
+        run: |
+          set -euo pipefail
+          umask 077
+          arquivo="$RUNNER_TEMP/opuscash-banco-$DIA.tar.gz.gpg"
+          tar -C "$RUNNER_TEMP" -czf - "opuscash-banco-$DIA" \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --pinentry-mode loopback \
+                  --passphrase-file <(printf '%s' "$BACKUP_SENHA") -o "$arquivo"
+          rm -rf "$PASTA"
+          # confere que abre com a senha antes de guardar
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-file <(printf '%s' "$BACKUP_SENHA") -d "$arquivo" | tar -tzf - > /dev/null
+          echo "ARQUIVO=$arquivo" >> "$GITHUB_ENV"
+          ls -l "$arquivo" | awk '{print $5}'
+
+      - name: Guardar (30 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: opuscash-banco-${{ env.DIA }}
+          path: ${{ env.ARQUIVO }}
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Apagar o que sobrou
+        if: always()
+        run: rm -rf "$RUNNER_TEMP"/opuscash-banco-*
