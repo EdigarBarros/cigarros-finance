@@ -87,8 +87,10 @@ const PEGADAS = 14
 const PATO_SEGURA = 5000
 interface Subindo { jeito: Subida; t: number; etapa: number; dir: number; a: Vetor; b: Vetor; de: Vetor; heli: Vetor; corda: number; bal: number; chama: number; cara: Careta; marca: number }
 
-export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }: {
+export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false, careta }: {
   humor: Humor
+  /** Uma cara forçada por quem usa (o Kairo flutuante), sobre a que ele faz sozinho. */
+  careta?: Careta | null
   tamanho?: number
   rotulo?: string
   /** A obra do Consultor está rodando: ele volta para casa e não deixa arrancar. */
@@ -1980,7 +1982,7 @@ export function KairoArrancavel({ humor, tamanho = 58, rotulo, travado = false }
 
   const fora = fase !== 'casa' && fase !== 'puxando'
   const corpo = (refs: CorpoRefs, raioDoCorpo: number, soltoAgora: boolean) => (
-    <Corpo refs={refs} raio={raioDoCorpo} humor={humor} careta={cara} anima={soltoAgora || fase === 'casa' ? anima : ''} efeitos={efeitos}
+    <Corpo refs={refs} raio={raioDoCorpo} humor={humor} careta={careta ?? cara} anima={soltoAgora || fase === 'casa' ? anima : ''} efeitos={efeitos}
       marcas={marcas} aderecos={aderecos} fala={fala} solto={soltoAgora} rotulo={soltoAgora ? undefined : rotulo}
       aoApertar={(e) => apertou(e, soltoAgora)} aoMexer={passouPorCima} aoPular={pular}
       aoEntrar={() => { const s = m.current; s.sobre = true; s.sobreDesde = performance.now(); acordarMotor() }}

@@ -8,13 +8,19 @@ import { tx } from '../lib/textos'
 import { fmtCurto } from '../lib/visuais'
 import type { Pagina } from '../pages/contexto'
 import { Icone } from './Icone'
-import { Kairo, type Careta } from './Kairo'
+import { type Careta } from './Kairo'
+import { KairoArrancavel } from './KairoArrancavel'
 
 /** As telas que ele já visitou voando nesta visita ao app: em cada uma, o passeio acontece uma vez só. */
 const visitadas = new Set<string>()
 /** O que ele já disse sozinho nesta visita: não repete o mesmo assunto de tela em tela. */
 const jaFalou = new Set<string>()
 let apresentou = false
+/** Para não incomodar: no máximo {MAX_PASSEIOS} passeios por visita e um intervalo mínimo entre eles. */
+const MAX_PASSEIOS = 3
+const INTERVALO_ENTRE_PASSEIOS = 3 * 60 * 1000
+let passeios = 0
+let ultimoPasseio = 0
 
 /** Quanto tempo ele fica pousado falando antes de voltar para o canto (com o ponteiro em cima, espera). */
 const TEMPO_POUSADO = 4800
@@ -48,8 +54,9 @@ const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${Str
  * do vídeo de referência:
  * - Fica no canto numa pílula ("Kairo"), boiando, com o humor do dinheiro e um número quando a tela aberta tem algo
  *   importante. Passando o ponteiro, ele sorri.
- * - Na primeira vez que a pessoa abre uma tela (em cada visita ao app), ele sai do canto voando (esticado na direção do
- *   voo), pousa em cima do primeiro cartão da tela (amassa ao pousar e solta uma ondinha), olha em volta lendo e diz o
+ * - Só quando a tela tem algo importante (ou para se apresentar, na primeira vez), no máximo 3 vezes por visita e com
+ *   intervalo de 3 minutos, ele sai do canto voando (esticado na direção do
+ *   voo), pousa logo acima do canto, sem cobrir a tela (amassa ao pousar e solta uma ondinha), olha em volta lendo e diz o
  *   que viu num balãozinho: o mais importante da tela, ou que está tudo certo. Na primeira tela, se apresenta. Depois
  *   volta encolhendo para o canto. Tocar nele pousado abre o painel; tocar fora ou rolar a tela o manda de volta.
  * - Tocado no canto, abre o painel: ele grande no topo ("Oi, Marina. Eu sou o Kairo."), a nota e o que ele tem a dizer
@@ -119,7 +126,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
   // no Consultor); sem nada importante, um comentário da tela (lib/kairoDiz.ts), sem repetir o que já disse nos últimos dias
   const primeira = daqui.find((f) => (f.tom === 'urgente' || f.tom === 'atencao') && !jaFalou.has(f.id))
     ?? [...daqui, ...deOutras].find((f) => f.fixa && !jaFalou.has(f.id))
-  const oQueDizer = (): Dito => {
+  const oQueDizer = (): Dito | null => {
     const memoria = lerMemoria(idUsuario)
     const conhece = Object.keys(memoria).length > 0
     const hojeIso = hojeLocal()
@@ -130,10 +137,10 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
       return { titulo: cumprimento(nome, 0, true, 0), sub: tx('Estou de olho nos seus números.'), f: null, tom: 'bom', careta: 'feliz' }
     }
     if (primeira) return { titulo: primeira.titulo, sub: tx('Toque em mim para ver o que fazer'), oi, f: primeira, tom: primeira.tom, careta: humorDoTom(primeira.tom) }
-    if (!a) return { titulo: tx('Dei uma olhada aqui. Nada pedindo atenção.'), sub: '', oi, f: null, tom: 'bom', careta: 'feliz' }
+    if (!a) return null
     const lista = dados ? comentariosDaTela(pagina, { ...dados, a, hojeIso }) : []
     const r = escolherComentario(lista, memoria, hojeIso, semente, nadaDeNovo(a.firmeza))
-    if (!r) return { titulo: tx('Dei uma olhada aqui. Nada pedindo atenção.'), sub: '', oi, f: null, tom: 'bom', careta: 'feliz' }
+    if (!r) return null
     gravarMemoria(idUsuario, r.memoria)
     const doAno = r.c.id.startsWith('ano:analise') && aoAbrirAno
     return { titulo: r.texto, sub: doAno ? tx('Toque para abrir') : '', oi, f: null, tom: tomDoComentario(r.c), careta: r.c.cara, acao: doAno ? aoAbrirAno : undefined }
@@ -148,7 +155,13 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
       if (document.querySelector('.abertura')) { t = window.setTimeout(tentar, 400); return }
       if (visitadas.has(pagina)) return
       visitadas.add(pagina)
+      // menos invasivo: só passeia se tem algo importante (ou para se apresentar), respeitando o limite e o intervalo.
+      // O resto do tempo ele fica quieto no canto, com o número no ponto.
+      // (o limite vem antes: escolher o que dizer grava na memória que ele já disse aquilo)
+      if (apresentou && (passeios >= MAX_PASSEIOS || Date.now() - ultimoPasseio < INTERVALO_ENTRE_PASSEIOS)) return
       const dito = oQueDizer()
+      if (!dito) return
+      passeios++; ultimoPasseio = Date.now()
       if (dito.f) jaFalou.add(dito.f.id)
       if (document.documentElement.dataset.movimento === 'reduzido') {
         // sem voo: o balão parado no canto, só para se apresentar ou quando a tela tem algo importante
@@ -158,7 +171,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
       apresentou = true
       // se ainda estava pousado na tela de antes, o relógio daquele voo não manda mais nele
       limpar()
-      const alvo = alvoDaTela()
+      const alvo = alvoDaTela(centroDaDoca())
       const j = JEITOS[vezDoJeito % JEITOS.length]
       const lendo = LENDO[vezDoJeito % LENDO.length]
       vezDoJeito++
@@ -256,7 +269,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
           {/* a nota em anel, com ele dentro: quanto mais cheio, melhor */}
           <header className={`kairo-painel-cab tom-${a?.nota != null ? a.tom : 'nenhum'}`}>
             <AnelDaNota nota={a?.nota ?? null}>
-              <Kairo humor={humorBase} tamanho={62} vivo segue />
+              <KairoArrancavel humor={humorBase} tamanho={62} travado />
             </AnelDaNota>
             {a?.nota != null ? (
               <span className="kairo-painel-nota" aria-label={tx('Nota {0} · {1}', a.nota, a.rotulo)}>
@@ -289,7 +302,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
         onPointerEnter={() => setSobre(true)} onPointerLeave={() => setSobre(false)}
         aria-label={importantes ? (importantes === 1 ? tx('Kairo: 1 coisa para ver nesta tela') : tx('Kairo: {0} coisas para ver nesta tela', importantes)) : tx('Falar com o Kairo')}
         title={tx('Kairo')}>
-        <Kairo humor={humorDaDoca} careta={sobre || aberto ? 'feliz' : null} tamanho={34} vivo={!voando} segue />
+        <KairoArrancavel humor={humorDaDoca} careta={sobre || aberto ? 'feliz' : null} tamanho={34} travado />
         <span className="kairo-doca-nome">Kairo</span>
         {importantes > 0 && !aberto && <b className="kairo-ponto" aria-hidden="true">{importantes}</b>}
       </button>
@@ -300,7 +313,7 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
           onPointerEnter={() => { sobreOVoador.current = true }}
           onPointerLeave={() => { sobreOVoador.current = false }}>
           <button className="kairo-voador-bola" onClick={abrir} aria-label={tx('Falar com o Kairo')}>
-            <span className="kairo-voador-estica"><Kairo humor={fala ? (fala.f ? humorDoTom(fala.f.tom) : 'feliz') : humorBase} careta={careta} tamanho={grande} vivo={fase === 'pousado'} sombra={fase === 'pousado'} /></span>
+            <span className="kairo-voador-estica"><KairoArrancavel humor={fala ? (fala.f ? humorDoTom(fala.f.tom) : 'feliz') : humorBase} careta={careta} tamanho={grande} travado /></span>
             {fase === 'pousado' && <span className="kairo-onda" aria-hidden="true" />}
           </button>
           {fala && fase === 'pousado' && (
@@ -316,16 +329,10 @@ export function KairoFlutuante({ pagina, nome, a, conselhos, vistas, irPara, aoD
   )
 }
 
-/** Onde ele pousa: perto do alto do primeiro cartão grande que aparece na tela (ou no meio da área da tela). */
-function alvoDaTela(): Ponto {
+/** Onde ele pousa: logo acima do canto onde mora, sem cobrir o conteúdo da tela. */
+function alvoDaTela(doca: Ponto): Ponto {
   const largura = innerWidth, altura = innerHeight
-  const celular = largura < 601
-  const cartoes = [...document.querySelectorAll<HTMLElement>('.conteudo .cartao, .conteudo section')]
-  const r = cartoes.map((c) => c.getBoundingClientRect()).find((x) => x.width > 220 && x.height > 90 && x.top > 70 && x.top < altura * 0.55)
-  const x = r ? (celular ? largura / 2 : r.left + r.width * 0.6) : largura * 0.55
-  const y = r ? r.top + Math.min(r.height / 2, 96) : altura * 0.42
-  // longe das bordas, para o balão de cima caber
-  return { x: Math.max(150, Math.min(largura - 150, x)), y: Math.max(170, Math.min(altura - 150, y)) }
+  return { x: Math.max(150, Math.min(largura - 150, doca.x)), y: Math.max(170, Math.min(altura - 150, doca.y - 90)) }
 }
 
 /** Valor curto para os mostradores: até mil, sem centavos ("R$ 408"); acima, compacto ("R$ 2,1 mil"). */
