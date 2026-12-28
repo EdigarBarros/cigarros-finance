@@ -1,0 +1,38 @@
+# Mantém o Supabase acordado no plano grátis.
+#
+# No plano grátis o Supabase pausa o projeto quando passa uma semana com pouco uso do banco, e aí o site e o app param até
+# alguém clicar em "Restore" no painel. Uma consulta leve por dia basta para não pausar.
+#
+# A consulta usa só a chave publicável (a mesma que já vai dentro do site) e não lê dado de ninguém: sem login, o RLS
+# devolve uma lista vazia. Não precisa cadastrar segredo nenhum.
+#
+# Atenção: o GitHub desliga os agendamentos de um repositório público que fica 60 dias sem nenhum commit. Se isso
+# acontecer, ele avisa por e-mail; é só reativar em Actions.
+name: Supabase acordado
+
+on:
+  schedule:
+    - cron: '23 11 * * *' # todo dia às 08:23 em Belém
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://jyadqrepdueiiyskexmq.supabase.co
+      # chave publicável: pública por natureza, é a mesma do site
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_QwryTMftFcPhWX-Ft742Dw_j5hvsHp5
+    steps:
+      - name: Consulta leve ao banco
+        run: |
+          codigo=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 --max-time 30 \
+            "$SUPABASE_URL/rest/v1/bancos?select=*&limit=1" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY")
+          echo "Resposta do Supabase: $codigo"
+          if [ "$codigo" != "200" ]; then
+            echo "::error::O Supabase respondeu $codigo. Se o projeto já pausou, entre no painel do Supabase e clique em Restore."
+            exit 1
+          fi

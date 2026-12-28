@@ -258,7 +258,7 @@ Tudo grátis: o site fica na **Vercel** e os dados no **Supabase** (Postgres), p
   | Password changed (ative "Ativar notificações") | `senha-alterada.html` | Sua senha do OpusCash foi alterada |
 
   Em Authentication → Sign In / Providers → Email, deixe **Confirm email** ligado.
-- **Passwords:** ligue "Prevent use of leaked passwords" (plano Pro) e deixe o mínimo em 8 caracteres ou mais.
+- **Passwords:** deixe o mínimo em 8 caracteres ou mais. ("Prevent use of leaked passwords" só existe no plano Pro.)
 - Erros do app aparecem em `select * from erros_app order by criado_em desc limit 50;`.
 
 ### 2d. Conectar IAs (MCP)
@@ -296,7 +296,14 @@ Para ligar (uma vez, no Supabase → Authentication):
 
 ## Bom saber
 
-- No plano grátis, o Supabase **pausa o projeto depois de 7 dias sem uso**. Os dados não se perdem: é só entrar no painel do Supabase e clicar em *Restore*. Usando o site toda semana, não pausa.
+- No plano grátis, o Supabase **pausa o projeto depois de 7 dias com pouco uso**. A Action **Supabase acordado**
+  (`.github/workflows/supabase-acordado.yml`) faz uma consulta leve por dia para isso não acontecer. Se pausar mesmo assim,
+  os dados não se perdem: entre no painel do Supabase e clique em *Restore*.
+- O plano grátis **não guarda backups** do banco. A Action **Backup do banco** (`.github/workflows/supabase-backup.yml`) faz
+  um dump por dia, criptografado com a sua senha, e guarda 30 dias em Actions → Artifacts. Ela precisa dos segredos
+  `SUPABASE_DB_URL` (connection string do *Session pooler*, com a senha do banco) e `BACKUP_SENHA`; o topo do arquivo explica
+  como abrir e restaurar. O GitHub desliga Actions agendadas depois de 60 dias sem commit no repositório: se chegar o
+  e-mail avisando, reative em Actions.
 - Faça **Baixar backup** (Configurações → Dados) de vez em quando.
 - Este repositório é público: nunca coloque aqui a planilha nem o arquivo `.env` (o `.gitignore` já bloqueia `*.xlsx` e `.env`).
 
